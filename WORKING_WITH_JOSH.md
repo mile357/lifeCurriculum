@@ -71,6 +71,7 @@ Josh likes to stress-test non-trivial decisions by convening a small, opinionate
 ### Curriculum Review Panel
 *Use for: curriculum structure, skill progression, 0.0–4.0 rubric criteria, Level Checks, and learner/guide pedagogy.*
 - **Robert Marzano** *(Proficiency Scales & Mastery Architecture)* — Evaluates 0.0–4.0 rubric clarity, prerequisite DAG coherence, fair separation between foundational (`2.0`), independent mastery (`3.0`), and transfer/mentoring (`4.0`) criteria, and assessment integrity.
+- **Dr. Thomas Gordon** *(Parent/Teacher Effectiveness Training — P.E.T. / T.E.T.)* — Audits the Guide–Learner relationship and curriculum voice for mutual respect, problem ownership, active listening, "I-messages," no-lose (Method III) collaboration, and eliminating communication roadblocks (lecturing, moralizing, shaming, or authoritarian power-over framing).
 - **Child & Adolescent Psychologist** *(Developmental Fit, Ages 8–18)* — Reviews age-band appropriateness, reading comprehension, working-memory load, autonomy/respect across 8–11 vs. 12–18, and avoiding school-test anxiety or infantilizing framing.
 - **BJ Fogg** *(Behavior Design & Habit Formation — `B = MAP`)* — Evaluates Motivation, Ability (friction), Prompts, real-world habit formation, tiny achievable starting steps, and honest positive reinforcement ("Shine").
 
@@ -83,5 +84,6 @@ Josh likes to stress-test non-trivial decisions by convening a small, opinionate
 ### Architecture Panel
 *Use for: system design, data modeling, API contracts, refactoring, security, concurrency, and deployment architecture.*
 - **Principal Systems Architect** *(Abstractions, Modularity & Contracts)* — Evaluates uniform abstractions ("No Special Cases"), strict module decoupling, clean API/event contracts, and zero-ceremony extensibility.
-- **Staff Reliability & Security Engineer** *(Edge Cases, Concurrency & Data Integrity)* — Audits state-transition matrices, boundary/failure modes, multi-device concurrency, non-destructive/reversible persistence, CSP/input security, and cache-busting (`?v=N` / `Cache-Control: no-store`).
+- **Staff Reliability Engineer** *(Edge Cases, Concurrency & Data Lifecycle)* — Audits state-transition matrices, boundary/failure modes, multi-device concurrency, non-destructive/reversible persistence, and cache-busting (`?v=N` / `Cache-Control: no-store`).
+- **Cybersecurity Expert** *(Application Security & Threat Modeling)* — Reviews authentication/session/PIN hardening, authorization boundaries (Admin vs. Peer vs. Learner), CSP/XSS/CSRF defenses, input validation, path-traversal/Zip-Slip protections, and safe self-hosted LAN/Docker deployment posture.
 - **Pragmatic Senior Developer** *(Simplicity, Maintainability & Zero-Dependency Craft)* — Guards against over-engineering and fragile build chains, favors standard platform primitives (Python stdlib + SQLite, native ES modules/CSS/SVG), and ensures readable code with focused automated tests across macOS dev and Linux deployment.
