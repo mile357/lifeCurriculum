@@ -1,0 +1,11 @@
+{
+  "id": "communication-agency",
+  "name": "Communication & Boundaries",
+  "short_name": "Communication",
+  "ring": 1,
+  "order": 3,
+  "icon": "book",
+  "accent_hint": "#1BA1E2",
+  "description": "Listen with real understanding, speak up for your boundaries, solve conflicts without winners or losers, explain ideas clearly, and navigate everyday reading, writing, and fact-checking with confidence.",
+  "unlock_rules": null
+}

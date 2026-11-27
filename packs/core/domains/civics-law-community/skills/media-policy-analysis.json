@@ -13,7 +13,7 @@
       },
       {
         "type": "skill_min",
-        "skill_id": "literacy-communication.research-basics",
+        "skill_id": "communication-agency.fact-checking-basics",
         "min_level": 2.0
       }
     ]

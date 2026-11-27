@@ -7,10 +7,169 @@ from typing import Any, Optional
 _VALID_SCALE_KEYS = {"2.0", "3.0", "4.0"}
 _VALID_HALF_STEPS = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0}
 _VALID_QUIZ_LEVELS = {0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
+_VALID_QUIZ_V2_MAX_LEVELS = {0.5, 1.0, 1.5, 2.0}
+_VALID_SKILL_TYPES = {"capability", "habit"}
+_VALID_RESOURCE_TYPES = {"book", "video", "guide", "interactive"}
+_VALID_AGE_BANDS = {"8-12", "12-18", "all-ages"}
+_VALID_RESOURCE_LEVELS = {"2.0", "3.0", "4.0"}
 
 
 def _is_number(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def is_empty_unlock_rule(rule: Any) -> bool:
+    """Return True if an unlock_rules value represents Day-1 unlocked (empty)."""
+    if rule is None:
+        return True
+    if isinstance(rule, dict):
+        if len(rule) == 0:
+            return True
+        if "all_of" in rule and isinstance(rule["all_of"], list) and len(rule["all_of"]) == 0:
+            return True
+        if "any_of" in rule and isinstance(rule["any_of"], list) and len(rule["any_of"]) == 0:
+            return True
+    return False
+
+
+def get_quiz_schema_version(quiz: Optional[dict[str, Any]]) -> Optional[int]:
+    """Return quiz schema version (2 if v2 / skill_checks present, 1 for legacy v1, None if absent)."""
+    if not isinstance(quiz, dict):
+        return None
+    if quiz.get("schema_version") == 2 or "skill_checks" in quiz:
+        return 2
+    return 1
+
+
+def get_quiz_covered_skill_ids(quiz: Optional[dict[str, Any]]) -> set[str]:
+    """Return set of skill_ids covered by a v1 or v2 quiz payload."""
+    if not isinstance(quiz, dict):
+        return set()
+    covered: set[str] = set()
+    if get_quiz_schema_version(quiz) == 2:
+        for sc in quiz.get("skill_checks") or []:
+            if isinstance(sc, dict) and sc.get("skill_id"):
+                qs = sc.get("questions")
+                if isinstance(qs, list) and len(qs) > 0:
+                    covered.add(str(sc["skill_id"]))
+    else:
+        for q in quiz.get("questions") or []:
+            if isinstance(q, dict) and q.get("skill_id"):
+                covered.add(str(q["skill_id"]))
+    return covered
+
+
+def validate_skill_type(skill_type: Any, context_label: str) -> list[str]:
+    """Validate optional skill_type ('capability' or 'habit')."""
+    if skill_type is None:
+        return []
+    if not isinstance(skill_type, str) or skill_type not in _VALID_SKILL_TYPES:
+        return [
+            f"{context_label}: 'skill_type' must be 'capability' or 'habit' (got {skill_type!r})."
+        ]
+    return []
+
+
+def validate_skill_resources(resources: Any, context_label: str) -> list[str]:
+    """Validate optional skill resources array and enforce https:// URL safety."""
+    if resources is None:
+        return []
+    errors: list[str] = []
+    if not isinstance(resources, list):
+        return [f"{context_label}: 'resources' must be a list of objects."]
+
+    for idx, res in enumerate(resources):
+        r_label = f"{context_label}.resources[{idx}]"
+        if not isinstance(res, dict):
+            errors.append(f"{r_label}: must be an object.")
+            continue
+
+        for req_str in ("title", "author_or_source", "duration_or_scope", "notes"):
+            val = res.get(req_str)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"{r_label}: missing or empty required field '{req_str}'.")
+
+        rtype = res.get("type")
+        if not isinstance(rtype, str) or rtype not in _VALID_RESOURCE_TYPES:
+            errors.append(
+                f"{r_label}: 'type' must be one of {sorted(_VALID_RESOURCE_TYPES)} (got {rtype!r})."
+            )
+
+        age_band = res.get("age_band")
+        if not isinstance(age_band, str) or age_band not in _VALID_AGE_BANDS:
+            errors.append(
+                f"{r_label}: 'age_band' must be one of {sorted(_VALID_AGE_BANDS)} (got {age_band!r})."
+            )
+
+        covers = res.get("covers_levels")
+        if not isinstance(covers, list) or len(covers) == 0:
+            errors.append(
+                f"{r_label}: 'covers_levels' must be a non-empty list subset of ['2.0', '3.0', '4.0']."
+            )
+        else:
+            invalid_lvls = [
+                lv for lv in covers if not isinstance(lv, str) or lv not in _VALID_RESOURCE_LEVELS
+            ]
+            if invalid_lvls:
+                errors.append(
+                    f"{r_label}: 'covers_levels' contains invalid values {invalid_lvls!r}; allowed: ['2.0', '3.0', '4.0']."
+                )
+
+        url = res.get("url")
+        if rtype != "book":
+            if not isinstance(url, str) or not url.strip():
+                errors.append(f"{r_label}: 'url' is required when type is {rtype!r}.")
+        if url is not None:
+            if not isinstance(url, str):
+                errors.append(f"{r_label}: 'url' must be a string (got {type(url).__name__}).")
+            elif url.strip() != "":
+                cleaned_url = url.strip()
+                if not cleaned_url.startswith("https://") or len(cleaned_url) <= len("https://"):
+                    errors.append(
+                        f"{r_label}: 'url' must start with 'https://' (got {url!r})."
+                    )
+
+        isbn = res.get("isbn")
+        if isbn is not None and not isinstance(isbn, str):
+            errors.append(f"{r_label}: 'isbn' must be a string when present.")
+
+        co_rev = res.get("co_review_recommended")
+        if co_rev is not None and not isinstance(co_rev, bool):
+            errors.append(f"{r_label}: 'co_review_recommended' must be a boolean when present.")
+
+    return errors
+
+
+def _select_ring_domains(
+    enabled_domains: dict[str, dict[str, Any]],
+    ring: int,
+    core_only: bool,
+    has_core_pack: bool,
+) -> list[dict[str, Any]]:
+    """Select enabled domains in `ring`, filtering to core pack when core_only and core exists."""
+    use_core = bool(core_only) and has_core_pack
+    selected: list[dict[str, Any]] = []
+    for did, dom in enabled_domains.items():
+        if dom.get("ring") != ring:
+            continue
+        if use_core and dom.get("pack_id") != "core":
+            continue
+        selected.append(dom)
+
+    def _sort_key(d: dict[str, Any]) -> tuple[int, str, str]:
+        try:
+            order_val = int(d.get("order", 999))
+        except (TypeError, ValueError):
+            order_val = 999
+        return (order_val, str(d.get("name") or d.get("id") or "").lower(), str(d.get("id") or ""))
+
+    selected.sort(key=_sort_key)
+    return selected
+
+
+def _catalog_has_core_domains(domains_in: dict[str, dict[str, Any]]) -> bool:
+    """Return True if any domain in catalog belongs to pack_id == 'core'."""
+    return any(isinstance(d, dict) and d.get("pack_id") == "core" for d in domains_in.values())
 
 
 def _dedup_preserve_order(items: list[str]) -> list[str]:
@@ -31,6 +190,7 @@ def _eval_rule_node(
     disabled_skills: set[str],
     unlocked_domains: set[str],
     effective_level: dict[str, float],
+    has_core_pack: bool = False,
 ) -> tuple[bool, list[str]]:
     """Evaluate a recursive unlock_rules node, returning (is_met, unmet_reasons)."""
     if rule is None:
@@ -53,6 +213,7 @@ def _eval_rule_node(
                 disabled_skills,
                 unlocked_domains,
                 effective_level,
+                has_core_pack=has_core_pack,
             )
             if not ok:
                 all_ok = False
@@ -73,6 +234,7 @@ def _eval_rule_node(
                 disabled_skills,
                 unlocked_domains,
                 effective_level,
+                has_core_pack=has_core_pack,
             )
             if ok:
                 return True, []
@@ -125,7 +287,93 @@ def _eval_rule_node(
         dom_name = enabled_domains.get(did, {}).get("name") or did
         return False, [f"Unlock {dom_name} domain"]
 
+    if rtype == "ring_breadth":
+        ring_val = rule.get("ring")
+        if isinstance(ring_val, bool) or not isinstance(ring_val, int) or ring_val not in (1, 2, 3):
+            return False, [f"Invalid ring_breadth ring: {ring_val!r}"]
+        min_lvl = float(rule.get("min_level") or 0.0)
+        req_count = int(rule.get("count_per_domain") or 1)
+        core_only = rule.get("core_only", True)
+        if core_only is None:
+            core_only = True
+        target_domains = _select_ring_domains(
+            enabled_domains, ring_val, bool(core_only), has_core_pack
+        )
+        if not target_domains:
+            return True, []
+
+        ready_count = 0
+        remaining_names: list[str] = []
+        for dom in target_domains:
+            did = str(dom.get("id") or "")
+            dom_count = sum(
+                1
+                for sid, sk in enabled_skills.items()
+                if sk.get("domain_id") == did and effective_level.get(sid, 0.0) >= min_lvl
+            )
+            if dom_count >= req_count:
+                ready_count += 1
+            else:
+                remaining_names.append(str(dom.get("name") or did))
+
+        if not remaining_names:
+            return True, []
+
+        total = len(target_domains)
+        ring_label = "Ring 1 Foundations" if ring_val == 1 else f"Ring {ring_val} Breadth"
+        skill_word = "skill" if req_count == 1 else "skills"
+        rem_text = ", ".join(remaining_names)
+        return False, [
+            f"{ring_label} ({req_count}+ {skill_word} at {min_lvl:.1f} in each domain): "
+            f"{ready_count}/{total} ready — pick any {req_count} in {rem_text}"
+        ]
+
     return False, [f"Unsupported unlock rule: {rtype!r}"]
+
+
+def _compute_ring_breadth_summary(
+    enabled_domains: dict[str, dict[str, Any]],
+    enabled_skills: dict[str, dict[str, Any]],
+    effective_level: dict[str, float],
+    has_core_pack: bool,
+) -> dict[str, dict[str, Any]]:
+    """Compute top-level Ring 1 breadth milestone summary for UI HUD & /api/state."""
+    ring1_domains = _select_ring_domains(
+        enabled_domains, ring=1, core_only=True, has_core_pack=has_core_pack
+    )
+    per_domain: dict[str, dict[str, int]] = {}
+    domains_at_2 = 0
+    domains_at_3 = 0
+
+    for dom in ring1_domains:
+        did = str(dom.get("id") or "")
+        count_at_2 = 0
+        count_at_3 = 0
+        for sid, sk in enabled_skills.items():
+            if sk.get("domain_id") != did:
+                continue
+            eff = effective_level.get(sid, 0.0)
+            if eff >= 2.0:
+                count_at_2 += 1
+            if eff >= 3.0:
+                count_at_3 += 1
+        per_domain[did] = {"count_at_2": count_at_2, "count_at_3": count_at_3}
+        if count_at_2 >= 2:
+            domains_at_2 += 1
+        if count_at_3 >= 1:
+            domains_at_3 += 1
+
+    total = len(ring1_domains)
+    return {
+        "1": {
+            "core_domains_total": total,
+            "domains_at_2": domains_at_2,
+            "domains_at_3": domains_at_3,
+            "roots_ready_2": total > 0 and domains_at_2 >= total,
+            "proven_roots_3": total > 0 and domains_at_3 >= total,
+            "per_domain": per_domain,
+        }
+    }
 
 
 def evaluate_learner_graph(
@@ -136,6 +384,7 @@ def evaluate_learner_graph(
     raw_achieved = achieved_levels or {}
     domains_in = catalog.get("domains") or {}
     skills_in = catalog.get("skills") or {}
+    has_core_pack = _catalog_has_core_domains(domains_in)
 
     disabled_domains: set[str] = set(catalog.get("disabled_domain_ids") or ())
     for did, dom in domains_in.items():
@@ -174,6 +423,7 @@ def evaluate_learner_graph(
                 disabled_skills,
                 unlocked_domains,
                 effective_level,
+                has_core_pack=has_core_pack,
             )
             if ok:
                 unlocked_domains.add(did)
@@ -192,6 +442,7 @@ def evaluate_learner_graph(
                 disabled_skills,
                 unlocked_domains,
                 effective_level,
+                has_core_pack=has_core_pack,
             )
             if ok:
                 unlocked_skills.add(sid)
@@ -216,6 +467,7 @@ def evaluate_learner_graph(
                 disabled_skills,
                 unlocked_domains,
                 effective_level,
+                has_core_pack=has_core_pack,
             )
 
         dom_skills = [sid for sid, sk in enabled_skills.items() if sk.get("domain_id") == did]
@@ -260,6 +512,7 @@ def evaluate_learner_graph(
                 disabled_skills,
                 unlocked_domains,
                 effective_level,
+                has_core_pack=has_core_pack,
             )
             unmet_sk.extend(own_unmet)
             unmet_sk = _dedup_preserve_order(unmet_sk)
@@ -273,30 +526,49 @@ def evaluate_learner_graph(
             "unmet_requirements": unmet_sk,
         }
 
+    ring_breadth = _compute_ring_breadth_summary(
+        enabled_domains, enabled_skills, effective_level, has_core_pack
+    )
+
     return {
         "domains": domain_results,
         "skills": skill_results,
         "unlocked_domains": sorted(unlocked_domains),
         "unlocked_skills": sorted(unlocked_skills),
+        "ring_breadth": ring_breadth,
     }
 
 
-def _collect_rule_deps(rule: Any) -> list[tuple[str, str]]:
+def _collect_rule_deps(
+    rule: Any,
+    domains: Optional[dict[str, dict[str, Any]]] = None,
+    has_core_pack: bool = False,
+) -> list[tuple[str, str]]:
     """Collect structural dependency targets ('skill', id) and ('domain', id)."""
     if not isinstance(rule, dict):
         return []
     deps: list[tuple[str, str]] = []
     if "all_of" in rule and isinstance(rule["all_of"], list):
         for child in rule["all_of"]:
-            deps.extend(_collect_rule_deps(child))
+            deps.extend(_collect_rule_deps(child, domains=domains, has_core_pack=has_core_pack))
     if "any_of" in rule and isinstance(rule["any_of"], list):
         for child in rule["any_of"]:
-            deps.extend(_collect_rule_deps(child))
+            deps.extend(_collect_rule_deps(child, domains=domains, has_core_pack=has_core_pack))
     rtype = rule.get("type")
     if rtype == "skill_min" and rule.get("skill_id"):
         deps.append(("skill", str(rule["skill_id"])))
     elif rtype in ("domain_count", "domain_unlocked") and rule.get("domain_id"):
         deps.append(("domain", str(rule["domain_id"])))
+    elif rtype == "ring_breadth" and domains is not None:
+        ring_val = rule.get("ring")
+        if not isinstance(ring_val, bool) and isinstance(ring_val, int) and ring_val in (1, 2, 3):
+            core_only = rule.get("core_only", True)
+            if core_only is None:
+                core_only = True
+            for dom in _select_ring_domains(domains, ring_val, bool(core_only), has_core_pack):
+                did = str(dom.get("id") or "")
+                if did:
+                    deps.append(("domain", did))
     return deps
 
 
@@ -304,12 +576,15 @@ def detect_cycles(catalog: dict[str, Any]) -> list[list[str]]:
     """Return list of dependency cycles across domains and skills, or [] if acyclic."""
     domains = catalog.get("domains") or {}
     skills = catalog.get("skills") or {}
+    has_core_pack = _catalog_has_core_domains(domains)
 
     adj: dict[str, list[str]] = {}
     for did, dom in domains.items():
         node = f"domain:{did}"
         targets = []
-        for kind, target_id in _collect_rule_deps(dom.get("unlock_rules")):
+        for kind, target_id in _collect_rule_deps(
+            dom.get("unlock_rules"), domains=domains, has_core_pack=has_core_pack
+        ):
             targets.append(f"{kind}:{target_id}")
         adj[node] = targets
 
@@ -319,7 +594,9 @@ def detect_cycles(catalog: dict[str, Any]) -> list[list[str]]:
         did = sk.get("domain_id")
         if did:
             targets.append(f"domain:{did}")
-        for kind, target_id in _collect_rule_deps(sk.get("unlock_rules")):
+        for kind, target_id in _collect_rule_deps(
+            sk.get("unlock_rules"), domains=domains, has_core_pack=has_core_pack
+        ):
             targets.append(f"{kind}:{target_id}")
         adj[node] = targets
 
@@ -430,17 +707,249 @@ def _validate_rule_schema(
             errors.append(f"{context_label}: domain_unlocked requires non-empty 'domain_id'.")
         elif did not in domains:
             errors.append(f"{context_label}: dangling domain_id '{did}' in domain_unlocked.")
+    elif rtype == "ring_breadth":
+        ring_val = rule.get("ring")
+        min_lvl = rule.get("min_level")
+        count_per = rule.get("count_per_domain")
+        core_only = rule.get("core_only", True)
+        if isinstance(ring_val, bool) or not isinstance(ring_val, int) or ring_val not in (1, 2, 3):
+            errors.append(
+                f"{context_label}: ring_breadth 'ring' must be integer 1, 2, or 3 (got {ring_val!r})."
+            )
+        if not _is_number(min_lvl) or float(min_lvl) not in _VALID_HALF_STEPS:
+            errors.append(
+                f"{context_label}: ring_breadth 'min_level' must be a half-step in 0.5..4.0 (got {min_lvl!r})."
+            )
+        if isinstance(count_per, bool) or not isinstance(count_per, int) or count_per < 1:
+            errors.append(
+                f"{context_label}: ring_breadth 'count_per_domain' must be an integer >= 1 (got {count_per!r})."
+            )
+        if core_only is not None and not isinstance(core_only, bool):
+            errors.append(
+                f"{context_label}: ring_breadth 'core_only' must be a boolean (got {core_only!r})."
+            )
     else:
         errors.append(f"{context_label}: unknown unlock rule {rule!r}.")
 
 
-def validate_catalog(catalog: dict[str, Any]) -> list[str]:
+def _validate_quiz_v2(
+    q_did: str,
+    did: Any,
+    quiz: dict[str, Any],
+    domains: dict[str, Any],
+    skills: dict[str, Any],
+    disabled_skills: set[str],
+    errors: list[str],
+) -> None:
+    sv = quiz.get("schema_version")
+    if isinstance(sv, bool) or sv != 2:
+        errors.append(f"quiz '{q_did}': v2 quiz must have integer 'schema_version': 2 (got {sv!r}).")
+
+    max_level = quiz.get("max_level")
+    if not _is_number(max_level):
+        errors.append(f"quiz '{q_did}': v2 quiz requires numeric 'max_level' <= 2.0 (got {max_level!r}).")
+    else:
+        max_f = float(max_level)
+        if max_f > 2.0:
+            errors.append(
+                f"quiz '{q_did}': v2 quiz 'max_level' {max_f} exceeds strict maximum 2.0."
+            )
+        elif max_f not in _VALID_QUIZ_V2_MAX_LEVELS:
+            errors.append(
+                f"quiz '{q_did}': v2 quiz 'max_level' {max_f} must be a half-step in 0.5..2.0."
+            )
+
+    skill_checks = quiz.get("skill_checks")
+    if not isinstance(skill_checks, list) or len(skill_checks) == 0:
+        errors.append(f"quiz '{q_did}': v2 quiz 'skill_checks' must be a non-empty list.")
+        return
+
+    seen_skill_ids: set[str] = set()
+    seen_question_ids: set[str] = set()
+
+    for sidx, sc in enumerate(skill_checks):
+        sc_label = f"quiz '{q_did}'.skill_checks[{sidx}]"
+        if not isinstance(sc, dict):
+            errors.append(f"{sc_label}: must be an object.")
+            continue
+
+        sc_sid = sc.get("skill_id")
+        valid_skill = False
+        if not isinstance(sc_sid, str) or not sc_sid.strip():
+            errors.append(f"{sc_label}: missing or empty 'skill_id'.")
+        elif sc_sid not in skills:
+            errors.append(f"{sc_label}: dangling skill_id '{sc_sid}'.")
+        elif isinstance(did, str) and skills[sc_sid].get("domain_id") != did:
+            errors.append(
+                f"{sc_label}: skill_id '{sc_sid}' belongs to domain '{skills[sc_sid].get('domain_id')}', not '{did}'."
+            )
+        elif sc_sid in seen_skill_ids:
+            errors.append(f"{sc_label}: duplicate skill_id '{sc_sid}' in skill_checks.")
+        else:
+            seen_skill_ids.add(sc_sid)
+            valid_skill = True
+
+        criteria_count: Optional[int] = None
+        if valid_skill:
+            scale_obj = skills[sc_sid].get("scale")
+            if isinstance(scale_obj, dict):
+                lvl2 = scale_obj.get("2.0")
+                if isinstance(lvl2, dict) and isinstance(lvl2.get("criteria"), list):
+                    criteria_count = len(lvl2["criteria"])
+
+        questions = sc.get("questions")
+        if not isinstance(questions, list) or len(questions) == 0:
+            errors.append(f"{sc_label}: 'questions' must be a non-empty list.")
+            continue
+
+        if criteria_count is not None and criteria_count == 4:
+            if len(questions) != 4:
+                errors.append(
+                    f"{sc_label}: skill '{sc_sid}' has 4 bullets in scale['2.0'].criteria and requires 4 questions (got {len(questions)})."
+                )
+        elif criteria_count is not None and criteria_count > 4:
+            if len(questions) < criteria_count:
+                errors.append(
+                    f"{sc_label}: skill '{sc_sid}' has {criteria_count} bullets in scale['2.0'].criteria and requires at least {criteria_count} questions (got {len(questions)})."
+                )
+        else:
+            if len(questions) < 3 or len(questions) > 4:
+                errors.append(
+                    f"{sc_label}: must have 3-4 questions per skill (got {len(questions)})."
+                )
+
+        covered_criteria: set[int] = set()
+        for qidx, q in enumerate(questions):
+            q_label = f"{sc_label}.questions[{qidx}]"
+            if not isinstance(q, dict):
+                errors.append(f"{q_label}: must be an object.")
+                continue
+
+            qid = q.get("id")
+            if not isinstance(qid, str) or not qid.strip():
+                errors.append(f"{q_label}: missing or empty 'id'.")
+            elif qid in seen_question_ids:
+                errors.append(f"{q_label}: duplicate question id '{qid}'.")
+            else:
+                seen_question_ids.add(qid)
+
+            if not isinstance(q.get("prompt"), str) or not q["prompt"].strip():
+                errors.append(f"{q_label}: missing or empty 'prompt'.")
+
+            if not isinstance(q.get("explanation"), str) or not q["explanation"].strip():
+                errors.append(f"{q_label}: missing or empty 'explanation'.")
+
+            c_idx = q.get("criterion_index")
+            if isinstance(c_idx, bool) or not isinstance(c_idx, int) or c_idx < 0:
+                errors.append(
+                    f"{q_label}: 'criterion_index' must be a non-negative integer (got {c_idx!r})."
+                )
+            elif criteria_count is not None:
+                if c_idx >= criteria_count:
+                    errors.append(
+                        f"{q_label}: 'criterion_index' {c_idx} out of range for scale['2.0'].criteria (len={criteria_count})."
+                    )
+                else:
+                    covered_criteria.add(c_idx)
+
+            crit_safety = q.get("critical_safety")
+            if crit_safety is not None and not isinstance(crit_safety, bool):
+                errors.append(
+                    f"{q_label}: 'critical_safety' must be a boolean when present (got {crit_safety!r})."
+                )
+
+            options = q.get("options")
+            if not isinstance(options, list) or len(options) == 0:
+                errors.append(f"{q_label}: 'options' must be a non-empty list.")
+                continue
+
+            correct_count = 0
+            unsure_count = 0
+            non_unsure_count = 0
+            seen_option_ids: set[str] = set()
+            for oidx, opt in enumerate(options):
+                o_label = f"{q_label}.options[{oidx}]"
+                if not isinstance(opt, dict):
+                    errors.append(f"{o_label}: must be an object.")
+                    continue
+                opt_id = opt.get("id")
+                if not isinstance(opt_id, str) or not opt_id.strip():
+                    errors.append(f"{o_label}: missing or empty 'id'.")
+                else:
+                    clean_oid = opt_id.strip()
+                    if clean_oid in seen_option_ids:
+                        errors.append(f"{o_label}: duplicate option id '{clean_oid}'.")
+                    else:
+                        seen_option_ids.add(clean_oid)
+                if not isinstance(opt.get("label"), str) or not opt["label"].strip():
+                    errors.append(f"{o_label}: missing or empty 'label'.")
+                is_correct = opt.get("correct")
+                if not isinstance(is_correct, bool):
+                    errors.append(f"{o_label}: 'correct' must be a boolean (got {is_correct!r}).")
+                elif is_correct:
+                    correct_count += 1
+
+                is_unsure = opt.get("is_unsure")
+                if is_unsure is not None and not isinstance(is_unsure, bool):
+                    errors.append(
+                        f"{o_label}: 'is_unsure' must be a boolean when present (got {is_unsure!r})."
+                    )
+                if is_unsure is True:
+                    unsure_count += 1
+                    if is_correct is True:
+                        errors.append(
+                            f"{o_label}: 'is_unsure: true' option must not also have 'correct: true'."
+                        )
+                else:
+                    non_unsure_count += 1
+
+            if correct_count != 1:
+                errors.append(
+                    f"{q_label}: must have exactly 1 option with 'correct: true' (got {correct_count})."
+                )
+            if unsure_count != 1:
+                errors.append(
+                    f"{q_label}: must have exactly 1 option with 'is_unsure: true' (got {unsure_count})."
+                )
+            if non_unsure_count < 3 or non_unsure_count > 4:
+                errors.append(
+                    f"{q_label}: must have 3-4 non-unsure options plus 1 'is_unsure: true' option (got {non_unsure_count} non-unsure)."
+                )
+
+        if valid_skill and criteria_count is not None and criteria_count > 0:
+            missing_criteria = sorted(set(range(criteria_count)) - covered_criteria)
+            if missing_criteria:
+                errors.append(
+                    f"{sc_label}: skill '{sc_sid}' is missing questions covering scale['2.0'].criteria indices {missing_criteria}."
+                )
+
+    if isinstance(did, str) and did in domains:
+        enabled_domain_skills = {
+            sid
+            for sid, sk in skills.items()
+            if isinstance(sk, dict)
+            and sk.get("domain_id") == did
+            and not sk.get("disabled")
+            and sid not in disabled_skills
+        }
+        missing_skills = sorted(enabled_domain_skills - seen_skill_ids)
+        if missing_skills:
+            errors.append(
+                f"quiz '{q_did}': v2 quiz must cover 100% of enabled skills in domain '{did}'; missing {missing_skills}."
+            )
+
+
+def validate_catalog(catalog: dict[str, Any], strict_v2: bool = False) -> list[str]:
     """Validate packs, domains, skills, quizzes, scale keys, references, and DAG acyclicity."""
     errors: list[str] = []
     packs = catalog.get("packs") or {}
     domains = catalog.get("domains") or {}
     skills = catalog.get("skills") or {}
     quizzes = catalog.get("quizzes") or {}
+    disabled_skills: set[str] = set(catalog.get("disabled_skill_ids") or ())
+    for sid, sk in skills.items():
+        if isinstance(sk, dict) and sk.get("disabled"):
+            disabled_skills.add(sid)
 
     for pid, pack in packs.items():
         if not isinstance(pack, dict):
@@ -499,6 +1008,22 @@ def validate_catalog(catalog: dict[str, Any]) -> list[str]:
         if not _is_number(sk.get("order")):
             errors.append(f"skill '{sid}': 'order' must be a number (got {sk.get('order')!r}).")
 
+        if "skill_type" in sk and sk.get("skill_type") is not None:
+            errors.extend(validate_skill_type(sk.get("skill_type"), f"skill '{sid}'"))
+            dom_obj = domains.get(did) if isinstance(did, str) else None
+            if (
+                isinstance(dom_obj, dict)
+                and dom_obj.get("ring") == 1
+                and is_empty_unlock_rule(sk.get("unlock_rules"))
+                and sk.get("skill_type") == "habit"
+            ):
+                errors.append(
+                    f"skill '{sid}': Ring 1 Day-1 root skill cannot have skill_type='habit' (must be 'capability')."
+                )
+
+        if "resources" in sk and sk.get("resources") is not None:
+            errors.extend(validate_skill_resources(sk.get("resources"), f"skill '{sid}'"))
+
         scale = sk.get("scale")
         if not isinstance(scale, dict):
             errors.append(f"skill '{sid}': missing or invalid 'scale' object.")
@@ -549,6 +1074,16 @@ def validate_catalog(catalog: dict[str, Any]) -> list[str]:
             errors.append(f"quiz '{q_did}': dangling domain_id '{did}'.")
         if not isinstance(quiz.get("title"), str) or not quiz["title"].strip():
             errors.append(f"quiz '{q_did}': missing or empty 'title'.")
+
+        if get_quiz_schema_version(quiz) == 2:
+            _validate_quiz_v2(q_did, did, quiz, domains, skills, disabled_skills, errors)
+            continue
+
+        if strict_v2:
+            errors.append(
+                f"quiz '{q_did}': legacy v1 quiz schema is not allowed under --strict-v2 (expected schema_version: 2)."
+            )
+
         questions = quiz.get("questions")
         if not isinstance(questions, list) or len(questions) == 0:
             errors.append(f"quiz '{q_did}': 'questions' must be a non-empty list.")

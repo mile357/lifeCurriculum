@@ -6,8 +6,16 @@
   "order": 6,
   "unlock_rules": {
     "all_of": [
-      { "type": "skill_min", "skill_id": "cooking-nutrition.nutrition-labels", "min_level": 2.0 },
-      { "type": "skill_min", "skill_id": "numeracy-reasoning.fractions-ratios", "min_level": 2.0 }
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.nutrition-labels",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.fractions-ratios",
+        "min_level": 2.0
+      }
     ]
   },
   "scale": {

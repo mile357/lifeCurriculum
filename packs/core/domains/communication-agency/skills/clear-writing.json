@@ -1,0 +1,73 @@
+{
+  "id": "communication-agency.clear-writing",
+  "domain_id": "communication-agency",
+  "name": "Clear Everyday Writing & Revision",
+  "summary": "Write short, well-organized explanations, requests, or summaries that a reader understands on the first read.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "communication-agency.clear-explaining", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the building blocks of a clear paragraph or short piece: one focused main idea, concrete supporting details, and simple linking words so ideas flow in order.",
+        "Explains why separating messy first-draft writing from revising and proofreading makes writing clearer and less stressful.",
+        "Identifies common clarity fixes during an editing pass (splitting run-on sentences, cutting repeated filler words, and checking basic spelling and punctuation)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Drafts a clear, logically organized 1–3 paragraph explanation, summary, or request (handwritten, typed, or dictated via speech-to-text—tools like spellcheck and checklists are fully allowed).",
+        "Completes a visible revision pass—reading the draft aloud or having it read back to cut clutter, sharpen at least two unclear sentences, and fix major spelling or punctuation errors.",
+        "Produces a final piece that a fresh reader can understand on the first read without needing verbal explanations to fill in missing context."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Takes a messy or confusing real-world draft (such as a club guide, project write-up, or multi-paragraph report) through two deliberate revision rounds—tightening structure, word choice, and headings so it reads smoothly.",
+        "Gives specific, kind, criterion-based revision feedback on a peer's draft—pointing out what already works well and suggesting 2–3 targeted clarity edits while preserving the writer's voice."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Grammar",
+      "type": "interactive",
+      "author_or_source": "Khan Academy",
+      "url": "https://www.khanacademy.org/humanities/grammar",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min bite-sized lessons & practice",
+      "co_review_recommended": false,
+      "notes": "Free interactive videos and quick practice checks covering complete sentences, punctuation, and everyday editing fixes."
+    },
+    {
+      "title": "On Paragraphs",
+      "type": "guide",
+      "author_or_source": "Purdue Online Writing Lab (OWL)",
+      "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/paragraphs_and_paragraphing/index.html",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "8 min read",
+      "co_review_recommended": false,
+      "notes": "Crisp, practical guide to keeping each paragraph focused on one clear idea with smooth logical transitions."
+    },
+    {
+      "title": "Spilling Ink: A Young Writer's Handbook",
+      "type": "book",
+      "author_or_source": "Anne Mazer & Ellen Potter",
+      "isbn": "978-1596436282",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Drafting & Revision chapters (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Playful, encouraging handbook written directly for young writers on getting first drafts out without perfectionism and revising for clarity."
+    }
+  ]
+}

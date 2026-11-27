@@ -1,0 +1,74 @@
+{
+  "id": "communication-agency.i-messages-win-win",
+  "domain_id": "communication-agency",
+  "name": "I-Messages & Win-Win Problem Solving",
+  "summary": "Speak up honestly without blaming using Gordon I-Messages and solve everyday conflicts with Method III so nobody loses.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      { "type": "skill_min", "skill_id": "communication-agency.active-listening", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "communication-agency.personal-boundaries", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the three parts of a Gordon Confrontive I-Message (non-judgmental observed behavior + concrete tangible effect + feeling) and distinguishes it from blaming 'You-Messages' or disguised blame ('I feel that you are rude').",
+        "Explains how a Preventive I-Message shares your needs ahead of time before a conflict even starts.",
+        "Lists the 6 steps of Gordon's Method III No-Lose Problem Solving (define needs, brainstorm options, evaluate options, pick a mutually acceptable plan, decide how to implement, check back) and explains why focusing on mutual needs beats arguing over rigid positions."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Crafts and delivers a genuine, non-blaming Confrontive or Preventive I-Message (behavior + tangible effect + feeling) in a real or realistically practiced friction point—written, typed, or spoken.",
+        "Walks through all 6 Method III steps with another person (using a self-chosen checklist or visual card if helpful) to surface both people's needs, brainstorm options without early judging, and choose a plan acceptable to both sides.",
+        "Agrees on who does what by when and completes a brief follow-up check-in to confirm the plan works or adjust it calmly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Uses 'gear-shifting' during a real, emotionally charged disagreement—delivering a clean I-Message, immediately shifting into Active Listening when the other person gets defensive, and guiding back into a Method III solution.",
+        "Facilitates a Method III no-lose brainstorm between two peers or family members—helping both name underlying needs neutrally without lecturing or taking sides."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "When Both of Us Own a Problem: The Six Steps of the No-Lose Method",
+      "type": "guide",
+      "author_or_source": "Gordon Training International",
+      "url": "https://www.gordontraining.com/when-both-of-us-own-a-problem-the-six-steps-of-the-no-lose-method/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min direct article",
+      "co_review_recommended": true,
+      "notes": "Direct step-by-step walkthrough of Dr. Thomas Gordon's 6-step Method III No-Lose Problem Solving; great for teens or parent/learner co-reading."
+    },
+    {
+      "title": "The Kids' Guide to Working Out Conflicts: How to Keep Cool, Stay Safe, and Get Along",
+      "type": "book",
+      "author_or_source": "Naomi Drew",
+      "isbn": "978-1575421506",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Win-Win Problem Solving & I-Messages chapters (~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Youth-facing practical playbook teaching kids directly how to voice needs without blame and brainstorm win-win agreements."
+    },
+    {
+      "title": "Parent Effectiveness Training: The Proven Program for Raising Responsible Children",
+      "type": "book",
+      "author_or_source": "Dr. Thomas Gordon",
+      "isbn": "978-0609806937",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 5 & Ch. 8–9: I-Messages & Method III (~40 pages)",
+      "co_review_recommended": true,
+      "notes": "Foundational source on Confrontive/Preventive I-Messages, gear-shifting, and Method III; best for parent/learner co-reading."
+    }
+  ]
+}

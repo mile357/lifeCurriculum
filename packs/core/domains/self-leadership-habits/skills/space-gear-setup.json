@@ -1,0 +1,77 @@
+{
+  "id": "self-leadership-habits.space-gear-setup",
+  "domain_id": "self-leadership-habits",
+  "name": "Workspace & Gear Setup",
+  "summary": "Design a 'home for everything' layout for your own desk, backpack, or hobby gear with a 2-minute reset so you can jump straight into what you love.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.mini-mission-planning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the 'home for everything' and point-of-use storage principles (keeping tools and gear right where you actually use them).",
+        "Describes a simple four-category sort workflow (keep in zone, move to its real home, donate/recycle, trash) for clearing workspace friction.",
+        "Explains why visible containers, hooks, or clear labels reduce memory load compared to hidden piles or stuffed drawers."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Designs and sets up a functional 'home for everything' layout for one self-chosen personal zone (desk, backpack, or hobby/sport gear area) using point-of-use storage and optional bins or labels.",
+        "Finds and retrieves at least three frequently used items from that zone cleanly (within about 60 seconds) without digging through clutter.",
+        "Designs and demonstrates a realistic 2-minute reset routine (using an optional timer or visual checklist) that returns the chosen zone to ready-to-use shape in one live walkthrough."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Redesigns a tricky or high-traffic multi-purpose zone (such as a shared gear shelf, project workbench, or multi-activity pack) to eliminate a recurring bottleneck, testing and refining the layout after a week of real use.",
+        "Collaborates with a peer or younger learner to set up their own personal desk, backpack, or gear zone—listening to how they actually work instead of imposing your system or taking over."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Trouble with organization",
+      "type": "guide",
+      "author_or_source": "Understood.org",
+      "url": "https://www.understood.org/en/articles/trouble-with-organization",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": false,
+      "notes": "Explains why visual, low-friction storage systems and checklists work far better than marathon cleanups."
+    },
+    {
+      "title": "Organizing Schoolwork & Your Space",
+      "type": "guide",
+      "author_or_source": "Nemours KidsHealth",
+      "url": "https://kidshealth.org/en/teens/organizing-schoolwork.html",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min read",
+      "co_review_recommended": false,
+      "notes": "Direct teen-facing tips for backpack zones, workspace ergonomics, and quick resets."
+    },
+    {
+      "title": "Get Organized Without Losing It",
+      "type": "book",
+      "author_or_source": "Janet S. Fox",
+      "isbn": "978-1631981739",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Part 1: Backpack, Desk & Home Base (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Fun, illustrated youth book that treats organization as a personal superpower for finding gear fast."
+    }
+  ]
+}

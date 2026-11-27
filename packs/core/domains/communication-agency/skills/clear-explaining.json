@@ -1,0 +1,58 @@
+{
+  "id": "communication-agency.clear-explaining",
+  "domain_id": "communication-agency",
+  "name": "Clear Explaining & How-To Teaching",
+  "summary": "Break a familiar task into 3–5 clear steps and explain it so someone else can actually do it on the first try.",
+  "order": 3,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the key parts of a clear how-to explanation: stating the goal up front, listing needed tools or ingredients, and ordering steps from first to last.",
+        "Explains why skipping 'obvious' hidden steps or using unexplained jargon causes a beginner to get stuck.",
+        "Identifies how checking in with the listener (or testing the steps on someone new) reveals missing details."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Plans a 3–5 step how-to explanation for a familiar task—using speech, a labeled sketch/diagram, short written steps, or a live demo (learner's choice of format).",
+        "Delivers the explanation in clear logical order with plain words and key materials named up front so a listener can follow along without major confusion.",
+        "Checks whether the listener understood (or watches them try it) and adjusts one unclear step cleanly on the spot."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Explains the same multi-step concept or process clearly to two very different audiences (for example, a younger child and an adult) by adapting vocabulary, analogies, and level of detail.",
+        "Coaches a beginner through turning a tangled or jargon-heavy explanation into a crisp, testable step-by-step guide using Active Listening and descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Exact Instructions Challenge — THIS is why my kids hate me.",
+      "type": "video",
+      "author_or_source": "Josh Darnit",
+      "url": "https://www.youtube.com/watch?v=FN2RM-CHkuI",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "7 min (captioned)",
+      "co_review_recommended": false,
+      "notes": "Funny peanut-butter-and-jelly demonstration showing why exact step order, explicit details, and testing on a real listener matter."
+    },
+    {
+      "title": "Thing Explainer: Complicated Stuff in Simple Words",
+      "type": "book",
+      "author_or_source": "Randall Munroe",
+      "isbn": "978-0544668256",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Browse 2–3 illustrated blueprints (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Visual blueprint book modeling how to explain complex machines and ideas clearly using plain everyday words and labeled drawings."
+    }
+  ]
+}

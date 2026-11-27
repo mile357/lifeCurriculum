@@ -61,7 +61,7 @@ packs/
 - `ring`: `1` (Roots, Day 1), `2` (Practical Independence), or `3` (Adulthood & Mastery).
 
 ### `skills/<skill-slug>.json`
-Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all half-step levels (`0.0`–`4.0`) uniformly:
+Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all half-step levels (`0.0`–`4.0`) uniformly. See [`resources/02-proficiency-scale-guide.md`](../resources/02-proficiency-scale-guide.md) and [`resources/03-quiz-and-resources-guide.md`](../resources/03-quiz-and-resources-guide.md) for full editorial and source-vetting rules.
 
 ```json
 {
@@ -70,6 +70,7 @@ Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all hal
   "name": "Cold-Water Survival & Rescue",
   "summary": "Recognize cold-shock hazards and execute safe shore-based water rescues.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -82,38 +83,65 @@ Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all hal
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Demonstrates accurate throw-bag tosses to a moving target from shore.",
+        "Demonstrates accurate throw-bag tosses to a moving target from shore with zero safety violations.",
         "Selects and properly fits PFDs and cold-water layers before launch."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Plans and leads a controlled group rescue drill and debriefs safety lessons."
+        "Adapts a shore-based rescue plan for moving current or limited visibility while maintaining team safety.",
+        "Coaches a beginner through safe throw-bag technique using Active Listening and constructive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Cold Water Safety",
+      "type": "guide",
+      "author_or_source": "National Center for Cold Water Safety",
+      "url": "https://www.coldwatersafety.org/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min read",
+      "co_review_recommended": false,
+      "notes": "Clear, science-backed breakdown of cold-shock stages and survival priorities."
+    }
+  ]
 }
 ```
+- **`skill_type`** (optional, default `"capability"`): `"capability"` (Type A single-session/afternoon demonstration) or `"habit"` (Type B bounded habit experiment). Ring 1 Day-1 root skills (`unlock_rules` empty) MUST NOT be `"habit"`.
+- **`resources`** (optional, default `[]`): Verified learning resources (`type`: `"book" | "video" | "guide" | "interactive"`, `age_band`: `"8-12" | "12-18" | "all-ages"`, `covers_levels`: non-empty subset of `["2.0", "3.0", "4.0"]`, required strings `title`, `author_or_source`, `duration_or_scope`, `notes`; `url` required when `type != "book"` and any non-empty `url` MUST start with `https://`; optional `isbn` and `co_review_recommended`). **Zero hallucinated titles or unverified URLs.**
 
-### `quiz.json` (Optional Placement Quiz)
-- Options **must never** set `estimated_level` above `3.0` (`3.5` and `4.0` always require direct Admin evaluation).
-- Valid `estimated_level` values: `0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0`.
+### `quiz.json` (Optional Fast-Forward Placement Check — Schema v2, Strictly Capped at `2.0`)
+- Placement quizzes are **objective, criterion-referenced checks of Level `2.0` ONLY** (`0.0`–`2.0`; NEVER `3.0` or `4.0`, since `3.0` requires real-world demonstration).
+- Schema v2 (`schema_version: 2`, `max_level: 2.0`) organizes items by `skill_checks` (100% enabled domain skills, 3–4 items/skill with 4 required when `scale["2.0"].criteria` has 4 bullets, every `criterion_index` covered, 3–4 non-unsure options + 1 `"is_unsure": true` option, exactly 1 `"correct": true` option, 1-sentence `explanation`, optional `"critical_safety": true` capping missed life-safety skills at `1.0`).
+- Legacy v1 (`questions` array) remains readable during migration (hard-clamped to `<= 2.0`), and `scripts/validate_packs.py --strict-v2` enforces v2 across all packs.
 
 ```json
 {
+  "schema_version": 2,
   "domain_id": "backcountry-aquatics",
-  "title": "Backcountry Aquatics — Quick Placement Check",
-  "description": "Estimate your starting level for Admin review.",
-  "questions": [
+  "title": "Backcountry Aquatics — Fast-Forward Check",
+  "description": "See which Level 2.0 foundations you already know so you can jump straight to hands-on 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "backcountry-aquatics.cold-water-safety",
-      "prompt": "How comfortable are you with cold-water safety and shore rescues?",
-      "options": [
-        { "label": "Haven't practiced this yet", "estimated_level": 0.0 },
-        { "label": "Know basic water rules and PFD fit", "estimated_level": 2.0 },
-        { "label": "Can execute throw-bag rescues independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "cold-water-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Someone falls unexpectedly into icy lake water. What is the immediate first danger in the first 60 seconds?",
+          "options": [
+            { "id": "a", "label": "Immediate deep hypothermia", "correct": false },
+            { "id": "b", "label": "Cold-shock gasp reflex and rapid breathing", "correct": true },
+            { "id": "c", "label": "Leg cramps from swimming too slowly", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cold-shock gasp happens in seconds—keeping your airway above water and controlling breathing comes before anything else."
+        }
       ]
     }
   ]
@@ -130,8 +158,9 @@ Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all hal
 - `{"type": "skill_min", "skill_id": "<domain>.<slug>", "min_level": 3.0}`
 - `{"type": "domain_count", "domain_id": "<domain>", "min_level": 2.0, "count": 3}`
 - `{"type": "domain_unlocked", "domain_id": "<domain>"}`
+- `{"type": "ring_breadth", "ring": 1, "min_level": 2.0, "count_per_domain": 2, "core_only": true}` — passes iff every enabled domain in `ring` (`pack_id == "core"` when `core_only: true`, the default) has at least `count_per_domain` enabled skills at `>= min_level`.
 
-> Note: If an Admin disables a prerequisite skill in SQLite overrides, `skill_min` automatically treats that prerequisite as satisfied so hiding one skill never bricks downstream branches.
+> Note: If an Admin disables a prerequisite skill or domain in SQLite overrides, `skill_min` automatically treats that prerequisite as satisfied and `domain_count`/`ring_breadth` ignore disabled items so hiding one item never bricks downstream branches. Because `core_only` defaults to `true`, adding optional extension packs never unexpectedly re-locks Ring 3 breadth checkpoints.
 
 ---
 
@@ -141,6 +170,8 @@ Validate all packs before sharing or opening a PR:
 
 ```bash
 python3 scripts/validate_packs.py
+# Enforce Schema v2 quizzes across all packs (Phase 4+ standard):
+python3 scripts/validate_packs.py --strict-v2
 ```
 
 When syncing upstream packs from GitHub (`Admin -> Curriculum & Sync`), LifeCurriculum performs a 3-way hash merge against `curriculum_overrides` and `pack_sources.file_hashes_json`:

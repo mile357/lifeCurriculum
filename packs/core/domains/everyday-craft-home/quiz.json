@@ -1,0 +1,413 @@
+{
+  "schema_version": 2,
+  "domain_id": "everyday-craft-home",
+  "title": "Everyday Craft, Tools & Home — Fast-Forward Check",
+  "description": "See which Level 2.0 foundations you already know so you can jump straight into hands-on 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
+    {
+      "skill_id": "everyday-craft-home.essential-knots",
+      "questions": [
+        {
+          "id": "essential-knots-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What does it mean to 'dress and set' a knot after tying it?",
+          "options": [
+            { "id": "a", "label": "Tie an extra overhand knot on top so it cannot move", "correct": false },
+            { "id": "b", "label": "Line up the rope strands neatly and snug the knot tight", "correct": true },
+            { "id": "c", "label": "Trim the working ends short so they stay out of the way", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dressing aligns the strands cleanly and setting snugs them into place so the knot holds strong instead of slipping."
+        },
+        {
+          "id": "essential-knots-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You need a sturdy loop at the end of a rope that will NOT slip tighter when pulled. Which knot fits best?",
+          "options": [
+            { "id": "a", "label": "Bowline knot", "correct": true },
+            { "id": "b", "label": "Square knot", "correct": false },
+            { "id": "c", "label": "Clove hitch", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A bowline forms a fixed, non-slip loop that holds firmly under load and is still easy to untie afterward."
+        },
+        {
+          "id": "essential-knots-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should you NOT use a square knot for heavy loads or two different-sized ropes?",
+          "options": [
+            { "id": "a", "label": "It jams permanently and has to be cut off afterward", "correct": false },
+            { "id": "b", "label": "It can flip over and slip open under uneven tension", "correct": true },
+            { "id": "c", "label": "It stretches the rope fibers until the cord breaks", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Square knots work for light bundling of equal cords, but they can capsize and slip apart under heavy loads or unequal rope sizes."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.basic-hand-tools",
+      "questions": [
+        {
+          "id": "basic-hand-tools-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which hand tool checks whether a picture frame or small shelf is completely straight?",
+          "options": [
+            { "id": "a", "label": "Slip-joint pliers", "correct": false },
+            { "id": "b", "label": "Torpedo level", "correct": true },
+            { "id": "c", "label": "Claw hammer", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A torpedo level shows whether a surface is level or plumb by centering the air bubble between the two guide lines."
+        },
+        {
+          "id": "basic-hand-tools-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Your screwdriver keeps slipping out of a cross-shaped (+) screw head. What should you change?",
+          "options": [
+            { "id": "a", "label": "Switch to a wider flathead blade and turn faster", "correct": false },
+            { "id": "b", "label": "Switch to a snug-fitting Phillips screwdriver tip", "correct": true },
+            { "id": "c", "label": "Grip the screw head tightly with slip-joint pliers", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Matching a snug Phillips tip to a cross-shaped screw head transfers force cleanly and prevents stripping the slot."
+        },
+        {
+          "id": "basic-hand-tools-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "You are about to hammer nails into wood and pull out an old bent nail. What gear MUST you wear?",
+          "options": [
+            { "id": "a", "label": "Safety glasses to shield your eyes from flying bits", "correct": true },
+            { "id": "b", "label": "Earplugs only, since hand hammers make no splinters", "correct": false },
+            { "id": "c", "label": "Thick winter mittens to pad your hammer grip", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Hammering or pulling nails can launch wood splinters or metal chips fast, so eye protection is essential every time you strike."
+        },
+        {
+          "id": "basic-hand-tools-q4",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "A crate lid is stuck shut. Why should you NEVER use a screwdriver as a pry bar or chisel?",
+          "options": [
+            { "id": "a", "label": "The tip can snap or slip suddenly and injure you", "correct": true },
+            { "id": "b", "label": "The handle will loosen and slide off the shaft", "correct": false },
+            { "id": "c", "label": "The blade will magnetize the nails in the lid", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Screwdriver shafts are built for turning, not prying, so forcing them sideways can shatter the tip or send the blade toward you."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.hand-sewing-mending",
+      "questions": [
+        {
+          "id": "hand-sewing-mending-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You pause halfway through sewing a button to get water. Where should you put your needle?",
+          "options": [
+            { "id": "a", "label": "Set it flat on the couch arm right beside your spool", "correct": false },
+            { "id": "b", "label": "Park it safely in a pincushion, case, or fabric edge", "correct": true },
+            { "id": "c", "label": "Drop it loosely into your pocket until you return", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Loose needles vanish quickly into cushions or pockets and can poke someone badly, so always park them in a pincushion or case."
+        },
+        {
+          "id": "hand-sewing-mending-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A pocket seam split open and you want stitches that loop over the edge to stop fraying. Which stitch fits?",
+          "options": [
+            { "id": "a", "label": "Whipstitch (overcast stitch)", "correct": true },
+            { "id": "b", "label": "Long loose basting stitch", "correct": false },
+            { "id": "c", "label": "Single center knot stitch", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A whipstitch wraps cleanly over two fabric edges to pull a split seam closed and keep raw threads from fraying."
+        },
+        {
+          "id": "hand-sewing-mending-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do you leave a tiny bit of slack and wrap thread under a newly sewn button (a thread shank)?",
+          "options": [
+            { "id": "a", "label": "So the buttonhole fabric fits smoothly under the button", "correct": true },
+            { "id": "b", "label": "So the button hangs loose enough to slide off easily", "correct": false },
+            { "id": "c", "label": "So you can hide extra knots on the front of the shirt", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A short wrapped thread shank gives the buttonhole fabric space to sit flat under the button without bunching or tearing stitches."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.laundry-care",
+      "questions": [
+        {
+          "id": "laundry-care-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "On a clothing care tag, what do more dots inside the wash tub or dryer symbol mean?",
+          "options": [
+            { "id": "a", "label": "Use a higher water or dryer heat setting", "correct": true },
+            { "id": "b", "label": "Use a gentler spin speed for delicates", "correct": false },
+            { "id": "c", "label": "Add an extra rinse cycle after washing", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Care symbols follow a simple code: more dots mean more heat (1 dot = cool/low, 3 dots = hot/high), while bars underneath mean gentler cycles."
+        },
+        {
+          "id": "laundry-care-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You are washing a new dark red hoodie, white socks, and zipped jeans. What is the smartest prep move?",
+          "options": [
+            { "id": "a", "label": "Wash all three together on hot to kill odors quickly", "correct": false },
+            { "id": "b", "label": "Check pockets, zip zippers, and wash whites separately", "correct": true },
+            { "id": "c", "label": "Unzip the jeans fully so water rinses the metal teeth", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "New dark colors can bleed pink onto whites, and open zippers or pocket items can snag clothes and damage the washer."
+        },
+        {
+          "id": "laundry-care-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Before starting the clothes dryer, what MUST you check and clear every single load?",
+          "options": [
+            { "id": "a", "label": "The dryer lint trap, because built-up lint can catch fire", "correct": true },
+            { "id": "b", "label": "The dryer hose outside, since lint traps hold a full month", "correct": false },
+            { "id": "c", "label": "The inside drum with soapy water before adding wet clothes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dryer lint is highly flammable and blocks airflow, so clearing the lint trap before every load is a critical home fire-safety rule."
+        },
+        {
+          "id": "laundry-care-q4",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why does pouring extra detergent above the cap fill line actually make laundry turn out WORSE?",
+          "options": [
+            { "id": "a", "label": "Extra suds leave sticky soap residue that traps dirt", "correct": true },
+            { "id": "b", "label": "Extra soap strips all dye out of dark clothes at once", "correct": false },
+            { "id": "c", "label": "Extra soap shrinks cotton shirts during the cold rinse", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Using too much detergent leaves stiff, odor-trapping residue in fabric and creates oversudsing in high-efficiency washers."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.surface-cleaning-sanitation",
+      "questions": [
+        {
+          "id": "surface-cleaning-sanitation-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How is CLEANING a counter different from SANITIZING or DISINFECTING it?",
+          "options": [
+            { "id": "a", "label": "Cleaning uses hot water only; sanitizing adds dish soap", "correct": false },
+            { "id": "b", "label": "Cleaning removes dirt first; sanitizing needs wet time for germs", "correct": true },
+            { "id": "c", "label": "Cleaning is for bathrooms; sanitizing is only for glass", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dirt and grease block disinfectants from reaching germs, so cleaning with soap comes first, followed by wet dwell time when sanitizing."
+        },
+        {
+          "id": "surface-cleaning-sanitation-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You want to scrub a tough bathroom stain faster. Should you mix bleach with ammonia, vinegar, or toilet cleaner?",
+          "options": [
+            { "id": "a", "label": "Yes, combining cleaners removes soap scum twice as fast", "correct": false },
+            { "id": "b", "label": "NEVER—mixing them creates dangerous toxic gases", "correct": true },
+            { "id": "c", "label": "Only if you dilute both products in warm tap water", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Combining bleach with ammonia or acids like vinegar releases toxic chlorine or chloramine gas that can severely injure your lungs and eyes."
+        },
+        {
+          "id": "surface-cleaning-sanitation-q3",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Before spraying a disinfectant inside a small bathroom, what safety steps come first?",
+          "options": [
+            { "id": "a", "label": "Close the door and windows so the spray settles faster", "correct": false },
+            { "id": "b", "label": "Read the label, open ventilation, and wear gloves if listed", "correct": true },
+            { "id": "c", "label": "Wipe the spray dry right away so the surface stays dry", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Reading labels and opening ventilation protect your lungs and skin and tell you the exact safe dwell time for that product."
+        },
+        {
+          "id": "surface-cleaning-sanitation-q4",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which tool and cleaner pairing removes smudges from glass or stainless steel without scratching?",
+          "options": [
+            { "id": "a", "label": "A rough scouring pad with gritty powder cleanser", "correct": false },
+            { "id": "b", "label": "A soft microfiber cloth with mild glass or soap spray", "correct": true },
+            { "id": "c", "label": "A stiff nylon scrub brush with acidic bath cleaner", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Soft microfiber cloths and mild cleaners lift fingerprints cleanly without leaving permanent scratches on glass, metal, or wood."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.stain-garment-care",
+      "questions": [
+        {
+          "id": "stain-garment-care-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A grease stain is still faintly visible after washing a shirt. What should you do next?",
+          "options": [
+            { "id": "a", "label": "Dry it on high heat so the spot fades out completely", "correct": false },
+            { "id": "b", "label": "Skip the dryer, treat the spot again, and rewash first", "correct": true },
+            { "id": "c", "label": "Press a hot iron over the damp spot to lift the oil", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dryer or iron heat permanently sets remaining stains into fabric fibers, so always confirm a stain is gone before using heat."
+        },
+        {
+          "id": "stain-garment-care-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "While ironing a shirt, you need to step into the next room. What is the safe way to pause?",
+          "options": [
+            { "id": "a", "label": "Rest the iron flat on the shirt so it stays ready", "correct": false },
+            { "id": "b", "label": "Unplug it upright on its heel with the cord tucked clear", "correct": true },
+            { "id": "c", "label": "Set the iron face-down on the padded board cover", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A hot iron left face-down or unattended can scorch cloth and start a fire, and a dangling cord can pull a hot iron down onto someone."
+        },
+        {
+          "id": "stain-garment-care-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Your sneakers got soaked and muddy in the rain. How should you clean and dry them safely?",
+          "options": [
+            { "id": "a", "label": "Brush off dried mud, stuff with paper, and air-dry", "correct": true },
+            { "id": "b", "label": "Tumble-dry them on high heat right away to kill odor", "correct": false },
+            { "id": "c", "label": "Set them directly on a hot radiator until fully dry", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "High heat warps soles and weakens shoe glue, so brushing off dried mud and air-drying with paper keeps sneakers in great shape."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.packing-gear-care",
+      "questions": [
+        {
+          "id": "packing-gear-care-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What is the smartest way to pack the right gear for a weekend trip without overpacking?",
+          "options": [
+            { "id": "a", "label": "Match a quick checklist to trip length, weather, and plans", "correct": true },
+            { "id": "b", "label": "Fill your largest suitcase first so nothing gets left out", "correct": false },
+            { "id": "c", "label": "Pack double the outfits for every day regardless of weather", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Matching a quick checklist to the weather forecast and planned activities keeps your bag light and prevents forgotten essentials."
+        },
+        {
+          "id": "packing-gear-care-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Where should heavy items (like a full water bottle or books) go inside a backpack?",
+          "options": [
+            { "id": "a", "label": "In the outer front pocket so they are easy to reach", "correct": false },
+            { "id": "b", "label": "Close to your back near the middle, with liquids sealed", "correct": true },
+            { "id": "c", "label": "Right on top of lighter clothes so they press them flat", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping heavy weight close to your back improves balance and comfort, while sealing liquids protects clothes and electronics from spills."
+        },
+        {
+          "id": "packing-gear-care-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You return from a rainy outing with a damp jacket, wet towel, and water bottle in your pack. What do you do first?",
+          "options": [
+            { "id": "a", "label": "Leave the bag zipped in a warm closet until next weekend", "correct": false },
+            { "id": "b", "label": "Unpack, wash the bottle, and air-dry damp gear fully", "correct": true },
+            { "id": "c", "label": "Unzip the top pocket halfway and leave items inside", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Trapped moisture breeds mildew, bad odors, and rust, so emptying and thoroughly drying damp gear right away keeps equipment lasting."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-craft-home.simple-household-fixes",
+      "questions": [
+        {
+          "id": "simple-household-fixes-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "A lamp bulb burns out and you are going to swap it. What safety steps come FIRST?",
+          "options": [
+            { "id": "a", "label": "Keep the lamp on so the new bulb lights up right away", "correct": false },
+            { "id": "b", "label": "Switch power OFF, let it cool, and check max wattage", "correct": true },
+            { "id": "c", "label": "Use a higher-watt bulb for brighter light in the room", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Turning off power prevents electric shock, letting bulbs cool prevents burns, and staying at or below max wattage prevents overheating."
+        },
+        {
+          "id": "simple-household-fixes-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A rechargeable lithium battery or button-cell battery is dead. How should you dispose of it?",
+          "options": [
+            { "id": "a", "label": "Pair it with one fresh cell to use the leftover charge", "correct": false },
+            { "id": "b", "label": "Tape the terminals and take it to a battery recycling bin", "correct": true },
+            { "id": "c", "label": "Wrap it in paper and toss it in regular kitchen trash", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Lithium and rechargeable batteries can spark fires in trash trucks and leak harmful metals, so they belong in proper battery recycling."
+        },
+        {
+          "id": "simple-household-fixes-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "A kitchen cabinet knob is spinning loosely. What is the clean way to tighten it?",
+          "options": [
+            { "id": "a", "label": "Hold the knob steady and tighten the inside screw snugly", "correct": true },
+            { "id": "b", "label": "Twist the front knob clockwise by hand until it stops", "correct": false },
+            { "id": "c", "label": "Grip the front knob tightly with pliers and turn it hard", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Holding the knob still and turning the inside screw with an exact-fit screwdriver tightens it cleanly without scratching the finish."
+        },
+        {
+          "id": "simple-household-fixes-q4",
+          "criterion_index": 3,
+          "critical_safety": true,
+          "prompt": "Someone poured harsh liquid chemical drain cleaner into a clogged sink. Should you plunge it now?",
+          "options": [
+            { "id": "a", "label": "Yes, plunging pushes the liquid cleaner through faster", "correct": false },
+            { "id": "b", "label": "NEVER—plunging can splash harsh chemicals onto skin/eyes", "correct": true },
+            { "id": "c", "label": "Only if you switch from a cup plunger to a flange plunger", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Plunging builds pressure that can splash caustic chemical drain cleaners directly back onto your face and skin."
+        }
+      ]
+    }
+  ]
+}

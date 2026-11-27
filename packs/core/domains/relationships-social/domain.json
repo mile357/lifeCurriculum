@@ -8,16 +8,16 @@
   "accent_hint": "#D80073",
   "description": "Healthy boundaries, conflict repair, feedback, empathy in crisis, hospitality, negotiation, and durable friendships.",
   "unlock_rules": {
-    "all_of": [
+    "any_of": [
       {
         "type": "skill_min",
-        "skill_id": "self-management.emotional-regulation",
-        "min_level": 3.0
+        "skill_id": "communication-agency.active-listening",
+        "min_level": 2.0
       },
       {
         "type": "skill_min",
-        "skill_id": "literacy-communication.active-listening",
-        "min_level": 3.0
+        "skill_id": "communication-agency.personal-boundaries",
+        "min_level": 2.0
       }
     ]
   }

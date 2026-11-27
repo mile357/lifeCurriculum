@@ -18,6 +18,7 @@ from lc_engine.auth import (
     list_users_raw,
 )
 from lc_engine.db import DB_LOCK, utc_now_iso
+from lc_engine.graph import get_quiz_covered_skill_ids, get_quiz_schema_version
 
 XP_BY_LEVEL_X2: Dict[int, int] = {
     0: 0,
@@ -397,10 +398,14 @@ def build_learner_state(
         pending_quiz_by_domain.setdefault(r["domain_id"], r["id"])
 
     quizzes = catalog.get("quizzes", {})
+    quiz_covered_by_domain: Dict[str, Set[str]] = {
+        did: get_quiz_covered_skill_ids(q) for did, q in quizzes.items()
+    }
     eval_domains = eval_res.get("domains", {})
     domains_out: List[Dict[str, Any]] = []
     for did, d_def in catalog.get("domains", {}).items():
         d_eval = eval_domains.get(did, {})
+        quiz_obj = quizzes.get(did)
         domains_out.append(
             {
                 "id": did,
@@ -418,6 +423,7 @@ def build_learner_state(
                     "stats", {"total": 0, "unlocked": 0, "proficient": 0, "mastered": 0}
                 ),
                 "has_quiz": did in quizzes,
+                "quiz_schema_version": get_quiz_schema_version(quiz_obj),
                 "pending_quiz_submission_id": pending_quiz_by_domain.get(did),
             }
         )
@@ -436,14 +442,19 @@ def build_learner_state(
         effective = float(s_eval.get("effective_level", 0.0))
         xp_earned = xp_for_level(effective)
         total_xp += xp_earned
+        dom_id = s_def.get("domain_id", "")
+        raw_resources = s_def.get("resources")
         skills_out.append(
             {
                 "id": sid,
-                "domain_id": s_def.get("domain_id", ""),
+                "domain_id": dom_id,
                 "pack_id": s_def.get("pack_id", "core"),
                 "name": s_def.get("name", sid),
                 "summary": s_def.get("summary", ""),
                 "order": s_def.get("order", 999),
+                "skill_type": s_def.get("skill_type") or "capability",
+                "resources": list(raw_resources) if isinstance(raw_resources, list) else [],
+                "has_quiz_check": sid in quiz_covered_by_domain.get(dom_id, set()),
                 "scale": s_def.get("scale", {}),
                 "unlock_rules": s_def.get("unlock_rules"),
                 "status": status,
@@ -464,6 +475,7 @@ def build_learner_state(
     return {
         "learner": {"id": learner["id"], "name": learner["name"], "role": learner["role"]},
         "rpg": compute_rpg_summary(total_xp),
+        "ring_breadth": eval_res.get("ring_breadth", {}),
         "active_skill_ids": [sid for sid in active_ids if sid in catalog.get("skills", {})],
         "domains": domains_out,
         "skills": skills_out,
@@ -510,14 +522,22 @@ def submit_placement_quiz(
     domain_id: str,
     proposals: Any,
     catalog: Dict[str, Any],
+    confirmed_by_admin_id: Optional[int] = None,
 ) -> Dict[str, Any]:
     if domain_id not in catalog.get("domains", {}):
         raise NotFoundError(f"Domain '{domain_id}' not found.")
     if not isinstance(proposals, list) or len(proposals) == 0:
         raise ValidationError("proposals must be a non-empty list.")
 
+    confirmed_admin: Optional[Dict[str, Any]] = None
+    if confirmed_by_admin_id is not None:
+        confirmed_admin = get_user_by_id(conn, int(confirmed_by_admin_id))
+        if confirmed_admin["role"] != "admin":
+            raise ForbiddenError("Only an Admin Guide can immediately confirm placement quizzes.")
+
     skills_map = catalog.get("skills", {})
     cleaned: List[Dict[str, Any]] = []
+    cleaned_x2: List[Tuple[str, int]] = []
     seen: Set[str] = set()
     for item in proposals:
         if not isinstance(item, dict):
@@ -528,9 +548,19 @@ def submit_placement_quiz(
         if sid in seen:
             continue
         seen.add(sid)
-        x2 = level_to_x2(item.get("proposed_level", 0.0), allow_zero=True)
-        clamped_level = min(x2_to_level(x2), 3.0)
-        cleaned.append({"skill_id": sid, "proposed_level": clamped_level})
+        raw_x2 = level_to_x2(item.get("proposed_level", 0.0), allow_zero=True)
+        # Strict Level 2.0 hard clamp for placement quizzes (level_x2 <= 4)
+        clamped_x2 = min(raw_x2, 4)
+        clamped_level = x2_to_level(clamped_x2)
+        entry: Dict[str, Any] = {"skill_id": sid, "proposed_level": clamped_level}
+        if item.get("score") is not None:
+            score_str = str(item["score"]).strip()
+            if score_str:
+                entry["score"] = score_str
+        if "safety_review_required" in item and item["safety_review_required"] is not None:
+            entry["safety_review_required"] = bool(item["safety_review_required"])
+        cleaned.append(entry)
+        cleaned_x2.append((sid, clamped_x2))
 
     now = utc_now_iso()
     payload = json.dumps(cleaned)
@@ -544,15 +574,48 @@ def submit_placement_quiz(
                 """,
                 (learner_id, domain_id),
             )
-            cur = conn.execute(
-                """
-                INSERT INTO placement_submissions
-                  (learner_id, domain_id, proposals_json, status, created_at)
-                VALUES (?, ?, ?, 'pending', ?)
-                """,
-                (learner_id, domain_id, payload, now),
-            )
-            sub_id = cur.lastrowid
+            if confirmed_admin is not None:
+                cur = conn.execute(
+                    """
+                    INSERT INTO placement_submissions
+                      (learner_id, domain_id, proposals_json, status, created_at, reviewed_by_admin_id, reviewed_at)
+                    VALUES (?, ?, ?, 'reviewed', ?, ?, ?)
+                    """,
+                    (learner_id, domain_id, payload, now, confirmed_admin["id"], now),
+                )
+                sub_id = cur.lastrowid
+                for sid, clamped_x2 in cleaned_x2:
+                    if clamped_x2 > 0:
+                        conn.execute(
+                            """
+                            INSERT INTO endorsements
+                              (learner_id, skill_id, level_x2, approver_id, approver_was_admin, created_at, revoked_by_batch_id)
+                            VALUES (?, ?, ?, ?, 1, ?, NULL)
+                            """,
+                            (learner_id, sid, clamped_x2, confirmed_admin["id"], now),
+                        )
+            else:
+                cur = conn.execute(
+                    """
+                    INSERT INTO placement_submissions
+                      (learner_id, domain_id, proposals_json, status, created_at)
+                    VALUES (?, ?, ?, 'pending', ?)
+                    """,
+                    (learner_id, domain_id, payload, now),
+                )
+                sub_id = cur.lastrowid
+
+    if confirmed_admin is not None:
+        return {
+            "id": sub_id,
+            "learner_id": learner_id,
+            "domain_id": domain_id,
+            "proposals": cleaned,
+            "status": "reviewed",
+            "created_at": now,
+            "reviewed_by_admin_id": confirmed_admin["id"],
+            "reviewed_at": now,
+        }
 
     return {
         "id": sub_id,
@@ -602,14 +665,16 @@ def list_pending_placements(conn: sqlite3.Connection, catalog: Dict[str, Any]) -
         for p in raw_proposals:
             sid = p["skill_id"]
             s_def = skills_map.get(sid, {})
-            enriched.append(
-                {
-                    "skill_id": sid,
-                    "skill_name": s_def.get("name", sid),
-                    "proposed_level": p["proposed_level"],
-                    "current_level": achieved_map.get(sid, 0.0),
-                }
-            )
+            prop_out: Dict[str, Any] = {
+                "skill_id": sid,
+                "skill_name": s_def.get("name", sid),
+                "proposed_level": min(float(p["proposed_level"]), 2.0),
+                "current_level": achieved_map.get(sid, 0.0),
+                "safety_review_required": bool(p.get("safety_review_required", False)),
+            }
+            if p.get("score") is not None:
+                prop_out["score"] = p["score"]
+            enriched.append(prop_out)
         out.append(
             {
                 "id": r["id"],

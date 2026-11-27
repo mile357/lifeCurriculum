@@ -190,11 +190,11 @@ class TestApiIntegration(unittest.TestCase):
         self.assertEqual(st, 201)
         maya_id = u_maya["user"]["id"]
 
-        # Admin grants Maya L4 on safety-home-basics.kitchen-safety directly
+        # Admin grants Maya L4 on safety-readiness.kitchen-safety directly
         st, _, end_maya = admin_client.request(
             "POST",
             "/api/endorsements",
-            {"learner_id": maya_id, "skill_id": "safety-home-basics.kitchen-safety", "level": 4.0},
+            {"learner_id": maya_id, "skill_id": "safety-readiness.kitchen-safety", "level": 4.0},
         )
         self.assertEqual(st, 201)
         self.assertEqual(end_maya["skill"]["effective_level"], 4.0)
@@ -207,20 +207,20 @@ class TestApiIntegration(unittest.TestCase):
         self.assertEqual(login_res["default_view"], "tree")
         self.assertEqual(login_res["active_skill_count"], 0)
 
-        # 4. GET /api/state -> real 15 domains, 151 skills
+        # 4. GET /api/state -> real 16 domains (5 Ring 1 + 4 Ring 2 + 6 Ring 3 + 1 ext), 154 skills
         st, hdrs, state = learner_client.request("GET", "/api/state")
         self.assertEqual(st, 200)
         self.assertEqual(hdrs.get("cache-control"), "no-store")
-        self.assertEqual(len(state["domains"]), 15)
-        self.assertEqual(len(state["skills"]), 151)
+        self.assertEqual(len(state["domains"]), 16)
+        self.assertEqual(len(state["skills"]), 154)
 
         # 5. Toggle active skill -> default_view becomes "home"
         st, _, tog = learner_client.request(
-            "POST", "/api/active-skills/toggle", {"skill_id": "safety-home-basics.kitchen-safety"}
+            "POST", "/api/active-skills/toggle", {"skill_id": "safety-readiness.kitchen-safety"}
         )
         self.assertEqual(st, 200)
         self.assertTrue(tog["is_active"])
-        self.assertEqual(tog["active_skill_ids"], ["safety-home-basics.kitchen-safety"])
+        self.assertEqual(tog["active_skill_ids"], ["safety-readiness.kitchen-safety"])
 
         st, _, me_sam = learner_client.request("GET", "/api/auth/me")
         self.assertEqual(st, 200)
@@ -234,7 +234,7 @@ class TestApiIntegration(unittest.TestCase):
             "/api/endorsements",
             {
                 "learner_id": sam_id,
-                "skill_id": "safety-home-basics.kitchen-safety",
+                "skill_id": "safety-readiness.kitchen-safety",
                 "level": 3.0,
                 "approver_id": maya_id,
                 "approver_pin": "3333",
@@ -250,7 +250,7 @@ class TestApiIntegration(unittest.TestCase):
             "/api/endorsements",
             {
                 "learner_id": sam_id,
-                "skill_id": "safety-home-basics.kitchen-safety",
+                "skill_id": "safety-readiness.kitchen-safety",
                 "level": 3.5,
                 "approver_id": maya_id,
                 "approver_pin": "3333",
@@ -264,7 +264,7 @@ class TestApiIntegration(unittest.TestCase):
             "/api/endorsements",
             {
                 "learner_id": sam_id,
-                "skill_id": "safety-home-basics.kitchen-safety",
+                "skill_id": "safety-readiness.kitchen-safety",
                 "level": 3.0,
                 "approver_id": admin_id,
                 "approver_pin": "1234",
@@ -284,20 +284,24 @@ class TestApiIntegration(unittest.TestCase):
         cooking_dom = next(d for d in sam_state2["domains"] if d["id"] == "cooking-nutrition")
         self.assertTrue(cooking_dom["unlocked"])
 
-        # 7. Placement quiz submit (clamping > 3.0) + Admin batch review
+        # 7. Placement quiz submit (strict <= 2.0 clamp) + Admin batch review
         st, _, quiz = learner_client.request("GET", "/api/domains/cooking-nutrition/quiz")
         self.assertEqual(st, 200)
+        self.assertEqual(quiz["schema_version"], 1)
+        self.assertEqual(quiz["max_level"], 2.0)
         self.assertTrue(len(quiz["questions"]) > 0)
         first_q_sid = quiz["questions"][0]["skill_id"]
 
         st, _, qsub = learner_client.request(
             "POST",
             "/api/domains/cooking-nutrition/quiz/submit",
-            {"proposals": [{"skill_id": first_q_sid, "proposed_level": 4.0}]},
+            {"proposals": [{"skill_id": first_q_sid, "proposed_level": 4.0, "score": "3/3"}]},
         )
         self.assertEqual(st, 201)
-        # Server MUST clamp proposed_level <= 3.0!
-        self.assertEqual(qsub["submission"]["proposals"][0]["proposed_level"], 3.0)
+        self.assertFalse(qsub["confirmed"])
+        # Server MUST hard-clamp proposed_level <= 2.0!
+        self.assertEqual(qsub["submission"]["proposals"][0]["proposed_level"], 2.0)
+        self.assertEqual(qsub["submission"]["proposals"][0]["score"], "3/3")
         sub_id = qsub["submission"]["id"]
 
         st, _, placements = admin_client.request("GET", "/api/admin/placements")
@@ -322,7 +326,7 @@ class TestApiIntegration(unittest.TestCase):
             {
                 "mode": "single",
                 "target_approver_a": admin_id,
-                "skill_id": "safety-home-basics.kitchen-safety",
+                "skill_id": "safety-readiness.kitchen-safety",
             },
         )
         self.assertEqual(st, 200)
@@ -335,7 +339,7 @@ class TestApiIntegration(unittest.TestCase):
             {
                 "mode": "single",
                 "target_approver_a": admin_id,
-                "skill_id": "safety-home-basics.kitchen-safety",
+                "skill_id": "safety-readiness.kitchen-safety",
                 "reason": "Verification rollback",
             },
         )
@@ -359,14 +363,14 @@ class TestApiIntegration(unittest.TestCase):
         # 9. Curriculum override (save + clear with override_data: null AND {})
         st, _, cur = admin_client.request("GET", "/api/admin/curriculum")
         self.assertEqual(st, 200)
-        self.assertEqual(len(cur["skills"]), 151)
+        self.assertEqual(len(cur["skills"]), 154)
 
         st, _, ov = admin_client.request(
             "PUT",
             "/api/admin/curriculum/override",
             {
                 "entity_type": "skill",
-                "entity_id": "safety-home-basics.kitchen-safety",
+                "entity_id": "safety-readiness.kitchen-safety",
                 "pack_id": "core",
                 "override_data": {"name": "Camp Kitchen Safety"},
             },
@@ -375,7 +379,7 @@ class TestApiIntegration(unittest.TestCase):
         self.assertEqual(ov["override"]["override_data"]["name"], "Camp Kitchen Safety")
 
         st, _, sam_ov = learner_client.request("GET", "/api/state")
-        ks = next(s for s in sam_ov["skills"] if s["id"] == "safety-home-basics.kitchen-safety")
+        ks = next(s for s in sam_ov["skills"] if s["id"] == "safety-readiness.kitchen-safety")
         self.assertEqual(ks["name"], "Camp Kitchen Safety")
         self.assertTrue(ks["is_overridden"])
 
@@ -385,7 +389,7 @@ class TestApiIntegration(unittest.TestCase):
             "/api/admin/curriculum/override",
             {
                 "entity_type": "skill",
-                "entity_id": "safety-home-basics.kitchen-safety",
+                "entity_id": "safety-readiness.kitchen-safety",
                 "pack_id": "core",
                 "disabled": False,
                 "override_data": None,
@@ -393,7 +397,7 @@ class TestApiIntegration(unittest.TestCase):
         )
         self.assertEqual(st, 200)
         st, _, sam_clr = learner_client.request("GET", "/api/state")
-        ks_clr = next(s for s in sam_clr["skills"] if s["id"] == "safety-home-basics.kitchen-safety")
+        ks_clr = next(s for s in sam_clr["skills"] if s["id"] == "safety-readiness.kitchen-safety")
         self.assertFalse(ks_clr["is_overridden"])
 
         # 10. Sync source CRUD
@@ -420,6 +424,190 @@ class TestApiIntegration(unittest.TestCase):
         st, _, _ = learner_client.request("GET", "/api/auth/me")
         self.assertEqual(st, 401)
 
+    def test_inline_guide_pin_quiz_confirmation_and_phase3_api_contracts(self) -> None:
+        admin_client = self._client()
+        learner_client = self._client()
+
+        st, _, boot = admin_client.request(
+            "POST", "/api/auth/bootstrap", {"name": "GuideMom", "pin": "1234"}
+        )
+        self.assertEqual(st, 201)
+        admin_id = boot["user"]["id"]
+
+        st, _, u_sam = admin_client.request(
+            "POST", "/api/admin/users", {"name": "Sam", "role": "learner", "pin": "2222"}
+        )
+        self.assertEqual(st, 201)
+        sam_id = u_sam["user"]["id"]
+
+        st, _, u_peer = admin_client.request(
+            "POST", "/api/admin/users", {"name": "PeerKid", "role": "learner", "pin": "3333"}
+        )
+        self.assertEqual(st, 201)
+        peer_id = u_peer["user"]["id"]
+
+        st, _, _ = learner_client.request("POST", "/api/auth/login", {"user_id": sam_id, "pin": "2222"})
+        self.assertEqual(st, 200)
+
+        # Verify GET /api/state exposes Phase 3 fields
+        st, _, state = learner_client.request("GET", "/api/state")
+        self.assertEqual(st, 200)
+        self.assertIn("ring_breadth", state)
+        self.assertIn("1", state["ring_breadth"])
+        self.assertEqual(state["ring_breadth"]["1"]["core_domains_total"], 5)
+        self.assertFalse(state["ring_breadth"]["1"]["roots_ready_2"])
+        safety_dom = next(d for d in state["domains"] if d["id"] == "safety-readiness")
+        self.assertEqual(safety_dom["quiz_schema_version"], 2)
+        ks_skill = next(s for s in state["skills"] if s["id"] == "safety-readiness.kitchen-safety")
+        self.assertEqual(ks_skill["skill_type"], "capability")
+        self.assertIsInstance(ks_skill["resources"], list)
+        self.assertGreaterEqual(len(ks_skill["resources"]), 1)
+        self.assertTrue(ks_skill["has_quiz_check"])
+
+        # Wrong Guide PIN -> 401
+        st, _, _ = learner_client.request(
+            "POST",
+            "/api/domains/safety-readiness/quiz/submit",
+            {
+                "proposals": [{"skill_id": "safety-readiness.kitchen-safety", "proposed_level": 2.0}],
+                "approver_id": admin_id,
+                "approver_pin": "9999",
+            },
+        )
+        self.assertEqual(st, 401)
+
+        # Non-admin approver PIN -> 403
+        st, _, _ = learner_client.request(
+            "POST",
+            "/api/domains/safety-readiness/quiz/submit",
+            {
+                "proposals": [{"skill_id": "safety-readiness.kitchen-safety", "proposed_level": 2.0}],
+                "approver_id": peer_id,
+                "approver_pin": "3333",
+            },
+        )
+        self.assertEqual(st, 403)
+
+        # Learner trying confirm_immediately without PIN -> 403
+        st, _, _ = learner_client.request(
+            "POST",
+            "/api/domains/safety-readiness/quiz/submit",
+            {
+                "proposals": [{"skill_id": "safety-readiness.kitchen-safety", "proposed_level": 2.0}],
+                "confirm_immediately": True,
+            },
+        )
+        self.assertEqual(st, 403)
+
+        # Valid inline Guide PIN -> immediate confirmation, strict <= 2.0 clamp, instant XP, session stays Sam!
+        st, _, conf = learner_client.request(
+            "POST",
+            "/api/domains/safety-readiness/quiz/submit",
+            {
+                "proposals": [
+                    {
+                        "skill_id": "safety-readiness.situational-awareness",
+                        "proposed_level": 3.5,
+                        "score": "3/3",
+                        "safety_review_required": False,
+                    },
+                    {
+                        "skill_id": "safety-readiness.kitchen-safety",
+                        "proposed_level": 1.0,
+                        "score": "2/3",
+                        "safety_review_required": True,
+                    },
+                ],
+                "approver_id": admin_id,
+                "approver_pin": "1234",
+            },
+        )
+        self.assertEqual(st, 201)
+        self.assertTrue(conf["confirmed"])
+        self.assertEqual(conf["endorsed_count"], 2)
+        self.assertEqual(conf["submission"]["status"], "reviewed")
+        self.assertEqual(conf["submission"]["reviewed_by_admin_id"], admin_id)
+        self.assertEqual(conf["submission"]["proposals"][0]["proposed_level"], 2.0)
+        self.assertEqual(conf["submission"]["proposals"][1]["safety_review_required"], True)
+        # 2.0 (75 XP) + 1.0 (30 XP) = 105 XP immediately!
+        self.assertEqual(conf["rpg"]["total_xp"], 105)
+
+        # Session is still Sam
+        st, _, me = learner_client.request("GET", "/api/auth/me")
+        self.assertEqual(st, 200)
+        self.assertEqual(me["user"]["id"], sam_id)
+
+        # Admin session confirm_immediately=True works in 1 click without PIN
+        st, _, admin_conf = admin_client.request(
+            "POST",
+            "/api/domains/safety-readiness/quiz/submit",
+            {
+                "learner_id": sam_id,
+                "proposals": [{"skill_id": "safety-readiness.emergency-call-readiness", "proposed_level": 2.0}],
+                "confirm_immediately": True,
+            },
+        )
+        self.assertEqual(st, 201)
+        self.assertTrue(admin_conf["confirmed"])
+        self.assertEqual(admin_conf["endorsed_count"], 1)
+        self.assertEqual(admin_conf["rpg"]["total_xp"], 180)  # 105 + 75
+
+        # Override with unsafe URL rejected (400), valid resource accepted (200)
+        st, _, _ = admin_client.request(
+            "PUT",
+            "/api/admin/curriculum/override",
+            {
+                "entity_type": "skill",
+                "entity_id": "safety-readiness.kitchen-safety",
+                "pack_id": "core",
+                "override_data": {
+                    "resources": [
+                        {
+                            "title": "Bad Link",
+                            "type": "guide",
+                            "author_or_source": "Evil",
+                            "url": "javascript:alert(1)",
+                            "age_band": "all-ages",
+                            "covers_levels": ["2.0"],
+                            "duration_or_scope": "1 min",
+                            "notes": "Should be rejected.",
+                        }
+                    ]
+                },
+            },
+        )
+        self.assertEqual(st, 400)
+
+        st, _, _ = admin_client.request(
+            "PUT",
+            "/api/admin/curriculum/override",
+            {
+                "entity_type": "skill",
+                "entity_id": "safety-readiness.kitchen-safety",
+                "pack_id": "core",
+                "override_data": {
+                    "resources": [
+                        {
+                            "title": "NFPA Kitchen Fire Safety",
+                            "type": "guide",
+                            "author_or_source": "NFPA",
+                            "url": "https://www.nfpa.org/",
+                            "age_band": "all-ages",
+                            "covers_levels": ["2.0"],
+                            "duration_or_scope": "5 min",
+                            "notes": "Trusted kitchen safety rules.",
+                        }
+                    ]
+                },
+            },
+        )
+        self.assertEqual(st, 200)
+
+        st, _, state_after = learner_client.request("GET", "/api/state")
+        ks_after = next(s for s in state_after["skills"] if s["id"] == "safety-readiness.kitchen-safety")
+        self.assertEqual(len(ks_after["resources"]), 1)
+        self.assertEqual(ks_after["resources"][0]["title"], "NFPA Kitchen Fire Safety")
+
     def test_custom_skill_endpoint_isolated_packs_dir(self) -> None:
         # Run a separate server pointing at a temp copy of packs/ to test custom-skill POST safely
         temp_packs = Path(self.tmpdir.name) / "packs_copy"
@@ -444,6 +632,18 @@ class TestApiIntegration(unittest.TestCase):
                     "domain_id": "cooking-nutrition",
                     "name": "Dutch Oven Baking",
                     "summary": "Bake bread and stew in a cast iron Dutch oven.",
+                    "skill_type": "capability",
+                    "resources": [
+                        {
+                            "title": "Scouting Fieldbook",
+                            "type": "book",
+                            "author_or_source": "Scouting America",
+                            "age_band": "all-ages",
+                            "covers_levels": ["2.0", "3.0"],
+                            "duration_or_scope": "Camp Cooking chapter",
+                            "notes": "Classic coal spacing chart for Dutch ovens.",
+                        }
+                    ],
                     "unlock_rules": None,
                     "scale": {
                         "2.0": {"label": "Foundational", "criteria": ["Knows coal spacing."]},
@@ -454,9 +654,40 @@ class TestApiIntegration(unittest.TestCase):
             )
             self.assertEqual(st, 201)
             self.assertEqual(res["skill"]["id"], "cooking-nutrition.dutch-oven-baking")
+            self.assertEqual(res["skill"]["skill_type"], "capability")
+            self.assertEqual(len(res["skill"]["resources"]), 1)
             self.assertTrue(
                 (temp_packs / "local-custom" / "domains" / "cooking-nutrition" / "skills" / "dutch-oven-baking.json").is_file()
             )
+            # Unsafe javascript: resource rejected with 400
+            st_bad, _, _ = c.request(
+                "POST",
+                "/api/admin/curriculum/custom-skill",
+                {
+                    "domain_id": "cooking-nutrition",
+                    "name": "Bad Resource Skill",
+                    "summary": "Has bad resource.",
+                    "resources": [
+                        {
+                            "title": "Bad",
+                            "type": "video",
+                            "author_or_source": "Evil",
+                            "url": "javascript:alert(1)",
+                            "age_band": "all-ages",
+                            "covers_levels": ["2.0"],
+                            "duration_or_scope": "1 min",
+                            "notes": "Should fail.",
+                        }
+                    ],
+                    "unlock_rules": None,
+                    "scale": {
+                        "2.0": {"label": "Foundational", "criteria": ["C1"]},
+                        "3.0": {"label": "Target", "criteria": ["C2"]},
+                        "4.0": {"label": "Advanced", "criteria": ["C3"]},
+                    },
+                },
+            )
+            self.assertEqual(st_bad, 400)
         finally:
             srv2.shutdown()
             srv2.server_close()

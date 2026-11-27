@@ -1,0 +1,82 @@
+{
+  "id": "self-leadership-habits.weekly-reflection",
+  "domain_id": "self-leadership-habits",
+  "name": "5-Minute Weekly Check-In",
+  "summary": "Run a fast 5-minute check-in—written, sketched, or voice-memo—to celebrate a win and tweak one small system so next week feels even smoother.",
+  "order": 9,
+  "skill_type": "habit",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.stress-reset-tools",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.mini-mission-planning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the three-question 5-minute check-in loop: What went well (1 win)? What felt bumpy (1 friction spot)? What single tiny tweak will I test next?",
+        "Distinguishes curious scientist-style self-observation ('that cue was hidden behind my books') from harsh self-criticism or vague guilt.",
+        "Explains why changing one small cue or environmental detail works better than trying to overhaul everything at once."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Chooses a personal format (quick notes, sketch, checklist card, or 2-minute voice memo) and attaches the 5-minute check-in to a self-chosen anchor cue or calendar reminder.",
+        "Completes at least 2 of 3 planned 5-minute check-ins—celebrating at least one concrete win and spotting one friction spot without harsh self-criticism, bouncing back cleanly if a check-in is missed.",
+        "Picks and tests one tiny system tweak based on a check-in and notes whether it made the next stretch easier."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Reviews notes or recordings across 4 or more check-ins to spot a broader personal pattern (such as your best focus window or favorite reset cue) and upgrades a habit or planning system accordingly.",
+        "Facilitates a brief, blame-free 5-minute 'win + 1 tweak' check-in for a family project, club, or team using Active Listening so everyone's voice counts."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Three Good Things",
+      "type": "guide",
+      "author_or_source": "Greater Good in Action (UC Berkeley)",
+      "url": "https://ggia.berkeley.edu/practice/three_good_things",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min practice",
+      "co_review_recommended": false,
+      "notes": "Simple research-backed way to notice concrete wins and build positive momentum during a short check-in."
+    },
+    {
+      "title": "Self-Compassion Break",
+      "type": "guide",
+      "author_or_source": "Greater Good in Action (UC Berkeley)",
+      "url": "https://ggia.berkeley.edu/practice/self_compassion_break",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min practice",
+      "co_review_recommended": false,
+      "notes": "Short exercise for replacing harsh self-criticism with calm, curious reflection after a bumpy week."
+    },
+    {
+      "title": "Executive Functioning Resources for Kids",
+      "type": "guide",
+      "author_or_source": "Child Mind Institute",
+      "url": "https://childmind.org/article/executive-functioning-resources-for-kids/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min guide",
+      "co_review_recommended": true,
+      "notes": "Best for parent/learner co-reading; explains how quick check-ins and small system adjustments grow self-monitoring skills."
+    }
+  ]
+}

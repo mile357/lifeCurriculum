@@ -1,6 +1,6 @@
 /*
- * LifeCurriculum — Interactive 3-Ring RPG Skill Tree Stylesheet
- * Strictly uses CSS theme tokens for seamless compatibility across all 10 themes.
+ * LifeCurriculum — Interactive 3-Ring RPG Skill Tree Stylesheet ("Frontier Horizon")
+ * Strictly uses CSS theme tokens for seamless compatibility across all 10 themes (dark & light).
  */
 
 .lc-tree-root {
@@ -13,10 +13,10 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  background: var(--bg-canvas, #000000);
-  background-image: var(--bg-canvas-image, none);
-  color: var(--text-primary, #ffffff);
-  font-family: var(--font-body, system-ui, -apple-system, sans-serif);
+  background: var(--bg-canvas);
+  background-image: var(--bg-canvas-image);
+  color: var(--text-primary);
+  font-family: var(--font-body);
 }
 
 .lc-tree-svg {
@@ -33,10 +33,10 @@
   cursor: grabbing;
 }
 
-/* Concentric Ring Guides & Sector Dividers */
+/* Concentric Ring Guides, Sector Dividers & Atmospheric Horizon */
 .lc-tree-orbit {
   fill: none;
-  stroke: var(--border-color, rgba(255, 255, 255, 0.18));
+  stroke: var(--border-color);
   stroke-width: 1.25;
   stroke-dasharray: 4 8;
   opacity: 0.45;
@@ -49,9 +49,41 @@
   opacity: 0.35;
 }
 
+.lc-tree-orbit--portal-ring {
+  stroke: var(--border-strong);
+  stroke-dasharray: 2 7;
+  opacity: 0.4;
+}
+
+.lc-tree-horizon-ring {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 10;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.lc-tree-horizon-ring--outer {
+  stroke-width: 1;
+  stroke-dasharray: 1 14;
+  opacity: 0.2;
+}
+
+.lc-tree-horizon-label {
+  fill: var(--text-muted);
+  font-family: var(--font-display, var(--font-body));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
 .lc-tree-ring-label {
-  fill: var(--text-muted, #888888);
-  font-family: var(--font-display, var(--font-body, sans-serif));
+  fill: var(--text-muted);
+  font-family: var(--font-display, var(--font-body));
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -62,7 +94,7 @@
 }
 
 .lc-tree-sector-divider {
-  stroke: var(--border-color, rgba(255, 255, 255, 0.14));
+  stroke: var(--border-color);
   stroke-width: 1;
   opacity: 0.28;
   pointer-events: none;
@@ -74,23 +106,23 @@
 }
 
 .lc-tree-core-ring {
-  fill: var(--bg-tile, #111111);
-  stroke: var(--accent, #00aba9);
+  fill: var(--bg-tile);
+  stroke: var(--accent);
   stroke-width: 2;
   opacity: 0.92;
 }
 
 .lc-tree-core-ring-outer {
   fill: none;
-  stroke: var(--border-strong, var(--accent, #00aba9));
+  stroke: var(--border-strong);
   stroke-width: 1;
   stroke-dasharray: 3 5;
   opacity: 0.55;
 }
 
 .lc-tree-core-level {
-  fill: var(--accent-text, var(--accent, #00aba9));
-  font-family: var(--font-display, var(--font-body, sans-serif));
+  fill: var(--accent-text);
+  font-family: var(--font-display, var(--font-body));
   font-size: 24px;
   font-weight: 700;
   text-anchor: middle;
@@ -98,8 +130,8 @@
 }
 
 .lc-tree-core-rank {
-  fill: var(--text-secondary, #cccccc);
-  font-family: var(--font-mono, monospace);
+  fill: var(--text-secondary);
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -108,14 +140,14 @@
 }
 
 .lc-tree-core-xp {
-  fill: var(--text-muted, #888888);
-  font-family: var(--font-mono, monospace);
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
   font-size: 9.5px;
   text-anchor: middle;
 }
 
 .lc-tree-core-spoke {
-  stroke: var(--border-color, rgba(255, 255, 255, 0.2));
+  stroke: var(--border-color);
   stroke-width: 1;
   stroke-dasharray: 3 5;
   opacity: 0.45;
@@ -125,7 +157,7 @@
 /* Prerequisite Edges */
 .lc-edge {
   fill: none;
-  stroke: var(--text-muted, #888888);
+  stroke: var(--text-muted);
   stroke-width: 1.5;
   stroke-linecap: round;
   opacity: 0.26;
@@ -147,8 +179,22 @@
   opacity: 0.1;
 }
 
+.lc-edge--frontier-next {
+  stroke: var(--border-strong);
+  stroke-dasharray: 4 5;
+  stroke-width: 1.35;
+  opacity: 0.34;
+}
+
+.lc-edge--portal {
+  stroke: var(--accent-text);
+  stroke-dasharray: 3 6;
+  stroke-width: 1.2;
+  opacity: 0.2;
+}
+
 .lc-edge--satisfied {
-  stroke: var(--accent-text, var(--accent, #00aba9));
+  stroke: var(--accent-text);
   opacity: 0.34;
 }
 
@@ -161,21 +207,21 @@
 }
 
 .lc-edge--upstream {
-  stroke: var(--accent, #00aba9);
+  stroke: var(--accent);
   stroke-width: 2.6;
   opacity: 0.95 !important;
   stroke-dasharray: none;
 }
 
 .lc-edge--upstream-unmet {
-  stroke: var(--warning-color, #f0a30a);
+  stroke: var(--warning-color);
   stroke-width: 2.4;
   stroke-dasharray: 6 4;
   opacity: 0.92 !important;
 }
 
 .lc-edge--downstream {
-  stroke: var(--success-color, var(--accent-text, #00aba9));
+  stroke: var(--success-color);
   stroke-width: 2.4;
   opacity: 0.88 !important;
   stroke-dasharray: 6 3;
@@ -192,60 +238,60 @@
 }
 
 .lc-domain-bg {
-  fill: var(--bg-tile, #111111);
-  stroke: var(--border-strong, var(--border-color, #444444));
+  fill: var(--bg-tile);
+  stroke: var(--border-strong);
   stroke-width: 1.6;
   transition: stroke 150ms ease, fill 150ms ease;
 }
 
 .lc-domain-medallion--unlocked .lc-domain-bg {
-  stroke: var(--accent-text, var(--accent, #00aba9));
+  stroke: var(--accent-text);
 }
 
 .lc-domain-medallion--locked .lc-domain-bg {
-  fill: var(--bg-surface, #0d0d0d);
-  stroke: var(--border-color, #444444);
+  fill: var(--bg-surface);
+  stroke: var(--border-color);
   stroke-dasharray: 4 3;
 }
 
 .lc-domain-medallion:hover .lc-domain-bg,
 .lc-domain-medallion--focused .lc-domain-bg {
-  fill: var(--bg-tile-hover, var(--bg-surface-elevated, #1a1a1a));
-  stroke: var(--accent, #00aba9);
+  fill: var(--bg-tile-hover);
+  stroke: var(--accent);
   stroke-width: 2.2;
 }
 
 .lc-domain-progress-track {
-  fill: var(--bg-tile-subtle, rgba(255, 255, 255, 0.08));
+  fill: var(--bg-tile-subtle);
 }
 
 .lc-domain-progress-fill {
-  fill: var(--accent, #00aba9);
+  fill: var(--accent);
 }
 
 .lc-domain-icon {
-  color: var(--accent-text, var(--accent, #00aba9));
+  color: var(--accent-text);
 }
 
 .lc-domain-medallion--locked .lc-domain-icon {
-  color: var(--text-muted, #888888);
+  color: var(--text-muted);
 }
 
 .lc-domain-title {
-  fill: var(--text-primary, #ffffff);
-  font-family: var(--font-display, var(--font-body, sans-serif));
+  fill: var(--text-primary);
+  font-family: var(--font-display, var(--font-body));
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.03em;
 }
 
 .lc-domain-medallion--locked .lc-domain-title {
-  fill: var(--text-secondary, #aaaaaa);
+  fill: var(--text-secondary);
 }
 
 .lc-domain-meta {
-  fill: var(--text-muted, #888888);
-  font-family: var(--font-mono, monospace);
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
 }
@@ -255,18 +301,18 @@
 }
 
 .lc-domain-quiz-pill {
-  fill: var(--bg-surface-elevated, var(--bg-tile, #1a1a1a));
-  stroke: var(--accent-text, var(--accent, #00aba9));
+  fill: var(--bg-surface-elevated);
+  stroke: var(--accent-text);
   stroke-width: 1.25;
 }
 
 .lc-domain-quiz-btn:hover .lc-domain-quiz-pill {
-  fill: var(--accent, #00aba9);
+  fill: var(--accent);
 }
 
 .lc-domain-quiz-text {
-  fill: var(--accent-text, var(--accent, #00aba9));
-  font-family: var(--font-mono, monospace);
+  fill: var(--accent-text);
+  font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -276,15 +322,117 @@
 }
 
 .lc-domain-quiz-btn:hover .lc-domain-quiz-text {
-  fill: var(--accent-fg, #000000);
+  fill: var(--accent-fg);
 }
 
 .lc-domain-quiz-btn--pending .lc-domain-quiz-pill {
-  stroke: var(--warning-color, #f0a30a);
+  stroke: var(--warning-color);
 }
 
 .lc-domain-quiz-btn--pending .lc-domain-quiz-text {
-  fill: var(--warning-color, #f0a30a);
+  fill: var(--warning-color);
+}
+
+/* Collapsed Domain Portals (Hinted Horizon in Frontier Mode) */
+.lc-portal-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.lc-portal-bg {
+  fill: var(--bg-surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  transition: stroke 160ms ease, fill 160ms ease, stroke-dasharray 160ms ease;
+}
+
+.lc-domain-portal:hover .lc-portal-bg,
+.lc-domain-portal.lc-domain-medallion--focused .lc-portal-bg {
+  fill: var(--bg-tile-hover);
+  stroke: var(--accent);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.lc-domain-portal--suspended .lc-portal-bg {
+  stroke: var(--warning-color);
+}
+
+.lc-portal-crest-halo {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  opacity: 0.55;
+  transition: opacity 160ms ease, stroke 160ms ease;
+}
+
+.lc-domain-portal:hover .lc-portal-crest-halo,
+.lc-domain-portal.lc-domain-medallion--focused .lc-portal-crest-halo {
+  stroke: var(--accent);
+  opacity: 0.95;
+}
+
+.lc-portal-crest {
+  fill: var(--bg-tile);
+  stroke: var(--border-color);
+  stroke-width: 1.25;
+}
+
+.lc-portal-icon {
+  color: var(--accent-text);
+  opacity: 0.85;
+}
+
+.lc-domain-portal:hover .lc-portal-icon {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.lc-portal-title {
+  fill: var(--text-primary);
+  font-family: var(--font-display, var(--font-body));
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lc-portal-teaser {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lc-domain-portal:hover .lc-portal-teaser {
+  fill: var(--accent-text);
+}
+
+/* Session Unlock Bloom Highlight */
+.lc-domain-bloom-ring,
+.lc-node-bloom-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: lc-bloom-pulse 1.3s ease-out 2;
+}
+
+@keyframes lc-bloom-pulse {
+  0% {
+    stroke-width: 4;
+    opacity: 0.95;
+  }
+  70% {
+    stroke-width: 1.8;
+    opacity: 0.45;
+  }
+  100% {
+    stroke-width: 1.2;
+    opacity: 0.15;
+  }
 }
 
 /* Skill Nodes */
@@ -304,7 +452,7 @@
 
 .lc-node-hover-halo {
   fill: none;
-  stroke: var(--accent, #00aba9);
+  stroke: var(--accent);
   stroke-width: 2;
   opacity: 0;
   transition: opacity 140ms ease;
@@ -321,84 +469,136 @@
   stroke-width: 2.5;
 }
 
+/* Day-1 Welcoming Highlight for Ring 1 Starter Roots (total_xp === 0) */
+.lc-node-welcome-halo {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.6;
+  opacity: 0.36;
+  pointer-events: none;
+  animation: lc-welcome-breathe 3.2s ease-in-out infinite;
+}
+
+.lc-node--starter-root .lc-node-welcome-halo {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0.52;
+}
+
+.lc-node--starter-root .lc-node-disc {
+  stroke: var(--accent-text);
+  stroke-width: 2.4;
+}
+
+@keyframes lc-welcome-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
 /* Base Node Disc */
 .lc-node-disc {
-  fill: var(--bg-tile, #111111);
-  stroke: var(--border-color, #555555);
+  fill: var(--bg-tile);
+  stroke: var(--border-color);
   stroke-width: 2;
   transition: stroke 140ms ease, fill 140ms ease;
 }
 
 /* 1. Locked */
 .lc-node--locked .lc-node-disc {
-  fill: var(--bg-canvas, #000000);
-  stroke: var(--border-color, #444444);
+  fill: var(--bg-canvas);
+  stroke: var(--border-color);
   stroke-dasharray: 4 3;
   opacity: 0.72;
 }
 
+/* 1b. Frontier 1-Hop Next Silhouette */
+.lc-node--frontier-next .lc-node-disc {
+  fill: var(--bg-canvas);
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+  opacity: 0.62;
+}
+
+.lc-node--frontier-next:hover .lc-node-disc {
+  stroke: var(--accent-text);
+  opacity: 0.92;
+}
+
+.lc-node-glyph--next {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+
 /* 2. Available / Unlocked 0.0 */
 .lc-node--available .lc-node-disc {
-  fill: var(--bg-tile, #111111);
-  stroke: var(--text-primary, #ffffff);
+  fill: var(--bg-tile);
+  stroke: var(--text-primary);
   stroke-width: 2.2;
 }
 
 .lc-node--available:hover .lc-node-disc {
-  stroke: var(--accent, #00aba9);
+  stroke: var(--accent);
 }
 
 /* 3. In Progress 0.5 - 2.5 */
 .lc-node--progress .lc-node-disc {
-  fill: var(--bg-tile, #111111);
-  stroke: var(--border-color, #444444);
+  fill: var(--bg-tile);
+  stroke: var(--border-color);
   stroke-width: 2;
 }
 
 .lc-node-progress-arc {
   fill: none;
-  stroke: var(--accent, #00aba9);
+  stroke: var(--accent);
   stroke-width: 4;
   stroke-linecap: round;
 }
 
 /* 4. Proficient 3.0 - 3.5 */
 .lc-node--proficient .lc-node-disc {
-  fill: var(--accent, #00aba9);
-  stroke: var(--accent-fg, #ffffff);
+  fill: var(--accent);
+  stroke: var(--accent-fg);
   stroke-width: 2;
 }
 
 .lc-node--proficient .lc-node-outer-ring {
   fill: none;
-  stroke: var(--accent, #00aba9);
+  stroke: var(--accent);
   stroke-width: 1.5;
   opacity: 0.65;
 }
 
 /* 5. Mastered 4.0 (Peer Mentor Halo) */
 .lc-node--mastered .lc-node-disc {
-  fill: var(--accent, #00aba9);
-  stroke: var(--accent-fg, #ffffff);
+  fill: var(--accent);
+  stroke: var(--accent-fg);
   stroke-width: 2.2;
 }
 
 .lc-node-master-ring {
   fill: none;
-  stroke: var(--warning-color, var(--accent-text, #f0a30a));
+  stroke: var(--warning-color);
   stroke-width: 2;
 }
 
 .lc-node-master-star {
-  fill: var(--warning-color, var(--accent-text, #f0a30a));
-  stroke: var(--bg-canvas, #000000);
+  fill: var(--warning-color);
+  stroke: var(--bg-canvas);
   stroke-width: 1;
 }
 
 /* 6. Suspended (locked_suspended) */
 .lc-node--suspended .lc-node-disc {
-  fill: var(--bg-surface, #16120c);
-  stroke: var(--warning-color, #f0a30a);
+  fill: var(--bg-surface);
+  stroke: var(--warning-color);
   stroke-width: 2.4;
   stroke-dasharray: 5 3;
 }
@@ -406,32 +606,32 @@
 /* 7. Active / Working On Beacon */
 .lc-node-active-ring {
   fill: none;
-  stroke: var(--accent, #00aba9);
+  stroke: var(--accent);
   stroke-width: 2.2;
   stroke-dasharray: 2 3;
 }
 
 .lc-node-active-pin {
-  fill: var(--accent, #00aba9);
-  stroke: var(--bg-canvas, #000000);
+  fill: var(--accent);
+  stroke: var(--bg-canvas);
   stroke-width: 1.5;
 }
 
 /* 8. Pending Peer 1/2 Pip */
 .lc-node-peer-pip-bg {
-  fill: var(--bg-canvas, #000000);
-  stroke: var(--info-color, var(--accent-text, #5ec2d6));
+  fill: var(--bg-canvas);
+  stroke: var(--info-color);
   stroke-width: 1.5;
 }
 
 .lc-node-peer-pip-half {
-  fill: var(--info-color, var(--accent-text, #5ec2d6));
+  fill: var(--info-color);
 }
 
 /* Inner Level Badge / Glyph */
 .lc-node-level-text {
-  fill: var(--text-primary, #ffffff);
-  font-family: var(--font-mono, monospace);
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
   text-anchor: middle;
@@ -441,16 +641,16 @@
 
 .lc-node--proficient .lc-node-level-text,
 .lc-node--mastered .lc-node-level-text {
-  fill: var(--accent-fg, #000000);
+  fill: var(--accent-fg);
 }
 
 .lc-node--suspended .lc-node-level-text {
-  fill: var(--warning-color, #f0a30a);
+  fill: var(--warning-color);
 }
 
 .lc-node-glyph {
   fill: none;
-  stroke: var(--text-muted, #888888);
+  stroke: var(--text-muted);
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -458,20 +658,20 @@
 }
 
 .lc-node--available .lc-node-glyph {
-  fill: var(--accent-text, var(--accent, #00aba9));
+  fill: var(--accent-text);
   stroke: none;
 }
 
 .lc-node-pause-badge {
-  fill: var(--warning-color, #f0a30a);
-  stroke: var(--bg-canvas, #000000);
+  fill: var(--warning-color);
+  stroke: var(--bg-canvas);
   stroke-width: 1.2;
 }
 
 /* Skill Labels */
 .lc-node-label {
-  fill: var(--text-primary, #ffffff);
-  font-family: var(--font-body, sans-serif);
+  fill: var(--text-primary);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   text-anchor: middle;
@@ -480,8 +680,18 @@
 }
 
 .lc-node--locked .lc-node-label {
-  fill: var(--text-muted, #888888);
+  fill: var(--text-muted);
   font-weight: 500;
+}
+
+.lc-node--frontier-next .lc-node-label {
+  fill: var(--text-muted);
+  opacity: 0.78;
+}
+
+.lc-node--frontier-next:hover .lc-node-label {
+  fill: var(--text-secondary);
+  opacity: 1;
 }
 
 /* Semantic zoom: hide distant clutter labels until zoomed in or highlighted */
@@ -492,7 +702,8 @@
 .lc-tree-root.is-zoom-far .lc-node:hover .lc-node-label,
 .lc-tree-root.is-zoom-far .lc-node--selected .lc-node-label,
 .lc-tree-root.is-zoom-far .lc-node--highlighted .lc-node-label,
-.lc-tree-root.is-zoom-far .lc-node--active .lc-node-label {
+.lc-tree-root.is-zoom-far .lc-node--active .lc-node-label,
+.lc-tree-root.is-zoom-far .lc-node--starter-root .lc-node-label {
   opacity: 1;
 }
 
@@ -517,21 +728,22 @@
   z-index: 4;
 }
 
+.lc-tree-mode-toggle,
 .lc-tree-ring-bar,
 .lc-tree-domain-bar {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: var(--bg-surface, rgba(16, 16, 16, 0.92));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.16));
-  border-radius: var(--radius-pill, 6px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
   padding: 3px;
   pointer-events: auto;
   backdrop-filter: blur(8px);
 }
 
 .lc-tree-domain-bar {
-  flex: 1 1 280px;
+  flex: 1 1 240px;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -546,10 +758,10 @@
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: var(--radius-btn, 4px);
+  border-radius: var(--radius-btn);
   background: transparent;
-  color: var(--text-secondary, #cccccc);
-  font-family: var(--font-body, sans-serif);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -559,23 +771,74 @@
 }
 
 .lc-tree-pill-btn:hover {
-  background: var(--bg-tile-hover, rgba(255, 255, 255, 0.08));
-  color: var(--text-primary, #ffffff);
+  background: var(--bg-tile-hover);
+  color: var(--text-primary);
 }
 
 .lc-tree-pill-btn.is-active {
-  background: var(--accent, #00aba9);
-  color: var(--accent-fg, #000000);
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
 .lc-tree-pill-btn.is-locked {
-  color: var(--text-muted, #888888);
+  color: var(--text-muted);
 }
 
 .lc-tree-pill-count {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-size: 11px;
   opacity: 0.8;
+}
+
+/* Roots Progress Crest Pill (Ring 1 Breadth) */
+.lc-tree-roots-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.lc-tree-roots-crest:hover {
+  border-color: var(--accent-text);
+  color: var(--text-primary);
+  background: var(--bg-tile-hover);
+}
+
+.lc-tree-roots-crest.is-ready {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-surface));
+  color: var(--accent-text);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.lc-tree-roots-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.lc-tree-roots-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-color);
+}
+
+.lc-tree-roots-pip.is-filled {
+  background: var(--accent);
 }
 
 /* Bottom-right Zoom & Legend Controls */
@@ -593,9 +856,9 @@
 .lc-tree-zoom-group {
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface, rgba(16, 16, 16, 0.92));
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.16));
-  border-radius: var(--radius-card, 6px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
   overflow: hidden;
   pointer-events: auto;
   backdrop-filter: blur(8px);
@@ -609,10 +872,10 @@
   min-height: 44px;
   padding: 0 10px;
   border: 0;
-  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  border-bottom: 1px solid var(--border-color);
   background: transparent;
-  color: var(--text-primary, #ffffff);
-  font-family: var(--font-mono, monospace);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -624,27 +887,27 @@
 }
 
 .lc-tree-icon-btn:hover {
-  background: var(--bg-tile-hover, rgba(255, 255, 255, 0.1));
-  color: var(--accent-text, var(--accent, #00aba9));
+  background: var(--bg-tile-hover);
+  color: var(--accent-text);
 }
 
 .lc-tree-icon-btn.is-active {
-  background: var(--accent, #00aba9);
-  color: var(--accent-fg, #000000);
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* Tooltip Card */
 .lc-tree-tooltip {
   position: absolute;
   z-index: 6;
-  width: 276px;
+  width: 280px;
   max-width: calc(100% - 24px);
   padding: 12px 14px;
-  background: var(--bg-surface-elevated, var(--bg-tile, #161616));
-  border: 1px solid var(--border-strong, var(--border-color, #444444));
-  border-radius: var(--radius-card, 6px);
-  box-shadow: var(--shadow-slot, 0 8px 24px rgba(0, 0, 0, 0.45));
-  color: var(--text-primary, #ffffff);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-slot);
+  color: var(--text-primary);
   pointer-events: auto;
   display: none;
 }
@@ -654,17 +917,17 @@
 }
 
 .lc-tree-tooltip-domain {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--accent-text, var(--accent, #00aba9));
+  color: var(--accent-text);
   margin-bottom: 2px;
 }
 
 .lc-tree-tooltip-title {
-  font-family: var(--font-display, var(--font-body, sans-serif));
+  font-family: var(--font-display, var(--font-body));
   font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
@@ -675,44 +938,73 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
   padding: 2px 7px;
-  border-radius: var(--radius-pill, 4px);
-  background: var(--bg-tile-subtle, rgba(255, 255, 255, 0.08));
-  color: var(--text-primary, #ffffff);
+  border-radius: var(--radius-pill);
+  background: var(--bg-tile-subtle);
+  color: var(--text-primary);
   margin-bottom: 6px;
 }
 
 .lc-tree-tooltip-status--suspended {
-  color: var(--warning-color, #f0a30a);
-  border: 1px solid var(--warning-color, #f0a30a);
+  color: var(--warning-color);
+  border: 1px solid var(--warning-color);
 }
 
 .lc-tree-tooltip-status--mastered {
-  background: var(--accent, #00aba9);
-  color: var(--accent-fg, #000000);
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
 .lc-tree-tooltip-summary {
   font-size: 12.5px;
   line-height: 1.4;
-  color: var(--text-secondary, #cccccc);
+  color: var(--text-secondary);
   margin: 0 0 8px;
 }
 
 .lc-tree-tooltip-reqs {
   font-size: 11.5px;
   line-height: 1.35;
-  color: var(--warning-color, #f0a30a);
+  color: var(--warning-color);
   margin: 0 0 8px;
   padding-left: 14px;
 }
 
+.lc-tree-tooltip-breadth-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.lc-tree-tooltip-breadth-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lc-tree-tooltip-breadth-list li.is-met {
+  color: var(--accent-text);
+}
+
+.lc-tree-tooltip-breadth-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.85;
+}
+
 .lc-tree-tooltip-peer {
   font-size: 11.5px;
-  color: var(--info-color, var(--accent-text, #5ec2d6));
+  color: var(--info-color);
   margin-bottom: 8px;
 }
 
@@ -726,29 +1018,29 @@
 .lc-tree-tooltip-btn {
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--border-color, #555555);
-  border-radius: var(--radius-btn, 4px);
-  background: var(--bg-tile, transparent);
-  color: var(--text-primary, #ffffff);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  background: var(--bg-tile);
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .lc-tree-tooltip-btn:hover {
-  border-color: var(--accent, #00aba9);
-  color: var(--accent-text, var(--accent, #00aba9));
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .lc-tree-tooltip-btn.is-active {
-  background: var(--accent, #00aba9);
-  border-color: var(--accent, #00aba9);
-  color: var(--accent-fg, #000000);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .lc-tree-tooltip-hint {
   font-size: 11px;
-  color: var(--text-muted, #888888);
+  color: var(--text-muted);
 }
 
 /* Legend Popover */
@@ -756,13 +1048,13 @@
   position: absolute;
   right: 64px;
   bottom: 12px;
-  width: 280px;
+  width: 292px;
   max-width: calc(100% - 80px);
   padding: 12px 14px;
-  background: var(--bg-surface-elevated, var(--bg-tile, #161616));
-  border: 1px solid var(--border-strong, var(--border-color, #444444));
-  border-radius: var(--radius-card, 6px);
-  box-shadow: var(--shadow-slot, 0 8px 24px rgba(0, 0, 0, 0.45));
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-slot);
   z-index: 6;
   display: none;
 }
@@ -772,12 +1064,12 @@
 }
 
 .lc-tree-legend-title {
-  font-family: var(--font-display, var(--font-body, sans-serif));
+  font-family: var(--font-display, var(--font-body));
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-primary, #ffffff);
+  color: var(--text-primary);
   margin: 0 0 8px;
 }
 
@@ -792,7 +1084,7 @@
   align-items: center;
   gap: 7px;
   font-size: 11.5px;
-  color: var(--text-secondary, #cccccc);
+  color: var(--text-secondary);
 }
 
 .lc-tree-legend-swatch {
@@ -812,7 +1104,7 @@
   gap: 8px;
   padding: 24px;
   text-align: center;
-  color: var(--text-muted, #888888);
+  color: var(--text-muted);
   pointer-events: none;
 }
 
@@ -821,10 +1113,10 @@
 }
 
 .lc-tree-empty-title {
-  font-family: var(--font-display, var(--font-body, sans-serif));
+  font-family: var(--font-display, var(--font-body));
   font-size: 18px;
   font-weight: 700;
-  color: var(--text-primary, #ffffff);
+  color: var(--text-primary);
 }
 
 @media (max-width: 720px) {
@@ -847,9 +1139,18 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-edge,
   .lc-domain-medallion,
+  .lc-portal-bg,
+  .lc-portal-crest-halo,
   .lc-node,
   .lc-node-label,
-  .lc-tree-pill-btn {
+  .lc-tree-pill-btn,
+  .lc-tree-roots-crest {
     transition: none;
+  }
+
+  .lc-domain-bloom-ring,
+  .lc-node-bloom-ring,
+  .lc-node-welcome-halo {
+    animation: none;
   }
 }

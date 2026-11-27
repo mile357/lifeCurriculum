@@ -9,8 +9,16 @@
   "description": "Human Scouts outdoor craft: navigation, Leave No Trace, fire, shelter, knots, weather, and backcountry travel.",
   "unlock_rules": {
     "all_of": [
-      { "type": "skill_min", "skill_id": "safety-home-basics.emergency-response", "min_level": 2.0 },
-      { "type": "skill_min", "skill_id": "safety-home-basics.basic-knots-tools", "min_level": 2.0 }
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-craft-home.essential-knots",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.emergency-call-readiness",
+        "min_level": 2.0
+      }
     ]
   }
 }

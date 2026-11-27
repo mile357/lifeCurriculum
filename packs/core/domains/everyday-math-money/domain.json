@@ -1,0 +1,11 @@
+{
+  "id": "everyday-math-money",
+  "name": "Everyday Math & Money",
+  "short_name": "Math & Money",
+  "ring": 1,
+  "order": 4,
+  "icon": "calculator",
+  "accent_hint": "#60A917",
+  "description": "Measure with confidence, make smart money choices, scale recipes, read real-world charts, and solve practical puzzles without school-test stress.",
+  "unlock_rules": null
+}

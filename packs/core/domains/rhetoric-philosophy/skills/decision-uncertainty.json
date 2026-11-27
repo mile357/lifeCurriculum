@@ -6,9 +6,22 @@
   "order": 10,
   "unlock_rules": {
     "all_of": [
-      { "type": "skill_min", "skill_id": "rhetoric-philosophy.cognitive-biases", "min_level": 3.0 },
-      { "type": "skill_min", "skill_id": "numeracy-reasoning.reading-data", "min_level": 2.0 },
-      { "type": "domain_count", "domain_id": "rhetoric-philosophy", "min_level": 3.0, "count": 3 }
+      {
+        "type": "skill_min",
+        "skill_id": "rhetoric-philosophy.cognitive-biases",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.reading-charts-data",
+        "min_level": 2.0
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "rhetoric-philosophy",
+        "min_level": 3.0,
+        "count": 3
+      }
     ]
   },
   "scale": {

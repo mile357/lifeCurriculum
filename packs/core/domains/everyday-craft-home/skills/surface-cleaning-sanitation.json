@@ -1,0 +1,78 @@
+{
+  "id": "everyday-craft-home.surface-cleaning-sanitation",
+  "domain_id": "everyday-craft-home",
+  "name": "Safe Surface Care & Sanitation",
+  "summary": "Match the right cleaner to each surface, avoid dangerous chemical mixes, and sanitize kitchens or bathrooms efficiently like a pro.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "domain_count",
+        "domain_id": "everyday-craft-home",
+        "min_level": 2.0,
+        "count": 1
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes cleaning (removing dirt and grease with soap or detergent) from sanitizing or disinfecting (reducing germs using required wet dwell time on an already-clean surface).",
+        "States critical chemical-mixing hazards: NEVER mix bleach with ammonia, vinegar, or acid/toilet-bowl cleaners (which release toxic gases), and explains why reading labels and opening ventilation come first.",
+        "Matches common household cleaners and tools (dish soap, glass cleaner, baking soda, microfiber cloth, non-scratch vs. abrasive sponge) to surfaces (wood, stone, glass, stainless steel, tile) without scratching or etching them."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads product labels, chooses surface-safe cleaners and tools, opens ventilation (and wears gloves if directed), and follows all chemical-safety rules with zero mixing or safety violations (any chemical-safety violation pauses at 2.5 for safe re-practice).",
+        "Cleans and sanitizes one complete chosen zone (kitchen counters, sink, and stovetop OR bathroom sink, mirror, tub/shower, and toilet) using a top-to-bottom, cleanest-to-dirtiest sequence and honoring wet dwell time where sanitizing.",
+        "Rinses and dries surfaces cleanly with no damage or sticky residue, swaps or rinses used cloths/sponges hygienically, and returns every bottle sealed and stored safely."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Plans and executes a specialized sanitation protocol for a high-stakes household scenario (such as preventing food-allergen cross-contact in a kitchen prep zone or safely disinfecting high-touch fixtures during a household stomach illness) while explaining each cleaner and dwell-time choice.",
+        "Audits a home cleaning caddy for safe storage, intact labels, and surface-safe tool pairings, then coaches a beginner through caring for a zone safely without lecturing or taking over."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "When and How to Clean and Disinfect Your Home",
+      "type": "guide",
+      "author_or_source": "Centers for Disease Control and Prevention (CDC)",
+      "url": "https://www.cdc.gov/hygiene/about/when-and-how-to-clean-and-disinfect-your-home.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10 min official public-health guide",
+      "co_review_recommended": true,
+      "notes": "Clearly distinguishes cleaning vs. sanitizing vs. disinfecting and outlines bleach dilution, dwell time, and ventilation safety."
+    },
+    {
+      "title": "Cleaning Product Safety",
+      "type": "guide",
+      "author_or_source": "American Cleaning Institute",
+      "url": "https://www.cleaninginstitute.org/cleaning-product-safety",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min chemical-safety reference",
+      "co_review_recommended": true,
+      "notes": "Straightforward safety rules for reading labels, never mixing cleaning chemicals, and storing products safely."
+    },
+    {
+      "title": "How to Be a Person: 65 Hugely Useful, Super-Important Skills to Learn Before You're Grown Up",
+      "type": "book",
+      "author_or_source": "Catherine Newman",
+      "isbn": "978-1635861822",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Kitchen & Bathroom Cleaning Basics (~10 illustrated pages)",
+      "co_review_recommended": false,
+      "notes": "Upbeat, illustrated guide that breaks down wiping counters, scrubbing sinks, and cleaning bathrooms as practical self-reliance skills."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "everyday-math-money.everyday-money-smart",
+  "domain_id": "everyday-math-money",
+  "name": "Everyday Money Smarts",
+  "summary": "Count cash and make exact change, split money across Spend/Save/Give goals, compare store prices, and spot kid-targeted ad and game traps.",
+  "order": 2,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies coin and bill values and explains the 'counting up' method for making or checking exact change.",
+        "Explains the difference between a need, a want, and an opportunity cost, plus how a Spend / Save / Give split works.",
+        "Explains how to read a store shelf unit-price tag (such as price per ounce or per count) to see whether a 'sale' or larger package is actually cheaper.",
+        "Recognizes common youth-targeted money traps, including fake urgency countdowns, sponsored influencer posts, and in-game currencies or mystery loot boxes that hide real dollar costs."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Counts mixed coins and bills and makes or checks exact change accurately across three realistic purchase scenarios (real checkout, yard sale, or role-played store; scratch paper welcome).",
+        "Splits a real or simulated sum (allowance, earnings, gift money, or a $30 practice budget) into a self-chosen Spend / Save / Give plan tied to one concrete savings goal, explaining the trade-off behind the split.",
+        "Compares two competing options at a store or online using shelf price tags and examines one real ad, packaging claim, or in-game shop screen to name the better value and spot at least one persuasion or microtransaction tactic."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Plans and runs a real mini-saving goal or small youth sale (such as a lemonade stand, bake sale, craft table, or yard sale), tracking upfront costs, change needed, and leftover earnings.",
+        "Creates a concise 'Buyer's Beware' breakdown (spoken, sketched, or written) translating an in-game currency store or viral ad into real dollar costs and persuasion hooks, and shares it with a peer or family member.",
+        "Coaches a younger learner through counting up change and comparing two shelf tags using patient guiding questions and descriptive feedback without taking over the count."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Money as You Grow",
+      "type": "guide",
+      "author_or_source": "Consumer Financial Protection Bureau (CFPB)",
+      "url": "https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Pick 1–2 age-band activities (~10–15 min)",
+      "co_review_recommended": false,
+      "notes": "Free, non-commercial federal hub with practical spending, saving, and comparison activities for kids, teens, and families."
+    },
+    {
+      "title": "Managing Your Money",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (consumer.gov)",
+      "url": "https://consumer.gov/section/managing-your-money",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Plain-language consumer guides (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Clear, jargon-free guidance from the FTC on smart spending, saving goals, and recognizing marketplace tricks."
+    },
+    {
+      "title": "How to Turn $100 into $1,000,000: Earn! Save! Invest!",
+      "type": "book",
+      "author_or_source": "James McKenna, Jeannine Glista, and Matt Fontaine",
+      "isbn": "978-1523523436",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Early chapters on saving goals & smart spending (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Respectful, illustrated youth money book covering saving, spending trade-offs, and simple kid-run micro-businesses."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "communication-agency.personal-boundaries",
+  "domain_id": "communication-agency",
+  "name": "Personal Boundaries & Consent",
+  "summary": "Know your limits, say a clear and kind 'no' without guilt or hostility, and respect others' boundaries immediately.",
+  "order": 2,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes a healthy personal boundary (protecting your own body, space, belongings, time, or digital privacy) from a controlling rule aimed at bossing someone else around.",
+        "Identifies verbal and nonverbal signals of discomfort or boundary limits, and explains why saying a clear 'no' early prevents resentment.",
+        "Explains basic bodily and digital consent rules—including asking before hugging, borrowing, or posting someone's photo, stopping immediately when someone says 'no', and telling a trusted adult if a safety boundary is ignored."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "States a personal limit (physical space, belongings, time, or digital privacy) clearly and calmly in a real or realistically practiced scenario—without over-apologizing, making up excuses, or attacking the other person.",
+        "Honors another person's 'no' or boundary adjustment immediately on the first ask across real interactions or realistic practice scenarios—stopping or stepping back without bargaining, guilt-tripping, or pushing.",
+        "Demonstrates consent habits across real interactions or realistic practice scenarios—asking before physical contact, borrowing personal items, or sharing someone's photo—and names at least two trusted adults to tell if a safety boundary is ignored."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Holds a firm, calm boundary when a peer or group persistently pushes back or uses peer pressure—restating the limit clearly and stepping away or seeking backup without escalating.",
+        "Helps a group, club, or family co-create clear shared space, borrowing, or photo-sharing agreements before an outing or project using Active Listening and zero lecturing."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Consent (for Kids!): Boundaries, Respect, and Being in Charge of YOU",
+      "type": "book",
+      "author_or_source": "Rachel Brian",
+      "isbn": "978-0316457736",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Full illustrated comic (~64 pages, ~20 min)",
+      "co_review_recommended": true,
+      "notes": "Warm, humorous graphic book speaking directly to young readers about personal limits, saying no cleanly, and respecting others."
+    },
+    {
+      "title": "Consent for Kids",
+      "type": "video",
+      "author_or_source": "Blue Seat Studios",
+      "url": "https://www.youtube.com/watch?v=h3nhM9UlJjc",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "3 min (captioned)",
+      "co_review_recommended": true,
+      "notes": "Quick, memorable animation explaining bodily autonomy, asking before touching or borrowing, and honoring a 'no' right away."
+    },
+    {
+      "title": "Teaching Kids About Boundaries and Empathy",
+      "type": "guide",
+      "author_or_source": "Child Mind Institute",
+      "url": "https://childmind.org/article/teaching-kids-boundaries-empathy/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": true,
+      "notes": "Evidence-based guide connecting personal limits, consent, and empathy across ages; helpful for parent/learner co-reading."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "communication-agency.fact-checking-basics",
+  "domain_id": "communication-agency",
+  "name": "Fact-Checking & Source Basics",
+  "summary": "Check who wrote a claim, check the date, spot primary vs. secondary sources, and compare two reliable sources before trusting or sharing a fact.",
+  "order": 9,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      { "type": "skill_min", "skill_id": "communication-agency.active-listening", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "communication-agency.clear-explaining", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes a primary source (original official record, firsthand account, or direct data) from a secondary summary, personal opinion, or paid advertisement/sponsored post.",
+        "Identifies the basic source checks to run on any factual claim: who wrote or published it, when it was published (date freshness), and whether any evidence is linked.",
+        "Explains why checking at least two independent, reliable sources beats trusting the very first post or search result you see."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Investigates one real-world factual claim or surprising headline by identifying who published it, checking the publication date, and noting whether it is a primary source, secondary report, opinion, or ad.",
+        "Compares at least two independent, credible sources (leaving the original page to search sideways) to confirm, correct, or flag the claim as unverified.",
+        "Presents a brief verdict (orally, in writing, or via a visual chart) citing each source's title, author or organization, and date cleanly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Tracks down the original primary source behind a widely repeated statistic, viral fun fact, or product claim and explains clearly where secondary summaries got it right or distorted it.",
+        "Coaches a peer or younger learner through checking a surprising claim step-by-step—guiding them to ask 'Who wrote it? When? What do two other reliable sources say?' without giving away the answer."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "The Facts about Fact Checking: Crash Course Navigating Digital Information #2",
+      "type": "video",
+      "author_or_source": "CrashCourse",
+      "url": "https://www.youtube.com/watch?v=EZsaA0w_0z0",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "12 min (captioned)",
+      "co_review_recommended": false,
+      "notes": "Engaging breakdown of the three core fact-checker habits: checking who is behind a claim, what the evidence is, and what other sources say."
+    },
+    {
+      "title": "Civic Online Reasoning (COR)",
+      "type": "guide",
+      "author_or_source": "Digital Inquiry Group",
+      "url": "https://cor.inquirygroup.org/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min interactive lessons",
+      "co_review_recommended": false,
+      "notes": "Free research-backed activities for practicing basic source checks and comparing independent sources."
+    },
+    {
+      "title": "Killer Underwear Invasion! How to Spot Fake News, Disinformation & Conspiracy Theories",
+      "type": "book",
+      "author_or_source": "Elise Gravel",
+      "isbn": "978-1797214917",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Ch. 1–3: Checking Sources (~30 illustrated pages)",
+      "co_review_recommended": false,
+      "notes": "Funny, illustrated youth guide teaching kids how to check authors, dates, primary evidence, and ads vs. facts."
+    }
+  ]
+}

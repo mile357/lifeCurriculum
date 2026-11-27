@@ -13,6 +13,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional, Union
 
+from lc_engine.graph import (
+    is_empty_unlock_rule,
+    validate_skill_resources,
+    validate_skill_type,
+)
+
 try:
     from lc_engine.db import DB_LOCK
 except ImportError:
@@ -265,6 +271,10 @@ def load_catalog(
                         merged_skill.update(copy.deepcopy(override_data))
                     merged_skill["id"] = skill_id
                     merged_skill["domain_id"] = str(merged_skill.get("domain_id") or skill_domain_id)
+                    if "skill_type" not in merged_skill or merged_skill["skill_type"] is None:
+                        merged_skill["skill_type"] = "capability"
+                    if "resources" not in merged_skill or merged_skill["resources"] is None:
+                        merged_skill["resources"] = []
                     merged_skill["pack_id"] = pack_id
                     merged_skill["disabled"] = disabled
                     merged_skill["is_overridden"] = is_overridden
@@ -341,6 +351,12 @@ def load_catalog(
                     for ques in q_copy["questions"]
                     if ques.get("skill_id") not in disabled_skill_set
                 ]
+            if isinstance(q_copy.get("skill_checks"), list):
+                q_copy["skill_checks"] = [
+                    sc
+                    for sc in q_copy["skill_checks"]
+                    if isinstance(sc, dict) and sc.get("skill_id") not in disabled_skill_set
+                ]
             quizzes[did] = q_copy
 
     return {
@@ -390,13 +406,14 @@ def save_override(
         else:
             new_disabled = 0
 
+        parsed_override: Optional[dict[str, Any]] = None
         if override_data is None:
             new_override_json = existing[2] if existing is not None else None
         elif isinstance(override_data, dict):
             if len(override_data) == 0:
                 new_override_json = None
             else:
-                new_override_json = json.dumps(override_data, ensure_ascii=False)
+                parsed_override = override_data
         elif isinstance(override_data, str):
             stripped = override_data.strip()
             if not stripped:
@@ -405,9 +422,24 @@ def save_override(
                 parsed = json.loads(stripped)
                 if not isinstance(parsed, dict):
                     raise ValueError("override_data must be a JSON object.")
-                new_override_json = json.dumps(parsed, ensure_ascii=False) if parsed else None
+                if parsed:
+                    parsed_override = parsed
+                else:
+                    new_override_json = None
         else:
             raise ValueError("override_data must be a dict or None.")
+
+        if parsed_override is not None:
+            if entity_type == "skill":
+                if "skill_type" in parsed_override and parsed_override["skill_type"] is not None:
+                    st_errs = validate_skill_type(parsed_override["skill_type"], f"override '{entity_id}'")
+                    if st_errs:
+                        raise ValueError(st_errs[0])
+                if "resources" in parsed_override and parsed_override["resources"] is not None:
+                    res_errs = validate_skill_resources(parsed_override["resources"], f"override '{entity_id}'")
+                    if res_errs:
+                        raise ValueError(res_errs[0])
+            new_override_json = json.dumps(parsed_override, ensure_ascii=False)
 
         if base_hash is not None:
             new_base_hash = base_hash
@@ -498,6 +530,8 @@ def create_custom_skill(
     unlock_rules: Optional[dict[str, Any]],
     scale: dict[str, Any],
     packs_dir: Optional[Union[str, Path]] = None,
+    skill_type: Optional[str] = None,
+    resources: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
     """Create a local family skill in packs/local-custom/domains/<domain_id>/skills/<slug>.json."""
     domain_id_clean = str(domain_id or "").strip()
@@ -515,8 +549,27 @@ def create_custom_skill(
     if unlock_rules is not None and not isinstance(unlock_rules, dict):
         raise ValueError("unlock_rules must be a dict or None.")
 
+    clean_skill_type = "capability" if skill_type is None else skill_type
+    st_errs = validate_skill_type(clean_skill_type, "custom skill")
+    if st_errs:
+        raise ValueError(st_errs[0])
+
+    clean_resources = [] if resources is None else copy.deepcopy(resources)
+    res_errs = validate_skill_resources(clean_resources, "custom skill")
+    if res_errs:
+        raise ValueError(res_errs[0])
+
     base_dir = get_packs_dir(packs_dir)
     catalog = load_catalog(conn, packs_dir=base_dir, include_disabled=True)
+
+    dom_obj = catalog["domains"].get(domain_id_clean)
+    if (
+        isinstance(dom_obj, dict)
+        and dom_obj.get("ring") == 1
+        and is_empty_unlock_rule(unlock_rules)
+        and clean_skill_type == "habit"
+    ):
+        raise ValueError("Ring 1 Day-1 root skills cannot have skill_type='habit'.")
 
     # Pick next order within the domain
     domain_skills = [
@@ -560,6 +613,8 @@ def create_custom_skill(
         "name": name_clean,
         "summary": summary_clean,
         "order": next_order,
+        "skill_type": clean_skill_type,
+        "resources": clean_resources,
         "unlock_rules": copy.deepcopy(unlock_rules) if unlock_rules is not None else None,
         "scale": normalized_scale,
     }

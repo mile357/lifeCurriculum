@@ -1,0 +1,77 @@
+{
+  "id": "self-leadership-habits.focus-single-tasking",
+  "domain_id": "self-leadership-habits",
+  "name": "Focus Zones & Single-Tasking",
+  "summary": "Set up a low-distraction zone that fits your brain, park stray thoughts on a scratchpad, and power through one task at a time.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.mini-mission-planning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why 'multitasking' is actually rapid task-switching that drains energy, slows work down, and increases errors.",
+        "Identifies common external and internal focus busters (open extra tabs, notifications, cluttered surfaces, or random ideas popping up) and practical ways to reduce them.",
+        "Describes how a 'thought parking lot' scratchpad and self-chosen sensory supports (such as headphones, a visual timer, or a fidget tool) help keep focus on one task."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Intentionally sets up a low-distraction focus zone before starting—silencing or parking unneeded tabs/devices and adding any self-chosen sensory or movement supports that help you concentrate.",
+        "Uses a 'thought parking lot' (paper scratchpad, sticky notes, or voice/text note) to capture wandering ideas or reminders without switching away from the active task.",
+        "Completes two self-chosen single-task focus blocks (age-scaled ~15–25 minutes each, separated by a brief recharge break) cleanly on one chosen project or study session."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Runs a deliberate side-by-side focus experiment comparing two different focus setups (e.g., quiet vs. instrumental audio, or 15-min vs. 25-min blocks) across real tasks and documents what works best for your brain.",
+        "Coaches a peer or younger learner in setting up their own personalized focus zone and thought parking lot—honoring their sensory preferences without lecturing or imposing rigid rules."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Focus and How to Pay Attention",
+      "type": "guide",
+      "author_or_source": "Understood.org",
+      "url": "https://www.understood.org/en/collections/focus-and-how-to-pay-attention",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min curated guides",
+      "co_review_recommended": false,
+      "notes": "Neurodiversity-affirming collection explaining attention mechanics, distraction blockers, and sensory-friendly focus setups."
+    },
+    {
+      "title": "The importance of focus",
+      "type": "video",
+      "author_or_source": "Richard St. John / TED-Ed",
+      "url": "https://www.youtube.com/watch?v=77RubAueWjg",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0"],
+      "duration_or_scope": "6 min (captioned)",
+      "co_review_recommended": false,
+      "notes": "Short, engaging talk on why narrowing attention to one thing at a time produces far better results than splitting focus."
+    },
+    {
+      "title": "Thriving with ADHD Workbook for Kids: 60 Fun Activities to Help Children Self-Regulate, Focus, and Succeed",
+      "type": "book",
+      "author_or_source": "Kelli Miller",
+      "isbn": "978-1641520416",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Focus & Attention activities (~15 pages)",
+      "co_review_recommended": false,
+      "notes": "Kid-friendly, strengths-based activities for designing personal focus zones, timers, and brain-break routines."
+    }
+  ]
+}

@@ -518,7 +518,118 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
         self.assertIsNotNone(latest)
         self.assertEqual(latest["id"], sub2["id"])
         self.assertEqual(latest["status"], "pending")
-        self.assertEqual(latest["proposals"][0]["proposed_level"], 2.5)
+        # Strict Level 2.0 hard clamp on all placement quiz proposals (2.5 & 3.0 -> 2.0)
+        self.assertEqual(latest["proposals"][0]["proposed_level"], 2.0)
+        self.assertEqual(latest["proposals"][1]["proposed_level"], 2.0)
+
+    def test_placement_quiz_clamp_metadata_inline_confirm_and_state_fields(self) -> None:
+        # Enrich catalog with skill_type, resources, and a v2 quiz
+        self.catalog["skills"]["d1.prereq"]["skill_type"] = "capability"
+        self.catalog["skills"]["d1.prereq"]["resources"] = [
+            {
+                "title": "Starter Guide",
+                "type": "guide",
+                "author_or_source": "Red Cross",
+                "url": "https://www.redcross.org/",
+                "age_band": "all-ages",
+                "covers_levels": ["2.0"],
+                "duration_or_scope": "10 min",
+                "notes": "Quick visual walkthrough.",
+            }
+        ]
+        self.catalog["quizzes"]["d1"] = {
+            "schema_version": 2,
+            "domain_id": "d1",
+            "title": "Roots Check",
+            "max_level": 2.0,
+            "skill_checks": [
+                {"skill_id": "d1.prereq", "questions": [{"id": "q1"}]},
+            ],
+        }
+
+        state0 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        self.assertIn("ring_breadth", state0)
+        self.assertEqual(state0["ring_breadth"]["1"]["core_domains_total"], 1)
+        d1_dom = next(d for d in state0["domains"] if d["id"] == "d1")
+        d2_dom = next(d for d in state0["domains"] if d["id"] == "d2")
+        self.assertEqual(d1_dom["quiz_schema_version"], 2)
+        self.assertIsNone(d2_dom["quiz_schema_version"])
+        s_prereq = next(s for s in state0["skills"] if s["id"] == "d1.prereq")
+        s_extra = next(s for s in state0["skills"] if s["id"] == "d1.extra")
+        self.assertEqual(s_prereq["skill_type"], "capability")
+        self.assertEqual(len(s_prereq["resources"]), 1)
+        self.assertTrue(s_prereq["has_quiz_check"])
+        self.assertFalse(s_extra["has_quiz_check"])
+
+        # Pending submission preserves score + safety_review_required and clamps 4.0 -> 2.0
+        sub_pending = ledger.submit_placement_quiz(
+            self.conn,
+            self.sam["id"],
+            "d1",
+            [
+                {
+                    "skill_id": "d1.prereq",
+                    "proposed_level": 4.0,
+                    "score": "3/3",
+                    "safety_review_required": False,
+                },
+                {
+                    "skill_id": "d1.extra",
+                    "proposed_level": 1.0,
+                    "score": "2/3",
+                    "safety_review_required": True,
+                },
+            ],
+            self.catalog,
+        )
+        self.assertEqual(sub_pending["status"], "pending")
+        self.assertEqual(sub_pending["proposals"][0]["proposed_level"], 2.0)
+        self.assertEqual(sub_pending["proposals"][0]["score"], "3/3")
+        self.assertFalse(sub_pending["proposals"][0]["safety_review_required"])
+        self.assertTrue(sub_pending["proposals"][1]["safety_review_required"])
+
+        pending_list = ledger.list_pending_placements(self.conn, self.catalog)
+        self.assertEqual(len(pending_list), 1)
+        self.assertEqual(pending_list[0]["proposals"][0]["score"], "3/3")
+        self.assertEqual(pending_list[0]["proposals"][1]["safety_review_required"], True)
+
+        # Non-admin cannot confirm placement immediately
+        with self.assertRaises(auth.ForbiddenError):
+            ledger.submit_placement_quiz(
+                self.conn,
+                self.sam["id"],
+                "d1",
+                [{"skill_id": "d1.prereq", "proposed_level": 2.0}],
+                self.catalog,
+                confirmed_by_admin_id=self.peer_a["id"],
+            )
+
+        # Admin immediate confirmation records status='reviewed', clears prior pending, inserts endorsements <= 2.0
+        sub_confirmed = ledger.submit_placement_quiz(
+            self.conn,
+            self.sam["id"],
+            "d1",
+            [
+                {"skill_id": "d1.prereq", "proposed_level": 3.5, "score": "3/3", "safety_review_required": False},
+                {"skill_id": "d1.extra", "proposed_level": 0.0, "score": "0/3", "safety_review_required": False},
+            ],
+            self.catalog,
+            confirmed_by_admin_id=self.admin["id"],
+        )
+        self.assertEqual(sub_confirmed["status"], "reviewed")
+        self.assertEqual(sub_confirmed["reviewed_by_admin_id"], self.admin["id"])
+        self.assertIsNotNone(sub_confirmed["reviewed_at"])
+        self.assertEqual(sub_confirmed["proposals"][0]["proposed_level"], 2.0)
+
+        # Prior pending submission was removed cleanly
+        self.assertEqual(ledger.list_pending_placements(self.conn, self.catalog), [])
+
+        # Endorsement for d1.prereq created at 2.0 (75 XP), none for d1.extra (0.0)
+        state1 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        self.assertEqual(state1["rpg"]["total_xp"], 75)
+        by_sid = {s["id"]: s for s in state1["skills"]}
+        self.assertEqual(by_sid["d1.prereq"]["effective_level"], 2.0)
+        self.assertEqual(by_sid["d1.extra"]["effective_level"], 0.0)
 
 
 if __name__ == "__main__":

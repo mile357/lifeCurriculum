@@ -1,0 +1,69 @@
+{
+  "id": "everyday-craft-home.basic-hand-tools",
+  "domain_id": "everyday-craft-home",
+  "name": "Basic Hand Tools & Safety",
+  "summary": "Choose, grip, and use everyday hand tools—screwdrivers, claw hammer, slip-joint pliers, torpedo level, and tape measure—safely and accurately.",
+  "order": 2,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Names the five core household hand tools (Phillips and flathead screwdrivers, claw hammer, slip-joint pliers, torpedo level, and tape measure) and matches each to its intended job.",
+        "Explains how proper tool fit prevents damage and slips—including matching screwdriver tip type and size to avoid stripping screws, adjusting pliers jaw width, and reading a level bubble between center lines.",
+        "States core hand-tool safety rules: wearing eye protection when hammering or pulling nails, keeping fingers clear of pinch and strike zones, controlling tape-measure blade retraction, and never using a screwdriver as a pry bar or chisel."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Follows all hand-tool safety practices—wearing eye protection while striking, keeping hands clear of pinch and strike zones, and controlling tape retraction—with zero safety violations (any safety violation pauses at 2.5 for safe re-practice).",
+        "Drives and removes both Phillips and flathead screws cleanly without stripping heads, grips and turns a nut or bolt with adjusted slip-joint pliers, and checks levelness accurately with a torpedo level.",
+        "Drives a nail straight and pulls a nail cleanly using a claw hammer (protecting the wood with a scrap block) on a practice board or home task, then wipes down and returns every tool neatly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Plans and completes a small multi-tool hand-tool build or repair without power tools—such as assembling flat-pack furniture cleanly, building a simple wooden hook rack on a board, or safely removing a stubborn or partially stripped screw.",
+        "Coaches a beginner through safe tool selection, grip, and hammering or screwdriving technique using Active Listening and descriptive form feedback without taking the tool away unnecessarily."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "The Best Tools for Your Home Tool Kit",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/tools/21017326/the-best-tools-for-your-home-tool-kit",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "8 min illustrated starter toolkit guide",
+      "co_review_recommended": false,
+      "notes": "Clear pro overview of what each core household hand tool does and how to choose a sturdy, well-fitting tool."
+    },
+    {
+      "title": "Wood Shop: Handy Skills and Creative Building Projects for Kids",
+      "type": "book",
+      "author_or_source": "Margaret Larson",
+      "isbn": "978-1612129426",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Tool Safety & Hand-Tool Basics chapters (~20 illustrated pages)",
+      "co_review_recommended": false,
+      "notes": "Youth-facing photo guide to safe hammering, measuring, screwdriving, and eye-protection habits on real starter projects."
+    },
+    {
+      "title": "Dad, How Do I? Practical \"Dadvice\" for Everyday Tasks and Successful Living",
+      "type": "book",
+      "author_or_source": "Rob Kenney",
+      "isbn": "978-0063074996",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Starter Tool Kit & Hand-Tool Basics section (~15 pages)",
+      "co_review_recommended": false,
+      "notes": "Warm, practical teen-friendly walkthrough of essential hand tools, grips, and everyday household tool habits."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * LifeCurriculum — Interactive 3-Ring RPG Skill Tree Visualization
+ * LifeCurriculum — Interactive 3-Ring RPG Skill Tree Visualization ("Frontier Horizon")
  * Contract: docs/CONTRACTS.md Section 9
  *
  * Exports:
@@ -9,15 +9,21 @@
  */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
 
 const NODE_R = 22;
 const HIT_R = 34;
 const MEDALLION_W = 166;
 const MEDALLION_H = 50;
+const PORTAL_W = 192;
+const PORTAL_H = 54;
 const MIN_ZOOM = 0.14;
 const MAX_ZOOM = 2.6;
 const ZOOM_FAR_THRESHOLD = 0.36;
 const DRAG_THRESHOLD_PX = 6;
+const BLOOM_DURATION_MS = 2600;
+
+let instanceCounter = 0;
 
 const RING_TITLES = {
   1: "RING 1 · ROOTS",
@@ -52,10 +58,33 @@ function formatLevel(lvl) {
   return num.toFixed(1);
 }
 
+function loadSavedViewMode() {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (saved === "full" || saved === "frontier") return saved;
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+  return "frontier";
+}
+
+function saveViewMode(mode) {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+}
+
 /**
- * Recursively extracts skill_min and domain_count/domain_unlocked references from unlock_rules.
+ * Recursively extracts skill_min, domain_count/domain_unlocked, and ring_breadth
+ * references from unlock_rules.
  */
-function extractRuleRefs(rule, out = { skillRefs: [], domainRefs: [] }) {
+function extractRuleRefs(rule, out = { skillRefs: [], domainRefs: [], ringBreadthRefs: [] }) {
   if (!rule || typeof rule !== "object") return out;
   if (Array.isArray(rule.all_of)) {
     for (const child of rule.all_of) extractRuleRefs(child, out);
@@ -78,8 +107,50 @@ function extractRuleRefs(rule, out = { skillRefs: [], domainRefs: [] }) {
       minLevel: Number(rule.min_level) || 0,
       count: Number(rule.count) || 1,
     });
+  } else if (rule.type === "ring_breadth") {
+    out.ringBreadthRefs.push({
+      ring: Number(rule.ring) || 1,
+      minLevel: Number(rule.min_level) || 2.0,
+      countPerDomain: Number(rule.count_per_domain) || 2,
+      coreOnly: rule.core_only !== false,
+    });
   }
   return out;
+}
+
+/**
+ * Determines whether a locked skill inside an unlocked domain is 1-hop reachable
+ * (its direct prerequisite skills in unlock_rules are currently unlocked/in-progress).
+ */
+function isRuleOneHopReachable(rule, skillsById, domainsById) {
+  if (!rule || typeof rule !== "object") return true;
+  if (Array.isArray(rule.all_of)) {
+    if (rule.all_of.length === 0) return true;
+    return rule.all_of.every((child) => isRuleOneHopReachable(child, skillsById, domainsById));
+  }
+  if (Array.isArray(rule.any_of)) {
+    if (rule.any_of.length === 0) return true;
+    return rule.any_of.some((child) => isRuleOneHopReachable(child, skillsById, domainsById));
+  }
+  if (rule.type === "skill_min" && rule.skill_id) {
+    const src = skillsById.get(rule.skill_id);
+    if (!src) return true; // disabled or external prereq does not block visibility
+    return src.status === "unlocked" || src.status === "mastered";
+  }
+  if ((rule.type === "domain_count" || rule.type === "domain_unlocked") && rule.domain_id) {
+    const dom = domainsById.get(rule.domain_id);
+    if (!dom) return true;
+    return Boolean(dom.unlocked);
+  }
+  if (rule.type === "ring_breadth") {
+    const targetRing = Number(rule.ring) || 1;
+    // If at least one domain in that ring is unlocked, learner is actively building breadth there
+    for (const dom of domainsById.values()) {
+      if (dom.ring === targetRing && dom.unlocked) return true;
+    }
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -120,6 +191,60 @@ function wrapLabelLines(name, maxChars = 15) {
   return lines;
 }
 
+function truncateText(text, maxChars = 24) {
+  const clean = String(text || "").trim();
+  if (clean.length <= maxChars) return clean;
+  return clean.slice(0, Math.max(1, maxChars - 1)).trimEnd() + "…";
+}
+
+/**
+ * Distills a locked domain's unmet_requirements[0] into a crisp 1-line portal teaser
+ * (e.g., "Kitchen Safety 2.0", "Roots Ready 3/5").
+ */
+function formatPortalTeaser(domain) {
+  const reqs = Array.isArray(domain?.unmet_requirements) ? domain.unmet_requirements : [];
+  if (reqs.length === 0) return "Locked Portal";
+  const first = String(reqs[0] || "").trim();
+  if (!first) return "Locked Portal";
+
+  // Pattern: "Reach Level 2.0 in Kitchen Safety" -> "Kitchen Safety 2.0"
+  const reachMatch = first.match(/^Reach\s+Level\s+(\d+(?:\.\d+)?)\s+in\s+(.+)$/i);
+  if (reachMatch) {
+    const lvl = reachMatch[1];
+    const name = reachMatch[2].replace(/\s*\(.*?\)\s*$/, "").trim();
+    const extra = reqs.length > 1 ? ` +${reqs.length - 1}` : "";
+    const maxName = Math.max(8, 23 - lvl.length - extra.length);
+    return `${truncateText(name, maxName)} ${lvl}${extra}`;
+  }
+
+  // Pattern: "Ring 1 Foundations (...): 3/5 ready ..." -> "Roots Ready 3/5"
+  const rootsMatch = first.match(/Ring\s+1[^:]*:\s*(\d+\s*\/\s*\d+)/i);
+  if (rootsMatch) {
+    const ratio = rootsMatch[1].replace(/\s+/g, "");
+    const extra = reqs.length > 1 ? ` +${reqs.length - 1}` : "";
+    return `Roots Ready ${ratio}${extra}`;
+  }
+
+  // Pattern: "2 skills in Everyday Math at Level 2.0+ (0/2)" -> "2 in Everyday Math 2.0+"
+  const countMatch = first.match(/^(\d+)\s+skills?\s+in\s+(.+?)\s+at\s+Level\s+(\d+(?:\.\d+)?\+?)/i);
+  if (countMatch) {
+    const count = countMatch[1];
+    const domName = countMatch[2].trim();
+    const lvl = countMatch[3];
+    const maxName = Math.max(8, 22 - count.length - lvl.length);
+    return `${count} ${truncateText(domName, maxName)} ${lvl}`;
+  }
+
+  // Pattern: "Unlock <Domain> domain" -> "Unlock <Domain>"
+  const unlockMatch = first.match(/^Unlock\s+(.+?)(?:\s+domain)?$/i);
+  if (unlockMatch) {
+    return truncateText(`Unlock ${unlockMatch[1]}`, 24);
+  }
+
+  const extra = reqs.length > 1 ? ` +${reqs.length - 1}` : "";
+  return truncateText(first, 24 - extra.length) + extra;
+}
+
 /**
  * Maps domain.icon string to crisp 24x24 single-stroke SVG path strings.
  */
@@ -136,8 +261,18 @@ function getDomainIconPaths(iconName) {
     heart: [
       "M12 20s-7-4.5-8.5-9A4.8 4.8 0 0 1 12 6.8 4.8 4.8 0 0 1 20.5 11c-1.5 4.5-8.5 9-8.5 9Z",
     ],
+    activity: [
+      "M3 12h4l2.5-6 4 12 2.5-6H21",
+    ],
+    cross: [
+      "M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z",
+    ],
     wrench: [
       "M14.7 6.3a4 4 0 0 0-5.4 5.4l-5 5a1.5 1.5 0 0 0 2.1 2.1l5-5a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3Z",
+    ],
+    home: [
+      "M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5",
+      "M9.5 20v-5.5h5V20",
     ],
     shield: [
       "M12 3 5 6v5.5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6l-7-3Z",
@@ -153,6 +288,11 @@ function getDomainIconPaths(iconName) {
     clock: [
       "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
       "M12 7v5l3 2",
+    ],
+    target: [
+      "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+      "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+      "M12 12h.01",
     ],
     wallet: [
       "M4 7a2 2 0 0 1 2-2h12v14H6a2 2 0 0 1-2-2V7Z",
@@ -179,30 +319,45 @@ function getDomainIconPaths(iconName) {
       "M3 9c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0",
       "M3 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0",
     ],
+    palette: [
+      "M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5 4 4 0 0 0-9-4Z",
+    ],
+    leaf: [
+      "M5 20c1.5-8 6-13 15-15-1 9-6 14-14 15H5Z",
+      "M5 20 13 12",
+    ],
   };
 
   if (map[key]) return map[key];
-  if (key.includes("cook") || key.includes("fire")) return map.flame;
-  if (key.includes("out") || key.includes("camp") || key.includes("tree")) return map.compass;
-  if (key.includes("health") || key.includes("aid") || key.includes("fit")) return map.heart;
-  if (key.includes("tool") || key.includes("home") || key.includes("trade")) return map.wrench;
-  if (key.includes("safe")) return map.shield;
-  if (key.includes("lit") || key.includes("read")) return map.book;
+  if (key.includes("cook") || key.includes("fire") || key.includes("food")) return map.flame;
+  if (key.includes("out") || key.includes("camp") || key.includes("tree") || key.includes("nav")) return map.compass;
+  if (key.includes("move") || key.includes("fit") || key.includes("body") || key.includes("pulse")) return map.activity;
+  if (key.includes("aid") || key.includes("med") || key.includes("resp")) return map.cross;
+  if (key.includes("health") || key.includes("heart")) return map.heart;
+  if (key.includes("craft") || key.includes("house")) return map.home;
+  if (key.includes("tool") || key.includes("home") || key.includes("trade") || key.includes("fix")) return map.wrench;
+  if (key.includes("safe") || key.includes("ready")) return map.shield;
+  if (key.includes("lit") || key.includes("read") || key.includes("comm")) return map.book;
   if (key.includes("num") || key.includes("math")) return map.calculator;
+  if (key.includes("lead") || key.includes("habit") || key.includes("goal")) return map.target;
   if (key.includes("self") || key.includes("time")) return map.clock;
   if (key.includes("fin") || key.includes("money")) return map.wallet;
-  if (key.includes("rhet") || key.includes("phil")) return map.scale;
+  if (key.includes("rhet") || key.includes("phil") || key.includes("think")) return map.scale;
   if (key.includes("sci")) return map.flask;
   if (key.includes("civic") || key.includes("law")) return map.landmark;
   if (key.includes("rel") || key.includes("soc")) return map.users;
   if (key.includes("car") || key.includes("tech")) return map.briefcase;
   if (key.includes("aqua") || key.includes("swim") || key.includes("water")) return map.waves;
+  if (key.includes("art") || key.includes("design") || key.includes("paint")) return map.palette;
+  if (key.includes("eco") || key.includes("garden") || key.includes("plant")) return map.leaf;
 
   return ["M12 3l2.6 5.5 6 .9-4.3 4.2 1 6-5.3-2.8L6.7 19.6l1-6L3.4 9.4l6-.9L12 3Z"];
 }
 
 /**
  * Computes radial positions, domain sectors, topological sub-tiers, edges, and bounding boxes.
+ * World coordinates are 100% deterministic and identical in both "frontier" and "full" modes
+ * so blooming a portal or toggling Frontier <-> Full Map never shifts existing nodes.
  */
 function computeConstellationLayout(state) {
   const rawDomains = Array.isArray(state?.domains) ? state.domains : [];
@@ -261,7 +416,7 @@ function computeConstellationLayout(state) {
   const depthBySkill = new Map();
   const intraParents = new Map();
 
-  for (const [domainId, dSkills] of skillsByDomain.entries()) {
+  for (const [, dSkills] of skillsByDomain.entries()) {
     const localIds = new Set(dSkills.map((s) => s.id));
     for (const s of dSkills) {
       const refs = skillRefsMap.get(s.id);
@@ -302,16 +457,17 @@ function computeConstellationLayout(state) {
     }
   }
 
-  // Compute compact, zero-overlap dynamic radii per ring
+  // Compute compact, zero-overlap dynamic radii per ring (cleanly scales to 17+ domains: 5 · 7 · 5)
   const ringMetrics = {};
   let prevOuterR = 72;
-  const ringBaseGaps = { 1: 72, 2: 96, 3: 108 };
+  const ringBaseGaps = { 1: 78, 2: 98, 3: 110 };
   const ringBandMinWidths = { 1: 185, 2: 215, 3: 245 };
 
   for (const r of [1, 2, 3]) {
     const rDomains = domainsByRing[r];
     const count = rDomains.length;
-    const minMedallionCircum = count > 1 ? count * (MEDALLION_W + 24) : 0;
+    const slotW = Math.max(MEDALLION_W, PORTAL_W) + 32;
+    const minMedallionCircum = count > 1 ? count * slotW : 0;
     const minMedallionR = minMedallionCircum / (2 * Math.PI);
     const medallionR = Math.max(prevOuterR + ringBaseGaps[r], minMedallionR);
 
@@ -330,7 +486,7 @@ function computeConstellationLayout(state) {
       maxTierNodes += Math.max(1, domainMaxTier);
     }
 
-    const skillStartR = Math.max(medallionR + 68, (maxTierNodes * 80) / (2 * Math.PI));
+    const skillStartR = Math.max(medallionR + 72, (maxTierNodes * 82) / (2 * Math.PI));
     const bandWidth = Math.max(ringBandMinWidths[r], maxDepthInRing * 84);
     const skillEndR = skillStartR + bandWidth;
 
@@ -338,7 +494,7 @@ function computeConstellationLayout(state) {
       medallionR,
       skillStartR,
       skillEndR,
-      labelR: medallionR - 36,
+      labelR: Math.max(82, medallionR - 44),
       hasDomains: count > 0,
     };
     prevOuterR = skillEndR;
@@ -400,10 +556,10 @@ function computeConstellationLayout(state) {
         thetaMid,
         x: mx,
         y: my,
-        minX: mx - MEDALLION_W / 2 - 20,
-        maxX: mx + MEDALLION_W / 2 + 20,
-        minY: my - MEDALLION_H / 2 - 20,
-        maxY: my + MEDALLION_H / 2 + 20,
+        minX: mx - PORTAL_W / 2 - 20,
+        maxX: mx + PORTAL_W / 2 + 20,
+        minY: my - PORTAL_H / 2 - 20,
+        maxY: my + PORTAL_H / 2 + 20,
       };
 
       // Group skills by topological depth
@@ -627,15 +783,243 @@ function computeConstellationLayout(state) {
   return {
     domainsById,
     skillsById,
+    skillsByDomain,
     domainsByRing,
     ringMetrics,
     domainLayouts,
     skillLayouts,
+    depthBySkill,
+    skillRefsMap,
+    domainRefsMap,
+    intraParents,
     edges,
     upstreamMap,
     downstreamMap,
     worldBounds,
     ringBounds,
+  };
+}
+
+/**
+ * Computes which domains, portals, skills, and edges are visible in the current viewMode
+ * WITHOUT ever altering world coordinates.
+ */
+function computeVisibilityProjection(layout, state, viewMode) {
+  const unlockedDomains = new Set();
+  const portalDomains = new Set();
+  const visibleSkills = new Set();
+  const frontierNextSkills = new Set();
+  const suspendedCountByDomain = new Map();
+
+  for (const s of layout.skillsById.values()) {
+    if (s.status === "locked_suspended") {
+      suspendedCountByDomain.set(s.domain_id, (suspendedCountByDomain.get(s.domain_id) || 0) + 1);
+    }
+  }
+
+  if (viewMode === "full") {
+    for (const dId of layout.domainsById.keys()) unlockedDomains.add(dId);
+    for (const sId of layout.skillsById.keys()) visibleSkills.add(sId);
+    return {
+      mode: "full",
+      medallionDomains: unlockedDomains,
+      portalDomains,
+      visibleSkills,
+      frontierNextSkills,
+      suspendedCountByDomain,
+      visibleEdges: layout.edges,
+      upstreamMap: layout.upstreamMap,
+      downstreamMap: layout.downstreamMap,
+      showAtmosphericRing3: false,
+      atmosphericRing3R: null,
+      hasVisibleRing: {
+        1: layout.domainsByRing[1].length > 0,
+        2: layout.domainsByRing[2].length > 0,
+        3: layout.domainsByRing[3].length > 0,
+      },
+      unlockedRing2Count: layout.domainsByRing[2].filter((d) => d.unlocked).length,
+      unlockedRing3Count: layout.domainsByRing[3].filter((d) => d.unlocked).length,
+    };
+  }
+
+  // "frontier" mode
+  const unlockedRing2Count = layout.domainsByRing[2].filter((d) => d.unlocked).length;
+  const unlockedRing3Count = layout.domainsByRing[3].filter((d) => d.unlocked).length;
+  const showLockedRing3Portals = unlockedRing2Count > 0;
+
+  for (const d of layout.domainsById.values()) {
+    if (d.unlocked) {
+      unlockedDomains.add(d.id);
+    } else if (d.ring === 1 || d.ring === 2) {
+      portalDomains.add(d.id);
+    } else if (d.ring === 3) {
+      if (showLockedRing3Portals || (suspendedCountByDomain.get(d.id) || 0) > 0) {
+        portalDomains.add(d.id);
+      }
+    }
+  }
+
+  // Determine visible skills (unlocked/mastered/suspended + 1-hop locked inside unlocked domains)
+  for (const s of layout.skillsById.values()) {
+    if (s.status === "unlocked" || s.status === "mastered" || s.status === "locked_suspended") {
+      visibleSkills.add(s.id);
+      continue;
+    }
+    // Locked skill: only eligible as 1-hop silhouette inside an UNLOCKED domain
+    if (!unlockedDomains.has(s.domain_id)) continue;
+
+    const refs = layout.skillRefsMap.get(s.id) || { skillRefs: [], domainRefs: [], ringBreadthRefs: [] };
+    let isOneHop = false;
+    if (refs.skillRefs.length > 0) {
+      isOneHop = isRuleOneHopReachable(s.unlock_rules, layout.skillsById, layout.domainsById);
+    } else {
+      const depth = layout.depthBySkill.get(s.id) || 0;
+      isOneHop = depth <= 1 && isRuleOneHopReachable(s.unlock_rules, layout.skillsById, layout.domainsById);
+    }
+    if (isOneHop) {
+      visibleSkills.add(s.id);
+      frontierNextSkills.add(s.id);
+    }
+  }
+
+  const visibleNodeKeys = new Set();
+  for (const dId of unlockedDomains) visibleNodeKeys.add(`domain:${dId}`);
+  for (const dId of portalDomains) visibleNodeKeys.add(`domain:${dId}`);
+  for (const sId of visibleSkills) visibleNodeKeys.add(`skill:${sId}`);
+
+  // Clone illumination adjacency restricted to visible nodes + derived portal bridges
+  const upstreamMap = new Map();
+  const downstreamMap = new Map();
+  const addLink = (fromKey, toKey) => {
+    if (!upstreamMap.has(toKey)) upstreamMap.set(toKey, new Set());
+    upstreamMap.get(toKey).add(fromKey);
+    if (!downstreamMap.has(fromKey)) downstreamMap.set(fromKey, new Set());
+    downstreamMap.get(fromKey).add(toKey);
+  };
+
+  const visibleEdges = [];
+  const edgeSeen = new Set();
+
+  for (const edge of layout.edges) {
+    if (!visibleNodeKeys.has(edge.fromKey) || !visibleNodeKeys.has(edge.toKey)) continue;
+    // Skip internal entry anchors for collapsed portals unless the child is locked_suspended
+    if (edge.isEntryAnchor && edge.fromKey.startsWith("domain:")) {
+      const domId = edge.fromKey.slice(7);
+      if (portalDomains.has(domId)) continue;
+    }
+    const pairKey = `${edge.fromKey}->${edge.toKey}`;
+    if (edgeSeen.has(pairKey)) continue;
+    edgeSeen.add(pairKey);
+    const isNextEdge =
+      edge.toKey.startsWith("skill:") && frontierNextSkills.has(edge.toKey.slice(6));
+    const isPortalEdge =
+      edge.toKey.startsWith("domain:") && portalDomains.has(edge.toKey.slice(7));
+    visibleEdges.push({
+      ...edge,
+      isFrontierNext: isNextEdge,
+      isPortalBridge: isPortalEdge,
+    });
+    addLink(edge.fromKey, edge.toKey);
+  }
+
+  // Derive subtle dashed portal bridge edges from visible prerequisite skills to collapsed Domain Portals
+  // (works seamlessly even when GET /api/state omits domain.unlock_rules and sends unmet_requirements)
+  const skillByLowerName = new Map();
+  for (const s of layout.skillsById.values()) {
+    if (s.name) skillByLowerName.set(String(s.name).trim().toLowerCase(), s.id);
+  }
+
+  for (const portalDomainId of portalDomains) {
+    const dLayout = layout.domainLayouts.get(portalDomainId);
+    if (!dLayout) continue;
+    const d = dLayout.domain;
+    const toKey = `domain:${portalDomainId}`;
+    const prereqSkillIds = new Set();
+
+    // 1. From unmet_requirements ("Reach Level X.X in <Skill Name>")
+    if (Array.isArray(d.unmet_requirements)) {
+      for (const req of d.unmet_requirements) {
+        const m = String(req || "").match(/Reach\s+Level\s+\d+(?:\.\d+)?\s+in\s+(.+)$/i);
+        if (m) {
+          const cleanName = m[1].replace(/\s*\(.*?\)\s*$/, "").trim().toLowerCase();
+          const sid = skillByLowerName.get(cleanName);
+          if (sid) prereqSkillIds.add(sid);
+        }
+      }
+    }
+
+    // 2. Fallback: cross-domain skill_min prerequisites on the domain's entry skills
+    if (prereqSkillIds.size === 0) {
+      const dSkills = layout.skillsByDomain.get(portalDomainId) || [];
+      for (const sk of dSkills) {
+        if ((layout.intraParents.get(sk.id) || []).length > 0) continue;
+        const refs = layout.skillRefsMap.get(sk.id);
+        if (!refs) continue;
+        for (const sr of refs.skillRefs) {
+          const src = layout.skillsById.get(sr.skillId);
+          if (src && src.domain_id !== portalDomainId) {
+            prereqSkillIds.add(src.id);
+          }
+        }
+      }
+    }
+
+    for (const srcSkillId of prereqSkillIds) {
+      const fromKey = `skill:${srcSkillId}`;
+      if (!visibleNodeKeys.has(fromKey)) continue;
+      const pairKey = `${fromKey}->${toKey}`;
+      if (edgeSeen.has(pairKey)) continue;
+      const srcLayout = layout.skillLayouts.get(srcSkillId);
+      if (!srcLayout) continue;
+      edgeSeen.add(pairKey);
+      visibleEdges.push({
+        fromKey,
+        toKey,
+        from: srcLayout,
+        to: dLayout,
+        isCross: true,
+        satisfied: false,
+        targetLocked: true,
+        isPortalBridge: true,
+      });
+      addLink(fromKey, toKey);
+    }
+  }
+
+  const showAtmosphericRing3 =
+    !showLockedRing3Portals && layout.domainsByRing[3].length > 0;
+  let atmosphericRing3R = null;
+  if (showAtmosphericRing3) {
+    if (unlockedRing3Count > 0) {
+      atmosphericRing3R = layout.ringMetrics[3].medallionR;
+    } else if (layout.ringMetrics[2]?.hasDomains) {
+      atmosphericRing3R = layout.ringMetrics[2].medallionR + 96;
+    } else {
+      atmosphericRing3R = (layout.ringMetrics[1]?.skillEndR || 320) + 110;
+    }
+  }
+
+  const hasVisibleRing = {
+    1: layout.domainsByRing[1].some((d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)),
+    2: layout.domainsByRing[2].some((d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)),
+    3: layout.domainsByRing[3].some((d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)),
+  };
+
+  return {
+    mode: "frontier",
+    medallionDomains: unlockedDomains,
+    portalDomains,
+    visibleSkills,
+    frontierNextSkills,
+    suspendedCountByDomain,
+    visibleEdges,
+    upstreamMap,
+    downstreamMap,
+    showAtmosphericRing3,
+    atmosphericRing3R,
+    hasVisibleRing,
+    unlockedRing2Count,
+    unlockedRing3Count,
   };
 }
 
@@ -654,7 +1038,7 @@ function buildEdgePath(edge) {
   if (dist < 4) return "";
 
   const startPad = edge.fromKey.startsWith("domain:") ? 28 : NODE_R + 3;
-  const endPad = edge.toKey.startsWith("domain:") ? 30 : NODE_R + 4;
+  const endPad = edge.toKey.startsWith("domain:") ? 32 : NODE_R + 4;
   if (dist <= startPad + endPad) return "";
 
   const ux = dx / dist;
@@ -692,6 +1076,7 @@ function buildEdgePath(edge) {
  */
 function collectReachable(startKey, adjMap) {
   const visited = new Set();
+  if (!adjMap) return visited;
   const queue = [startKey];
   while (queue.length > 0) {
     const curr = queue.shift();
@@ -712,6 +1097,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     throw new Error("createSkillTree requires a valid container element.");
   }
 
+  const instanceId = ++instanceCounter;
   const cb = {
     onSelectSkill: typeof callbacks.onSelectSkill === "function" ? callbacks.onSelectSkill : null,
     onSelectDomain: typeof callbacks.onSelectDomain === "function" ? callbacks.onSelectDomain : null,
@@ -722,12 +1108,23 @@ export function createSkillTree(containerEl, callbacks = {}) {
   // Internal state
   let currentState = null;
   let layout = null;
+  let visibility = null;
+  let viewMode = loadSavedViewMode(); // "frontier" | "full"
   let ringFilter = "all"; // 'all' | 1 | 2 | 3
   let focusedDomainId = null;
   let selectedSkillId = null;
   let hoveredKey = null;
   let hasFittedOnce = false;
   let destroyed = false;
+
+  // Session bloom state (tracks newly unlocked domains/skills/portals for the same learner)
+  let lastLearnerId = null;
+  let prevUnlockedDomainIds = new Set();
+  let prevUnlockedSkillIds = new Set();
+  let prevVisiblePortalIds = new Set();
+  let bloomDomainIds = new Set();
+  let bloomSkillIds = new Set();
+  let bloomClearTimer = null;
 
   // Camera state
   let cam = { tx: 0, ty: 0, scale: 0.5 };
@@ -748,16 +1145,67 @@ export function createSkillTree(containerEl, callbacks = {}) {
     role: "img",
     "aria-label": "Interactive RPG Skill Tree",
   });
+  const defsEl = svgEl("defs");
   const worldG = svgEl("g", { class: "lc-tree-world" });
   const guidesLayer = svgEl("g", { class: "lc-layer-guides" });
   const edgesLayer = svgEl("g", { class: "lc-layer-edges" });
   const domainsLayer = svgEl("g", { class: "lc-layer-domains" });
   const nodesLayer = svgEl("g", { class: "lc-layer-nodes" });
   worldG.append(guidesLayer, edgesLayer, domainsLayer, nodesLayer);
-  svg.appendChild(worldG);
+  svg.append(defsEl, worldG);
 
-  // Top HUD: Ring Filters + Domain Quick-Jump Bar
+  // Top HUD: Mode Toggle + Roots Progress Crest + Ring Filters + Domain Quick-Jump Bar
   const hudTop = el("div", { class: "lc-tree-hud-top" });
+
+  // Frontier / Full Map segmented toggle
+  const modeToggle = el("div", {
+    class: "lc-tree-mode-toggle",
+    role: "group",
+    "aria-label": "Map view mode",
+  });
+  const btnModeFrontier = el(
+    "button",
+    {
+      type: "button",
+      class: "lc-tree-pill-btn lc-tree-mode-btn",
+      "aria-pressed": viewMode === "frontier" ? "true" : "false",
+      title: "Show unlocked skills, immediate next steps, and outer domain portals",
+    },
+    "Frontier"
+  );
+  const btnModeFull = el(
+    "button",
+    {
+      type: "button",
+      class: "lc-tree-pill-btn lc-tree-mode-btn",
+      "aria-pressed": viewMode === "full" ? "true" : "false",
+      title: "Show all domains and every skill across all three rings",
+    },
+    "Full Map"
+  );
+  btnModeFrontier.addEventListener("click", () => setViewMode("frontier"));
+  btnModeFull.addEventListener("click", () => setViewMode("full"));
+  modeToggle.append(btnModeFrontier, btnModeFull);
+
+  // Roots Progress Crest (shown when state.ring_breadth["1"] is present)
+  const rootsCrestBtn = el("button", {
+    type: "button",
+    class: "lc-tree-roots-crest",
+    hidden: "hidden",
+    "aria-label": "Ring 1 Roots readiness progress",
+  });
+  rootsCrestBtn.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse") showRootsCrestTooltip(e);
+  });
+  rootsCrestBtn.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") scheduleHideTooltip();
+  });
+  rootsCrestBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    showRootsCrestTooltip(e);
+  });
+
+  // Ring Filter Bar
   const ringBar = el("div", { class: "lc-tree-ring-bar", role: "group", "aria-label": "Ring filter" });
   const ringButtons = new Map();
   for (const [val, label] of [
@@ -771,19 +1219,21 @@ export function createSkillTree(containerEl, callbacks = {}) {
     ringButtons.set(val, btn);
     ringBar.appendChild(btn);
   }
+
+  // Domain Quick-Jump Bar
   const domainBar = el("div", {
     class: "lc-tree-domain-bar",
     role: "navigation",
     "aria-label": "Domain quick jump",
   });
-  hudTop.append(ringBar, domainBar);
+  hudTop.append(modeToggle, rootsCrestBtn, ringBar, domainBar);
 
   // Bottom-Right HUD: Zoom + Fit + Legend
   const hudZoom = el("div", { class: "lc-tree-hud-zoom" });
   const zoomGroup = el("div", { class: "lc-tree-zoom-group" });
   const btnZoomIn = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Zoom in", title: "Zoom in" }, "+");
   const btnZoomOut = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Zoom out", title: "Zoom out" }, "−");
-  const btnFit = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Fit all skills", title: "Fit all" }, "⌖");
+  const btnFit = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Fit view", title: "Fit frontier" }, "⌖");
   const btnLegend = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Toggle legend", title: "Symbol guide" }, "?");
   zoomGroup.append(btnZoomIn, btnZoomOut, btnFit, btnLegend);
   hudZoom.appendChild(zoomGroup);
@@ -824,14 +1274,16 @@ export function createSkillTree(containerEl, callbacks = {}) {
     const grid = el("div", { class: "lc-tree-legend-grid" });
 
     const items = [
-      ["Locked", "locked"],
       ["Available (0.0)", "available"],
+      ["Next Up (1-Hop)", "next"],
       ["Working On", "active"],
       ["In Progress", "progress"],
       ["Proficient (3.0+)", "proficient"],
       ["Mastered (4.0)", "mastered"],
+      ["Domain Portal", "portal"],
       ["Paused / Re-verify", "suspended"],
       ["1/2 Peer Sign-Off", "peer"],
+      ["Locked", "locked"],
     ];
 
     for (const [label, kind] of items) {
@@ -839,6 +1291,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
       const sw = svgEl("svg", { class: "lc-tree-legend-swatch", viewBox: "-14 -14 28 28" });
       if (kind === "locked") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "none", stroke: "var(--border-color)", "stroke-width": 1.8, "stroke-dasharray": "3 2" }));
+      } else if (kind === "next") {
+        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-canvas)", stroke: "var(--border-strong, var(--border-color))", "stroke-width": 1.8, "stroke-dasharray": "2 3", opacity: 0.78 }));
+      } else if (kind === "portal") {
+        sw.appendChild(svgEl("circle", { r: 10, fill: "var(--bg-surface)", stroke: "var(--accent-text, var(--accent))", "stroke-width": 1.8, "stroke-dasharray": "4 2" }));
+        sw.appendChild(svgEl("circle", { r: 4, fill: "var(--accent-text, var(--accent))" }));
       } else if (kind === "available") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--text-primary)", "stroke-width": 2 }));
       } else if (kind === "active") {
@@ -912,15 +1369,96 @@ export function createSkillTree(containerEl, callbacks = {}) {
     animFrameId = requestAnimationFrame(step);
   }
 
+  /**
+   * Computes comfortable framing bounds for all currently visible elements in Frontier mode
+   * (active Frontier + visible Ring 2 portals, never zoomed way out to empty Ring 3 space).
+   */
+  function computeFrontierBounds(ringOnly = null) {
+    if (!layout || !visibility) return layout ? layout.worldBounds : null;
+
+    let minX = ringOnly ? Infinity : -90;
+    let maxX = ringOnly ? -Infinity : 90;
+    let minY = ringOnly ? Infinity : -90;
+    let maxY = ringOnly ? -Infinity : 90;
+    let found = !ringOnly;
+
+    const expand = (x0, x1, y0, y1) => {
+      minX = Math.min(minX, x0);
+      maxX = Math.max(maxX, x1);
+      minY = Math.min(minY, y0);
+      maxY = Math.max(maxY, y1);
+      found = true;
+    };
+
+    for (const dId of visibility.medallionDomains) {
+      const dl = layout.domainLayouts.get(dId);
+      if (!dl || (ringOnly && dl.ring !== ringOnly)) continue;
+      expand(dl.x - MEDALLION_W / 2 - 20, dl.x + MEDALLION_W / 2 + 20, dl.y - MEDALLION_H / 2 - 20, dl.y + MEDALLION_H / 2 + 20);
+    }
+    for (const dId of visibility.portalDomains) {
+      const dl = layout.domainLayouts.get(dId);
+      if (!dl || (ringOnly && dl.ring !== ringOnly)) continue;
+      expand(dl.x - PORTAL_W / 2 - 24, dl.x + PORTAL_W / 2 + 24, dl.y - PORTAL_H / 2 - 24, dl.y + PORTAL_H / 2 + 24);
+    }
+    for (const sId of visibility.visibleSkills) {
+      const sl = layout.skillLayouts.get(sId);
+      if (!sl || (ringOnly && sl.ring !== ringOnly)) continue;
+      expand(sl.x - 58, sl.x + 58, sl.y - 46, sl.y + 64);
+    }
+
+    if (!found) {
+      return ringOnly && layout.ringBounds[ringOnly] ? layout.ringBounds[ringOnly] : layout.worldBounds;
+    }
+
+    // Keep slight symmetric clearance for the atmospheric Ring 3 arc label when shown on Day 1
+    if (!ringOnly && visibility.showAtmosphericRing3 && visibility.atmosphericRing3R) {
+      minY = Math.min(minY, -visibility.atmosphericRing3R - 18);
+    }
+
+    return { minX, maxX, minY, maxY };
+  }
+
+  function getDomainFocusBounds(domainId) {
+    if (!layout || !layout.domainLayouts.has(domainId)) return null;
+    const dl = layout.domainLayouts.get(domainId);
+    if (viewMode === "frontier" && visibility) {
+      if (visibility.portalDomains.has(domainId)) {
+        return {
+          minX: dl.x - PORTAL_W / 2 - 90,
+          maxX: dl.x + PORTAL_W / 2 + 90,
+          minY: dl.y - PORTAL_H / 2 - 70,
+          maxY: dl.y + PORTAL_H / 2 + 70,
+        };
+      }
+      // Unlocked domain in frontier mode: frame medallion + its currently visible skills
+      let minX = dl.x - MEDALLION_W / 2 - 24;
+      let maxX = dl.x + MEDALLION_W / 2 + 24;
+      let minY = dl.y - MEDALLION_H / 2 - 24;
+      let maxY = dl.y + MEDALLION_H / 2 + 24;
+      const dSkills = layout.skillsByDomain.get(domainId) || [];
+      for (const sk of dSkills) {
+        if (!visibility.visibleSkills.has(sk.id)) continue;
+        const sl = layout.skillLayouts.get(sk.id);
+        if (!sl) continue;
+        minX = Math.min(minX, sl.x - 58);
+        maxX = Math.max(maxX, sl.x + 58);
+        minY = Math.min(minY, sl.y - 46);
+        maxY = Math.max(maxY, sl.y + 64);
+      }
+      return { minX, maxX, minY, maxY };
+    }
+    return dl;
+  }
+
   function getInitialFocusBounds() {
     if (!layout) return null;
+    if (viewMode === "frontier") {
+      return computeFrontierBounds();
+    }
     const unlockedRings = new Set();
     for (const d of layout.domainsById.values()) {
       if (d.unlocked) unlockedRings.add(d.ring);
     }
-    // Day-1 / Ring-1 learners open centered & crisp on Ring 1 (Roots) so all
-    // opening skills and labels are immediately legible; Ring 2 & 3 stay visible
-    // as you pan or zoom out.
     if (unlockedRings.size > 0 && !unlockedRings.has(2) && !unlockedRings.has(3) && layout.ringBounds[1]) {
       return layout.ringBounds[1];
     }
@@ -943,7 +1481,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     if (!w || !h || !bounds) return null;
 
     const hudRect = hudTop.getBoundingClientRect();
-    const topPad = Math.max(64, (hudRect.height || 52) + 24);
+    const topPad = Math.max(64, (hudRect.height || 52) + 20);
     const availW = Math.max(120, w - paddingPx * 2);
     const availH = Math.max(120, h - topPad - paddingPx);
     const bw = Math.max(80, bounds.maxX - bounds.minX);
@@ -990,6 +1528,45 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
   }
 
+  function setViewMode(nextMode) {
+    const normalized = nextMode === "full" ? "full" : "frontier";
+    if (normalized === viewMode && visibility) return;
+    viewMode = normalized;
+    saveViewMode(viewMode);
+    hideTooltip();
+
+    if (!layout) {
+      updateHudSelection();
+      return;
+    }
+
+    visibility = computeVisibilityProjection(layout, currentState, viewMode);
+
+    // If switching back to Frontier while filtering a ring with no visible content, clear filter cleanly
+    let needsRefit = false;
+    if (viewMode === "frontier" && ringFilter !== "all" && !visibility.hasVisibleRing[ringFilter]) {
+      ringFilter = "all";
+      needsRefit = true;
+    }
+    if (
+      viewMode === "frontier" &&
+      focusedDomainId &&
+      !visibility.medallionDomains.has(focusedDomainId) &&
+      !visibility.portalDomains.has(focusedDomainId)
+    ) {
+      focusedDomainId = null;
+      needsRefit = true;
+    }
+
+    // Re-render HUD & SVG in place — existing nodes NEVER move!
+    renderDomainQuickBar();
+    renderTreeSvg();
+
+    if (needsRefit) {
+      fitBounds(computeFrontierBounds(), true, 48);
+    }
+  }
+
   function setRingFilter(nextRing) {
     ringFilter = nextRing;
     focusedDomainId = null;
@@ -997,6 +1574,15 @@ export function createSkillTree(containerEl, callbacks = {}) {
     updateIllumination();
 
     if (!layout) return;
+    if (viewMode === "frontier") {
+      if (nextRing === "all") {
+        fitBounds(computeFrontierBounds(), true, 48);
+      } else {
+        fitBounds(computeFrontierBounds(nextRing), true, 56);
+      }
+      return;
+    }
+
     if (nextRing === "all") {
       fitBounds(layout.worldBounds, true, 52);
     } else if (layout.ringBounds[nextRing]) {
@@ -1006,11 +1592,27 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
   function focusDomain(domainId) {
     if (!layout || !layout.domainLayouts.has(domainId)) return;
+
+    // If target domain is hidden behind the atmospheric Ring 3 horizon, switch to Full Map so it's visible
+    if (
+      viewMode === "frontier" &&
+      visibility &&
+      !visibility.medallionDomains.has(domainId) &&
+      !visibility.portalDomains.has(domainId)
+    ) {
+      viewMode = "full";
+      saveViewMode(viewMode);
+      visibility = computeVisibilityProjection(layout, currentState, viewMode);
+      renderDomainQuickBar();
+      renderTreeSvg();
+    }
+
     focusedDomainId = domainId;
     ringFilter = "all";
     updateHudSelection();
     updateIllumination();
-    fitBounds(layout.domainLayouts.get(domainId), true, 64);
+    const bounds = getDomainFocusBounds(domainId);
+    if (bounds) fitBounds(bounds, true, 64);
   }
 
   function resetView() {
@@ -1021,13 +1623,84 @@ export function createSkillTree(containerEl, callbacks = {}) {
     hideTooltip();
     updateHudSelection();
     updateIllumination();
-    if (layout) fitBounds(layout.worldBounds, true, 52);
+    if (!layout) return;
+    if (viewMode === "frontier") {
+      fitBounds(computeFrontierBounds(), true, 48);
+    } else {
+      fitBounds(layout.worldBounds, true, 52);
+    }
+  }
+
+  function getRing1Breadth() {
+    const rb = currentState?.ring_breadth;
+    if (!rb || typeof rb !== "object") return null;
+    const r1 = rb["1"] || rb[1];
+    if (!r1 || typeof r1 !== "object") return null;
+    const total = Number(r1.core_domains_total) || 0;
+    if (total <= 0) return null;
+    return r1;
+  }
+
+  function renderRootsCrest() {
+    const r1 = getRing1Breadth();
+    if (!r1) {
+      rootsCrestBtn.hidden = true;
+      rootsCrestBtn.innerHTML = "";
+      return;
+    }
+    const total = Number(r1.core_domains_total) || 0;
+    const at2 = Number(r1.domains_at_2) || 0;
+    const isReady = Boolean(r1.roots_ready_2);
+    const isProven = Boolean(r1.proven_roots_3);
+
+    rootsCrestBtn.hidden = false;
+    rootsCrestBtn.classList.toggle("is-ready", isReady);
+    rootsCrestBtn.classList.toggle("is-proven", isProven);
+    rootsCrestBtn.setAttribute(
+      "title",
+      isProven
+        ? `Roots Proven (${r1.domains_at_3 || at2}/${total}) · 2+ skills at 2.0 and 1+ at 3.0 in each Ring 1 domain`
+        : "2+ skills at 2.0 in each Ring 1 domain"
+    );
+
+    rootsCrestBtn.innerHTML = "";
+    const labelText = isReady ? `★ Roots Ready ${at2}/${total}` : `Roots ${at2}/${total}`;
+    rootsCrestBtn.appendChild(el("span", { class: "lc-tree-roots-label" }, labelText));
+
+    // Subtle visual pip encoding (no clutter)
+    const pips = el("span", { class: "lc-tree-roots-pips", "aria-hidden": "true" });
+    for (let i = 0; i < total; i++) {
+      pips.appendChild(
+        el("span", { class: `lc-tree-roots-pip${i < at2 ? " is-filled" : ""}` })
+      );
+    }
+    rootsCrestBtn.appendChild(pips);
   }
 
   function updateHudSelection() {
+    root.classList.toggle("lc-tree-mode--frontier", viewMode === "frontier");
+    root.classList.toggle("lc-tree-mode--full", viewMode === "full");
+
+    btnModeFrontier.classList.toggle("is-active", viewMode === "frontier");
+    btnModeFrontier.setAttribute("aria-pressed", viewMode === "frontier" ? "true" : "false");
+    btnModeFull.classList.toggle("is-active", viewMode === "full");
+    btnModeFull.setAttribute("aria-pressed", viewMode === "full" ? "true" : "false");
+
+    btnFit.setAttribute("title", viewMode === "frontier" ? "Fit active frontier" : "Fit all skills");
+    btnFit.setAttribute("aria-label", viewMode === "frontier" ? "Fit active frontier" : "Fit all skills");
+
     for (const [val, btn] of ringButtons.entries()) {
+      if (val === "all") {
+        btn.textContent = viewMode === "frontier" ? "Frontier" : "All Rings";
+        btn.hidden = false;
+      } else if (viewMode === "frontier" && visibility) {
+        btn.hidden = !visibility.hasVisibleRing[val];
+      } else {
+        btn.hidden = false;
+      }
       btn.classList.toggle("is-active", ringFilter === val && !focusedDomainId);
     }
+
     const domainBtns = domainBar.querySelectorAll("[data-domain-id]");
     for (const btn of domainBtns) {
       btn.classList.toggle("is-active", btn.getAttribute("data-domain-id") === focusedDomainId);
@@ -1036,7 +1709,12 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
   function renderDomainQuickBar() {
     domainBar.innerHTML = "";
-    if (!layout) return;
+    renderRootsCrest();
+    if (!layout) {
+      domainBar.hidden = true;
+      updateHudSelection();
+      return;
+    }
 
     const ordered = [
       ...layout.domainsByRing[1],
@@ -1044,9 +1722,22 @@ export function createSkillTree(containerEl, callbacks = {}) {
       ...layout.domainsByRing[3],
     ];
 
-    for (const d of ordered) {
+    // Frontier mode: unlocked domains ONLY (zero padlock wall!)
+    // Full Map mode: all domains as before
+    const domainsToShow = viewMode === "frontier" ? ordered.filter((d) => d.unlocked) : ordered;
+
+    if (domainsToShow.length === 0) {
+      domainBar.hidden = true;
+      updateHudSelection();
+      return;
+    }
+    domainBar.hidden = false;
+
+    for (const d of domainsToShow) {
       const stats = d.stats || {};
-      const total = Number(stats.total) || (currentState?.skills || []).filter((s) => s.domain_id === d.id).length;
+      const total =
+        Number(stats.total) ||
+        (layout.skillsByDomain.get(d.id) || []).length;
       const prof = Number(stats.proficient) || 0;
       const label = d.short_name || d.name || d.id;
 
@@ -1074,6 +1765,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
   }
 
   function renderTreeSvg() {
+    defsEl.innerHTML = "";
     guidesLayer.innerHTML = "";
     edgesLayer.innerHTML = "";
     domainsLayer.innerHTML = "";
@@ -1082,32 +1774,106 @@ export function createSkillTree(containerEl, callbacks = {}) {
     renderedNodes = new Map();
     renderedDomains = new Map();
 
-    if (!layout || layout.domainsById.size === 0) {
+    if (!layout || !visibility || layout.domainsById.size === 0) {
       emptyEl.classList.add("is-visible");
       return;
     }
     emptyEl.classList.remove("is-visible");
+
+    const isFrontier = viewMode === "frontier";
+    const isDayOne = (Number(currentState?.rpg?.total_xp) || 0) === 0;
 
     // 1. Guides & Ring Labels
     for (const r of [1, 2, 3]) {
       const m = layout.ringMetrics[r];
       if (!m.hasDomains) continue;
 
-      guidesLayer.appendChild(svgEl("circle", { class: "lc-tree-orbit", cx: 0, cy: 0, r: m.medallionR }));
+      if (isFrontier && r === 3 && visibility.showAtmosphericRing3) {
+        // Render soft atmospheric Ring 3 horizon instead of full Ring 3 skeleton
+        const horizonR = visibility.atmosphericRing3R || m.medallionR;
+        guidesLayer.appendChild(
+          svgEl("circle", {
+            class: "lc-tree-horizon-ring",
+            cx: 0,
+            cy: 0,
+            r: horizonR,
+          })
+        );
+        guidesLayer.appendChild(
+          svgEl("circle", {
+            class: "lc-tree-horizon-ring lc-tree-horizon-ring--outer",
+            cx: 0,
+            cy: 0,
+            r: horizonR + 18,
+          })
+        );
+
+        const arcId = `lc-horizon-arc-${instanceId}`;
+        const labelR = horizonR + 14;
+        // Top arc from left (-150 deg) clockwise to right (-30 deg) for upright readable curved text
+        const startAng = (-Math.PI * 5) / 6;
+        const endAng = -Math.PI / 6;
+        const ax1 = Math.cos(startAng) * labelR;
+        const ay1 = Math.sin(startAng) * labelR;
+        const ax2 = Math.cos(endAng) * labelR;
+        const ay2 = Math.sin(endAng) * labelR;
+        defsEl.appendChild(
+          svgEl("path", {
+            id: arcId,
+            d: `M ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${labelR.toFixed(1)} ${labelR.toFixed(1)} 0 0 1 ${ax2.toFixed(1)} ${ay2.toFixed(1)}`,
+          })
+        );
+        const arcText = svgEl("text", { class: "lc-tree-horizon-label" });
+        const tp = svgEl(
+          "textPath",
+          {
+            href: `#${arcId}`,
+            startOffset: "50%",
+            "text-anchor": "middle",
+          },
+          "ADULTHOOD DOMAINS AHEAD"
+        );
+        arcText.appendChild(tp);
+        guidesLayer.appendChild(arcText);
+        continue;
+      }
+
+      const ringHasUnlocked = layout.domainsByRing[r].some((d) =>
+        visibility.medallionDomains.has(d.id)
+      );
+      const ringHasPortal = layout.domainsByRing[r].some((d) =>
+        visibility.portalDomains.has(d.id)
+      );
+      if (isFrontier && !ringHasUnlocked && !ringHasPortal) continue;
+
       guidesLayer.appendChild(
         svgEl("circle", {
-          class: "lc-tree-orbit lc-tree-orbit--boundary",
+          class: `lc-tree-orbit${isFrontier && !ringHasUnlocked ? " lc-tree-orbit--portal-ring" : ""}`,
           cx: 0,
           cy: 0,
-          r: m.skillEndR + 28,
+          r: m.medallionR,
         })
       );
+
+      // Only draw outer skill boundary & sector dividers when this ring actually shows internal skills
+      if (!isFrontier || ringHasUnlocked) {
+        guidesLayer.appendChild(
+          svgEl("circle", {
+            class: "lc-tree-orbit lc-tree-orbit--boundary",
+            cx: 0,
+            cy: 0,
+            r: m.skillEndR + 28,
+          })
+        );
+      }
+
       guidesLayer.appendChild(
         svgEl("text", { class: "lc-tree-ring-label", x: 0, y: -m.labelR }, RING_TITLES[r])
       );
 
-      if (layout.domainsByRing[r].length > 1) {
+      if ((!isFrontier || ringHasUnlocked) && layout.domainsByRing[r].length > 1) {
         for (const d of layout.domainsByRing[r]) {
+          if (isFrontier && !visibility.medallionDomains.has(d.id)) continue;
           const dl = layout.domainLayouts.get(d.id);
           if (!dl) continue;
           const ang = dl.thetaStart;
@@ -1158,8 +1924,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
     guidesLayer.appendChild(coreG);
 
-    // 2. Prerequisite Edges
-    for (const edge of layout.edges) {
+    // 2. Visible Prerequisite Edges (zero edges to hidden nodes!)
+    for (const edge of visibility.visibleEdges) {
       const dStr = buildEdgePath(edge);
       if (!dStr) continue;
       const cls = [
@@ -1167,6 +1933,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
         edge.isCross ? "lc-edge--cross" : "",
         edge.targetLocked ? "lc-edge--locked" : "",
         edge.satisfied ? "lc-edge--satisfied" : "",
+        edge.isFrontierNext ? "lc-edge--frontier-next" : "",
+        edge.isPortalBridge ? "lc-edge--portal" : "",
       ]
         .filter(Boolean)
         .join(" ");
@@ -1175,11 +1943,21 @@ export function createSkillTree(containerEl, callbacks = {}) {
       renderedEdges.push({ edge, el: path });
     }
 
-    // 3. Domain Header Medallions
-    for (const dLayout of layout.domainLayouts.values()) {
+    // 3. Domain Header Medallions (unlocked domains in frontier, all domains in full)
+    for (const domainId of visibility.medallionDomains) {
+      const dLayout = layout.domainLayouts.get(domainId);
+      if (!dLayout) continue;
       const d = dLayout.domain;
+      const isBlooming = bloomDomainIds.has(d.id);
+
       const g = svgEl("g", {
-        class: `lc-domain-medallion ${d.unlocked ? "lc-domain-medallion--unlocked" : "lc-domain-medallion--locked"}`,
+        class: [
+          "lc-domain-medallion",
+          d.unlocked ? "lc-domain-medallion--unlocked" : "lc-domain-medallion--locked",
+          isBlooming ? "lc-domain--bloom" : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
         transform: `translate(${dLayout.x.toFixed(1)} ${dLayout.y.toFixed(1)})`,
         tabindex: "0",
         role: "button",
@@ -1188,6 +1966,20 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
       const halfW = MEDALLION_W / 2;
       const halfH = MEDALLION_H / 2;
+
+      if (isBlooming) {
+        g.appendChild(
+          svgEl("rect", {
+            class: "lc-domain-bloom-ring",
+            x: -halfW - 6,
+            y: -halfH - 6,
+            width: MEDALLION_W + 12,
+            height: MEDALLION_H + 12,
+            rx: 12,
+          })
+        );
+      }
+
       g.appendChild(
         svgEl("rect", {
           class: "lc-domain-bg",
@@ -1312,15 +2104,165 @@ export function createSkillTree(containerEl, callbacks = {}) {
       });
 
       domainsLayer.appendChild(g);
-      renderedDomains.set(d.id, { layout: dLayout, el: g });
+      renderedDomains.set(d.id, { layout: dLayout, el: g, isPortal: false });
     }
 
-    // 4. Skill Nodes
+    // 3b. Collapsed Domain Portals (Hinted Horizon in Frontier mode)
+    for (const domainId of visibility.portalDomains) {
+      const dLayout = layout.domainLayouts.get(domainId);
+      if (!dLayout) continue;
+      const d = dLayout.domain;
+      const isBlooming = bloomDomainIds.has(d.id);
+      const hasSuspended = (visibility.suspendedCountByDomain.get(d.id) || 0) > 0;
+      const teaser = formatPortalTeaser(d);
+      const shortName = truncateText(d.short_name || d.name || d.id, 17);
+
+      const g = svgEl("g", {
+        class: [
+          "lc-domain-medallion",
+          "lc-domain-portal",
+          isBlooming ? "lc-domain--bloom" : "",
+          hasSuspended ? "lc-domain-portal--suspended" : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+        transform: `translate(${dLayout.x.toFixed(1)} ${dLayout.y.toFixed(1)})`,
+        tabindex: "0",
+        role: "button",
+        "aria-label": `${d.name} portal, locked. Unlock via: ${teaser}`,
+      });
+
+      const halfW = PORTAL_W / 2;
+      const halfH = PORTAL_H / 2;
+
+      // Generous >= 68px touch hit area
+      g.appendChild(
+        svgEl("rect", {
+          class: "lc-portal-hit",
+          x: -halfW - 8,
+          y: -Math.max(halfH + 8, 34),
+          width: PORTAL_W + 16,
+          height: Math.max(PORTAL_H + 16, 68),
+          rx: 28,
+        })
+      );
+
+      if (isBlooming) {
+        g.appendChild(
+          svgEl("rect", {
+            class: "lc-domain-bloom-ring",
+            x: -halfW - 6,
+            y: -halfH - 6,
+            width: PORTAL_W + 12,
+            height: PORTAL_H + 12,
+            rx: 32,
+          })
+        );
+      }
+
+      // Portal shell pill
+      g.appendChild(
+        svgEl("rect", {
+          class: "lc-portal-bg",
+          x: -halfW,
+          y: -halfH,
+          width: PORTAL_W,
+          height: PORTAL_H,
+          rx: 27,
+        })
+      );
+
+      // Left circular emblem crest with accent dashed ring
+      const crestCx = -halfW + 27;
+      g.appendChild(
+        svgEl("circle", {
+          class: "lc-portal-crest-halo",
+          cx: crestCx,
+          cy: 0,
+          r: 20,
+        })
+      );
+      g.appendChild(
+        svgEl("circle", {
+          class: "lc-portal-crest",
+          cx: crestCx,
+          cy: 0,
+          r: 16,
+        })
+      );
+
+      const iconG = svgEl("g", {
+        class: "lc-portal-icon",
+        transform: `translate(${crestCx - 9.5} -9.5) scale(0.79)`,
+      });
+      for (const p of getDomainIconPaths(d.icon)) {
+        iconG.appendChild(
+          svgEl("path", {
+            d: p,
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          })
+        );
+      }
+      g.appendChild(iconG);
+
+      // Short name + 1-line unlock teaser
+      const textX = -halfW + 54;
+      g.appendChild(
+        svgEl("text", { class: "lc-portal-title", x: textX, y: -4 }, shortName)
+      );
+      g.appendChild(
+        svgEl("text", { class: "lc-portal-teaser", x: textX, y: 12 }, teaser)
+      );
+
+      const key = `domain:${d.id}`;
+      g.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") {
+          hoveredKey = key;
+          updateIllumination();
+          showDomainTooltip(dLayout, e);
+        }
+      });
+      g.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse" && hoveredKey === key) {
+          hoveredKey = null;
+          updateIllumination();
+          scheduleHideTooltip();
+        }
+      });
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (Date.now() < suppressClickUntil) return;
+        hideTooltip();
+        focusDomain(d.id);
+        cb.onSelectDomain?.(d.id);
+      });
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          hideTooltip();
+          focusDomain(d.id);
+          cb.onSelectDomain?.(d.id);
+        }
+      });
+
+      domainsLayer.appendChild(g);
+      renderedDomains.set(d.id, { layout: dLayout, el: g, isPortal: true });
+    }
+
+    // 4. Visible Skill Nodes
     const circ = 2 * Math.PI * NODE_R;
-    for (const sLayout of layout.skillLayouts.values()) {
+    for (const skillId of visibility.visibleSkills) {
+      const sLayout = layout.skillLayouts.get(skillId);
+      if (!sLayout) continue;
       const s = sLayout.skill;
       const lvl = s.effective_level;
       const ach = s.achieved_level;
+      const isFrontierNext = visibility.frontierNextSkills.has(s.id);
+      const isBlooming = bloomSkillIds.has(s.id);
 
       let stateClass = "lc-node--locked";
       if (s.status === "locked_suspended") {
@@ -1332,9 +2274,21 @@ export function createSkillTree(containerEl, callbacks = {}) {
         else stateClass = "lc-node--available";
       }
 
+      const isDayOneWelcome =
+        isDayOne &&
+        sLayout.ring === 1 &&
+        stateClass === "lc-node--available";
+      const isStarterRoot =
+        isDayOneWelcome &&
+        (Number(s.order) === 1 || (layout.intraParents.get(s.id) || []).length === 0);
+
       const classes = [
         "lc-node",
         stateClass,
+        isFrontierNext ? "lc-node--frontier-next" : "",
+        isDayOneWelcome ? "lc-node--day1-welcome" : "",
+        isStarterRoot ? "lc-node--starter-root" : "",
+        isBlooming ? "lc-node--bloom" : "",
         s.is_active ? "lc-node--active" : "",
         s.pending_peer_endorsement ? "lc-node--pending-peer" : "",
       ]
@@ -1346,12 +2300,22 @@ export function createSkillTree(containerEl, callbacks = {}) {
         transform: `translate(${sLayout.x.toFixed(1)} ${sLayout.y.toFixed(1)})`,
         tabindex: "0",
         role: "button",
-        "aria-label": buildSkillAriaLabel(s),
+        "aria-label": buildSkillAriaLabel(s, isFrontierNext),
       });
 
       // Invisible >= 68px diameter touch target
       g.appendChild(svgEl("circle", { class: "lc-node-hit", r: HIT_R }));
       g.appendChild(svgEl("circle", { class: "lc-node-hover-halo", r: NODE_R + 7 }));
+
+      // Day 1 gentle welcoming halo for unlocked Ring 1 root skills
+      if (isDayOneWelcome) {
+        g.appendChild(svgEl("circle", { class: "lc-node-welcome-halo", r: NODE_R + 5 }));
+      }
+
+      // Session unlock bloom ring
+      if (isBlooming) {
+        g.appendChild(svgEl("circle", { class: "lc-node-bloom-ring", r: NODE_R + 9 }));
+      }
 
       // Active / Working On beacon
       if (s.is_active) {
@@ -1383,12 +2347,22 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
       // Inner emblem or numeric level
       if (stateClass === "lc-node--locked") {
-        g.appendChild(
-          svgEl("path", {
-            class: "lc-node-glyph",
-            d: "M -4 -1 V -4 A 4 4 0 0 1 4 -4 V -1 M -6 -1 H 6 V 7 H -6 Z",
-          })
-        );
+        if (isFrontierNext) {
+          // Muted next-step hollow diamond silhouette instead of heavy padlock
+          g.appendChild(
+            svgEl("path", {
+              class: "lc-node-glyph lc-node-glyph--next",
+              d: "M 0 -5.5 L 4.5 0 L 0 5.5 L -4.5 0 Z",
+            })
+          );
+        } else {
+          g.appendChild(
+            svgEl("path", {
+              class: "lc-node-glyph",
+              d: "M -4 -1 V -4 A 4 4 0 0 1 4 -4 V -1 M -6 -1 H 6 V 7 H -6 Z",
+            })
+          );
+        }
       } else if (stateClass === "lc-node--available") {
         g.appendChild(
           svgEl("path", {
@@ -1454,7 +2428,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         if (e.pointerType === "mouse") {
           hoveredKey = key;
           updateIllumination();
-          showSkillTooltip(sLayout, e);
+          showSkillTooltip(sLayout, e, isFrontierNext);
         }
       });
       g.addEventListener("pointerleave", (e) => {
@@ -1487,30 +2461,31 @@ export function createSkillTree(containerEl, callbacks = {}) {
     updateIllumination();
   }
 
-  function buildSkillAriaLabel(s) {
+  function buildSkillAriaLabel(s, isFrontierNext = false) {
     if (s.status === "locked_suspended") {
       return `${s.name}: Paused at level ${formatLevel(s.achieved_level)}, re-verify prerequisite`;
     }
     if (s.status === "locked") {
-      return `${s.name}: Locked`;
+      return isFrontierNext ? `${s.name}: Next unlock ahead` : `${s.name}: Locked`;
     }
     const levelDesc = s.effective_level >= 4.0 ? "Mastered 4.0 Peer Mentor" : `Level ${formatLevel(s.effective_level)}`;
     return `${s.name}: ${levelDesc}${s.is_active ? ", Working On" : ""}`;
   }
 
   function updateIllumination() {
-    if (!layout) return;
+    if (!layout || !visibility) return;
 
     const focusKey = hoveredKey || (selectedSkillId ? `skill:${selectedSkillId}` : null);
     let upSet = null;
     let downSet = null;
 
     if (focusKey) {
-      upSet = collectReachable(focusKey, layout.upstreamMap);
-      downSet = collectReachable(focusKey, layout.downstreamMap);
+      upSet = collectReachable(focusKey, visibility.upstreamMap);
+      downSet = collectReachable(focusKey, visibility.downstreamMap);
     }
 
     const domainMatchesFilter = (dLayout) => {
+      if (!dLayout) return true;
       if (focusedDomainId) return dLayout.domain.id === focusedDomainId;
       if (ringFilter !== "all") return dLayout.ring === ringFilter;
       return true;
@@ -1528,7 +2503,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       item.el.classList.toggle("lc-node--dimmed", Boolean((focusKey && !inFocusWeb) || (!focusKey && !passesFilter)));
     }
 
-    // Update Domain Medallions
+    // Update Domain Medallions & Portals
     for (const [domainId, item] of renderedDomains.entries()) {
       const key = `domain:${domainId}`;
       const isFocused = domainId === focusedDomainId;
@@ -1600,7 +2575,77 @@ export function createSkillTree(containerEl, callbacks = {}) {
     tooltipEl.style.top = `${Math.round(top)}px`;
   }
 
-  function showSkillTooltip(sLayout, event) {
+  function showRootsCrestTooltip(event) {
+    const r1 = getRing1Breadth();
+    if (!r1) return;
+    if (hoverHideTimer) {
+      clearTimeout(hoverHideTimer);
+      hoverHideTimer = null;
+    }
+
+    const total = Number(r1.core_domains_total) || 0;
+    const at2 = Number(r1.domains_at_2) || 0;
+    const at3 = Number(r1.domains_at_3) || 0;
+    const isReady = Boolean(r1.roots_ready_2);
+    const isProven = Boolean(r1.proven_roots_3);
+
+    tooltipEl.innerHTML = "";
+    tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-domain" }, "Ring 1 Breadth Milestone"));
+    tooltipEl.appendChild(
+      el(
+        "div",
+        { class: "lc-tree-tooltip-title" },
+        isReady ? `Roots Ready (${at2}/${total})` : `Ring 1 Roots (${at2}/${total})`
+      )
+    );
+    tooltipEl.appendChild(
+      el(
+        "div",
+        {
+          class: `lc-tree-tooltip-status${isReady ? " lc-tree-tooltip-status--mastered" : ""}`,
+        },
+        isProven
+          ? `Proven Roots · ${at3}/${total} at 3.0+`
+          : isReady
+            ? "Adulthood & Capstone Gates Ready"
+            : "2+ skills at 2.0 in each Ring 1 domain"
+      )
+    );
+    tooltipEl.appendChild(
+      el(
+        "p",
+        { class: "lc-tree-tooltip-summary" },
+        "Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and Adulthood domains."
+      )
+    );
+
+    const perDomain = r1.per_domain && typeof r1.per_domain === "object" ? r1.per_domain : null;
+    if (perDomain && layout) {
+      const list = el("ul", { class: "lc-tree-tooltip-breadth-list" });
+      for (const [domId, counts] of Object.entries(perDomain)) {
+        const dom = layout.domainsById.get(domId);
+        const name = dom ? dom.short_name || dom.name : domId;
+        const c2 = Number(counts?.count_at_2) || 0;
+        const met = c2 >= 2;
+        const row = el("li", { class: met ? "is-met" : "" });
+        row.append(
+          el("span", {}, `${met ? "✓" : "○"} ${name}`),
+          el("span", { class: "lc-tree-tooltip-breadth-val" }, `${Math.min(c2, 2)}/2`)
+        );
+        list.appendChild(row);
+      }
+      tooltipEl.appendChild(list);
+    }
+
+    tooltipEl.classList.add("is-visible");
+    const rect = rootsCrestBtn.getBoundingClientRect();
+    positionTooltipNearEvent(
+      event?.clientX || rect.left + rect.width / 2,
+      rect.bottom + 28
+    );
+  }
+
+  function showSkillTooltip(sLayout, event, isFrontierNext = false) {
     if (hoverHideTimer) {
       clearTimeout(hoverHideTimer);
       hoverHideTimer = null;
@@ -1612,7 +2657,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-domain" }, d.name));
     tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-title" }, s.name));
 
-    let statusText = "Locked";
+    let statusText = isFrontierNext ? "Next Up · Locked" : "Locked";
     let statusClass = "lc-tree-tooltip-status";
     if (s.status === "locked_suspended") {
       statusText = `Paused at Level ${formatLevel(s.achieved_level)} — re-verify prerequisite`;
@@ -1684,14 +2729,17 @@ export function createSkillTree(containerEl, callbacks = {}) {
       hoverHideTimer = null;
     }
     const d = dLayout.domain;
+    const isPortal = viewMode === "frontier" && !d.unlocked;
     tooltipEl.innerHTML = "";
-    tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-domain" }, `Ring ${d.ring} Domain`));
+    tooltipEl.appendChild(
+      el("div", { class: "lc-tree-tooltip-domain" }, isPortal ? `Ring ${d.ring} Domain Portal` : `Ring ${d.ring} Domain`)
+    );
     tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-title" }, d.name));
 
     const stats = d.stats || {};
     const statusText = d.unlocked
       ? `${stats.proficient || 0}/${stats.total || 0} Proficient · ${stats.mastered || 0} Mastered`
-      : "Locked Domain";
+      : `Portal Locked · ${stats.total || 0} skills inside`;
     tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-status" }, statusText));
 
     if (d.description) {
@@ -1704,7 +2752,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
       tooltipEl.appendChild(reqList);
     }
-    tooltipEl.appendChild(el("span", { class: "lc-tree-tooltip-hint" }, "Click to focus domain"));
+    tooltipEl.appendChild(
+      el(
+        "span",
+        { class: "lc-tree-tooltip-hint" },
+        isPortal ? "Complete prerequisites to bloom this domain" : "Click to focus domain"
+      )
+    );
 
     tooltipEl.classList.add("is-visible");
     positionTooltipNearEvent(event.clientX, event.clientY);
@@ -1892,15 +2946,15 @@ export function createSkillTree(containerEl, callbacks = {}) {
     if (w <= 0 || h <= 0) return;
 
     if (!hasFittedOnce || (lastViewportSize.w === 0 && w > 0)) {
-      fitBounds(
+      const bounds =
         focusedDomainId && layout.domainLayouts.has(focusedDomainId)
-          ? layout.domainLayouts.get(focusedDomainId)
-          : ringFilter !== "all" && layout.ringBounds[ringFilter]
-            ? layout.ringBounds[ringFilter]
-            : getInitialFocusBounds(),
-        false,
-        44
-      );
+          ? getDomainFocusBounds(focusedDomainId)
+          : ringFilter !== "all"
+            ? viewMode === "frontier"
+              ? computeFrontierBounds(ringFilter)
+              : layout.ringBounds[ringFilter]
+            : getInitialFocusBounds();
+      fitBounds(bounds || layout.worldBounds, false, 44);
     } else if (lastViewportSize.w !== w || lastViewportSize.h !== h) {
       // Keep center steady on viewport resize
       cam.tx += (w - lastViewportSize.w) / 2;
@@ -1918,13 +2972,93 @@ export function createSkillTree(containerEl, callbacks = {}) {
   window.addEventListener("resize", handleResize);
 
   // =========================================================================
+  // Session Unlock Bloom Tracking
+  // =========================================================================
+
+  function trackSessionBlooms(nextLayout, nextVisibility, learnerId) {
+    const nextUnlockedDomains = new Set();
+    const nextUnlockedSkills = new Set();
+    for (const d of nextLayout.domainsById.values()) {
+      if (d.unlocked) nextUnlockedDomains.add(d.id);
+    }
+    for (const s of nextLayout.skillsById.values()) {
+      if (s.status === "unlocked" || s.status === "mastered") {
+        nextUnlockedSkills.add(s.id);
+      }
+    }
+    const nextPortals = new Set(nextVisibility.portalDomains);
+
+    let learnerSwitched = false;
+    if (lastLearnerId !== null && learnerId !== lastLearnerId) {
+      // Switched active profile — reset bloom state and allow fresh auto-fit
+      learnerSwitched = true;
+      bloomDomainIds = new Set();
+      bloomSkillIds = new Set();
+      if (bloomClearTimer) {
+        clearTimeout(bloomClearTimer);
+        bloomClearTimer = null;
+      }
+    } else if (lastLearnerId !== null && learnerId === lastLearnerId) {
+      const newlyBloomedDomains = new Set();
+      const newlyBloomedSkills = new Set();
+
+      for (const dId of nextUnlockedDomains) {
+        if (!prevUnlockedDomainIds.has(dId)) newlyBloomedDomains.add(dId);
+      }
+      for (const dId of nextPortals) {
+        if (!prevVisiblePortalIds.has(dId) && !prevUnlockedDomainIds.has(dId)) {
+          newlyBloomedDomains.add(dId);
+        }
+      }
+      for (const sId of nextUnlockedSkills) {
+        if (!prevUnlockedSkillIds.has(sId)) newlyBloomedSkills.add(sId);
+      }
+
+      if (newlyBloomedDomains.size > 0 || newlyBloomedSkills.size > 0) {
+        for (const id of newlyBloomedDomains) bloomDomainIds.add(id);
+        for (const id of newlyBloomedSkills) bloomSkillIds.add(id);
+        if (bloomClearTimer) clearTimeout(bloomClearTimer);
+        bloomClearTimer = setTimeout(() => {
+          bloomClearTimer = null;
+          bloomDomainIds.clear();
+          bloomSkillIds.clear();
+          if (!destroyed) {
+            for (const item of renderedDomains.values()) {
+              item.el.classList.remove("lc-domain--bloom");
+            }
+            for (const item of renderedNodes.values()) {
+              item.el.classList.remove("lc-node--bloom");
+            }
+          }
+        }, BLOOM_DURATION_MS);
+      }
+    }
+
+    lastLearnerId = learnerId;
+    prevUnlockedDomainIds = nextUnlockedDomains;
+    prevUnlockedSkillIds = nextUnlockedSkills;
+    prevVisiblePortalIds = nextPortals;
+    return learnerSwitched;
+  }
+
+  // =========================================================================
   // Public Controller API
   // =========================================================================
 
   function update(state, opts = {}) {
     if (destroyed) return;
     currentState = state || {};
+
+    if (opts && (opts.viewMode === "frontier" || opts.viewMode === "full")) {
+      viewMode = opts.viewMode;
+      saveViewMode(viewMode);
+    }
+
     layout = computeConstellationLayout(currentState);
+    visibility = computeVisibilityProjection(layout, currentState, viewMode);
+
+    const learnerId = currentState?.learner?.id ?? "__default__";
+    const learnerSwitched = trackSessionBlooms(layout, visibility, learnerId);
 
     if (opts && opts.selectedSkillId !== undefined) {
       selectedSkillId = opts.selectedSkillId;
@@ -1936,20 +3070,28 @@ export function createSkillTree(containerEl, callbacks = {}) {
       focusedDomainId = opts.focusDomainId;
     }
 
+    if (viewMode === "frontier" && ringFilter !== "all" && !visibility.hasVisibleRing[ringFilter]) {
+      ringFilter = "all";
+    }
+
     renderDomainQuickBar();
     renderTreeSvg();
 
-    const shouldFit = !hasFittedOnce || (opts && opts.resetView);
+    const shouldFit = !hasFittedOnce || learnerSwitched || (opts && opts.resetView);
     if (shouldFit) {
       if (focusedDomainId && layout.domainLayouts.has(focusedDomainId)) {
-        fitBounds(layout.domainLayouts.get(focusedDomainId), false, 56);
-      } else if (ringFilter !== "all" && layout.ringBounds[ringFilter]) {
-        fitBounds(layout.ringBounds[ringFilter], false, 48);
+        fitBounds(getDomainFocusBounds(focusedDomainId), false, 56);
+      } else if (ringFilter !== "all") {
+        const rb =
+          viewMode === "frontier"
+            ? computeFrontierBounds(ringFilter)
+            : layout.ringBounds[ringFilter];
+        fitBounds(rb || getInitialFocusBounds(), false, 48);
       } else {
         fitBounds(getInitialFocusBounds(), false, 44);
       }
     } else if (opts && opts.focusDomainId && layout.domainLayouts.has(opts.focusDomainId)) {
-      fitBounds(layout.domainLayouts.get(opts.focusDomainId), true, 56);
+      fitBounds(getDomainFocusBounds(opts.focusDomainId), true, 56);
     }
   }
 
@@ -1958,6 +3100,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     destroyed = true;
     cancelAnim();
     if (hoverHideTimer) clearTimeout(hoverHideTimer);
+    if (bloomClearTimer) clearTimeout(bloomClearTimer);
     if (resizeObserver) {
       resizeObserver.disconnect();
       resizeObserver = null;

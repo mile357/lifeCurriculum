@@ -1,0 +1,70 @@
+{
+  "id": "everyday-math-money.measurement-estimation",
+  "domain_id": "everyday-math-money",
+  "name": "Measurement & Practical Estimation",
+  "summary": "Read a tape measure and kitchen tools accurately, and estimate real-world lengths and weights using your own body benchmarks.",
+  "order": 1,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies fractional tick marks on a standard tape measure or ruler (1/2, 1/4, and 1/8 inch) as well as metric centimeters and millimeters.",
+        "Names everyday kitchen and household units (tsp, tbsp, cup, oz, lb, mL, L, g, kg) and common everyday equivalents (12 in = 1 ft, 16 oz = 1 lb, 100 cm = 1 m, 1000 g = 1 kg).",
+        "Explains how to choose and zero the right measuring tool for a job (liquid vs. dry measuring cups, taring a kitchen scale, lining up the 0 mark) and why checking twice prevents mistakes."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Measures three everyday objects to the nearest 1/8 inch and nearest millimeter/centimeter using a tape measure or ruler, verifying each reading with a second check.",
+        "Measures a liquid volume, a dry volume, and a tared weight accurately using common kitchen tools (measuring cups, spoons, and a scale; a unit conversion chart is welcome).",
+        "Calibrates at least three personal body benchmarks (such as finger width, hand span, arm span, or walking pace) and uses them to estimate two real lengths or weights within about 20% before checking with a tool."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Measures and lays out a real multi-part project (such as checking furniture fit, planning a shelf, or scaling a recipe) that requires converting cleanly between metric and U.S. customary units.",
+        "Estimates an awkward outdoor height or distance (such as a tree height using shadow ratios or a trail stretch using pace count) without a tape measure, then checks or brackets the accuracy.",
+        "Coaches a beginner through reading fractional tape-measure ticks and calibrating their first body benchmarks, using Active Listening and descriptive feedback without taking the tape measure out of their hands."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Tape Measure Basics - How to Use and Read a Tape Measure - Pro Tips",
+      "type": "video",
+      "author_or_source": "Make Build Modify",
+      "url": "https://www.youtube.com/watch?v=s8UzG9-qvNU",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "~8 min video (captioned)",
+      "co_review_recommended": false,
+      "notes": "Clear close-ups of fractional inch tick marks, the floating metal hook, and practical measuring habits."
+    },
+    {
+      "title": "Measurement Index",
+      "type": "guide",
+      "author_or_source": "Math is Fun",
+      "url": "https://www.mathsisfun.com/measure/index.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Illustrated metric & U.S. units guide (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Visual side-by-side reference for length, weight, and volume units with hands-on length activities."
+    },
+    {
+      "title": "How Tall, How Short, How Faraway?",
+      "type": "book",
+      "author_or_source": "David A. Adler",
+      "isbn": "978-0823416325",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "32 illustrated pages (~15 min read)",
+      "co_review_recommended": false,
+      "notes": "Engaging, illustrated introduction to body-based measurement benchmarks, standard U.S. units, and metric units."
+    }
+  ]
+}

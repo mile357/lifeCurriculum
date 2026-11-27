@@ -1,0 +1,493 @@
+{
+  "schema_version": 2,
+  "domain_id": "communication-agency",
+  "title": "Communication & Boundaries — Fast-Forward Check",
+  "description": "See which Level 2.0 foundations you already know so you can jump straight into real-world Level 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
+    {
+      "skill_id": "communication-agency.active-listening",
+      "questions": [
+        {
+          "id": "active-listening-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A friend is upset after a tough game and says, 'I ruined it for everyone.' Which reply is a Communication Roadblock?",
+          "options": [
+            { "id": "a", "label": "'Stop being dramatic—you just need to practice harder next time.'", "correct": true },
+            { "id": "b", "label": "'Sounds like you feel really frustrated after that final play.'", "correct": false },
+            { "id": "c", "label": "'That was a rough ending—do you want to talk about what happened?'", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Ordering, judging, and giving unsolicited advice are Gordon Roadblocks that make an upset person feel dismissed instead of heard."
+        },
+        {
+          "id": "active-listening-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "In Gordon's Active Listening, what two things do you reflect back in your own words?",
+          "options": [
+            { "id": "a", "label": "Your personal opinion and the quickest fix for the problem", "correct": false },
+            { "id": "b", "label": "Both the speaker's main message and their underlying feeling", "correct": true },
+            { "id": "c", "label": "Every exact sentence they said, repeated word-for-word back", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Reflecting both what happened and how the speaker feels shows real understanding while keeping them in charge of their own problem."
+        },
+        {
+          "id": "active-listening-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Your coach says, 'Bring your extra gear early tomorrow.' You are unsure which items or time. What is the best move?",
+          "options": [
+            { "id": "a", "label": "Guess what they meant so you do not interrupt the huddle", "correct": false },
+            { "id": "b", "label": "Bring every piece of gear you own and arrive an hour early", "correct": false },
+            { "id": "c", "label": "Ask which items to bring and what time to arrive tomorrow", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Asking a specific clarifying question right away prevents mix-ups and confirms that both people mean the same thing."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.personal-boundaries",
+      "questions": [
+        {
+          "id": "personal-boundaries-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which statement is a healthy personal boundary rather than a controlling rule?",
+          "options": [
+            { "id": "a", "label": "'You are not allowed to hang out with other friends at lunch.'", "correct": false },
+            { "id": "b", "label": "'Please knock before entering—I need quiet when my door is shut.'", "correct": true },
+            { "id": "c", "label": "'You have to play the game I pick or I will stop talking to you.'", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A healthy boundary protects your own space, body, time, or belongings rather than trying to control someone else's choices."
+        },
+        {
+          "id": "personal-boundaries-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why does saying a clear, calm 'no' early help friendships and family life?",
+          "options": [
+            { "id": "a", "label": "It stops small frustrations from building into big blow-ups", "correct": true },
+            { "id": "b", "label": "It shows others you can handle things completely on your own", "correct": false },
+            { "id": "c", "label": "It makes sure people stop asking you for favors in the future", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Being honest about your limits early keeps small discomforts from building up into resentment or passive-aggressive conflict."
+        },
+        {
+          "id": "personal-boundaries-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "You go to hug a friend or post their photo, and they say, 'No thanks, please don't.' What should you do?",
+          "options": [
+            { "id": "a", "label": "Do it quickly anyway and laugh so it feels like a joke", "correct": false },
+            { "id": "b", "label": "Ask two more times to see if they change their mind", "correct": false },
+            { "id": "c", "label": "Stop right away, honor their 'no', and never post it", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Real bodily and digital consent means asking first, honoring a 'no' immediately, and telling a trusted adult if anyone ignores your safety boundaries."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.clear-explaining",
+      "questions": [
+        {
+          "id": "clear-explaining-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You are teaching a friend a new card game in 4 steps. What should you share first?",
+          "options": [
+            { "id": "a", "label": "The tie-breaker rule used at the very end of the game", "correct": false },
+            { "id": "b", "label": "The main goal of the game and what cards you need to start", "correct": true },
+            { "id": "c", "label": "Every special bonus card before showing how a turn works", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Naming the goal and needed materials up front gives your listener a clear map before the step-by-step details begin."
+        },
+        {
+          "id": "clear-explaining-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why do beginners often get stuck when an expert explains a task?",
+          "options": [
+            { "id": "a", "label": "The expert skips small 'obvious' steps or uses insider jargon", "correct": true },
+            { "id": "b", "label": "The expert uses simple everyday words and short numbered steps", "correct": false },
+            { "id": "c", "label": "The expert shows a quick sketch while explaining the main parts", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Once you know a skill well, it is easy to forget hidden steps and jargon that a beginner has not learned yet."
+        },
+        {
+          "id": "clear-explaining-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What is the best way to check if your how-to steps actually make sense?",
+          "options": [
+            { "id": "a", "label": "Repeat the exact same steps louder from start to finish", "correct": false },
+            { "id": "b", "label": "Read your own notes once silently to see if they sound good", "correct": false },
+            { "id": "c", "label": "Have a listener try the steps and fix any spot where they stall", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Testing your steps with a real listener quickly exposes missing details so you can make the explanation crystal clear."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.i-messages-win-win",
+      "questions": [
+        {
+          "id": "i-messages-win-win-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which sentence is a true Gordon Confrontive I-Message with zero blame?",
+          "options": [
+            { "id": "a", "label": "'I feel that you are super careless and unfair with my bike.'", "correct": false },
+            { "id": "b", "label": "'When my bike stays out in rain, it rusts and I feel upset.'", "correct": true },
+            { "id": "c", "label": "'You always leave my things outside and never respect my stuff.'", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A genuine I-Message sticks to observed behavior, its tangible effect on you, and your feeling—never disguised blame like 'I feel that you are careless.'"
+        },
+        {
+          "id": "i-messages-win-win-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When should you use a Preventive I-Message?",
+          "options": [
+            { "id": "a", "label": "Ahead of time, to share your need before a clash starts", "correct": true },
+            { "id": "b", "label": "Right after an argument has already turned into yelling", "correct": false },
+            { "id": "c", "label": "Whenever you want to warn someone about a strict rule", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Preventive I-Messages let others know what you need in advance so you can coordinate smoothly and avoid unnecessary friction."
+        },
+        {
+          "id": "i-messages-win-win-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Two siblings both want the living room at 5 PM—one to read, one to play guitar. What is Step 1 of Method III?",
+          "options": [
+            { "id": "a", "label": "Flip a coin quickly so one person gets the room today", "correct": false },
+            { "id": "b", "label": "Ask a parent to decide who deserves the living room more", "correct": false },
+            { "id": "c", "label": "Name BOTH people's needs before brainstorming solutions", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Method III starts by naming everyone's underlying needs (quiet focus + practice time) so you can brainstorm creative plans where nobody loses."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.reading-guides-meaning",
+      "questions": [
+        {
+          "id": "reading-guides-meaning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Before diving into a 2-page guide on bike care, what is a smart 30-second preview?",
+          "options": [
+            { "id": "a", "label": "Scan the title, headings, bold words, and diagrams first", "correct": true },
+            { "id": "b", "label": "Read only the final paragraph to see how the guide ends", "correct": false },
+            { "id": "c", "label": "Jump straight to line one and skip all captions or charts", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Previewing headings, bold terms, and diagrams builds a quick mental outline so the details stick better as you read or listen."
+        },
+        {
+          "id": "reading-guides-meaning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "An article tells how bees pollinate crops, why wildflowers feed them, and how gardens help bees survive. What is the main idea?",
+          "options": [
+            { "id": "a", "label": "Wildflowers grow in bright purple, orange, and yellow blooms", "correct": false },
+            { "id": "b", "label": "Bees help grow food, and planting native flowers protects them", "correct": true },
+            { "id": "c", "label": "Worker bees fly several miles from their hive each afternoon", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The main idea ties the whole piece together, while single facts or color examples are supporting details."
+        },
+        {
+          "id": "reading-guides-meaning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You hit a tricky word or confusing paragraph in a guide or audiobook. What fix-up strategy works best?",
+          "options": [
+            { "id": "a", "label": "Keep rushing ahead quickly without pausing to check meaning", "correct": false },
+            { "id": "b", "label": "Skip the confusing section and guess what it probably meant", "correct": false },
+            { "id": "c", "label": "Check nearby context clues, look up the word, and recap aloud", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Strong readers notice right away when meaning breaks down and use context clues, lookups, or quick recaps to get back on track."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.clear-writing",
+      "questions": [
+        {
+          "id": "clear-writing-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What makes a short paragraph easy for a reader to follow on the first read?",
+          "options": [
+            { "id": "a", "label": "One focused main idea with clear details in logical order", "correct": true },
+            { "id": "b", "label": "Packing three or four separate topics into one paragraph", "correct": false },
+            { "id": "c", "label": "Swapping simple words for the longest synonyms you find", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping each paragraph anchored to one clear point with logical flow makes writing effortless to read."
+        },
+        {
+          "id": "clear-writing-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why do strong writers separate messy drafting from revising and proofreading?",
+          "options": [
+            { "id": "a", "label": "Because first drafts rarely need spelling or clarity edits", "correct": false },
+            { "id": "b", "label": "Because getting ideas down first lowers stress and aids clarity", "correct": true },
+            { "id": "c", "label": "Because revising only helps on long research reports or essays", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Trying to polish every comma while still inventing ideas creates writer's block; drafting first and revising second makes both steps faster and stronger."
+        },
+        {
+          "id": "clear-writing-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Look at this draft: 'We went to the park we forgot the ball it was really super fun.' What editing fix helps most?",
+          "options": [
+            { "id": "a", "label": "Swap 'park' and 'ball' for fancier words from a thesaurus", "correct": false },
+            { "id": "b", "label": "Keep the run-on intact and add commas between every phrase", "correct": false },
+            { "id": "c", "label": "Split the run-on cleanly and trim repeated filler words", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Splitting run-ons and trimming extra filler words immediately turns a tangled draft into crisp, readable writing."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.everyday-correspondence",
+      "questions": [
+        {
+          "id": "everyday-correspondence-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You need to email your coach to ask when Saturday's game starts. Which subject line works best?",
+          "options": [
+            { "id": "a", "label": "'Quick question from your player about something soon'", "correct": false },
+            { "id": "b", "label": "'Question about Saturday tournament start time'", "correct": true },
+            { "id": "c", "label": "'Hi Coach what time should our team get to the field?'", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A short, specific subject line tells the recipient immediately what the email is about so they can answer quickly."
+        },
+        {
+          "id": "everyday-correspondence-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You call a bike shop about your repair and reach voicemail. What should you leave?",
+          "options": [
+            { "id": "a", "label": "Your name, brief reason, and callback number spoken slowly", "correct": true },
+            { "id": "b", "label": "Just 'Please call me back soon!' since caller ID shows you", "correct": false },
+            { "id": "c", "label": "A detailed story of how the flat tire happened last weekend", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Leaving your name, clear reason, and slowly repeated phone number makes it easy for the other person to return your call on the first try."
+        },
+        {
+          "id": "everyday-correspondence-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "A coach emails 25 families asking who needs a ride. You only want to message the coach. What check matters before sending?",
+          "options": [
+            { "id": "a", "label": "Use 'Reply All' so every family can see your phone number", "correct": false },
+            { "id": "b", "label": "Write your home address right inside the email subject line", "correct": false },
+            { "id": "c", "label": "Click 'Reply' only, verify the address, and guard private info", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A 10-second pre-send check catches 'Reply All' mistakes, missing attachments, and accidental sharing of private information."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.note-taking-summary",
+      "questions": [
+        {
+          "id": "note-taking-summary-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why is jotting key points in your own short phrases better than copying every word of a talk?",
+          "options": [
+            { "id": "a", "label": "Your brain filters big ideas and keeps up with the speaker", "correct": true },
+            { "id": "b", "label": "Short notes never need a title, headings, or bullet points", "correct": false },
+            { "id": "c", "label": "Writing less means you do not have to listen to examples", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Summarizing in short phrases helps your brain process what actually matters instead of falling behind copying word for word."
+        },
+        {
+          "id": "note-taking-summary-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which note-taking system is designed to show how ideas connect visually?",
+          "options": [
+            { "id": "a", "label": "Writing one solid block of sentences with no line breaks", "correct": false },
+            { "id": "b", "label": "A visual mind-map or sketchnote with bubbles and arrows", "correct": true },
+            { "id": "c", "label": "Highlighting nearly every single sentence in bright yellow", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Mind-maps, sketchnotes, Cornell notes, and bullet outlines are all structured formats—learners can pick whichever style fits their brain best."
+        },
+        {
+          "id": "note-taking-summary-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What simple layout tools let you scan a page of notes in 5 seconds later?",
+          "options": [
+            { "id": "a", "label": "Packing every line tightly together to save blank space", "correct": false },
+            { "id": "b", "label": "Writing complete paragraphs with zero headings or bullets", "correct": false },
+            { "id": "c", "label": "Clear headings, indented bullets, and starred action items", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Visual hierarchy like headings, bullet indents, and starred action items lets your eyes jump straight to the key takeaways."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.fact-checking-basics",
+      "questions": [
+        {
+          "id": "fact-checking-basics-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which of these is a PRIMARY source for official rules at a local state park?",
+          "options": [
+            { "id": "a", "label": "The state park's own official rules page or guidebook", "correct": true },
+            { "id": "b", "label": "A social media comment from someone who hiked there once", "correct": false },
+            { "id": "c", "label": "A sponsored gear blog post that mentions camping rules", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Primary sources are original official records, direct data, or firsthand accounts rather than secondhand summaries or ads."
+        },
+        {
+          "id": "fact-checking-basics-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You see a viral post claiming 'Scientists banned chocolate milk!' What three checks come first?",
+          "options": [
+            { "id": "a", "label": "How many likes it has, the emojis used, and comment count", "correct": false },
+            { "id": "b", "label": "Who published it, when it was posted, and what evidence it links", "correct": true },
+            { "id": "c", "label": "Whether the website has clean graphics and a cool logo", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Checking the author/publisher, publication date, and supporting evidence catches outdated posts, jokes, and unreliable claims right away."
+        },
+        {
+          "id": "fact-checking-basics-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do fact-checkers compare at least two independent reliable sources instead of trusting one post?",
+          "options": [
+            { "id": "a", "label": "Because the top search result is always an outdated page", "correct": false },
+            { "id": "b", "label": "Because cross-checking catches errors and one-sided claims", "correct": true },
+            { "id": "c", "label": "Because reading two sites takes less time than reading one", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Any single site can look polished while getting facts wrong, so cross-checking two independent reliable sources protects you from spreading misinformation."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.forms-manuals",
+      "questions": [
+        {
+          "id": "forms-manuals-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Before baking a new recipe or building a shelf, why scan the ENTIRE sheet first?",
+          "options": [
+            { "id": "a", "label": "To spot needed tools, prep steps, and warnings up front", "correct": true },
+            { "id": "b", "label": "So you can skip straight to the final step right away", "correct": false },
+            { "id": "c", "label": "So you can memorize every line and set the sheet aside", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Reading from top to bottom first prevents surprises like missing parts, un-preheated ovens, or installing a piece upside down."
+        },
+        {
+          "id": "forms-manuals-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A camp form says 'Allergies (write N/A if none)' and puts '*' next to 'Emergency Phone.' What do they mean?",
+          "options": [
+            { "id": "a", "label": "'N/A' means no answer allowed, and '*' means optional", "correct": false },
+            { "id": "b", "label": "'N/A' means does not apply, and '*' means required field", "correct": true },
+            { "id": "c", "label": "'N/A' means ask a parent, and '*' means fill out later", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Writing 'N/A' shows you read the line rather than accidentally skipping it, and an asterisk (*) marks required information."
+        },
+        {
+          "id": "forms-manuals-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Product labels use CAUTION, WARNING, and DANGER. Which signal word marks the highest immediate risk?",
+          "options": [
+            { "id": "a", "label": "CAUTION", "correct": false },
+            { "id": "b", "label": "WARNING", "correct": false },
+            { "id": "c", "label": "DANGER", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "DANGER marks the most severe immediate hazard, WARNING marks serious potential injury, and CAUTION marks minor/moderate injury or gear damage."
+        }
+      ]
+    },
+    {
+      "skill_id": "communication-agency.storytelling-presentations",
+      "questions": [
+        {
+          "id": "storytelling-presentations-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What three parts keep a 2–3 minute story or demo engaging from start to finish?",
+          "options": [
+            { "id": "a", "label": "An opening hook, a concrete middle, and a clear takeaway", "correct": true },
+            { "id": "b", "label": "A long intro, extra background trivia, and a quiet fade-out", "correct": false },
+            { "id": "c", "label": "A full written script read steadily from top to bottom", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A strong hook grabs attention, a concrete middle holds interest, and a clear takeaway gives your listeners something memorable to keep."
+        },
+        {
+          "id": "storytelling-presentations-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You are giving a 2-minute demo on how bike gears shift. What helps your audience learn best?",
+          "options": [
+            { "id": "a", "label": "Reading a full paragraph of small text off a crowded slide", "correct": false },
+            { "id": "b", "label": "Showing one real bike wheel or simple labeled sketch live", "correct": true },
+            { "id": "c", "label": "Describing every part in detail without showing any visual", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "One vivid prop, sketch, or concrete example makes an idea stick far better than a crowded wall of text."
+        },
+        {
+          "id": "storytelling-presentations-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What is the smartest way to use cue cards during a short presentation?",
+          "options": [
+            { "id": "a", "label": "Jot 3–5 short keyword prompts to stay natural and on track", "correct": true },
+            { "id": "b", "label": "Skip notes completely so you memorize every single word", "correct": false },
+            { "id": "c", "label": "Write out every full sentence and read straight down the card", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Brief keyword cue cards free up your memory so you can speak at a clear, steady pace and pause naturally between key points."
+        }
+      ]
+    }
+  ]
+}

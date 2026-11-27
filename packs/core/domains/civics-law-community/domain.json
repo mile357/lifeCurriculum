@@ -11,14 +11,20 @@
     "all_of": [
       {
         "type": "skill_min",
-        "skill_id": "literacy-communication.active-reading",
-        "min_level": 3.0
+        "skill_id": "communication-agency.reading-guides-meaning",
+        "min_level": 2.0
       },
       {
-        "type": "domain_count",
-        "domain_id": "self-management",
-        "min_level": 3.0,
-        "count": 2
+        "type": "skill_min",
+        "skill_id": "communication-agency.active-listening",
+        "min_level": 2.0
+      },
+      {
+        "type": "ring_breadth",
+        "ring": 1,
+        "min_level": 2.0,
+        "count_per_domain": 2,
+        "core_only": true
       }
     ]
   }

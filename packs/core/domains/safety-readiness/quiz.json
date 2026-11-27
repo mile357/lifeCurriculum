@@ -1,0 +1,471 @@
+{
+  "schema_version": 2,
+  "domain_id": "safety-readiness",
+  "title": "Safety & Readiness — Fast-Forward Check",
+  "description": "See which Level 2.0 safety foundations you already know so you can jump straight into hands-on Level 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
+    {
+      "skill_id": "safety-readiness.kitchen-safety",
+      "questions": [
+        {
+          "id": "kitchen-safety-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Cooking oil in a pan suddenly catches fire on the stove. What is the safest move?",
+          "options": [
+            { "id": "a", "label": "Pour a glass of cold water over the pan", "correct": false },
+            { "id": "b", "label": "Turn off the burner and slide a metal lid over the pan", "correct": true },
+            { "id": "c", "label": "Carry the burning pan quickly to the sink", "correct": false },
+            { "id": "d", "label": "Toss flour onto the flames to cover them", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Water makes burning oil explode outward and flour can ignite, while turning off heat and sliding a metal lid on cuts off oxygen safely."
+        },
+        {
+          "id": "kitchen-safety-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why should you always turn pot handles toward the back or side of the stove?",
+          "options": [
+            { "id": "a", "label": "So food inside the pot heats up more evenly", "correct": false },
+            { "id": "b", "label": "So nobody bumps or pulls a hot pot off the burner", "correct": true },
+            { "id": "c", "label": "So steam blows away from the kitchen wall", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Handles sticking out over the stove edge can easily be snagged by a sleeve, elbow, or younger sibling."
+        },
+        {
+          "id": "kitchen-safety-q3",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You finished using a sharp chef's knife and the sink is full of soapy water. What should you do with the knife?",
+          "options": [
+            { "id": "a", "label": "Drop it into the soapy water to soak with the dishes", "correct": false },
+            { "id": "b", "label": "Set it safely beside the sink and wash, dry, and store it right away", "correct": true },
+            { "id": "c", "label": "Balance it on the very front edge of the counter", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Hidden sharp blades under soapy water can cause serious cuts when someone reaches into the sink."
+        },
+        {
+          "id": "kitchen-safety-q4",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You just cut raw chicken on a cutting board and want to slice apples next. What is the safe move?",
+          "options": [
+            { "id": "a", "label": "Wipe the board with a dry paper towel and slice the apples", "correct": false },
+            { "id": "b", "label": "Flip the cutting board over and use the other side", "correct": false },
+            { "id": "c", "label": "Wash hands, knife, and board with hot soapy water, or grab a fresh clean set", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Raw poultry juices carry bacteria that spread to ready-to-eat foods unless hands, knives, and boards are thoroughly washed or separated."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.emergency-call-readiness",
+      "questions": [
+        {
+          "id": "emergency-call-readiness-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "You have to call 911 for a real emergency. What should you do at the end of your first description?",
+          "options": [
+            { "id": "a", "label": "Hang up right away so the line stays free for others", "correct": false },
+            { "id": "b", "label": "Stay on the line and answer questions until the dispatcher tells you to hang up", "correct": true },
+            { "id": "c", "label": "Put the phone on mute and walk away to find a neighbor", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Staying on the line lets the dispatcher send help while guiding you through what to do next."
+        },
+        {
+          "id": "emergency-call-readiness-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Why do 911 dispatchers ask for your exact street address or nearest cross street first, even on a cell phone?",
+          "options": [
+            { "id": "a", "label": "So they can check which city pays for the ambulance", "correct": false },
+            { "id": "b", "label": "So help still reaches your exact spot if the call drops", "correct": true },
+            { "id": "c", "label": "So they can verify your phone number against a map", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Giving your exact address or cross street first ensures responders know where to go even if the phone disconnects."
+        },
+        {
+          "id": "emergency-call-readiness-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Your home's carbon monoxide (CO) alarm starts beeping loudly, even though you don't see or smell any smoke. What should you do?",
+          "options": [
+            { "id": "a", "label": "Open one window and wait inside to see if the beep stops", "correct": false },
+            { "id": "b", "label": "Take out the battery because there is no visible fire", "correct": false },
+            { "id": "c", "label": "Get everyone outside into fresh air immediately and call 911 from outside", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Carbon monoxide is an invisible, odorless gas, so a CO alarm always means get outside to fresh air immediately and call for help."
+        },
+        {
+          "id": "emergency-call-readiness-q4",
+          "criterion_index": 3,
+          "critical_safety": true,
+          "prompt": "In the PASS fire extinguisher steps, where should you aim the nozzle, and when should you evacuate instead?",
+          "options": [
+            { "id": "a", "label": "Aim at the top of the flames, and keep spraying until the canister is empty", "correct": false },
+            { "id": "b", "label": "Aim at the base of the fire; evacuate instead if the fire is spreading, smoky, or blocks your exit", "correct": true },
+            { "id": "c", "label": "Aim straight up at the ceiling smoke, and only evacuate if the alarm rings", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Aiming at the base puts out the fuel source, and extinguishers are only for tiny contained fires with a clear exit behind you."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.situational-awareness",
+      "questions": [
+        {
+          "id": "situational-awareness-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "When you walk into a busy movie theater, gym, or store, what is a calm 'Quick Scan'?",
+          "options": [
+            { "id": "a", "label": "Memorizing every person's face in the building", "correct": false },
+            { "id": "b", "label": "Spotting two exits, a clear landmark, and any trip or traffic hazards", "correct": true },
+            { "id": "c", "label": "Staying near the front door and refusing to walk further inside", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A calm Quick Scan takes five seconds and simply notes two ways out, landmarks, and everyday hazards so you stay relaxed and aware."
+        },
+        {
+          "id": "situational-awareness-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You get separated from your family inside a crowded museum or store. What is the safest move?",
+          "options": [
+            { "id": "a", "label": "Walk out into the parking lot to search for your family's car", "correct": false },
+            { "id": "b", "label": "Go outside with a friendly stranger who offers to help look", "correct": false },
+            { "id": "c", "label": "Stay visible inside near a landmark and ask a uniformed store worker or a parent with kids for help", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Staying inside where your family will look and picking a uniformed employee or parent with children keeps you safe and easy to reunite."
+        },
+        {
+          "id": "situational-awareness-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You are heading to the park with a friend. What makes a check-in plan work well?",
+          "options": [
+            { "id": "a", "label": "Telling a trusted adult where you are going, who you are with, and when you will check in", "correct": true },
+            { "id": "b", "label": "Leaving quickly and texting only if something goes wrong", "correct": false },
+            { "id": "c", "label": "Keeping your plans secret so you don't bother anyone", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Sharing where, who, and when gives you more freedom while making sure a trusted person always has your back."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.online-safety-basics",
+      "questions": [
+        {
+          "id": "online-safety-basics-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "You are making a profile for an online game. Which detail is SAFE to share publicly?",
+          "options": [
+            { "id": "a", "label": "A fun nickname like 'CometBuilder42' and a cartoon avatar", "correct": true },
+            { "id": "b", "label": "A photo of yourself wearing your school team jersey in front of your house", "correct": false },
+            { "id": "c", "label": "Your full name, birth date, and the name of your school", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A creative username and cartoon avatar protect your real identity, while school logos, house numbers, and full names give away private location clues."
+        },
+        {
+          "id": "online-safety-basics-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Someone you just met in a game chat offers '10,000 free coins' if you click a link and message them on a private chat app. What should you do?",
+          "options": [
+            { "id": "a", "label": "Click the link quickly before the offer expires, but use a fake name", "correct": false },
+            { "id": "b", "label": "Don't click or move to private chat — block or report the message and tell a trusted adult", "correct": true },
+            { "id": "c", "label": "Reply to ask if they are really a kid your age first", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Too-good-to-be-true giveaways and requests to switch to private chat are classic scam and stranger red flags."
+        },
+        {
+          "id": "online-safety-basics-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You accidentally clicked a weird pop-up link or got an uncomfortable message online. What is the best move?",
+          "options": [
+            { "id": "a", "label": "Hide it and delete everything so nobody finds out", "correct": false },
+            { "id": "b", "label": "Reply angrily and tell the person to leave you alone", "correct": false },
+            { "id": "c", "label": "Pause, don't reply or click, and tell a trusted adult", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Telling a trusted adult right away lets them help fix or block the issue early — you should never have to handle a weird online moment alone."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.fire-electrical-hazards",
+      "questions": [
+        {
+          "id": "fire-electrical-hazards-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Which electrical setup is a serious fire or shock hazard?",
+          "options": [
+            { "id": "a", "label": "Plugging one lamp and one phone charger into a surge protector on a clear floor", "correct": false },
+            { "id": "b", "label": "Plugging one power strip into another power strip and hiding the cord under a rug", "correct": true },
+            { "id": "c", "label": "Unplugging a toaster by gripping the solid plug head instead of pulling the wire", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Daisy-chaining power strips overloads circuits, and cords hidden under rugs trap heat and fray invisibly."
+        },
+        {
+          "id": "fire-electrical-hazards-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You want to warm up a chilly bedroom with a portable electric space heater. What is the safe rule?",
+          "options": [
+            { "id": "a", "label": "Plug it into an extension cord and place it next to the bed so it warms the blankets", "correct": false },
+            { "id": "b", "label": "Plug it straight into a wall outlet, keep at least 3 feet of clear space around it, and turn it off when you leave", "correct": true },
+            { "id": "c", "label": "Leave it running overnight with clothes drying nearby on a chair", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Space heaters pull heavy electrical power that can melt extension cords and ignite bedding or curtains within 3 feet."
+        },
+        {
+          "id": "fire-electrical-hazards-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Where is the safest place to charge a phone, tablet, or portable battery pack?",
+          "options": [
+            { "id": "a", "label": "Under your pillow so you hear the alarm right away", "correct": false },
+            { "id": "b", "label": "On a hard, clear surface away from bedding and exits", "correct": true },
+            { "id": "c", "label": "Wrapped in a soft blanket on the couch or mattress", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Charging lithium-ion batteries on a hard flat surface prevents heat buildup and keeps flames away from bedding and doorways."
+        },
+        {
+          "id": "fire-electrical-hazards-q4",
+          "criterion_index": 3,
+          "critical_safety": true,
+          "prompt": "A room is starting to fill with smoke during a fire. How should you move toward the exit?",
+          "options": [
+            { "id": "a", "label": "Stand up tall and run straight through the thick smoke", "correct": false },
+            { "id": "b", "label": "Stay low under the smoke and test closed doors with the back of your hand", "correct": true },
+            { "id": "c", "label": "Hide inside a bedroom closet until firefighters arrive", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Smoke and heat rise, so cleaner cooler air stays near the floor, and testing doors with the back of your hand warns if fire is on the other side."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.bike-street-safety",
+      "questions": [
+        {
+          "id": "bike-street-safety-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "How can you tell a bike or scooter helmet is fitted properly?",
+          "options": [
+            { "id": "a", "label": "Tilted back off your forehead with a loose chin strap for comfort", "correct": false },
+            { "id": "b", "label": "Level 1–2 fingers above eyebrows, V-straps under ears, snug chin strap", "correct": true },
+            { "id": "c", "label": "Pulled down to touch your nose so it cannot slide backward at all", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The Eyes-Ears-Mouth fit check keeps the helmet over your forehead and secure on impact."
+        },
+        {
+          "id": "bike-street-safety-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "When riding a bicycle in the street (where allowed), which direction should you ride?",
+          "options": [
+            { "id": "a", "label": "On the right side, going in the SAME direction as car traffic", "correct": true },
+            { "id": "b", "label": "On the left side, riding straight toward oncoming cars", "correct": false },
+            { "id": "c", "label": "Whichever side has fewer parked cars at the moment", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Bikes are vehicles that must ride with traffic on the right so turning drivers expect them; pedestrians walk facing traffic only when there is no sidewalk."
+        },
+        {
+          "id": "bike-street-safety-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should cyclists leave at least a car-door's width of space when riding past parked cars?",
+          "options": [
+            { "id": "a", "label": "So your bike stays out of rainwater puddles near the curb", "correct": false },
+            { "id": "b", "label": "So a driver or passenger opening a door suddenly does not hit you ('door zone')", "correct": true },
+            { "id": "c", "label": "So parked cars don't scratch your bicycle pedals", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "People inside parked cars often open doors without checking behind them, making the door zone a common street hazard."
+        },
+        {
+          "id": "bike-street-safety-q4",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You are riding or walking home right around dusk when the sky gets dim. What helps drivers see you best?",
+          "options": [
+            { "id": "a", "label": "Dark clothes so headlights don't glare in your eyes", "correct": false },
+            { "id": "b", "label": "Bright or reflective clothing plus a white front light and red rear light or reflector on bikes", "correct": true },
+            { "id": "c", "label": "Relying on streetlights because drivers always have headlights on", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Reflective gear and active front-white / rear-red lights make you visible to drivers from hundreds of feet away."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.home-security-basics",
+      "questions": [
+        {
+          "id": "home-security-basics-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why does locking a front door's deadbolt matter even if the doorknob latch is already locked?",
+          "options": [
+            { "id": "a", "label": "A deadbolt extends solidly into the door frame and is much harder to force open than a spring doorknob latch", "correct": true },
+            { "id": "b", "label": "Doorknob locks only lock from the outside and never from the inside", "correct": false },
+            { "id": "c", "label": "Deadbolts automatically lock all the ground-floor windows at the same time", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A deadbolt slides deep into the door frame for real protection, while a simple doorknob latch can slip or be bypassed easily."
+        },
+        {
+          "id": "home-security-basics-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You are home alone and an unexpected stranger knocks on the door saying they need to check something inside. What is the safe move?",
+          "options": [
+            { "id": "a", "label": "Crack the door open a few inches to ask for their ID", "correct": false },
+            { "id": "b", "label": "Keep the door locked, do not open it or say you are alone, and check in with your parent or trusted adult", "correct": true },
+            { "id": "c", "label": "Tell them through the door that your parents won't be home until 6:00 PM", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping the door locked without revealing that you are home alone protects you until a parent or trusted adult verifies any visitor."
+        },
+        {
+          "id": "home-security-basics-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which key habit is the SAFEST way to protect your home?",
+          "options": [
+            { "id": "a", "label": "Hide a spare house key under the front welcome mat", "correct": false },
+            { "id": "b", "label": "Write your street address on your keychain in case you lose your keys", "correct": false },
+            { "id": "c", "label": "Keep your key on an unlabeled clip/pocket and leave spare keys with a trusted neighbor or lockbox", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Welcome mats are the first place strangers look, and an address tag tells anyone who finds your key exactly which door it opens."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.storm-outage-readiness",
+      "questions": [
+        {
+          "id": "storm-outage-readiness-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How much drinking and sanitation water should a 72-hour household emergency kit plan for?",
+          "options": [
+            { "id": "a", "label": "One small water bottle per person for all three days", "correct": false },
+            { "id": "b", "label": "At least 1 gallon of water per person per day (3 gallons per person for 3 days)", "correct": true },
+            { "id": "c", "label": "Water is not needed because tap water always stays clean during storms", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Ready.gov recommends storing at least 1 gallon of water per person per day for at least three days for drinking and sanitation."
+        },
+        {
+          "id": "storm-outage-readiness-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "The power goes out at home. About how long will food stay safely cold inside an unopened refrigerator?",
+          "options": [
+            { "id": "a", "label": "About 4 hours if you keep the door closed", "correct": true },
+            { "id": "b", "label": "About 3 full days as long as the kitchen is cool", "correct": false },
+            { "id": "c", "label": "Only 15 minutes before everything spoils", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping doors closed holds safe temperatures for about 4 hours in a refrigerator and up to 48 hours in a full freezer."
+        },
+        {
+          "id": "storm-outage-readiness-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "During a winter blackout, where is the ONLY safe place to run a portable gas generator or charcoal grill?",
+          "options": [
+            { "id": "a", "label": "Inside an attached garage with the garage door cracked open", "correct": false },
+            { "id": "b", "label": "Strictly outdoors at least 20 feet away from windows, doors, and vents", "correct": true },
+            { "id": "c", "label": "In the basement right next to the breaker box", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Generators and grills produce deadly, odorless carbon monoxide gas that can rapidly fill a house or garage even with doors open."
+        },
+        {
+          "id": "storm-outage-readiness-q4",
+          "criterion_index": 3,
+          "critical_safety": true,
+          "prompt": "Which severe-weather shelter action is paired with the RIGHT hazard?",
+          "options": [
+            { "id": "a", "label": "Tornado: go to the lowest interior room or basement away from windows", "correct": true },
+            { "id": "b", "label": "Flash flood: walk or drive quickly through shallow moving water across a road", "correct": false },
+            { "id": "c", "label": "Earthquake: run outside immediately while the ground is shaking", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "For a tornado, move to a lowest interior room away from glass; for earthquakes, Drop, Cover, and Hold On; for floods, always Turn Around, Don't Drown."
+        }
+      ]
+    },
+    {
+      "skill_id": "safety-readiness.safe-lifting-ladders-ppe",
+      "questions": [
+        {
+          "id": "safe-lifting-ladders-ppe-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You need to lift a heavy box from the floor and place it on a table to your right. How should you protect your back?",
+          "options": [
+            { "id": "a", "label": "Bend at your waist with straight legs and twist your spine to set it down", "correct": false },
+            { "id": "b", "label": "Take a wide stance, keep the box close to your body, lift with your legs, and pivot your feet to turn", "correct": true },
+            { "id": "c", "label": "Hold the box at arm's length so it doesn't touch your clothes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Lifting with your legs while keeping the load close and pivoting your feet prevents painful lower-back strains."
+        },
+        {
+          "id": "safe-lifting-ladders-ppe-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You are standing on a stepladder to reach a high shelf, and the item is just slightly too far to your left. What is the safe move?",
+          "options": [
+            { "id": "a", "label": "Lean far to the left while holding the shelf with one hand", "correct": false },
+            { "id": "b", "label": "Step up onto the very top cap of the stepladder for reach", "correct": false },
+            { "id": "c", "label": "Climb down with 3-point contact and move the ladder closer", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Overreaching or standing on the top cap shifts your center of gravity and is a top cause of ladder tip-overs."
+        },
+        {
+          "id": "safe-lifting-ladders-ppe-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You are helping sand wood and hammer nails in a garage workshop. Which PPE gear is most important to put on first?",
+          "options": [
+            { "id": "a", "label": "Safety glasses, a dust mask, and closed-toe shoes", "correct": true },
+            { "id": "b", "label": "Sunglasses and flip-flops so you stay cool working", "correct": false },
+            { "id": "c", "label": "Thick oven mitts and a rain jacket for splinters", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Matching ANSI safety glasses, a dust mask, closed-toe shoes, and hearing protection to the task shields eyes, lungs, feet, and ears."
+        }
+      ]
+    }
+  ]
+}

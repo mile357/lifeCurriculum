@@ -1,0 +1,73 @@
+{
+  "id": "everyday-math-money.unit-rates-comparison",
+  "domain_id": "everyday-math-money",
+  "name": "Unit Rates & Smart Comparisons",
+  "summary": "Compare price-per-ounce deals, travel speeds, fuel economy, and subscriptions fairly by putting options on the same 'per 1' scale.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "everyday-math-money.everyday-money-smart", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Defines a unit rate (a 'per 1' comparison such as dollars per ounce, miles per hour, miles per gallon, or dollars per hour) and identifies which quantity gets divided by which.",
+        "Explains why a lower unit price can still be the worse buy when spoilage, storage space, shipping fees, or unused extras are considered.",
+        "Distinguishes a one-time sticker price from recurring monthly or annual subscription costs, and explains the basic distance = rate x time relationship."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Compares at least three real competing products (such as snacks, groceries, batteries, or craft supplies in different pack sizes) by computing unit prices with a calculator or scratch paper and recommending the best practical buy.",
+        "Calculates two real travel or earnings rates accurately using a calculator or scratch paper (such as trip time from distance and average speed, fuel cost from miles and mpg, or hours of work needed to afford a desired item).",
+        "Compares two real recurring plans or shipping offers (such as monthly vs. annual subscriptions, pass vs. per-visit pricing, or higher item price with 'free shipping') across a 12-month or full-purchase total to see which costs less."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Builds a clear multi-option comparison breakdown (written, sketched, or in a simple table) for a real personal or family decision—such as a phone plan, transit pass vs. single rides, or bulk club membership—finding the exact break-even point.",
+        "Coaches a peer or younger learner through calculating unit prices on two tricky store or subscription offers using guiding questions and descriptive feedback without taking over the calculator."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Math Antics - Ratios And Rates",
+      "type": "video",
+      "author_or_source": "Math Antics",
+      "url": "https://www.youtube.com/watch?v=RQ2nYUBVvqI",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "~9 min video (captioned)",
+      "co_review_recommended": false,
+      "notes": "Clear, visual walkthrough of how rates work and how dividing reduces any rate to a 'per 1' unit rate."
+    },
+    {
+      "title": "Unit Price",
+      "type": "guide",
+      "author_or_source": "Math is Fun",
+      "url": "https://www.mathsisfun.com/measure/unit-price.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Illustrated comparison examples (~8 min)",
+      "co_review_recommended": false,
+      "notes": "Straightforward shopping examples showing how to compare competing package sizes using cost per unit."
+    },
+    {
+      "title": "6th Grade Math: Ratios, Rates, and Percentages",
+      "type": "interactive",
+      "author_or_source": "Khan Academy",
+      "url": "https://www.khanacademy.org/math/cc-sixth-grade-math",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Unit Rates & Comparing Rates practice (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Self-paced interactive problems on unit prices, speed/distance/time, and comparing competing rates with instant hints."
+    }
+  ]
+}

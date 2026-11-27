@@ -1,0 +1,69 @@
+{
+  "id": "everyday-craft-home.hand-sewing-mending",
+  "domain_id": "everyday-craft-home",
+  "name": "Hand Sewing & Mending",
+  "summary": "Thread a needle, tie sturdy knots, sew on a replacement button, and close a split seam by hand so favorite clothes stay in action.",
+  "order": 3,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Names core hand-sewing supplies (hand needle, needle threader, all-purpose thread, scissors or snips, pins, thimble, spare button) and safe needle storage rules (always park needles in a pincushion or case, never loose on fabric or furniture).",
+        "Distinguishes running stitch (light joins and basting) from whipstitch/overcast stitch (closing split edges and preventing fraying) and identifies when to use each.",
+        "Explains why a replacement button needs a short wrapped thread shank (room for the fabric to button smoothly) plus tidy starting and finishing knots so it holds through washing."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Threads a hand needle (a needle threader is welcome and counts as full 3.0), cuts a manageable thread length, and ties secure starting and finishing knots while parking needles safely whenever set down.",
+        "Sews a 2-hole or 4-hole button onto fabric (a garment or practice swatch) with a small wrapped thread shank that withstands a firm tug test without loose tails showing.",
+        "Closes a 5–10 cm (2–4 inch) split seam or fabric edge cleanly using even running stitches or whipstitches with secure knots at both ends."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Completes a durable structural mend on a real garment—such as reinforcing a worn knee or elbow with a hand-sewn patch (including visible or sashiko mending) or hemming a pant leg or sleeve neatly—that holds cleanly through a wash cycle.",
+        "Coaches a beginner through threading a needle, tying a knot, and sewing their first button or seam repair using patient modeling and specific stitch feedback without taking over the needle."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Sew a Button — Step-by-Step Repair Guide",
+      "type": "guide",
+      "author_or_source": "iFixit",
+      "url": "https://www.ifixit.com/Guide/Sew+a+Button/155551",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min close-up photo walkthrough",
+      "co_review_recommended": false,
+      "notes": "Clear, close-up step-by-step photos showing threading, knotting, building a thread shank, and securing 2- and 4-hole buttons."
+    },
+    {
+      "title": "Sewing School: 21 Sewing Projects Kids Will Love to Make",
+      "type": "book",
+      "author_or_source": "Amie Petronis Plumley and Andria Lisle",
+      "isbn": "978-1603425780",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Getting Started: Threading, Knots, Buttons & Basic Stitches (~18 pages)",
+      "co_review_recommended": false,
+      "notes": "Accessible, photo-illustrated hand-sewing primer built specifically for young makers learning running stitch, whipstitch, and buttons."
+    },
+    {
+      "title": "Make, Sew and Mend: Traditional Techniques to Sustainably Maintain and Refashion Your Clothes",
+      "type": "book",
+      "author_or_source": "Bernadette Banner",
+      "isbn": "978-1645674863",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Hand Stitches, Buttons & Everyday Mending sections (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Respectful, richly illustrated guide for teens and adults on durable hand stitches, seam repairs, and patching garments to last."
+    }
+  ]
+}

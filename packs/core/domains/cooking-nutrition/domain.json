@@ -9,7 +9,11 @@
   "description": "Knife skills, food safety, everyday cooking, nutrition, and feeding a group.",
   "unlock_rules": {
     "all_of": [
-      { "type": "skill_min", "skill_id": "safety-home-basics.kitchen-safety", "min_level": 3.0 }
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.kitchen-safety",
+        "min_level": 2.0
+      }
     ]
   }
 }

@@ -1,0 +1,73 @@
+{
+  "id": "safety-readiness.online-safety-basics",
+  "domain_id": "safety-readiness",
+  "name": "Online Safety & Privacy Basics",
+  "summary": "Keep your personal details private in games and chats, spot stranger or scam messages early, and get help from a trusted adult with zero trouble.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-readiness.situational-awareness", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Identifies personal information that stays private online (full name, home address, school name, phone number, passwords, and photos showing house numbers, street signs, or school logos).",
+        "Recognizes common stranger and scam red flags in games, chats, and direct messages (asking to move to a private chat, offering 'free' prizes or game currency via links, urgent threats, or asking for photos or secrets).",
+        "Explains the 'Pause, Save/Block, and Tell a Trusted Adult' rule — including why bringing a weird message or accidental click to a trusted adult right away keeps you safe without getting you in trouble."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Evaluates 4–6 realistic sample profiles, game chats, or DMs (provided by a Guide or interactive module) and accurately identifies each as safe or risky with zero safety misses, naming the specific red flag and safe action.",
+        "Creates or reviews a privacy-safe username and avatar containing zero personal identifying clues, and demonstrates how to mute, block, or report an unwanted account on a real or sample app/game.",
+        "Walks through a clear 'zero-trouble help script' (spoken, written, or role-played) demonstrating how to pause without replying or clicking links, screenshot/save evidence if safe, and bring the situation to a trusted adult."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Audits privacy, location, and messaging permissions on a real game, messaging app, or device (alongside a Guide/parent if family controls are active), tightening risky defaults and explaining how each setting protects personal data.",
+        "Coaches a younger sibling or peer through spotting sample game-chat scams and stranger DMs using calm, empowering questions and zero shame or scare tactics."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Be Internet Awesome (Interland)",
+      "type": "interactive",
+      "author_or_source": "Google",
+      "url": "https://beinternetawesome.withgoogle.com",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15 min interactive game (Reality River & Tower of Treasure)",
+      "co_review_recommended": false,
+      "notes": "Playful, zero-fear web adventure teaching privacy boundaries, spotting fake offers/scams, and when to loop in a trusted adult."
+    },
+    {
+      "title": "NetSmartz — Online Safety Resources for Kids & Teens",
+      "type": "guide",
+      "author_or_source": "National Center for Missing & Exploited Children (NCMEC)",
+      "url": "https://www.missingkids.org/netsmartz",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10 min short videos & tip sheets",
+      "co_review_recommended": true,
+      "notes": "Age-banded guides for both kids and teens on spotting manipulation, protecting privacy, and reporting safely with zero shame."
+    },
+    {
+      "title": "On the Internet: Our First Talk About Online Safety",
+      "type": "book",
+      "author_or_source": "Dr. Jillian Roberts",
+      "isbn": "978-1459833661",
+      "age_band": "8-12",
+      "covers_levels": ["2.0"],
+      "duration_or_scope": "Short illustrated book (~32 pages, ~15 min)",
+      "co_review_recommended": true,
+      "notes": "Calm, straightforward illustrated introduction to privacy boundaries and asking trusted adults for help online."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "everyday-craft-home.essential-knots",
+  "domain_id": "everyday-craft-home",
+  "name": "Essential Utility Knots",
+  "summary": "Tie four core everyday knots—square knot, bowline, clove hitch, and two half-hitches—to secure loads, gear, and bundles reliably.",
+  "order": 1,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies basic rope parts (working end, standing part, bight, loop) and explains why dressing and setting a knot prevents slipping.",
+        "Matches each of the four core utility knots (square knot, bowline, clove hitch, two half-hitches) to its everyday job.",
+        "Explains key knot-safety pitfalls: why a granny knot slips, why a square knot must not be used for heavy loads or unequal ropes, and why a bowline needs a safety tuck or stopper knot under vibration."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Ties a square knot, bowline, clove hitch, and two half-hitches from memory using a shoelace, cord, or rope with no structural errors (self-corrected minor slips allowed).",
+        "Dresses (aligns) and sets (snugs) each knot cleanly so it holds firmly under a steady hand-pull test without collapsing or jamming.",
+        "Chooses and ties the right knot for two real everyday tasks (such as bundling items, forming a non-slip loop, or securing a line to a post or rail) and unties each cleanly afterward."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Solves an unfamiliar or constrained rigging challenge using the four core knots—such as tying a bowline around an anchor in dim light or securing an awkwardly shaped household or travel load cleanly without slipping.",
+        "Coaches a beginner through learning at least two of the four core knots using step-by-step modeling, safe struggle, and visual error diagnosis (such as spotting a granny knot) without taking the cord away unnecessarily."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Basic Knots — Step-by-Step Animated Guide",
+      "type": "interactive",
+      "author_or_source": "Animated Knots by Grog",
+      "url": "https://www.animatedknots.com/basic-knots",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min (frame-by-frame interactive animations for all 4 core knots)",
+      "co_review_recommended": false,
+      "notes": "Pause, reverse, and step through the Square Knot, Bowline, Clove Hitch, and Two Half-Hitches at your own speed with a shoelace in hand."
+    },
+    {
+      "title": "Knots for Kids",
+      "type": "book",
+      "author_or_source": "Buck Tilton and Christine Conners",
+      "isbn": "978-1493059911",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Core Utility Knots chapters (~20 illustrated pages)",
+      "co_review_recommended": false,
+      "notes": "Youth-facing illustrated guide with step-by-step diagrams written for both right- and left-handed learners."
+    },
+    {
+      "title": "The Klutz Book of Knots",
+      "type": "book",
+      "author_or_source": "John Cassidy",
+      "isbn": "978-0932592101",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Square Knot, Bowline, Clove Hitch & Two Half-Hitches (~15 pages)",
+      "co_review_recommended": false,
+      "notes": "Classic hands-on manual featuring clear color-coded cord diagrams that make dressing and checking knots effortless."
+    }
+  ]
+}

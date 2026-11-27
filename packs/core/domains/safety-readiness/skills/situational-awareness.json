@@ -1,0 +1,69 @@
+{
+  "id": "safety-readiness.situational-awareness",
+  "domain_id": "safety-readiness",
+  "name": "Calm Situational Awareness",
+  "summary": "Scan new spaces calmly for exits, landmarks, and everyday hazards, know your lost-in-public plan, and trust your instincts without fear.",
+  "order": 3,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains the calm Quick Scan when entering a new building, park, or venue: spot two exits, memorable landmarks, and common physical hazards (wet floors, trip cords, backing cars in parking lots, or uneven steps).",
+        "Describes a calm Lost-in-Public plan: pause and stay visible inside the venue near a landmark, ask a uniformed employee or a parent with children for help, never leave the building or parking lot with an unfamiliar adult, and know a trusted contact's name and phone number.",
+        "Explains how trusting your gut instinct ('uh-oh' feelings) pairs with a clear buddy and check-in plan (sharing where you are going, with whom, and your check-in time) to build calm freedom rather than fear."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Performs a calm Quick Scan during a real outing (store, library, park, or event venue): points out two exits, two landmarks, and at least two real physical hazards while keeping eyes and ears free of phones or headphones in moving-traffic zones.",
+        "Walks through a realistic Lost-in-Public role-play cleanly — choosing a safe helper, staying visible inside the venue, and stating what details to share without leaving with a stranger.",
+        "Creates and uses a clear check-in plan for a real neighborhood walk, park visit, or buddy outing (stating destination, companion, and check-in time using a self-chosen timer, note, or agreement) and identifies two concrete ways to step away to a safe space or trusted adult if a situation feels off."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Plans and delivers a calm 2-minute pre-arrival orientation for a complex public outing (such as a crowded museum, transit hub, fairground, or trailhead), establishing exits, a clear lost-group rally landmark, and check-in rhythm — or adapts cleanly to a sudden change in crowd or weather conditions.",
+        "Coaches a younger learner through a playful, empowering 'spot exits and landmarks' walk and Lost-in-Public practice using Active Listening and calm, non-fearful feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "KidSmartz — 4 Rules of Personal Safety",
+      "type": "guide",
+      "author_or_source": "National Center for Missing & Exploited Children (NCMEC)",
+      "url": "https://www.kidsmartz.org",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min videos & calm practice tips",
+      "co_review_recommended": false,
+      "notes": "Replaces outdated 'stranger danger' fear with four clear, empowering personal-safety habits (Check First, Take a Friend, Tell People No, Tell a Trusted Adult)."
+    },
+    {
+      "title": "The Official National Geographic Kids Survival Guide",
+      "type": "book",
+      "author_or_source": "Julie Beer",
+      "isbn": "978-1426375750",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Staying aware & getting lost sections (~15 pages)",
+      "co_review_recommended": false,
+      "notes": "Upbeat, illustrated youth book teaching calm landmark scanning and what to do if separated in public or outdoors."
+    },
+    {
+      "title": "Protecting the Gift: Keeping Children and Teenagers Safe (and Parents Sane)",
+      "type": "book",
+      "author_or_source": "Gavin de Becker",
+      "isbn": "978-0440509004",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Selected chapters on trusting intuition & lost-in-public scripts (~25 pages)",
+      "co_review_recommended": true,
+      "notes": "Best for parent/teen co-reading; explains calm intuition, choosing safe helpers, and real awareness without fear-mongering."
+    }
+  ]
+}

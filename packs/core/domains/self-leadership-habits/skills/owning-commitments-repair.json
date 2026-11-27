@@ -1,0 +1,77 @@
+{
+  "id": "self-leadership-habits.owning-commitments-repair",
+  "domain_id": "self-leadership-habits",
+  "name": "Owning Commitments & Repair",
+  "summary": "Track promises you voluntarily make, give an early heads-up if plans slip, and repair mistakes with honesty and zero shame.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.stress-reset-tools",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why checking your real capacity before saying yes—and writing down voluntary promises—protects both self-trust and trust with others.",
+        "Explains why communicating early when a plan starts to slip preserves trust far better than hiding a delay or shifting blame.",
+        "Lists the four parts of a non-shame repair: acknowledging the concrete impact, owning your part clearly, offering a realistic fix, and picking one small system tweak for next time."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Tracks 2–3 voluntary personal or mutually agreed commitments using a self-chosen list, calendar, or tracker, following through cleanly or renegotiating timing ahead of any deadline.",
+        "Demonstrates an early heads-up message or conversation (in a real situation or realistic practice scenario) that clearly names a schedule snag and proposes a concrete updated plan.",
+        "Demonstrates the four-part non-shame repair loop on a real slip-up or realistic scenario—naming the impact, owning your part without harsh self-attack, offering a concrete fix, and choosing one friction-reducing tweak."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Leads a clean, blame-free recovery during a real multi-person or group commitment snag—flagging the delay early, coordinating an adjusted plan with everyone affected, and protecting teammates from scapegoating.",
+        "Helps a peer or younger learner plan an honest early heads-up or four-part repair conversation using Active Listening and zero shaming or lecturing."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Making an Effective Apology",
+      "type": "guide",
+      "author_or_source": "Greater Good in Action (UC Berkeley)",
+      "url": "https://ggia.berkeley.edu/practice/making_an_effective_apology",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min practice",
+      "co_review_recommended": false,
+      "notes": "Evidence-based breakdown of acknowledging impact, taking clear ownership, and offering concrete repair that rebuilds trust."
+    },
+    {
+      "title": "Saying You're Sorry",
+      "type": "guide",
+      "author_or_source": "Nemours KidsHealth",
+      "url": "https://kidshealth.org/en/kids/sorry.html",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "4 min read",
+      "co_review_recommended": false,
+      "notes": "Plain-language youth guide explaining how owning a mistake honestly repairs friendships and self-respect."
+    },
+    {
+      "title": "How to Apologize",
+      "type": "guide",
+      "author_or_source": "Nemours KidsHealth",
+      "url": "https://kidshealth.org/en/teens/apologies.html",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min read",
+      "co_review_recommended": false,
+      "notes": "Direct teen-facing guide to owning mistakes honestly, repairing impact, and moving forward without spiraling into shame."
+    }
+  ]
+}

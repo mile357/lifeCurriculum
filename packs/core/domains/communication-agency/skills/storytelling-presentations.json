@@ -1,0 +1,73 @@
+{
+  "id": "communication-agency.storytelling-presentations",
+  "domain_id": "communication-agency",
+  "name": "Storytelling & Short Presentations",
+  "summary": "Shape a vivid story or 2–3 minute live demo that hooks your audience and leaves them with one clear takeaway.",
+  "order": 11,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "communication-agency.clear-explaining", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the core arc of an engaging story or short presentation: an attention-grabbing opening hook, a concrete middle problem/turning point or live example, and one clear closing takeaway.",
+        "Explains why one specific vivid example, prop, or visual beats reading a dense wall of text aloud.",
+        "Names practical delivery tools that support clear speaking (audible pace, pausing between key points, and using brief cue cards, props, or slides as prompts instead of memorizing a rigid script)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares a focused 2–3 minute story, project showcase, or live demo tailored to a real audience—using optional cue cards, visual props, sketches, or slides.",
+        "Delivers the presentation to a small group (2+ people such as family or a club) OR records a clean 2–3 minute video/audio presentation (solo-learner option), speaking clearly at a steady pace in whatever comfortable posture works best (zero forced eye contact or standing rigid).",
+        "Lands a clear opening hook and closing takeaway, and answers at least one audience question (or self-identifies one strong spot and one tweak after watching/listening back)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Adapts and delivers a longer 5-minute story, pitch, or workshop demo to an unfamiliar or larger group—rehearsing once beforehand to cut filler and responding calmly to unexpected questions or tech/prop hiccups.",
+        "Coaches a peer or younger learner through rehearsing a 2–3 minute talk or story—giving warm, specific feedback on opening hooks and pacing without taking over their style."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Pixar in a Box: The Art of Storytelling",
+      "type": "interactive",
+      "author_or_source": "Khan Academy & Pixar",
+      "url": "https://www.khanacademy.org/humanities/hass-storytelling/storytelling-pixar-in-a-box",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min per lesson (short videos + prompts)",
+      "co_review_recommended": false,
+      "notes": "Free interactive lessons from Pixar storytellers teaching how to build hooks, turning points, and memorable takeaways."
+    },
+    {
+      "title": "Writing Radar: Using Your Journal to Snoop Out and Craft Great Stories",
+      "type": "book",
+      "author_or_source": "Jack Gantos",
+      "isbn": "978-1250222985",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Story Structure & Revision chapters (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Playful, energetic book written for young storytellers on turning real moments into engaging stories with clear stakes."
+    },
+    {
+      "title": "How to Tell a Story: The Essential Guide to Memorable Storytelling from The Moth",
+      "type": "book",
+      "author_or_source": "The Moth",
+      "isbn": "978-0593139028",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Part 2: Crafting & Telling (~35 pages)",
+      "co_review_recommended": false,
+      "notes": "Practical guide to shaping a tight 2–5 minute live talk or story with strong openings, vivid details, and natural delivery."
+    }
+  ]
+}

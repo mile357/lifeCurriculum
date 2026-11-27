@@ -1,0 +1,11 @@
+{
+  "id": "self-leadership-habits",
+  "name": "Self-Leadership & Habits",
+  "short_name": "Self-Lead",
+  "ring": 1,
+  "order": 5,
+  "icon": "compass",
+  "accent_hint": "#00ABA9",
+  "description": "Build your own stress reset toolkit, plan mini-missions, shape habits that work for your brain, and follow through on what matters to you.",
+  "unlock_rules": null
+}

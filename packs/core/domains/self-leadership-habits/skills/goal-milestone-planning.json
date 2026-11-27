@@ -1,0 +1,77 @@
+{
+  "id": "self-leadership-habits.goal-milestone-planning",
+  "domain_id": "self-leadership-habits",
+  "name": "Goal & Milestone Roadmaps",
+  "summary": "Map a meaningful 2–4 week personal goal into visible milestones plus smart 'if-then' obstacle plans, and cross your first finish line.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.mini-mission-planning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes a vague wish ('get better at drawing') from a concrete, visible milestone ('sketch 3 character panels by Sunday').",
+        "Explains the difference between controllable weekly actions (lead steps) and the final outcome, and why planning the actions drives progress.",
+        "Describes how 'if-then' obstacle plans (WOOP: Wish, Outcome, Obstacle, Plan) prepare you for predictable snags ahead of time."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Chooses one meaningful 2–4 week personal goal and maps it into 2–4 visible milestones with target check-in dates (written, sketched roadmap, sticky-note board, or typed/audio plan).",
+        "Creates at least two concrete 'if-then' obstacle plans naming likely snags (e.g., low energy, missing supplies, getting stuck) and specific backup moves.",
+        "Executes your plan to complete and show your first visible milestone cleanly—adjusting one step if an obstacle pops up instead of quitting."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Carries a 2–4 week personal goal all the way through every milestone to a finished deliverable, documenting how you adapted your 'if-then' plans when real surprises happened.",
+        "Coaches a peer or younger learner in mapping their own personal goal into milestones and 'if-then' obstacle plans using Active Listening without steering their goal choice."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "WOOP My Life — Wish, Outcome, Obstacle, Plan",
+      "type": "interactive",
+      "author_or_source": "Gabriele Oettingen / WOOP",
+      "url": "https://woopmylife.org/en/practice",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min guided walkthrough",
+      "co_review_recommended": false,
+      "notes": "Official evidence-based interactive guide to turning a personal wish into realistic 'if-then' obstacle plans."
+    },
+    {
+      "title": "Goal Visualization",
+      "type": "guide",
+      "author_or_source": "Greater Good in Action (UC Berkeley)",
+      "url": "https://ggia.berkeley.edu/practice/goal_visualization",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min practice",
+      "co_review_recommended": false,
+      "notes": "Concise research-backed guide to picturing both the process steps and concrete milestones of a meaningful personal goal."
+    },
+    {
+      "title": "Smart but Scattered Teens: The 'Executive Skills' Program for Helping Teens Reach Their Potential",
+      "type": "book",
+      "author_or_source": "Richard Guare, Peg Dawson & Colin Guare",
+      "isbn": "978-1609182298",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Goal-Directed Persistence & Planning sections (~20 pages)",
+      "co_review_recommended": true,
+      "notes": "Best for teens or parent/learner co-reading; pairs clear milestone mapping with realistic executive-function scaffolds."
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+{
+  "schema_version": 2,
+  "domain_id": "everyday-math-money",
+  "title": "Everyday Math & Money — Fast-Forward Check",
+  "description": "See which Level 2.0 everyday math and money foundations you already know so you can jump straight to hands-on 3.0 challenges!",
+  "max_level": 2.0,
+  "skill_checks": [
+    {
+      "skill_id": "everyday-math-money.measurement-estimation",
+      "questions": [
+        {
+          "id": "measurement-estimation-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "On a standard inch tape measure, a board stops halfway between 3 inches and 3 1/2 inches. What is its length?",
+          "options": [
+            { "id": "a", "label": "3 1/8 inches", "correct": false },
+            { "id": "b", "label": "3 1/4 inches", "correct": true },
+            { "id": "c", "label": "3 3/4 inches", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Half of 1/2 inch is 1/4 inch, so halfway between 3 and 3 1/2 is 3 1/4 inches."
+        },
+        {
+          "id": "measurement-estimation-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A bag of flour is labeled 1 kilogram (1 kg). How many grams does it weigh?",
+          "options": [
+            { "id": "a", "label": "16 grams", "correct": false },
+            { "id": "b", "label": "100 grams", "correct": false },
+            { "id": "c", "label": "1,000 grams", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The metric prefix 'kilo' always means 1,000, so 1 kilogram equals 1,000 grams."
+        },
+        {
+          "id": "measurement-estimation-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You put an empty bowl on a digital kitchen scale before weighing berries. What should you do first?",
+          "options": [
+            { "id": "a", "label": "Press Tare (or Zero) so the display resets to 0", "correct": true },
+            { "id": "b", "label": "Switch the scale mode from grams over to ounces", "correct": false },
+            { "id": "c", "label": "Leave the bowl's weight showing and round later", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Pressing Tare zeroes out the container's weight so the scale reads only the food you add."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.everyday-money-smart",
+      "questions": [
+        {
+          "id": "everyday-money-smart-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A notebook costs $6.35 and a buyer pays with $10. How does 'counting up' find exact change?",
+          "options": [
+            { "id": "a", "label": "Count up to $7 ($0.65), then to $10 ($3), for $3.65", "correct": true },
+            { "id": "b", "label": "Count up to $7 ($0.65), then add $4 more, for $4.65", "correct": false },
+            { "id": "c", "label": "Round $6.35 down to $6.00 and hand back $4.00 total", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Counting up from the price to the next dollar ($6.35 + $0.65 = $7.00) and then to $10.00 (+ $3.00) gives exact change of $3.65."
+        },
+        {
+          "id": "everyday-money-smart-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "If you spend your $20 on a game outfit, you give up putting it toward a skateboard. What is that trade-off called?",
+          "options": [
+            { "id": "a", "label": "A shelf unit price", "correct": false },
+            { "id": "b", "label": "Opportunity cost", "correct": true },
+            { "id": "c", "label": "A store sales tax", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Opportunity cost is the next-best thing you give up whenever you spend money on one choice instead of another."
+        },
+        {
+          "id": "everyday-money-smart-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Cereal A costs $0.30 per ounce. Giant Cereal B says 'VALUE PACK!' at $0.42 per ounce. Which gives you more per dollar?",
+          "options": [
+            { "id": "a", "label": "Cereal B, because bigger family boxes give a better deal", "correct": false },
+            { "id": "b", "label": "Cereal A, because $0.30 per ounce costs less per ounce", "correct": true },
+            { "id": "c", "label": "Both are equal because they sit on the same store shelf", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Checking the shelf unit-price tag cuts through 'Value Pack' labels and shows which option truly costs less per ounce."
+        },
+        {
+          "id": "everyday-money-smart-q4",
+          "criterion_index": 3,
+          "critical_safety": false,
+          "prompt": "A game sells '500 Star Gems for $4.99 — 10 MINUTES LEFT!' for a mystery chest. Why use fake gems and timers?",
+          "options": [
+            { "id": "a", "label": "To hide real dollar costs and rush you into buying quickly", "correct": true },
+            { "id": "b", "label": "Because game stores are not allowed to show regular dollars", "correct": false },
+            { "id": "c", "label": "Because mystery chests give you the exact item you pick", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Virtual currencies hide the feel of spending real cash, and fake urgency timers push impulse clicks before you check the true cost."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.mental-math-shortcuts",
+      "questions": [
+        {
+          "id": "mental-math-shortcuts-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Three items in your basket cost $4.95, $2.99, and $6.05. What is the clearest friendly-number estimate?",
+          "options": [
+            { "id": "a", "label": "Drop all cents and add $4 + $2 + $6 = $12", "correct": false },
+            { "id": "b", "label": "Round to friendly dollars: $5 + $3 + $6 = $14", "correct": true },
+            { "id": "c", "label": "Round every item up to $10 to get $30 total", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Rounding each price to the nearest whole dollar ($5 + $3 + $6 = $14) gets within one cent of the exact $13.99 total with almost no effort."
+        },
+        {
+          "id": "mental-math-shortcuts-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Your family's dinner bill is $40.00. Using the 10% shortcut, how do you find a 20% tip?",
+          "options": [
+            { "id": "a", "label": "10% is $4.00, so double it to get an $8.00 tip", "correct": true },
+            { "id": "b", "label": "10% is $0.40, so double it to get a $0.80 tip", "correct": false },
+            { "id": "c", "label": "Subtract 20 from 40 to get a $20.00 tip", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Shifting the decimal left one spot gives 10% ($4.00), and doubling 10% quickly gives 20% ($8.00)."
+        },
+        {
+          "id": "mental-math-shortcuts-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You buy 4 snacks priced near $3 each, and the register shows $120.00. What does a ballpark check tell you?",
+          "options": [
+            { "id": "a", "label": "The screen is right because sales tax makes totals much larger", "correct": false },
+            { "id": "b", "label": "Something scanned wrong—4 snacks near $3 should be around $12", "correct": true },
+            { "id": "c", "label": "Store registers rarely make decimal or barcode scan mistakes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A fast ballpark estimate (4 x $3 = $12) immediately catches a ten-times decimal typo or double-scan before you pay."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.fractions-ratios",
+      "questions": [
+        {
+          "id": "fractions-ratios-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which fraction, decimal, and percentage all represent the exact same amount?",
+          "options": [
+            { "id": "a", "label": "1/4 = 0.40 = 40%", "correct": false },
+            { "id": "b", "label": "3/4 = 0.75 = 75%", "correct": true },
+            { "id": "c", "label": "1/5 = 0.50 = 50%", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Three quarters of a dollar is 75 cents, so 3/4 equals 0.75 and 75%."
+        },
+        {
+          "id": "fractions-ratios-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A rice recipe uses a 2:1 ratio of water to rice (2 cups water, 1 cup rice). What fraction of the whole pot is rice?",
+          "options": [
+            { "id": "a", "label": "1/2 of the mixture", "correct": false },
+            { "id": "b", "label": "1/3 of the mixture", "correct": true },
+            { "id": "c", "label": "2/1 of the mixture", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A 2:1 part-to-part ratio has 2 + 1 = 3 total parts, so rice makes up 1 out of 3 parts (1/3) of the whole."
+        },
+        {
+          "id": "fractions-ratios-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "A recipe for 8 pancakes uses 2 cups flour and 1 cup milk. How do you halve it to make 4 pancakes?",
+          "options": [
+            { "id": "a", "label": "Divide EVERY ingredient by 2 (1 cup flour, 1/2 cup milk)", "correct": true },
+            { "id": "b", "label": "Cut only the flour in half and leave the milk at 1 cup", "correct": false },
+            { "id": "c", "label": "Subtract 1/2 cup from every ingredient on the list", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Scaling a recipe works only when you multiply or divide every ingredient by the same factor so the ratios stay balanced."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.unit-rates-comparison",
+      "questions": [
+        {
+          "id": "unit-rates-comparison-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A 10-ounce bag of trail mix costs $5.00. How do you compute the unit price (cost per 1 ounce)?",
+          "options": [
+            { "id": "a", "label": "Divide price by ounces: $5.00 ÷ 10 oz = $0.50 per oz", "correct": true },
+            { "id": "b", "label": "Divide ounces by price: 10 oz ÷ $5.00 = $2.00 per oz", "correct": false },
+            { "id": "c", "label": "Multiply price by ounces: $5.00 x 10 = $50.00 total", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "'Cost per ounce' means cost divided by ounces, so $5.00 ÷ 10 oz = $0.50 per ounce."
+        },
+        {
+          "id": "unit-rates-comparison-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A 5-pound tub of berries is cheaper per ounce than a 1-pound pack, but 4 pounds will spoil. Which is smarter?",
+          "options": [
+            { "id": "a", "label": "The 5-pound tub, because the lowest unit price saves the most", "correct": false },
+            { "id": "b", "label": "The 1-pound pack, because spoiled food wastes your money", "correct": true },
+            { "id": "c", "label": "Neither, because you cannot compare different package sizes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Unit price only saves money on what you actually use; spoilage turns a cheap bulk rate into wasted cash."
+        },
+        {
+          "id": "unit-rates-comparison-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "A music app costs $8 per month OR $72 for a full year. How do you compare both offers fairly?",
+          "options": [
+            { "id": "a", "label": "Pick $8 right away because 8 is much smaller than 72", "correct": false },
+            { "id": "b", "label": "Multiply $8 x 12 months ($96) and compare it to $72", "correct": true },
+            { "id": "c", "label": "Add $8 + $72 to find the combined total cost", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Putting both plans on the same 12-month time window ($96 vs. $72) reveals that the annual plan saves $24 a year."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.reading-charts-data",
+      "questions": [
+        {
+          "id": "reading-charts-data-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You tracked your town's daily high temperature for two weeks. Which chart shows change over time best?",
+          "options": [
+            { "id": "a", "label": "A pie chart", "correct": false },
+            { "id": "b", "label": "A line graph", "correct": true },
+            { "id": "c", "label": "A bar chart of one day", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Line graphs connect measurements across time so rises, drops, and trends stand out clearly."
+        },
+        {
+          "id": "reading-charts-data-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Five friends earn $5, $6, $7, $8, and $100. Why does the median ($7) fit better than the mean ($25.20)?",
+          "options": [
+            { "id": "a", "label": "The $100 outlier pulls the mean way up past most friends", "correct": true },
+            { "id": "b", "label": "The mean leaves out the $100 value when adding them up", "correct": false },
+            { "id": "c", "label": "The median is usually higher than the mean in small groups", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "One extreme outlier drags an average (mean) far from most people's numbers, whereas the middle value (median) resists outliers."
+        },
+        {
+          "id": "reading-charts-data-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Brand A (96%) looks five times taller than Brand B (92%) because the vertical axis starts at 90%. What trick is this?",
+          "options": [
+            { "id": "a", "label": "A truncated (cut-off) y-axis", "correct": true },
+            { "id": "b", "label": "A missing chart title or key", "correct": false },
+            { "id": "c", "label": "Using percents instead of counts", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cutting off the bottom of a bar chart's y-axis stretches tiny differences so they look huge at a glance."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.geometry-spatial",
+      "questions": [
+        {
+          "id": "geometry-spatial-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You want to cover the flat floor of a 10 ft by 12 ft bedroom with carpet. Which measurement do you need?",
+          "options": [
+            { "id": "a", "label": "Perimeter: 10 + 12 + 10 + 12 = 44 feet", "correct": false },
+            { "id": "b", "label": "Area: 10 x 12 = 120 square feet", "correct": true },
+            { "id": "c", "label": "Volume: 10 x 12 x 12 = 1,440 cubic feet", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Area measures flat surface coverage in square units (length x width), whereas perimeter measures the outside edge."
+        },
+        {
+          "id": "geometry-spatial-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "On a garden box corner, you mark 3 feet on one side and 4 feet on the next. What diagonal makes a 90-degree corner?",
+          "options": [
+            { "id": "a", "label": "5 feet", "correct": true },
+            { "id": "b", "label": "7 feet", "correct": false },
+            { "id": "c", "label": "12 feet", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A 3-4-5 triangle always forms a crisp 90-degree right angle between the 3-unit and 4-unit sides."
+        },
+        {
+          "id": "geometry-spatial-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "A graph-paper room plan has the key '1 square = 2 feet.' How many squares long is a 6-foot bed?",
+          "options": [
+            { "id": "a", "label": "3 grid squares", "correct": true },
+            { "id": "b", "label": "6 grid squares", "correct": false },
+            { "id": "c", "label": "12 grid squares", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dividing 6 real feet by 2 feet per square shows the bed takes up 3 grid squares on your scale plan."
+        }
+      ]
+    },
+    {
+      "skill_id": "everyday-math-money.logical-problem-solving",
+      "questions": [
+        {
+          "id": "logical-problem-solving-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You need to plan food, water, and costs for a weekend outing and feel stuck. What is the best first step?",
+          "options": [
+            { "id": "a", "label": "Clarify the goal, list what you know, and split it into small pieces", "correct": true },
+            { "id": "b", "label": "Guess one big final dollar total right away without writing steps", "correct": false },
+            { "id": "c", "label": "Look for one single formula that solves every part all at once", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Breaking a messy multi-step problem into smaller, clear pieces makes each step easy to estimate and check."
+        },
+        {
+          "id": "logical-problem-solving-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "In a back-of-the-envelope (Fermi) estimate, why pick a 'too low' and 'too high' bound first?",
+          "options": [
+            { "id": "a", "label": "It guarantees your answer will be exact down to the penny", "correct": false },
+            { "id": "b", "label": "It sets common-sense guardrails so you catch wild mistakes", "correct": true },
+            { "id": "c", "label": "It means you do not have to pay attention to units anymore", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Low and high bounds box in the realistic range so you notice immediately if a calculation goes off the rails."
+        },
+        {
+          "id": "logical-problem-solving-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Using rough guesses (~10 pages a day for ~30 days), someone writes '312.487 pages.' What slip-up did they make?",
+          "options": [
+            { "id": "a", "label": "Fake precision—rough guesses should be rounded cleanly", "correct": true },
+            { "id": "b", "label": "Forgetting to turn pages into percentages before multiplying", "correct": false },
+            { "id": "c", "label": "Using a calculator instead of estimating completely mentally", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Rough input guesses can only produce a rough estimate, so reporting extra decimal digits creates misleading fake precision."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "safety-readiness",
+  "name": "Safety & Readiness",
+  "short_name": "Safety",
+  "ring": 1,
+  "order": 1,
+  "icon": "shield",
+  "accent_hint": "#E51400",
+  "description": "Handle kitchens, emergencies, everyday hazards, online spaces, streets, and storms with calm awareness and practical self-trust.",
+  "unlock_rules": null
+}

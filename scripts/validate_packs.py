@@ -13,21 +13,14 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from lc_engine.graph import evaluate_learner_graph, validate_catalog
+from lc_engine.graph import (
+    evaluate_learner_graph,
+    get_quiz_covered_skill_ids,
+    get_quiz_schema_version,
+    is_empty_unlock_rule,
+    validate_catalog,
+)
 from lc_engine.packs import get_packs_dir, load_catalog
-
-
-def _is_empty_rule(rule: Any) -> bool:
-    if rule is None:
-        return True
-    if isinstance(rule, dict):
-        if len(rule) == 0:
-            return True
-        if "all_of" in rule and isinstance(rule["all_of"], list) and len(rule["all_of"]) == 0:
-            return True
-        if "any_of" in rule and isinstance(rule["any_of"], list) and len(rule["any_of"]) == 0:
-            return True
-    return False
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,6 +32,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         help="Optional packs directory (defaults to LC_PACKS_DIR or ./packs).",
+    )
+    parser.add_argument(
+        "--strict-v2",
+        action="store_true",
+        help="Fail validation if any domain quiz still uses legacy v1 schema instead of schema_version: 2.",
     )
     args = parser.parse_args(argv)
 
@@ -58,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     skills = catalog["skills"]
     quizzes = catalog["quizzes"]
 
-    errors = validate_catalog(catalog)
+    errors = validate_catalog(catalog, strict_v2=args.strict_v2)
     if not packs:
         errors.append(f"No curriculum packs found in {packs_dir}.")
 
@@ -72,14 +70,19 @@ def main(argv: list[str] | None = None) -> int:
     ring1_root_skills = sorted(
         sid
         for sid, sk in skills.items()
-        if sk.get("domain_id") in ring1_domains and _is_empty_rule(sk.get("unlock_rules"))
+        if sk.get("domain_id") in ring1_domains and is_empty_unlock_rule(sk.get("unlock_rules"))
     )
 
     quiz_skill_ids: set[str] = set()
+    v2_quiz_count = 0
+    v1_quiz_count = 0
     for quiz in quizzes.values():
-        for q in quiz.get("questions") or []:
-            if isinstance(q, dict) and q.get("skill_id"):
-                quiz_skill_ids.add(str(q["skill_id"]))
+        sv = get_quiz_schema_version(quiz)
+        if sv == 2:
+            v2_quiz_count += 1
+        elif sv == 1:
+            v1_quiz_count += 1
+        quiz_skill_ids.update(get_quiz_covered_skill_ids(quiz))
 
     # Also verify Day-1 evaluation runs cleanly
     day1_eval = evaluate_learner_graph(catalog, {})
@@ -101,7 +104,8 @@ def main(argv: list[str] | None = None) -> int:
         + (f" ({len(day1_eval['unlocked_skills'])} total Day-1 unlocked)" if skills else "")
     )
     print(
-        f"Quiz coverage   : {len(quizzes)}/{len(domains)} domains with quiz.json, "
+        f"Quiz coverage   : {len(quizzes)}/{len(domains)} domains with quiz.json "
+        f"(v2={v2_quiz_count}, v1={v1_quiz_count}), "
         f"{len(quiz_skill_ids)}/{len(skills)} skills covered"
     )
 

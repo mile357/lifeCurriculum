@@ -1,0 +1,70 @@
+{
+  "id": "safety-readiness.emergency-call-readiness",
+  "domain_id": "safety-readiness",
+  "name": "Emergency Call & Exit Readiness",
+  "summary": "Know how to call 911 clearly, share your location, find two exits from every room, test alarms, and recognize when to evacuate.",
+  "order": 2,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains the 911 (or local emergency number) call sequence: give exact location first, describe what happened clearly, answer dispatcher questions, and stay on the line until told to hang up — plus when to call vs. when not to.",
+        "Identifies the essential emergency details every household member needs ready (full street address, nearest cross street, and trusted In-Case-of-Emergency [ICE] contacts) and explains why stating location first matters even on a cell phone.",
+        "Explains the two-exits-per-room escape rule, an outside family meeting spot, and the urgency of smoke alarms vs. carbon monoxide (CO) alarms (get outside to fresh air immediately and never re-enter).",
+        "Explains the PASS fire extinguisher steps (Pull, Aim at the base, Squeeze, Sweep) and when to evacuate instead of using an extinguisher (only tiny contained fires with a clear exit behind you)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "States their own home street address, nearest cross street, and at least one trusted ICE contact accurately (from memory or by immediately showing a posted household ICE card/lock-screen medical ID) and completes a calm mock 911 call with zero critical omissions.",
+        "Maps two exits from their bedroom and main living space to an agreed outside family meeting spot (sketched, written, or walked orally) and completes one timed, calm practice exit drill.",
+        "Locates household smoke and CO alarms and tests the test button (with a Guide/adult using a safe tool/step if out of reach), locates the household fire extinguisher (or identifies where one belongs), checks the pressure gauge, and talks through PASS and the 'get out, stay out' rule."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Adapts an emergency readiness plan for an unfamiliar or constrained setting (such as a hotel, vacation rental, camp cabin, or friend's home), identifying the local street address/GPS info, two exits, alarm locations, and outside meeting spot before settling in.",
+        "Leads a household or youth-group emergency readiness walkthrough and mock 911/exit drill (with a Guide/adult present for safety), guiding beginners calmly with encouraging, criterion-based feedback and zero fear-mongering."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Home Fires — Prepare, Escape & Alarms",
+      "type": "guide",
+      "author_or_source": "Ready.gov (FEMA)",
+      "url": "https://www.ready.gov/home-fires",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min action guide",
+      "co_review_recommended": false,
+      "notes": "Straightforward overview of smoke alarms, two-minute escape readiness, and calling for help from outside."
+    },
+    {
+      "title": "Create a Home Fire Escape Plan",
+      "type": "guide",
+      "author_or_source": "U.S. Fire Administration (FEMA)",
+      "url": "https://www.usfa.fema.gov/prevention/home-fires/create-a-fire-escape-plan/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10 min guide + printable escape grid",
+      "co_review_recommended": true,
+      "notes": "Includes a printable floor-plan grid for mapping two exits per room and choosing an outside meeting spot together."
+    },
+    {
+      "title": "Sparky the Fire Dog — Escape Plans & Fire Safety Activities",
+      "type": "interactive",
+      "author_or_source": "National Fire Protection Association (NFPA)",
+      "url": "https://www.sparky.org",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min interactive activities & videos",
+      "co_review_recommended": false,
+      "notes": "Engaging, non-scary NFPA games and short clips that reinforce smoke alarms, two exits, and calling 911."
+    }
+  ]
+}

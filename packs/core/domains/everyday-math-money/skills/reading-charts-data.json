@@ -1,0 +1,74 @@
+{
+  "id": "everyday-math-money.reading-charts-data",
+  "domain_id": "everyday-math-money",
+  "name": "Reading Charts, Averages & Spotting Tricks",
+  "summary": "Read bar, line, and pie charts accurately, tell when average vs. median tells the truer story, and spot misleading graph scales.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      { "type": "skill_min", "skill_id": "everyday-math-money.measurement-estimation", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "everyday-math-money.everyday-money-smart", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the parts of bar, line, and pie charts (title, x/y axes, units, scale intervals, and legend) and matches each chart type to categories, trends over time, or parts of a whole.",
+        "Distinguishes average (mean) from middle value (median) and explains how a single extreme outlier pulls the mean much more than the median.",
+        "Recognizes common misleading chart tricks, including a y-axis that does not start at zero (truncated axis), cherry-picked date ranges, and uneven or missing scale labels."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads three real-world charts (at least one bar, one line, and one pie chart or table—such as weather, sports, game stats, or energy data) and accurately states specific values, trends, and comparisons.",
+        "Computes both the mean (average) and median of a small real dataset of 5–9 values containing one outlier (calculator or scratch paper welcome) and explains which number better represents a typical value.",
+        "Inspects a real or sample misleading chart, names the visual distortion (such as a cut-off y-axis or cherry-picked timeframe), and explains or sketches how the story changes on an honest scale."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Collects a small original dataset from everyday life (such as 7 days of high temperatures, commute times, or personal practice scores), graphs it cleanly with honest axes and labels, and shares one evidence-backed takeaway (spoken, on paper, or digitally).",
+        "Finds a misleading chart in an ad, news story, or social feed, redraws it with an honest baseline and full context, and walks a peer or family member through how the visual trick worked using non-lecturing questions."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "How to spot a misleading graph",
+      "type": "video",
+      "author_or_source": "TED-Ed (Lea Gaslowitz)",
+      "url": "https://www.youtube.com/watch?v=E91bGT9BjYk",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "~4 min animated video (captioned)",
+      "co_review_recommended": false,
+      "notes": "Fast, memorable animated breakdown of truncated axes, cherry-picked timeframes, and biased chart visuals."
+    },
+    {
+      "title": "Math Antics - Mean, Median and Mode",
+      "type": "video",
+      "author_or_source": "Math Antics",
+      "url": "https://www.youtube.com/watch?v=B1HEzNTGeZ4",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "~11 min video (captioned)",
+      "co_review_recommended": false,
+      "notes": "Crystal-clear visual comparison of mean vs. median with concrete examples showing how outliers behave."
+    },
+    {
+      "title": "The Cartoon Guide to Statistics",
+      "type": "book",
+      "author_or_source": "Larry Gonick and Woollcott Smith",
+      "isbn": "978-0062731029",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–2: Data Description, Graphs & Averages (~30 illustrated pages)",
+      "co_review_recommended": false,
+      "notes": "Witty comic-book style guide to reading data displays, means, medians, and outliers—great for teens or co-reading."
+    }
+  ]
+}

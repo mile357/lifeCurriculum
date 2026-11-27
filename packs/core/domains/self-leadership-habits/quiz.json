@@ -1,0 +1,405 @@
+{
+  "schema_version": 2,
+  "domain_id": "self-leadership-habits",
+  "title": "Self-Leadership & Habits — Fast-Forward Check",
+  "description": "See which Level 2.0 foundations you already know so you can jump straight to hands-on 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
+    {
+      "skill_id": "self-leadership-habits.stress-reset-tools",
+      "questions": [
+        {
+          "id": "stress-reset-tools-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which of these is an early body signal that stress or frustration is starting to build?",
+          "options": [
+            { "id": "a", "label": "Tight shoulders or jaw, a fast heartbeat, and shallow breaths", "correct": true },
+            { "id": "b", "label": "Feeling completely relaxed with slow, steady breathing", "correct": false },
+            { "id": "c", "label": "Only noticing stress after an entire week has passed", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Spotting physical alarm cues like tight muscles, a racing heart, or shallow breathing helps you reset before stress spikes."
+        },
+        {
+          "id": "stress-reset-tools-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "How do slow breathing with longer exhales, cold water on your face, or a brisk walk help when you feel stressed?",
+          "options": [
+            { "id": "a", "label": "They erase the hard problem so you never have to deal with it again", "correct": false },
+            { "id": "b", "label": "They calm your body's alarm system so your heart and thoughts settle", "correct": true },
+            { "id": "c", "label": "They force you to hide your feelings until they go away by themselves", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Down-regulation tools calm your nervous system physically so your thinking brain can come back online."
+        },
+        {
+          "id": "stress-reset-tools-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You feel super angry and overwhelmed, and your usual reset tools aren't enough to help you settle. What is the smartest move?",
+          "options": [
+            { "id": "a", "label": "Keep pushing through alone because asking for help means you failed", "correct": false },
+            { "id": "b", "label": "Act on your first angry urge right away so the feeling goes away fast", "correct": false },
+            { "id": "c", "label": "Pause before acting and reach out to a trusted adult for backup", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Feelings are always okay to have, and reaching out to a trusted adult when stress feels too big is a strong self-leadership move."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.mini-mission-planning",
+      "questions": [
+        {
+          "id": "mini-mission-planning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You want to build a big model kit, but staring at the box makes it hard to start. What makes starting much easier?",
+          "options": [
+            { "id": "a", "label": "Wait until you feel a huge burst of motivation to finish all of it", "correct": false },
+            { "id": "b", "label": "Break it into 3–5 tiny steps, starting with opening bag 1 to sort", "correct": true },
+            { "id": "c", "label": "Write one big goal at the top of a page called 'Finish it today'", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Small, concrete next actions shrink overwhelm and give your brain an easy on-ramp to start."
+        },
+        {
+          "id": "mini-mission-planning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You guess a craft step takes 5 minutes, even though finding supplies takes time too. What is a realistic estimate?",
+          "options": [
+            { "id": "a", "label": "Count setup time too and add a small buffer so you aren't rushed", "correct": true },
+            { "id": "b", "label": "Cut your guess in half so the tight deadline makes you move fast", "correct": false },
+            { "id": "c", "label": "Skip estimating time altogether because guesses are never exact", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Including setup time and a small buffer gives you a realistic plan instead of a stressful guess."
+        },
+        {
+          "id": "mini-mission-planning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do a visible checklist and a 10–15 minute timer help during a focus sprint?",
+          "options": [
+            { "id": "a", "label": "They pressure you to race and finish everything before the beep", "correct": false },
+            { "id": "b", "label": "They hold steps and time outside your head so you focus on one step", "correct": true },
+            { "id": "c", "label": "They make the task finish itself without choosing what comes next", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "External tools like checklists and timers free up working memory so you can stay locked onto the step in front of you."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.personal-routines",
+      "questions": [
+        {
+          "id": "personal-routines-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In Tiny Habits (Anchor → Tiny Behavior → Celebration), why does celebrating right away matter?",
+          "options": [
+            { "id": "a", "label": "A quick burst of pride right after helps your brain wire the habit", "correct": true },
+            { "id": "b", "label": "Habits only stick if you earn an expensive reward at week's end", "correct": false },
+            { "id": "c", "label": "Celebrating feels nice, though it does not affect how habits wire", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Feeling an immediate burst of success ('Shine') tells your brain to repeat that tiny behavior next time the anchor happens."
+        },
+        {
+          "id": "personal-routines-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You want to start a tiny habit of filling your water bottle every morning. Which tweak reduces friction the most?",
+          "options": [
+            { "id": "a", "label": "Tell yourself to try much harder to remember tomorrow morning", "correct": false },
+            { "id": "b", "label": "Store the water bottle in a high cabinet where it is out of sight", "correct": false },
+            { "id": "c", "label": "Set the clean bottle right next to your breakfast spot the night before", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Making the first step visible and ready to grab removes friction so you don't have to rely on willpower."
+        },
+        {
+          "id": "personal-routines-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You miss Day 3 of your new 7-day morning checklist experiment. What is the best move on Day 4?",
+          "options": [
+            { "id": "a", "label": "Stop the experiment because breaking your streak resets your progress", "correct": false },
+            { "id": "b", "label": "Spot what got in the way, tweak one detail, and jump back in Day 4", "correct": true },
+            { "id": "c", "label": "Double the number of steps on Day 4 to make up for missing Day 3", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Bouncing back after a miss and adjusting one friction point builds lasting habits far better than all-or-nothing streaks."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.time-calendars",
+      "questions": [
+        {
+          "id": "time-calendars-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why is putting practices, meetups, and project dates on a calendar better than holding them in your head?",
+          "options": [
+            { "id": "a", "label": "Only people with poor memories need to write events on calendars", "correct": false },
+            { "id": "b", "label": "It frees up brain space and helps you spot schedule overlaps early", "correct": true },
+            { "id": "c", "label": "Writing plans down guarantees nothing in your week will ever shift", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Your brain is great for thinking and creating, while a calendar is a reliable tool for holding dates and reminders."
+        },
+        {
+          "id": "time-calendars-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Soccer practice starts at 4:00 PM and the drive takes 15 minutes. Why add a 10–15 minute buffer before leaving?",
+          "options": [
+            { "id": "a", "label": "Grabbing gear, shoes, and traffic often take longer than we guess", "correct": true },
+            { "id": "b", "label": "Checking a calendar slows down how fast you get ready to leave", "correct": false },
+            { "id": "c", "label": "A buffer lets you wait until 4:00 PM before packing your bag", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Most people underestimate prep and transition time (the planning fallacy), so a buffer keeps departures calm."
+        },
+        {
+          "id": "time-calendars-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You leave at 3:30 PM, and it takes 15 minutes to save your game and pack. When should your alarm ring?",
+          "options": [
+            { "id": "a", "label": "At 3:30 PM, right at the exact minute you need to leave", "correct": false },
+            { "id": "b", "label": "At 3:15 PM (or 3:10 PM) so you have time to wrap up cleanly", "correct": true },
+            { "id": "c", "label": "At 3:28 PM so you can grab your bag in a quick two-minute dash", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Counting backward from departure time tells you when to set an alarm so transitions don't feel sudden."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.focus-single-tasking",
+      "questions": [
+        {
+          "id": "focus-single-tasking-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What happens in your brain when you 'multitask' by jumping between a project and group-chat messages?",
+          "options": [
+            { "id": "a", "label": "Your brain runs both tasks at full speed with zero extra effort", "correct": false },
+            { "id": "b", "label": "Your brain switches back and forth, costing extra time and errors", "correct": true },
+            { "id": "c", "label": "Switching every minute keeps your brain sharper and cuts mistakes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Every task switch forces your brain to reload where you left off, which slows you down and drains focus."
+        },
+        {
+          "id": "focus-single-tasking-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Before starting a 20-minute project block on a laptop, which step best protects your focus zone?",
+          "options": [
+            { "id": "a", "label": "Leave five fun video tabs open and try to use willpower not to click them", "correct": false },
+            { "id": "b", "label": "Close or park unrelated tabs and turn on Do Not Disturb until your timer ends", "correct": true },
+            { "id": "c", "label": "Keep every notification loud so you don't miss anything while working", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Removing distractions from your environment upfront works much better than fighting alerts mid-task."
+        },
+        {
+          "id": "focus-single-tasking-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Halfway through a single-task block, you suddenly remember a cool song to look up. How does a 'thought parking lot' help?",
+          "options": [
+            { "id": "a", "label": "Jot the song title on a scratchpad and check it after your timer ends", "correct": true },
+            { "id": "b", "label": "Open a browser tab right away so you won't forget the song title", "correct": false },
+            { "id": "c", "label": "Repeat the song title in your head over and over while you keep working", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Parking stray thoughts on paper keeps you from losing the idea without breaking your single-task flow."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.space-gear-setup",
+      "questions": [
+        {
+          "id": "space-gear-setup-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What does 'point-of-use storage' mean when setting up your own desk or hobby gear?",
+          "options": [
+            { "id": "a", "label": "Keeping tools right where you use them so starting and resetting are fast", "correct": true },
+            { "id": "b", "label": "Packing every tool into a closet down the hall so your desk stays bare", "correct": false },
+            { "id": "c", "label": "Piling all supplies in one big bin regardless of where you use them", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Storing items right at the spot where you use them saves steps and makes a 2-minute reset effortless."
+        },
+        {
+          "id": "space-gear-setup-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When clearing a cluttered desk or backpack using a four-category sort, what are the four buckets?",
+          "options": [
+            { "id": "a", "label": "Keep everything, stack papers taller, hide in drawers, and sort later", "correct": false },
+            { "id": "b", "label": "Keep in this zone, move to its real home, donate or recycle, and trash", "correct": true },
+            { "id": "c", "label": "Sort by color, line up by size, move to the floor, and box it up", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Sorting items into keep here, move elsewhere, donate/recycle, or trash turns messy piles into fast decisions."
+        },
+        {
+          "id": "space-gear-setup-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do clear bins, hooks, or simple labels work better than stuffing gear into deep dark drawers?",
+          "options": [
+            { "id": "a", "label": "You can see where items live at a glance without relying on memory", "correct": true },
+            { "id": "b", "label": "Clear bins let you squeeze twice as many loose items into one spot", "correct": false },
+            { "id": "c", "label": "Labeled hooks mean you never have to run a quick reset after projects", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Visible storage and clear labels lower memory load so both finding gear and putting it back take seconds."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.goal-milestone-planning",
+      "questions": [
+        {
+          "id": "goal-milestone-planning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which of these is a clear, visible milestone rather than a vague wish?",
+          "options": [
+            { "id": "a", "label": "Get much better at playing guitar sometime later this year", "correct": false },
+            { "id": "b", "label": "Play the first chorus of my chosen song cleanly by Sunday", "correct": true },
+            { "id": "c", "label": "Try to practice guitar a lot more whenever I feel motivated", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A strong milestone names a concrete finish line and date so you can clearly see when you hit it."
+        },
+        {
+          "id": "goal-milestone-planning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Your 3-week goal is a 6-page comic book. Which example is a controllable weekly action (lead step) rather than the final outcome?",
+          "options": [
+            { "id": "a", "label": "Holding the finished 6-page comic at the end of the month", "correct": false },
+            { "id": "b", "label": "Sketching 2 panels on Tuesday and Thursday for 15 minutes", "correct": true },
+            { "id": "c", "label": "Hoping friends think the finished comic looks really cool", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Lead steps are the small actions directly under your control each week that move you toward the finished goal."
+        },
+        {
+          "id": "goal-milestone-planning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "In WOOP goal planning, what makes a strong 'if-then' obstacle plan?",
+          "options": [
+            { "id": "a", "label": "If I get stuck on a step, then I'll pause and ask a mentor or check a guide", "correct": true },
+            { "id": "b", "label": "Promise yourself you will stay positive so zero snags happen this week", "correct": false },
+            { "id": "c", "label": "Switch to a brand-new goal right away whenever your first plan hits a bump", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Pairing a predictable snag ('if...') with a ready backup action ('then...') keeps small bumps from derailing your goal."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.owning-commitments-repair",
+      "questions": [
+        {
+          "id": "owning-commitments-repair-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A friend asks if you can help make a poster after school, and your week is packed. What protects trust best?",
+          "options": [
+            { "id": "a", "label": "Say yes right away to be kind, even if you probably cannot show up", "correct": false },
+            { "id": "b", "label": "Check your schedule first and only commit to the part you can deliver", "correct": true },
+            { "id": "c", "label": "Wait to reply until the poster is done so you do not disappoint them", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Checking your real capacity before saying yes lets you keep your word honestly."
+        },
+        {
+          "id": "owning-commitments-repair-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You agreed to bring snacks for Friday's club, but Wednesday you realize you can't get them. What builds the most trust?",
+          "options": [
+            { "id": "a", "label": "Message the group Wednesday with an early heads-up and a swap plan", "correct": true },
+            { "id": "b", "label": "Wait until Friday afternoon and hope someone else brings extra snacks", "correct": false },
+            { "id": "c", "label": "Explain on Friday that your week got busy without helping find a fix", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Giving an early heads-up lets everyone adjust calmly and shows you take your word seriously."
+        },
+        {
+          "id": "owning-commitments-repair-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You accidentally broke a tool you borrowed from a teammate. Which response uses all four parts of non-shame repair?",
+          "options": [
+            { "id": "a", "label": "Say 'Sorry I broke it' quickly, then drop the topic without fixing or planning next steps", "correct": false },
+            { "id": "b", "label": "Offer to buy a new one while pointing out it was already kind of loose before you used it", "correct": false },
+            { "id": "c", "label": "Name the impact, own your part cleanly, help fix or replace it, and plan safer care next time", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Non-shame repair combines naming impact, owning your part, making a concrete fix, and tweaking your system for next time."
+        }
+      ]
+    },
+    {
+      "skill_id": "self-leadership-habits.weekly-reflection",
+      "questions": [
+        {
+          "id": "weekly-reflection-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What are the three simple questions in a 5-minute weekly check-in?",
+          "options": [
+            { "id": "a", "label": "What went well (1 win)? What felt bumpy? What one tiny tweak will I test next?", "correct": true },
+            { "id": "b", "label": "What mistakes did I make? Who can I blame? How can I rewrite my whole life tonight?", "correct": false },
+            { "id": "c", "label": "How many pages can I write? Did I use perfect grammar? Did I never miss a single day?", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A lightweight win + friction + 1 tiny tweak loop keeps reflection energizing and useful in just five minutes."
+        },
+        {
+          "id": "weekly-reflection-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which thought sounds like a curious scientist fixing a snag instead of putting yourself down?",
+          "options": [
+            { "id": "a", "label": "I missed my checklist twice, so I'm just bad at routines and can't stick with them", "correct": false },
+            { "id": "b", "label": "I missed my checklist because it was under my notebook—I'll tape it by the door", "correct": true },
+            { "id": "c", "label": "There is no point doing a check-in unless I hit every single day with zero misses", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Treating a bump as data about your setup—not a flaw in you—leads directly to a fix that works."
+        },
+        {
+          "id": "weekly-reflection-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "After a bumpy week, why is testing ONE small tweak better than changing five routines at once?",
+          "options": [
+            { "id": "a", "label": "One tiny tweak feels doable and shows you clearly whether it actually helped", "correct": true },
+            { "id": "b", "label": "Overhauling five routines at once saves time and locks in big changes faster", "correct": false },
+            { "id": "c", "label": "Making five changes together guarantees at least one habit will fix the others", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Testing one small change at a time keeps friction low and shows you clearly what actually helped."
+        }
+      ]
+    }
+  ]
+}

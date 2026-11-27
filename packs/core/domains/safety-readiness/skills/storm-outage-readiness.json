@@ -1,0 +1,74 @@
+{
+  "id": "safety-readiness.storm-outage-readiness",
+  "domain_id": "safety-readiness",
+  "name": "Storm & Power Outage Readiness",
+  "summary": "Pack a practical 72-hour readiness kit, protect food during blackouts, avoid carbon monoxide traps, and know where to shelter in severe weather.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-readiness.emergency-call-readiness", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Lists core contents of a 72-hour readiness kit (1 gallon of water per person per day, non-perishable food with a manual can opener, flashlights with extra batteries, battery or hand-crank radio, backup phone battery, medications, and warm layers).",
+        "Explains blackout food-safety rules: keep fridge and freezer doors closed (a closed fridge holds safe cold about 4 hours; a full freezer about 48 hours or 24 hours half-full), never taste-test questionable food, and discard perishables kept above 40°F for 2+ hours.",
+        "Explains why portable generators, camp stoves, and charcoal grills must stay strictly outdoors at least 20 feet from windows, doors, and garages (deadly odorless carbon monoxide) and why battery flashlights beat open-flame candles.",
+        "Identifies core shelter actions for severe hazards: tornado (lowest interior room away from windows), earthquake (Drop, Cover, and Hold On), lightning (indoors away from plumbing and wired devices), and flash flood ('Turn Around, Don't Drown')."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Assembles a personal go-bag or household outage bin from available household items using a self-chosen checklist, and physically tests a flashlight, spare batteries, and backup power bank or radio to verify they work.",
+        "Walks through a calm mock power-outage response with zero safety violations: switches to battery lighting (no open-flame candle hazards), logs the outage start time, keeps fridge/freezer doors shut, and explains safe electronics/generator precautions.",
+        "Identifies the safest shelter spot in their own home for their region's top two severe weather or geologic hazards and demonstrates how to check an official weather-alert source (NOAA radio, NWS, or official alert channel)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Audits and organizes a complete household 72-hour readiness kit with a twice-yearly rotation schedule (checking water, food dates, battery charge, and special constraints such as pets, extreme cold/heat, or medical needs) and summarizes missing items for the household.",
+        "Coaches a younger learner through packing a personal mini storm kit and calmly practicing local severe-weather shelter drills using Active Listening and encouraging, non-fearful feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Build a Kit — Ready Kids Game",
+      "type": "interactive",
+      "author_or_source": "Ready.gov (FEMA)",
+      "url": "https://www.ready.gov/kids/games/build-a-kit",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min interactive kit-building game",
+      "co_review_recommended": false,
+      "notes": "Hands-on FEMA game that helps kids assemble a 72-hour kit item by item with zero overwhelm."
+    },
+    {
+      "title": "Power Outages — Preparedness & Safety Guide",
+      "type": "guide",
+      "author_or_source": "Ready.gov (FEMA)",
+      "url": "https://www.ready.gov/power-outages",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10 min action guide",
+      "co_review_recommended": false,
+      "notes": "Clear federal guide covering blackout checklists, generator 20-foot carbon monoxide rules, and staying warm or cool safely."
+    },
+    {
+      "title": "Food Safety During a Power Outage",
+      "type": "guide",
+      "author_or_source": "USDA FoodSafety.gov",
+      "url": "https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min quick-reference chart",
+      "co_review_recommended": false,
+      "notes": "Exact 4-hour refrigerator and 48-hour freezer rules plus what to keep vs. discard after power returns."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "everyday-craft-home",
+  "name": "Everyday Craft, Tools & Home",
+  "short_name": "Craft & Home",
+  "ring": 1,
+  "order": 2,
+  "icon": "home",
+  "accent_hint": "#D97706",
+  "description": "Tie essential knots, handle everyday hand tools safely, mend clothing, care for gear and fabrics, and tackle practical household fixes with confidence.",
+  "unlock_rules": null
+}

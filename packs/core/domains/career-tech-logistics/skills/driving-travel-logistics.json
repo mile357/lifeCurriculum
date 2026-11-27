@@ -8,8 +8,8 @@
     "all_of": [
       {
         "type": "skill_min",
-        "skill_id": "self-management.time-planning",
-        "min_level": 2.5
+        "skill_id": "self-leadership-habits.time-calendars",
+        "min_level": 2.0
       },
       {
         "type": "skill_min",

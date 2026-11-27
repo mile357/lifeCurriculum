@@ -1,0 +1,75 @@
+{
+  "id": "safety-readiness.fire-electrical-hazards",
+  "domain_id": "safety-readiness",
+  "name": "Fire & Electrical Hazard Prevention",
+  "summary": "Spot overloaded outlets, space-heater risks, lithium battery hazards, and lint buildup early — and know personal fire survival moves.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      { "type": "skill_min", "skill_id": "safety-readiness.kitchen-safety", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "safety-readiness.emergency-call-readiness", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains everyday electrical fire and shock hazards: why daisy-chaining power strips, running cords under rugs, using frayed cables, or bringing plugged-in electronics near water is dangerous.",
+        "States space-heater and clothes-dryer fire rules (keep space heaters at least 3 feet from fabrics/paper, plug directly into a wall outlet, turn off when leaving the room; clear the dryer lint trap every load).",
+        "Explains lithium-ion battery charging safety (charge devices on a hard flat surface away from beds, pillows, and exits; use undamaged certified chargers; stop using batteries that swell, hiss, or overheat).",
+        "Explains personal fire survival actions: Get Low and Go beneath smoke, test closed doors with the back of the hand before opening, and Stop, Drop, and Roll while covering the face if clothing catches fire."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Completes a room-by-room home fire and electrical walkthrough (checking power strips, cords, space-heater clearance, charging spots, and dryer lint screen) with zero safety violations, safely correcting or flagging at least two real or staged hazards (always gripping plugs by the plug head, never yanking cords).",
+        "Sets up or upgrades a safe device-charging spot on a clear, non-flammable surface away from bedding and doorways, inspecting chargers and cables for fraying or heat damage.",
+        "Demonstrates Get Low and Go (checking a closed door with the back of the hand first) and Stop, Drop, and Roll (covering eyes and mouth) cleanly in a live practice drill."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Designs and completes a full seasonal home fire-prevention audit (including garage/utility lithium battery storage, exterior dryer vent airflow check, smoke-alarm manufacture dates, and high-draw appliance cords) and creates a prioritized fix list with a household Guide.",
+        "Coaches a younger learner through a hands-on hazard-spotting walk and Get-Low-and-Go / Stop-Drop-Roll practice (with a Guide/adult present) using calm, descriptive feedback and zero fear-mongering."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Home Fire Safety — Heating, Electrical & Prevention",
+      "type": "guide",
+      "author_or_source": "National Fire Protection Association (NFPA)",
+      "url": "https://www.nfpa.org/en/education-and-research/home-fire-safety",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10 min safety guides & tip sheets",
+      "co_review_recommended": true,
+      "notes": "Authoritative, plain-language fire prevention rules covering space heaters, electrical cords, dryer lint traps, and smoke safety."
+    },
+    {
+      "title": "Lithium-Ion Battery Safety",
+      "type": "guide",
+      "author_or_source": "National Fire Protection Association (NFPA)",
+      "url": "https://www.nfpa.org/topics/lithium-ion-batteries",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min visual guide",
+      "co_review_recommended": false,
+      "notes": "Directly explains safe phone, tablet, and e-bike battery charging habits and the warning signs of a failing battery."
+    },
+    {
+      "title": "Home Fire Safety & Prevention",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/get-help/prepare-for-emergencies/types-of-emergencies/fire.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min action checklist",
+      "co_review_recommended": false,
+      "notes": "Clear steps for preventing home fires and practicing Get Low and Go and Stop, Drop, and Roll."
+    }
+  ]
+}

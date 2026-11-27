@@ -3,16 +3,23 @@
  */
 
 const DERIVED_GUIDE = [
-  ["4.0", "Independent full mastery of 4.0 advanced/passion criteria."],
-  ["3.5", "Independent 3.0 mastery + partial success at 4.0 advanced criteria."],
-  ["3.0", "Independent full mastery of 3.0 performative target criteria."],
-  ["2.5", "Independent 2.0 mastery + partial success at 3.0 target criteria."],
-  ["2.0", "Independent full mastery of 2.0 foundational/declarative criteria."],
-  ["1.5", "Independent partial success at 2.0 foundational content."],
-  ["1.0", "With help, partial success at 2.0 and/or 3.0 content."],
-  ["0.5", "With help, partial success at 2.0 basics."],
-  ["0.0", "No success yet, even with help."],
+  ["4.0", "Independently meets 4.0 advanced transfer, synthesis, or mentoring criteria (unlocks peer-mentor authority up to 3.0)."],
+  ["3.5", "Independently meets all 3.0 criteria + partial success on 4.0 criteria."],
+  ["3.0", "Independently meets all 3.0 target criteria with no major errors or omissions (self-chosen checklists/tools allowed)."],
+  ["2.5", "Independently meets all 2.0 criteria + partial success on 3.0 (some 3.0 bullets met, minor prompting, or a safety/major error requiring safe re-practice before 3.0)."],
+  ["2.0", "Independently meets all 2.0 foundational criteria (Pre-Flight Ready)."],
+  ["1.5", "Independently meets some (not all) 2.0 criteria."],
+  ["1.0", "With coaching, succeeds on 2.0 foundations and/or completes 3.0 steps with step-by-step guidance."],
+  ["0.5", "With coaching, recognizes or completes some 2.0 basics (building initial vocabulary/rules)."],
+  ["0.0", "Not started yet, or no success yet even with coaching."],
 ];
+
+const RESOURCE_TYPE_LABELS = {
+  book: "Book",
+  video: "Video",
+  guide: "Guide",
+  interactive: "Interactive",
+};
 
 function escHtml(value) {
   return String(value == null ? "" : value)
@@ -21,6 +28,41 @@ function escHtml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function getSafeHttpsUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return "";
+  const trimmed = rawUrl.trim();
+  if (!/^https:\/\/\S+$/i.test(trimmed)) return "";
+  return trimmed;
+}
+
+function renderResourcesFooter(resources) {
+  if (!Array.isArray(resources) || resources.length === 0) return "";
+  const rows = resources
+    .filter((r) => r && typeof r === "object" && r.title)
+    .map((r) => {
+      const typeKey = String(r.type || "").toLowerCase();
+      const typeLabel = RESOURCE_TYPE_LABELS[typeKey] || "Resource";
+      const author = r.author_or_source ? ` — ${escHtml(r.author_or_source)}` : "";
+      const metaParts = [];
+      if (r.duration_or_scope) metaParts.push(escHtml(r.duration_or_scope));
+      if (r.isbn) metaParts.push(`ISBN ${escHtml(r.isbn)}`);
+      if (r.co_review_recommended === true) metaParts.push("Best explored with a Guide");
+      const metaHtml = metaParts.length ? ` <span class="res-meta">(${metaParts.join(" · ")})</span>` : "";
+      const safeUrl = getSafeHttpsUrl(r.url);
+      const urlHtml = safeUrl ? `<div class="res-url">${escHtml(safeUrl)}</div>` : "";
+      return `<li><span class="res-tag">${escHtml(typeLabel)}</span> <strong>${escHtml(r.title)}</strong>${author}${metaHtml}${urlHtml}</li>`;
+    })
+    .join("");
+
+  if (!rows) return "";
+  return `
+      <section class="resources-block">
+        <h2>Recommended Study Resources</h2>
+        <ul class="resources-list">${rows}</ul>
+      </section>
+  `;
 }
 
 function renderTierSection(levelKey, fallbackLabel, tierData) {
@@ -80,7 +122,7 @@ function buildWorksheetBody(skill, domain, learnerName) {
       </header>
 
       <div class="tiers-grid">
-        ${renderTierSection("4.0", "Above & Beyond (Admin Only: 3.5–4.0)", scale["4.0"])}
+        ${renderTierSection("4.0", "Above & Beyond (Guide / Admin: 3.5–4.0)", scale["4.0"])}
         ${renderTierSection("3.0", "Independent Mastery Target", scale["3.0"])}
         ${renderTierSection("2.0", "Foundational Knowledge", scale["2.0"])}
       </div>
@@ -96,7 +138,7 @@ function buildWorksheetBody(skill, domain, learnerName) {
         <h2>Field &amp; Paper Sign-Off (Record in App When Back Online)</h2>
         <p class="signoff-note">
           Two distinct active Level 4 peers may endorse up to <strong>3.0</strong>.
-          Levels <strong>3.5</strong> and <strong>4.0</strong> require an Admin leader.
+          Levels <strong>3.5</strong> and <strong>4.0</strong> require a Guide / Mentor (Admin).
         </p>
         <div class="signoff-grid">
           <div class="signoff-card">
@@ -112,13 +154,14 @@ function buildWorksheetBody(skill, domain, learnerName) {
             <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
           </div>
           <div class="signoff-card">
-            <div class="signoff-role">Admin Leader (Unilateral · 0.5–4.0)</div>
-            <div class="line-field"><span>Admin Name:</span><span class="rule"></span></div>
+            <div class="signoff-role">Guide / Mentor (Admin · 0.5–4.0)</div>
+            <div class="line-field"><span>Guide / Admin Name:</span><span class="rule"></span></div>
             <div class="line-field"><span>Level Earned:</span><span class="rule"></span></div>
             <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
           </div>
         </div>
       </section>
+      ${renderResourcesFooter(skill && skill.resources)}
     </div>
   `;
 }
@@ -247,7 +290,8 @@ const PRINT_STYLES = `
     break-inside: avoid;
   }
   .guide-block h2,
-  .signoff-block h2 {
+  .signoff-block h2,
+  .resources-block h2 {
     margin: 0 0 5px 0;
     font-size: 10.5pt;
     text-transform: uppercase;
@@ -305,6 +349,47 @@ const PRINT_STYLES = `
     flex: 1;
     border-bottom: 1px solid #333333;
     min-height: 11px;
+  }
+  .resources-block {
+    margin-top: 10px;
+    border: 1px solid #888888;
+    padding: 7px 10px;
+    background: #fafafa;
+    break-inside: avoid;
+  }
+  .resources-block h2 {
+    font-size: 9pt;
+    margin-bottom: 4px;
+    color: #222222;
+  }
+  .resources-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 8.3pt;
+    line-height: 1.3;
+  }
+  .res-tag {
+    display: inline-block;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1px solid #555555;
+    padding: 0 4px;
+    margin-right: 3px;
+  }
+  .res-meta {
+    color: #444444;
+  }
+  .res-url {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 7.5pt;
+    color: #333333;
+    word-break: break-all;
+    margin-top: 1px;
   }
   @media print {
     .print-toolbar { display: none !important; }

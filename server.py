@@ -33,6 +33,7 @@ from lc_engine.auth import (
     verify_user_pin,
 )
 from lc_engine.db import get_connection, init_db
+from lc_engine.graph import get_quiz_schema_version
 from lc_engine.ledger import (
     build_learner_state,
     commit_rollback,
@@ -509,11 +510,13 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
         if method == "GET" and len(parts) == 4 and parts[0] == "api" and parts[1] == "domains" and parts[3] == "quiz":
             user = self._require_auth()
             domain_id = urllib.parse.unquote(parts[2])
-            target_id = user["id"]
-            if "learner_id" in query and query["learner_id"]:
-                req_id = _parse_int_param(query["learner_id"][0], "learner_id")
-                if user["role"] == "admin" or req_id == user["id"]:
-                    target_id = req_id
+            req_learner = _parse_optional_int(qs.get("learner_id", [None])[0], "learner_id")
+            if req_learner is not None and req_learner != user["id"]:
+                if user["role"] != "admin":
+                    raise ForbiddenError("Only admins can inspect another learner's quiz.")
+                target_id = req_learner
+            else:
+                target_id = user["id"]
             catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=False)
             if domain_id not in catalog.get("domains", {}):
                 raise NotFoundError(f"Domain '{domain_id}' not found.")
@@ -521,6 +524,8 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             if quiz is None:
                 raise NotFoundError(f"No placement quiz found for domain '{domain_id}'.")
             payload = dict(quiz)
+            payload["schema_version"] = get_quiz_schema_version(quiz)
+            payload["max_level"] = 2.0
             payload["latest_submission"] = get_latest_placement_submission(conn, target_id, domain_id)
             self._send_json(200, payload)
             return
@@ -537,9 +542,65 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             user = self._require_auth()
             domain_id = urllib.parse.unquote(parts[2])
             body = self._read_json_body()
+
+            req_learner = body.get("learner_id")
+            if req_learner is not None:
+                parsed_lid = _parse_int_param(req_learner, "learner_id")
+                if parsed_lid != user["id"] and user["role"] != "admin":
+                    raise ForbiddenError("Only admins can submit placement quizzes for another learner.")
+                target_learner_id = parsed_lid
+            else:
+                target_learner_id = user["id"]
+
+            approver_id_raw = body.get("approver_id")
+            approver_pin = body.get("approver_pin")
+            confirm_immediately = bool(body.get("confirm_immediately", False))
+
+            confirmed_by_admin_id: Optional[int] = None
+            if approver_pin is not None and str(approver_pin) != "":
+                if approver_id_raw is None:
+                    raise ValidationError("approver_id is required when approver_pin is provided.")
+                # PBKDF2 PIN check runs strictly outside DB_LOCK
+                approver = verify_user_pin(
+                    conn, _parse_int_param(approver_id_raw, "approver_id"), str(approver_pin)
+                )
+                if approver["role"] != "admin":
+                    raise ForbiddenError("Only an Admin Guide can immediately confirm placement quizzes.")
+                confirmed_by_admin_id = approver["id"]
+            elif confirm_immediately:
+                if user["role"] != "admin":
+                    raise ForbiddenError("Admin session or Guide PIN is required for immediate confirmation.")
+                if approver_id_raw is not None and _parse_int_param(approver_id_raw, "approver_id") != user["id"]:
+                    raise AuthError("Approver PIN is required to confirm as another Guide.")
+                confirmed_by_admin_id = user["id"]
+            elif approver_id_raw is not None:
+                raise AuthError("Approver PIN is required for inline Guide confirmation.")
+
             catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=False)
-            sub = submit_placement_quiz(conn, user["id"], domain_id, body.get("proposals"), catalog)
-            self._send_json(201, {"submission": sub})
+            sub = submit_placement_quiz(
+                conn,
+                target_learner_id,
+                domain_id,
+                body.get("proposals"),
+                catalog,
+                confirmed_by_admin_id=confirmed_by_admin_id,
+            )
+            if confirmed_by_admin_id is not None:
+                endorsed_count = sum(
+                    1 for p in sub["proposals"] if float(p.get("proposed_level", 0.0)) > 0.0
+                )
+                state = build_learner_state(conn, target_learner_id, catalog, include_approvers=False)
+                self._send_json(
+                    201,
+                    {
+                        "submission": sub,
+                        "confirmed": True,
+                        "endorsed_count": endorsed_count,
+                        "rpg": state["rpg"],
+                    },
+                )
+            else:
+                self._send_json(201, {"submission": sub, "confirmed": False})
             return
 
         # /api/admin/placements
@@ -705,6 +766,8 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 unlock_rules=body.get("unlock_rules"),
                 scale=body.get("scale"),
                 packs_dir=packs_dir,
+                skill_type=body.get("skill_type"),
+                resources=body.get("resources"),
             )
             self._send_json(201, {"skill": created})
             return

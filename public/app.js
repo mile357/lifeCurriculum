@@ -6,24 +6,42 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=4";
-import { createSkillTree } from "./tree.js?v=4";
-import { printProficiencyScale } from "./print.js?v=4";
+} from "./theme-engine.js?v=5";
+import { createSkillTree } from "./tree.js?v=5";
+import { printProficiencyScale } from "./print.js?v=5";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
-const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
+const SKILL_XP_BY_LEVEL = {
+  "0.0": 0,
+  "0.5": 15,
+  "1.0": 30,
+  "1.5": 50,
+  "2.0": 75,
+  "2.5": 105,
+  "3.0": 150,
+  "3.5": 200,
+  "4.0": 275,
+};
 
 const HALF_STEP_GUIDE = [
-  ["4.0", "Independent full mastery of 4.0 advanced criteria."],
-  ["3.5", "Independent 3.0 + partial success at 4.0 criteria."],
-  ["3.0", "Independent full mastery of 3.0 target criteria."],
-  ["2.5", "Independent 2.0 + partial success at 3.0 criteria."],
-  ["2.0", "Independent full mastery of 2.0 foundational criteria."],
-  ["1.5", "Independent partial success at 2.0 foundational content."],
-  ["1.0", "With help, partial success at 2.0 and/or 3.0 content."],
-  ["0.5", "With help, partial success at 2.0 basics."],
-  ["0.0", "No success yet, even with help."],
+  ["4.0", "Independently meets 4.0 advanced transfer, synthesis, or mentoring criteria (unlocks peer-mentor authority up to 3.0)."],
+  ["3.5", "Independently meets all 3.0 criteria + partial success on 4.0 criteria."],
+  ["3.0", "Independently meets all 3.0 target criteria with no major errors or omissions (self-chosen checklists/tools allowed)."],
+  ["2.5", "Independently meets all 2.0 criteria + partial success on 3.0 (some 3.0 bullets met, minor prompting, or a safety/major error requiring safe re-practice before 3.0)."],
+  ["2.0", "Independently meets all 2.0 foundational criteria (Pre-Flight Ready)."],
+  ["1.5", "Independently meets some (not all) 2.0 criteria."],
+  ["1.0", "With coaching, succeeds on 2.0 foundations and/or completes 3.0 steps with step-by-step guidance."],
+  ["0.5", "With coaching, recognizes or completes some 2.0 basics (building initial vocabulary/rules)."],
+  ["0.0", "Not started yet, or no success yet even with coaching."],
 ];
+
+const RESOURCE_MODALITY_LABELS = {
+  book: "Book",
+  video: "Video",
+  guide: "Guide",
+  interactive: "Interactive",
+};
 
 const appState = {
   user: null,
@@ -109,6 +127,158 @@ function formatDate(isoStr) {
     hour: "numeric",
     minute: "2-digit",
   });
+}
+
+function clampQuizLevel(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return 0.0;
+  const clamped = Math.min(2.0, Math.max(0.0, num));
+  return Math.round(clamped * 2) / 2;
+}
+
+function xpForLevel(level) {
+  const key = formatLevel(level);
+  return SKILL_XP_BY_LEVEL[key] || 0;
+}
+
+function isSafeHttpsUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  return /^https:\/\/\S+$/i.test(trimmed);
+}
+
+function formatModalityLabel(type) {
+  const key = String(type || "").toLowerCase();
+  return RESOURCE_MODALITY_LABELS[key] || "Resource";
+}
+
+function formatAgeBand(band) {
+  if (!band) return "";
+  const str = String(band).trim();
+  if (str === "all-ages") return "All ages";
+  if (str === "8-12") return "Ages 8–12";
+  if (str === "12-18") return "Ages 12–18";
+  return str;
+}
+
+function formatCoversLevels(levels) {
+  if (!Array.isArray(levels) || levels.length === 0) return "";
+  const cleaned = levels
+    .map((l) => String(l).trim())
+    .filter(Boolean)
+    .sort((a, b) => Number(a) - Number(b));
+  if (cleaned.length === 0) return "";
+  if (cleaned.length === 1) return `Level ${cleaned[0]}`;
+  const isContiguous =
+    (cleaned.length === 2 && Number(cleaned[1]) - Number(cleaned[0]) <= 1.0) ||
+    (cleaned.length === 3 && cleaned[0] === "2.0" && cleaned[1] === "3.0" && cleaned[2] === "4.0");
+  return isContiguous ? `${cleaned[0]}–${cleaned[cleaned.length - 1]}` : cleaned.join(", ");
+}
+
+function getQuestionOptionKey(opt, origIdx) {
+  if (opt && opt.id != null && String(opt.id) !== "") {
+    return String(opt.id);
+  }
+  return String(origIdx);
+}
+
+function shuffleQuestionOptions(options) {
+  const list = Array.isArray(options)
+    ? options.map((opt, origIdx) => ({
+        ...(opt && typeof opt === "object" ? opt : { label: String(opt || "") }),
+        _optKey: getQuestionOptionKey(opt, origIdx),
+      }))
+    : [];
+  const regular = list.filter((opt) => opt.is_unsure !== true);
+  const unsure = list.filter((opt) => opt.is_unsure === true);
+  for (let i = regular.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = regular[i];
+    regular[i] = regular[j];
+    regular[j] = tmp;
+  }
+  return [...regular, ...unsure];
+}
+
+function scoreSkillCheck(questions, selectedOptionByQId) {
+  const list = Array.isArray(questions) ? questions : [];
+  const total = list.length;
+  let correct = 0;
+  let safetyReviewRequired = false;
+
+  const items = list.map((q) => {
+    const chosenId = selectedOptionByQId.get(q.id);
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const chosenOpt =
+      chosenId != null
+        ? opts.find((o, origIdx) => o && getQuestionOptionKey(o, origIdx) === String(chosenId)) || null
+        : null;
+    const correctOpt = opts.find((o) => o && o.correct === true) || null;
+    const isCorrect = Boolean(chosenOpt && chosenOpt.correct === true);
+    const isUnsure = Boolean(!chosenOpt || chosenOpt.is_unsure === true);
+    if (isCorrect) {
+      correct += 1;
+    } else if (q.critical_safety === true) {
+      safetyReviewRequired = true;
+    }
+    return {
+      question: q,
+      chosenOpt,
+      correctOpt,
+      isCorrect,
+      isUnsure,
+      criticalSafetyMissed: !isCorrect && q.critical_safety === true,
+    };
+  });
+
+  let proposed = 0.0;
+  if (total === 3) {
+    proposed = [0.0, 0.5, 1.5, 2.0][correct] ?? 0.0;
+  } else if (total === 4) {
+    proposed = [0.0, 0.5, 1.0, 1.5, 2.0][correct] ?? 0.0;
+  } else if (total > 0) {
+    proposed = Math.min(2.0, Math.round((correct / total) * 4) / 2);
+  }
+
+  if (safetyReviewRequired) {
+    proposed = Math.min(proposed, 1.0);
+  }
+  proposed = clampQuizLevel(proposed);
+
+  return {
+    correct,
+    total,
+    score: `${correct}/${total}`,
+    proposed_level: proposed,
+    safety_review_required: safetyReviewRequired,
+    items,
+  };
+}
+
+async function getGuideProfiles() {
+  const byId = new Map();
+  const addAdmin = (u) => {
+    if (u && u.role === "admin" && u.id != null) {
+      byId.set(Number(u.id), { id: Number(u.id), name: u.name || `Guide #${u.id}`, role: "admin" });
+    }
+  };
+  (appState.profiles || []).forEach(addAdmin);
+  const bySkill = (appState.learnerState && appState.learnerState.eligible_approvers_by_skill) || {};
+  Object.values(bySkill).forEach((arr) => {
+    if (Array.isArray(arr)) arr.forEach(addAdmin);
+  });
+  if (byId.size === 0) {
+    try {
+      const bs = await apiFetch("/api/auth/bootstrap-status");
+      if (Array.isArray(bs.profiles)) {
+        appState.profiles = bs.profiles;
+        bs.profiles.forEach(addAdmin);
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return Array.from(byId.values());
 }
 
 function showToast(message, type = "info") {
@@ -404,7 +574,7 @@ function renderHeader() {
 
   nav.hidden = false;
   ctx.hidden = false;
-  ctx.textContent = `${appState.user.name} · ${appState.user.role === "admin" ? "Leader" : "Learner"}`;
+  ctx.textContent = `${appState.user.name} · ${appState.user.role === "admin" ? "Guide (Admin)" : "Learner"}`;
 
   if (appState.user.role === "admin") {
     nav.appendChild(
@@ -641,7 +811,7 @@ function renderLoginView() {
           el("div", { class: "profile-name", text: p.name }),
           el("span", {
             class: `badge${p.role === "admin" ? " accent" : ""}`,
-            text: p.role === "admin" ? "Leader" : "Learner",
+            text: p.role === "admin" ? "Guide (Admin)" : "Learner",
           }),
         ]),
       ]
@@ -976,17 +1146,16 @@ function renderHomeView() {
     ]);
 
     if (d.has_quiz && d.unlocked) {
+      actions.appendChild(
+        el("button", {
+          type: "button",
+          class: "metro-btn subtle sm",
+          text: d.pending_quiz_submission_id ? "View / Retake Check" : "Fast-Forward Check",
+          onClick: () => openQuizModal(d.id),
+        })
+      );
       if (d.pending_quiz_submission_id) {
-        actions.appendChild(el("span", { class: "badge info", text: "Placement Pending Review" }));
-      } else {
-        actions.appendChild(
-          el("button", {
-            type: "button",
-            class: "metro-btn subtle sm",
-            text: "Where are you at?",
-            onClick: () => openQuizModal(d.id),
-          })
-        );
+        actions.appendChild(el("span", { class: "badge info", text: "Pending Guide Review" }));
       }
     }
 
@@ -1068,7 +1237,7 @@ function renderTreeView() {
     clear(mount);
     appState.treeController = createSkillTree(mount, {
       onSelectSkill: (skillId) => openSkillModal(skillId),
-      onSelectDomain: () => {},
+      onSelectDomain: (domainId) => openDomainModal(domainId),
       onTakeQuiz: (domainId) => openQuizModal(domainId),
       onToggleActive: (skillId) => toggleActiveSkill(skillId),
     });
@@ -1076,6 +1245,88 @@ function renderTreeView() {
   if (state) {
     appState.treeController.update(state);
   }
+}
+
+function openDomainModal(domainId) {
+  const state = appState.learnerState;
+  const domain = getDomainById(domainId);
+  if (!state || !domain) return;
+
+  const stats = domain.stats || { total: 0, unlocked: 0, proficient: 0, mastered: 0 };
+  const domainSkills = (state.skills || [])
+    .filter((s) => s.domain_id === domain.id)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+  openDialogModal({
+    eyebrow: `Ring ${domain.ring} · ${domain.unlocked ? "Unlocked Domain" : "Domain Portal"}`,
+    title: domain.name,
+    renderBody: (body, close) => {
+      if (domain.description) {
+        body.appendChild(el("p", { class: "muted-copy", text: domain.description }));
+      }
+
+      if (!domain.unlocked) {
+        const reqs = Array.isArray(domain.unmet_requirements) ? domain.unmet_requirements : [];
+        body.appendChild(
+          el("div", { class: "callout-banner info" }, [
+            el("strong", { text: "How to Unlock This Domain" }),
+            reqs.length > 0
+              ? el(
+                  "ul",
+                  { class: "criteria-ul" },
+                  reqs.map((r) => el("li", { text: r }))
+                )
+              : el("span", { class: "muted-copy", text: "Complete prerequisite Ring foundations to open this branch." }),
+          ])
+        );
+        if (domainSkills.length > 0) {
+          body.appendChild(
+            el("div", { class: "field-group" }, [
+              el("span", { class: "section-label", text: `Preview (${domainSkills.length} skills inside)` }),
+              el(
+                "div",
+                { class: "chip-list" },
+                domainSkills.slice(0, 6).map((s) => el("span", { class: "badge", text: s.name }))
+              ),
+            ])
+          );
+        }
+      } else {
+        body.appendChild(
+          el("div", { class: "chip-list" }, [
+            el("span", { class: "badge success", text: `${stats.proficient}/${stats.total} Proficient` }),
+            el("span", { class: "badge", text: `${stats.unlocked}/${stats.total} Unlocked` }),
+            stats.mastered > 0 ? el("span", { class: "badge accent", text: `${stats.mastered} L4 Mastered` }) : null,
+          ])
+        );
+        const actions = el("div", { class: "card-actions-row" }, [
+          appState.treeController
+            ? el("button", {
+                type: "button",
+                class: "metro-btn accent",
+                text: "Focus Domain in Tree",
+                onClick: () => {
+                  close();
+                  if (appState.treeController) appState.treeController.focusDomain(domain.id);
+                },
+              })
+            : null,
+          domain.has_quiz
+            ? el("button", {
+                type: "button",
+                class: "metro-btn subtle",
+                text: "Fast-Forward Check",
+                onClick: () => {
+                  close();
+                  openQuizModal(domain.id);
+                },
+              })
+            : null,
+        ]);
+        body.appendChild(actions);
+      }
+    },
+  });
 }
 
 // ============================================================================
@@ -1112,6 +1363,11 @@ function openSkillModal(skillId) {
       !appState.inspectingLearnerId ||
       Number(appState.inspectingLearnerId) === Number(appState.user.id));
 
+  const canFastForward =
+    Boolean(skill.has_quiz_check) &&
+    skill.status === "unlocked" &&
+    Number(skill.effective_level || 0) < 2.0;
+
   const actionRow = el("div", { class: "card-actions-row" }, [
     el("button", {
       type: "button",
@@ -1120,6 +1376,14 @@ function openSkillModal(skillId) {
       disabled: skill.status === "locked",
       onClick: () => openSignoffModal(skill.id),
     }),
+    canFastForward
+      ? el("button", {
+          type: "button",
+          class: "metro-btn subtle",
+          text: "Fast-Forward Check (90 sec)",
+          onClick: () => openQuizModal(skill.domain_id, { focusSkillId: skill.id }),
+        })
+      : null,
     canPinSelf
       ? el("button", {
           type: "button",
@@ -1145,6 +1409,7 @@ function openSkillModal(skillId) {
         el("p", { class: "muted-copy", text: skill.summary }),
         el("div", { class: "chip-list", style: { marginTop: "8px" } }, [
           el("span", { class: "badge accent tabular", text: `${skill.xp_earned || 0} XP Earned` }),
+          skill.skill_type === "habit" ? el("span", { class: "badge", text: "Habit Experiment" }) : null,
           skill.is_overridden ? el("span", { class: "badge info", text: "Customized" }) : null,
         ]),
       ]),
@@ -1185,7 +1450,7 @@ function openSkillModal(skillId) {
           text: `${p.count} of ${p.required} Level 4 peer sign-offs toward Level ${formatLevel(p.target_level)}`,
         }),
         names
-          ? el("span", { class: "muted-copy", text: `Endorsed by: ${names}. One more distinct Level 4 peer (or an Admin) completes this level.` })
+          ? el("span", { class: "muted-copy", text: `Endorsed by: ${names}. One more distinct Level 4 peer (or a Guide / Mentor) completes this level.` })
           : null,
       ])
     );
@@ -1243,7 +1508,7 @@ function openSkillModal(skillId) {
   const tiersWrap = el("div", { class: "scale-tiers" });
   const scale = skill.scale || {};
   [
-    ["4.0", "Above & Beyond (Admin Only: 3.5–4.0)"],
+    ["4.0", "Above & Beyond (Guide / Admin: 3.5–4.0)"],
     ["3.0", "Independent Mastery (Target)"],
     ["2.0", "Foundational Knowledge"],
   ].forEach(([scoreKey, fallbackTitle]) => {
@@ -1299,6 +1564,76 @@ function openSkillModal(skillId) {
     ])
   );
 
+  // Learn & Practice (Curated Learning Resources)
+  if (Array.isArray(skill.resources) && skill.resources.length > 0) {
+    const resourceCards = [];
+    for (const res of skill.resources) {
+      if (!res || typeof res !== "object" || !res.title) continue;
+      const typeKey = String(res.type || "").toLowerCase();
+      const modalityLabel = formatModalityLabel(typeKey);
+      const modalityClass = ["book", "video", "guide", "interactive"].includes(typeKey)
+        ? `resource-modality-pill modality-${typeKey}`
+        : "resource-modality-pill";
+
+      const titleNode = isSafeHttpsUrl(res.url)
+        ? el("a", {
+            class: "resource-title-link",
+            href: res.url.trim(),
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: `${res.title} ↗`,
+          })
+        : el("span", {
+            class: "resource-title-text",
+            text: res.title,
+          });
+
+      const metaChips = el("div", { class: "resource-meta-chips" });
+      const ageLabel = formatAgeBand(res.age_band);
+      if (ageLabel) {
+        metaChips.appendChild(el("span", { class: "resource-meta-chip", text: ageLabel }));
+      }
+      if (res.duration_or_scope) {
+        metaChips.appendChild(el("span", { class: "resource-meta-chip", text: res.duration_or_scope }));
+      }
+      const coversLabel = formatCoversLevels(res.covers_levels);
+      if (coversLabel) {
+        metaChips.appendChild(el("span", { class: "resource-meta-chip tabular", text: coversLabel }));
+      }
+      if (res.isbn) {
+        metaChips.appendChild(el("span", { class: "resource-meta-chip tabular", text: `ISBN ${res.isbn}` }));
+      }
+
+      resourceCards.push(
+        el("article", { class: "resource-card" }, [
+          el("div", { class: "resource-card-top" }, [
+            el("div", { class: "resource-title-wrap" }, [
+              el("span", { class: modalityClass, text: modalityLabel }),
+              titleNode,
+            ]),
+            res.co_review_recommended === true
+              ? el("span", { class: "badge warning", text: "Best explored with a Guide" })
+              : null,
+          ]),
+          res.author_or_source
+            ? el("div", { class: "resource-author", text: res.author_or_source })
+            : null,
+          metaChips.childNodes.length > 0 ? metaChips : null,
+          res.notes ? el("p", { class: "resource-notes", text: res.notes }) : null,
+        ])
+      );
+    }
+
+    if (resourceCards.length > 0) {
+      body.appendChild(
+        el("div", { class: "field-group" }, [
+          el("span", { class: "section-label", text: "Learn & Practice" }),
+          el("div", { class: "resources-list-stack" }, resourceCards),
+        ])
+      );
+    }
+  }
+
   // Endorsement History (Timestamp + Approver Name only)
   const endorsements = skill.endorsements || [];
   const historyList =
@@ -1315,7 +1650,7 @@ function openSkillModal(skillId) {
                 el("span", {
                   class: `badge${e.approver_was_admin ? " accent" : ""}`,
                   style: { marginLeft: "8px" },
-                  text: e.approver_was_admin ? "Admin" : "L4 Peer",
+                  text: e.approver_was_admin ? "Guide / Admin" : "L4 Peer",
                 }),
               ]),
               el("span", { class: "muted-copy tabular", text: formatDate(e.created_at) }),
@@ -1354,7 +1689,7 @@ function openSignoffModal(skillId) {
 
   const adminOnlyHint = el("p", {
     class: "muted-copy",
-    text: "Levels 3.5 and 4.0 are Admin-only. Levels 0.5–3.0 accept an Admin or two distinct Level 4 peers.",
+    text: "Levels 3.5 and 4.0 require a Guide / Mentor (Admin). Levels 0.5–3.0 accept a Guide / Mentor (Admin) or two distinct Level 4 peers.",
   });
 
   const levelGrid = el("div", { class: "level-grid-8" });
@@ -1383,8 +1718,8 @@ function openSignoffModal(skillId) {
         el("p", {
           class: "form-error",
           text: requiresAdmin
-            ? "No Admin leader available for >3.0 sign-off."
-            : "No eligible Admin or Level 4 peer mentors available for this skill yet.",
+            ? "No Guide / Mentor (Admin) available for >3.0 sign-off."
+            : "No eligible Guide / Mentor or Level 4 peer mentors available for this skill yet.",
         })
       );
       return;
@@ -1396,7 +1731,7 @@ function openSignoffModal(skillId) {
         el("button", {
           type: "button",
           class: `metro-btn sm${isSelected ? " active" : ""}`,
-          text: `${approver.name} (${approver.role === "admin" ? "Admin" : "L4 Peer"})`,
+          text: `${approver.name} (${approver.role === "admin" ? "Guide / Admin" : "L4 Peer"})`,
           onClick: () => {
             selectedApproverId = approver.id;
             renderApproversForLevel();
@@ -1458,7 +1793,7 @@ function openSignoffModal(skillId) {
       },
       [
         el("span", { class: "tabular", text: formatLevel(lvl) }),
-        lvl > 3.0 ? el("small", { text: "Admin Only" }) : el("small", { text: "Peer / Admin" }),
+        lvl > 3.0 ? el("small", { text: "Guide / Admin" }) : el("small", { text: "Peer / Guide" }),
       ]
     );
     levelBtns.set(lvl, b);
@@ -1519,59 +1854,803 @@ function openSignoffModal(skillId) {
 }
 
 // ============================================================================
-// Domain Placement Quiz Modal ("Where are you at?")
+// Domain Placement Check Modal v2 (Max 2.0, Single-Skill & Pre-Screen, Instant Shine)
 // ============================================================================
 
-async function openQuizModal(domainId) {
+function getShineTierLabel(level) {
+  const lvl = clampQuizLevel(level);
+  if (lvl >= 2.0) return "Pre-Flight Ready for Level 2.0";
+  if (lvl >= 1.5) return "Strong Foundations — Level 1.5";
+  if (lvl >= 1.0) return "Developing Foundations — Level 1.0";
+  if (lvl >= 0.5) return "Getting Started — Level 0.5";
+  return "Fresh Start at Level 0.0";
+}
+
+async function openQuizModal(domainId, { focusSkillId = null } = {}) {
+  const eyebrowEl = document.getElementById("quizModalEyebrow");
   const titleEl = document.getElementById("quizModalTitle");
   const body = document.getElementById("quizModalBody");
   const domain = getDomainById(domainId);
-  titleEl.textContent = domain ? `${domain.name} — Where are you at?` : "Placement Check";
+  const focusSkill = focusSkillId ? getSkillById(focusSkillId) : null;
+
+  if (eyebrowEl) {
+    eyebrowEl.textContent = focusSkillId
+      ? "Fast-Forward Check · Max Level 2.0"
+      : "Where Should We Start? · Max Level 2.0";
+  }
+  titleEl.textContent = focusSkill
+    ? `${focusSkill.name} — Fast-Forward Check`
+    : domain
+      ? `${domain.name} — Fast-Forward Check`
+      : "Fast-Forward Check";
+
+  let activeQuizPinPad = null;
+  function deactivateQuizPinPad() {
+    if (activeQuizPinPad) {
+      activeQuizPinPad.deactivate();
+      activeQuizPinPad = null;
+    }
+  }
+
   clear(body);
-  body.appendChild(el("p", { class: "muted-copy", text: "Loading placement questions…" }));
-  openModal("quizModalBackdrop");
+  body.appendChild(el("p", { class: "muted-copy", text: "Loading check questions…" }));
+  openModal("quizModalBackdrop", deactivateQuizPinPad);
+
+  const learnerQuery =
+    appState.user && appState.user.role === "admin" && appState.inspectingLearnerId
+      ? `?learner_id=${encodeURIComponent(appState.inspectingLearnerId)}`
+      : "";
 
   let quiz;
   try {
-    quiz = await apiFetch(`/api/domains/${encodeURIComponent(domainId)}/quiz`);
+    quiz = await apiFetch(`/api/domains/${encodeURIComponent(domainId)}/quiz${learnerQuery}`);
   } catch (err) {
     clear(body);
     body.appendChild(el("p", { class: "form-error", text: err.message }));
     return;
   }
 
-  const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
-  if (questions.length === 0) {
-    clear(body);
-    body.appendChild(el("p", { class: "muted-copy", text: "No placement questions available for this domain." }));
+  const latestSub =
+    quiz.latest_submission && Array.isArray(quiz.latest_submission.proposals)
+      ? quiz.latest_submission
+      : null;
+
+  async function refreshAfterQuizAction(toastMsg) {
+    deactivateQuizPinPad();
+    closeModal("quizModalBackdrop");
+    await refreshLearnerState();
+    if (appState.view === "home") renderHomeView();
+    if (appState.view === "tree" && appState.treeController) {
+      appState.treeController.update(appState.learnerState);
+    }
+    if (focusSkillId && !document.getElementById("skillModalBackdrop").hidden) {
+      openSkillModal(focusSkillId);
+    }
+    showToast(toastMsg);
+  }
+
+  async function submitQuizProposals(proposals, { approverId = null, approverPin = null, confirmImmediately = false } = {}) {
+    const cleanProposals = proposals
+      .filter((p) => p && p.skill_id && clampQuizLevel(p.proposed_level) > 0)
+      .map((p) => {
+        const item = {
+          skill_id: p.skill_id,
+          proposed_level: clampQuizLevel(p.proposed_level),
+        };
+        if (p.score) item.score = String(p.score);
+        if (p.safety_review_required === true) item.safety_review_required = true;
+        return item;
+      });
+
+    if (cleanProposals.length === 0) {
+      throw new Error("No skill levels above 0.0 to submit yet.");
+    }
+
+    const payload = { proposals: cleanProposals };
+    if (appState.user && appState.user.role === "admin" && appState.inspectingLearnerId) {
+      payload.learner_id = Number(appState.inspectingLearnerId);
+    }
+    if (confirmImmediately) {
+      payload.confirm_immediately = true;
+    } else if (approverId != null && approverPin) {
+      payload.approver_id = approverId;
+      payload.approver_pin = approverPin;
+    }
+
+    const res = await apiFetch(`/api/domains/${encodeURIComponent(domainId)}/quiz/submit`, {
+      method: "POST",
+      body: payload,
+    });
+
+    if (res && res.confirmed) {
+      const count = res.endorsed_count || cleanProposals.length;
+      await refreshAfterQuizAction(
+        `Confirmed! ${count} skill${count === 1 ? "" : "s"} updated — XP awarded!`
+      );
+    } else {
+      await refreshAfterQuizAction(
+        latestSub && latestSub.status === "pending"
+          ? "Check updated and sent for Guide confirmation."
+          : "Sent to your Guide for quick confirmation!"
+      );
+    }
+  }
+
+  function buildInlineConfirmPanel(proposals) {
+    const container = el("div", { class: "field-group" });
+    const isLoggedInAdmin = Boolean(appState.user && appState.user.role === "admin");
+
+    if (isLoggedInAdmin) {
+      container.appendChild(
+        el("button", {
+          type: "button",
+          class: "metro-btn accent",
+          text: `Confirm Now as ${appState.user.name} (1-Click)`,
+          onClick: async () => {
+            try {
+              await submitQuizProposals(proposals, { confirmImmediately: true });
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          },
+        })
+      );
+      return container;
+    }
+
+    let expanded = false;
+    let selectedGuideId = null;
+    let guides = [];
+    const panelSlot = el("div", {});
+
+    async function renderPinPanel() {
+      deactivateQuizPinPad();
+      clear(panelSlot);
+      if (!expanded) return;
+
+      if (guides.length === 0) {
+        panelSlot.appendChild(el("p", { class: "muted-copy", text: "Loading Guides…" }));
+        guides = await getGuideProfiles();
+        clear(panelSlot);
+      }
+
+      if (guides.length === 0) {
+        panelSlot.appendChild(
+          el("p", {
+            class: "form-error",
+            text: "No Guide / Mentor (Admin) profiles found. Use Submit for Guide Review instead.",
+          })
+        );
+        return;
+      }
+
+      if (!guides.some((g) => Number(g.id) === Number(selectedGuideId))) {
+        selectedGuideId = guides[0].id;
+      }
+
+      const guideButtons = el(
+        "div",
+        { class: "chip-list" },
+        guides.map((g) =>
+          el("button", {
+            type: "button",
+            class: `metro-btn sm${Number(g.id) === Number(selectedGuideId) ? " active" : " subtle"}`,
+            text: `${g.name} (Guide)`,
+            onClick: () => {
+              selectedGuideId = g.id;
+              renderPinPanel();
+            },
+          })
+        )
+      );
+
+      const chosen = guides.find((g) => Number(g.id) === Number(selectedGuideId)) || guides[0];
+      activeQuizPinPad = createPinPad({
+        submitLabel: "Confirm & Award XP",
+        autoSubmit: true,
+        onSubmit: async (pin) => {
+          await submitQuizProposals(proposals, {
+            approverId: chosen.id,
+            approverPin: pin,
+          });
+        },
+        onCancel: () => {
+          expanded = false;
+          toggleBtn.textContent = "Confirm Now with Guide PIN";
+          renderPinPanel();
+        },
+      });
+
+      panelSlot.appendChild(
+        el("div", { class: "quiz-inline-confirm-box" }, [
+          el("div", {}, [
+            el("span", { class: "section-label", text: "Instant Guide Confirmation" }),
+            el("p", {
+              class: "muted-copy",
+              text: "Pick a nearby Guide and enter their 4-digit PIN to confirm right now and bloom unlocked skills immediately.",
+            }),
+          ]),
+          guideButtons,
+          el("span", {
+            class: "field-label",
+            text: `${chosen.name}'s 4-Digit PIN (Learner stays signed in)`,
+          }),
+          activeQuizPinPad.el,
+        ])
+      );
+      activeQuizPinPad.activate();
+    }
+
+    const toggleBtn = el("button", {
+      type: "button",
+      class: "metro-btn accent",
+      text: "Confirm Now with Guide PIN",
+      onClick: () => {
+        expanded = !expanded;
+        toggleBtn.textContent = expanded ? "Hide Guide PIN Pad" : "Confirm Now with Guide PIN";
+        renderPinPanel();
+      },
+    });
+
+    container.appendChild(toggleBtn);
+    container.appendChild(panelSlot);
+    return container;
+  }
+
+  // ---- Branch 1: Placement Quiz v2 (`schema_version === 2` / `skill_checks`) ----
+  const isV2 = quiz.schema_version === 2 || Array.isArray(quiz.skill_checks);
+
+  if (isV2) {
+    const allChecks = (Array.isArray(quiz.skill_checks) ? quiz.skill_checks : []).filter(
+      (sc) => sc && sc.skill_id && Array.isArray(sc.questions) && sc.questions.length > 0
+    );
+
+    if (allChecks.length === 0) {
+      clear(body);
+      body.appendChild(el("p", { class: "muted-copy", text: "No check questions available for this domain yet." }));
+      return;
+    }
+
+    const isSingleSkillMode = Boolean(focusSkillId);
+    let selectedSkillIds = new Set();
+
+    if (isSingleSkillMode) {
+      const match = allChecks.find((sc) => sc.skill_id === focusSkillId);
+      if (!match) {
+        clear(body);
+        body.appendChild(
+          el("p", { class: "muted-copy", text: "No Fast-Forward Check questions found for this skill yet." })
+        );
+        return;
+      }
+      selectedSkillIds.add(match.skill_id);
+    }
+
+    let step = isSingleSkillMode ? "questions" : "prescreen"; // "prescreen" | "questions" | "results"
+    let currentQIdx = 0;
+    const answersByQId = new Map();
+    const shuffledOptionsByQId = new Map();
+
+    function getActiveChecks() {
+      return allChecks.filter((sc) => selectedSkillIds.has(sc.skill_id));
+    }
+
+    function prepareAttempt() {
+      answersByQId.clear();
+      shuffledOptionsByQId.clear();
+      currentQIdx = 0;
+      for (const sc of getActiveChecks()) {
+        for (const q of sc.questions) {
+          shuffledOptionsByQId.set(q.id, shuffleQuestionOptions(q.options));
+        }
+      }
+    }
+
+    if (isSingleSkillMode) {
+      prepareAttempt();
+    }
+
+    function renderV2() {
+      deactivateQuizPinPad();
+      clear(body);
+
+      // Step 1: Domain Pre-Screen
+      if (step === "prescreen") {
+        if (latestSub && latestSub.status === "pending") {
+          body.appendChild(
+            el("div", { class: "banner-info" }, [
+              el("strong", { text: "Pending Guide Confirmation" }),
+              el("span", {
+                text: " — You have a previous check waiting for Guide confirmation. Completing a new check will update it cleanly.",
+              }),
+            ])
+          );
+        }
+
+        body.appendChild(
+          el("p", {
+            class: "muted-copy",
+            text: "Tap any skills you already know a bit about — everything else starts cleanly at 0.0.",
+          })
+        );
+
+        const selectableChecks = allChecks.filter((sc) => {
+          const sk = getSkillById(sc.skill_id);
+          return !sk || Number(sk.effective_level || 0) < 2.0;
+        });
+
+        const selectedQuestionTotal = getActiveChecks().reduce(
+          (sum, sc) => sum + sc.questions.length,
+          0
+        );
+
+        body.appendChild(
+          el("div", { class: "quiz-prescreen-toolbar" }, [
+            el("span", {
+              class: "muted-copy tabular",
+              text:
+                selectedSkillIds.size > 0
+                  ? `${selectedSkillIds.size} skill${selectedSkillIds.size === 1 ? "" : "s"} selected · ${selectedQuestionTotal} questions`
+                  : "No skills selected yet",
+            }),
+            el("div", { class: "chip-list" }, [
+              el("button", {
+                type: "button",
+                class: "quiz-link-btn",
+                text: "Select All",
+                onClick: () => {
+                  const targets = selectableChecks.length > 0 ? selectableChecks : allChecks;
+                  targets.forEach((sc) => selectedSkillIds.add(sc.skill_id));
+                  renderV2();
+                },
+              }),
+              el("button", {
+                type: "button",
+                class: "quiz-link-btn",
+                text: "Clear",
+                onClick: () => {
+                  selectedSkillIds.clear();
+                  renderV2();
+                },
+              }),
+            ]),
+          ])
+        );
+
+        const grid = el("div", { class: "quiz-prescreen-grid" });
+        allChecks.forEach((sc) => {
+          const sk = getSkillById(sc.skill_id);
+          const lvl = sk ? Number(sk.effective_level || 0) : 0;
+          const alreadyReady = lvl >= 2.0;
+          const isSelected = selectedSkillIds.has(sc.skill_id);
+
+          grid.appendChild(
+            el(
+              "button",
+              {
+                type: "button",
+                class: `quiz-prescreen-card${isSelected ? " selected" : ""}${alreadyReady ? " already-ready" : ""}`,
+                "aria-pressed": String(isSelected),
+                onClick: () => {
+                  if (selectedSkillIds.has(sc.skill_id)) {
+                    selectedSkillIds.delete(sc.skill_id);
+                  } else {
+                    selectedSkillIds.add(sc.skill_id);
+                  }
+                  renderV2();
+                },
+              },
+              [
+                el("div", { class: "quiz-prescreen-card-top" }, [
+                  el("strong", { text: (sk && sk.name) || sc.skill_id }),
+                  el("span", {
+                    class: "quiz-prescreen-check",
+                    "aria-hidden": "true",
+                    text: isSelected ? "✓" : "",
+                  }),
+                ]),
+                el("div", { class: "chip-list" }, [
+                  el("span", { class: "badge tabular", text: `${sc.questions.length} Qs` }),
+                  alreadyReady
+                    ? el("span", { class: "badge success tabular", text: `Already ${formatLevel(lvl)}` })
+                    : el("span", { class: "badge tabular", text: `Current ${formatLevel(lvl)}` }),
+                ]),
+              ]
+            )
+          );
+        });
+        body.appendChild(grid);
+
+        body.appendChild(
+          el("div", { class: "admin-toolbar" }, [
+            el("span", {
+              class: "muted-copy",
+              text:
+                selectedSkillIds.size === 0
+                  ? "Tap at least one skill to check, or close to start fresh at 0.0."
+                  : "Short, zero-pressure check — unlimited retries anytime.",
+            }),
+            el("button", {
+              type: "button",
+              class: "metro-btn accent",
+              disabled: selectedSkillIds.size === 0,
+              text: `Start Check (${selectedQuestionTotal} Qs) →`,
+              onClick: () => {
+                prepareAttempt();
+                step = "questions";
+                renderV2();
+              },
+            }),
+          ])
+        );
+        return;
+      }
+
+      // Step 2: Objective Questions (Shuffled options, is_unsure pinned last)
+      const activeChecks = getActiveChecks();
+      const flatQuestions = [];
+      activeChecks.forEach((sc) => {
+        const sk = getSkillById(sc.skill_id);
+        sc.questions.forEach((q, idx) => {
+          flatQuestions.push({
+            skillCheck: sc,
+            skill: sk,
+            question: q,
+            skillQIndex: idx,
+            skillQTotal: sc.questions.length,
+          });
+        });
+      });
+
+      if (step === "questions") {
+        if (flatQuestions.length === 0) {
+          step = "prescreen";
+          renderV2();
+          return;
+        }
+        if (currentQIdx >= flatQuestions.length) currentQIdx = flatQuestions.length - 1;
+        if (currentQIdx < 0) currentQIdx = 0;
+
+        const entry = flatQuestions[currentQIdx];
+        const q = entry.question;
+        const pct = Math.round(((currentQIdx + 1) / flatQuestions.length) * 100);
+
+        body.appendChild(
+          el("div", { class: "field-group" }, [
+            el("div", { class: "quiz-progress-head" }, [
+              el("span", {
+                class: "eyebrow tabular",
+                text: `Question ${currentQIdx + 1} of ${flatQuestions.length}`,
+              }),
+              el("div", { class: "chip-list" }, [
+                el("span", {
+                  class: "badge accent",
+                  text: (entry.skill && entry.skill.name) || entry.skillCheck.skill_id,
+                }),
+                q.critical_safety === true
+                  ? el("span", { class: "badge warning", text: "Key Safety Rule" })
+                  : null,
+              ]),
+            ]),
+            el("div", { class: "quiz-progress-track", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" }, [
+              el("div", { class: "quiz-progress-fill", style: { width: `${pct}%` } }),
+            ]),
+          ])
+        );
+
+        const opts = shuffledOptionsByQId.get(q.id) || shuffleQuestionOptions(q.options);
+        if (!shuffledOptionsByQId.has(q.id)) shuffledOptionsByQId.set(q.id, opts);
+
+        const chosenId = answersByQId.get(q.id);
+        const optsWrap = el("div", { class: "quiz-options-list" });
+        opts.forEach((opt, optIdx) => {
+          const optKey = opt && opt._optKey != null ? String(opt._optKey) : getQuestionOptionKey(opt, optIdx);
+          const isSelected = chosenId != null && String(chosenId) === optKey;
+          const isUnsure = opt && opt.is_unsure === true;
+          optsWrap.appendChild(
+            el(
+              "button",
+              {
+                type: "button",
+                class: `quiz-option-btn${isSelected ? " selected" : ""}${isUnsure ? " unsure" : ""}`,
+                "aria-pressed": String(isSelected),
+                onClick: () => {
+                  answersByQId.set(q.id, optKey);
+                  renderV2();
+                },
+              },
+              [el("span", { text: opt.label })]
+            )
+          );
+        });
+
+        body.appendChild(
+          el("div", { class: "quiz-question-card" }, [
+            el("strong", { text: q.prompt }),
+            optsWrap,
+          ])
+        );
+
+        const isLast = currentQIdx === flatQuestions.length - 1;
+        const hasAnswer = answersByQId.has(q.id);
+
+        const leftNav = el("div", { class: "chip-list" });
+        if (currentQIdx > 0) {
+          leftNav.appendChild(
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "← Previous",
+              onClick: () => {
+                currentQIdx -= 1;
+                renderV2();
+              },
+            })
+          );
+        } else if (!isSingleSkillMode) {
+          leftNav.appendChild(
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "← Change Skills",
+              onClick: () => {
+                step = "prescreen";
+                renderV2();
+              },
+            })
+          );
+        }
+
+        body.appendChild(
+          el("div", { class: "admin-toolbar" }, [
+            leftNav,
+            el("button", {
+              type: "button",
+              class: "metro-btn accent",
+              disabled: !hasAnswer,
+              text: isLast ? "See My Results →" : "Next Question →",
+              onClick: () => {
+                if (isLast) {
+                  step = "results";
+                } else {
+                  currentQIdx += 1;
+                }
+                renderV2();
+              },
+            }),
+          ])
+        );
+        return;
+      }
+
+      // Step 3: Instant Shine Results + Explanations + Inline Guide PIN Confirm
+      const results = activeChecks.map((sc) => {
+        const sk = getSkillById(sc.skill_id);
+        return {
+          skillCheck: sc,
+          skill: sk,
+          ...scoreSkillCheck(sc.questions, answersByQId),
+        };
+      });
+
+      const readyCount = results.filter((r) => r.proposed_level >= 2.0).length;
+      const anyCredit = results.some((r) => r.proposed_level > 0);
+      const totalPreviewXp = results.reduce((sum, r) => sum + xpForLevel(r.proposed_level), 0);
+
+      let heroHeadline = "Fresh trail ahead!";
+      let heroSub =
+        "Review the quick explanations below, explore the Learn & Practice guides, and try again anytime.";
+      if (readyCount > 0) {
+        heroHeadline =
+          results.length === 1
+            ? `Pre-Flight Ready for Level 2.0! (+${xpForLevel(2.0)} XP)`
+            : `Nice work! Pre-Flight Ready on ${readyCount} of ${results.length} skill${results.length === 1 ? "" : "s"}!`;
+        heroSub =
+          "Have your Guide confirm now with their PIN for instant XP & branch unlocks, or send it to their review queue.";
+      } else if (anyCredit) {
+        heroHeadline = `Great foundation! (+${totalPreviewXp} XP ready to confirm)`;
+        heroSub =
+          "Check the 1-sentence tips below, then confirm with a Guide or try again anytime to push for 2.0.";
+      }
+
+      body.appendChild(
+        el("div", { class: "quiz-shine-hero" }, [
+          el("strong", { text: heroHeadline }),
+          el("span", { class: "muted-copy", text: heroSub }),
+        ])
+      );
+
+      results.forEach((r) => {
+        const skillName = (r.skill && r.skill.name) || r.skillCheck.skill_id;
+        const xpVal = xpForLevel(r.proposed_level);
+        const tierLabel = getShineTierLabel(r.proposed_level);
+        const headlineText = `${r.score} — ${tierLabel}${xpVal > 0 ? ` (+${xpVal} XP)` : ""}`;
+
+        const explanationItems = r.items.map((item, idx) => {
+          const statusBadge = item.isCorrect
+            ? el("span", { class: "badge success", text: "✓ Got It" })
+            : item.isUnsure
+              ? el("span", { class: "badge info", text: "Unsure" })
+              : el("span", { class: "badge warning", text: "Review" });
+
+          const children = [
+            el("div", { class: "chip-list" }, [
+              statusBadge,
+              el("span", { class: "eyebrow", text: `Q${idx + 1}` }),
+              item.criticalSafetyMissed
+                ? el("span", { class: "badge warning", text: "Safety Rule" })
+                : null,
+            ]),
+            el("strong", { text: item.question.prompt }),
+          ];
+
+          if (!item.isCorrect && item.correctOpt) {
+            children.push(
+              el("div", {
+                class: "muted-copy",
+                text: `Key answer: ${item.correctOpt.label}`,
+              })
+            );
+          }
+
+          if (item.question.explanation) {
+            children.push(el("p", { class: "muted-copy", text: item.question.explanation }));
+          }
+
+          return el(
+            "div",
+            { class: `quiz-explanation-item ${item.isCorrect ? "correct" : "missed"}` },
+            children
+          );
+        });
+
+        const detailsEl = el(
+          "details",
+          {
+            class: "quiz-explanations-details",
+            open: r.correct < r.total,
+          },
+          [
+            el("summary", {
+              text: `Question Explanations (${r.correct}/${r.total} correct)`,
+            }),
+            el("div", { class: "quiz-explanation-list" }, explanationItems),
+          ]
+        );
+
+        const cardChildren = [
+          el("div", { class: "quiz-shine-head" }, [
+            el("div", {}, [
+              el("strong", { text: skillName }),
+              el("div", { class: "muted-copy tabular", text: headlineText }),
+            ]),
+            el("div", { class: "chip-list" }, [
+              el("span", {
+                class: `badge${r.proposed_level >= 2.0 ? " accent" : ""} tabular`,
+                text: `Level ${formatLevel(r.proposed_level)}`,
+              }),
+              xpVal > 0 ? el("span", { class: "badge success tabular", text: `+${xpVal} XP` }) : null,
+            ]),
+          ]),
+        ];
+
+        if (r.safety_review_required) {
+          cardChildren.push(
+            el("div", { class: "callout-banner warning" }, [
+              el("strong", { text: "Safety Review Recommended" }),
+              el("span", {
+                class: "muted-copy",
+                text: "A key life-safety question was missed or marked unsure, so this skill is capped at Level 1.0 until you and a Guide briefly talk through that safety rule together.",
+              }),
+            ])
+          );
+        }
+
+        cardChildren.push(detailsEl);
+        body.appendChild(
+          el(
+            "div",
+            { class: `quiz-shine-card${r.proposed_level >= 2.0 ? " ready-2" : ""}` },
+            cardChildren
+          )
+        );
+      });
+
+      const submittableProposals = results
+        .filter((r) => r.proposed_level > 0)
+        .map((r) => ({
+          skill_id: r.skillCheck.skill_id,
+          proposed_level: r.proposed_level,
+          score: r.score,
+          safety_review_required: r.safety_review_required,
+        }));
+
+      const retryRow = el("div", { class: "card-actions-row" }, [
+        el("button", {
+          type: "button",
+          class: "metro-btn subtle",
+          text: "Try Again Anytime",
+          onClick: () => {
+            prepareAttempt();
+            step = "questions";
+            renderV2();
+          },
+        }),
+        !isSingleSkillMode
+          ? el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "Change Skills",
+              onClick: () => {
+                step = "prescreen";
+                renderV2();
+              },
+            })
+          : null,
+        submittableProposals.length > 0
+          ? el("button", {
+              type: "button",
+              class: "metro-btn",
+              text: "Submit for Guide Review",
+              onClick: async () => {
+                try {
+                  await submitQuizProposals(submittableProposals);
+                } catch (err) {
+                  showToast(err.message, "error");
+                }
+              },
+            })
+          : null,
+      ]);
+
+      body.appendChild(retryRow);
+
+      if (submittableProposals.length > 0) {
+        body.appendChild(buildInlineConfirmPanel(submittableProposals));
+      }
+    }
+
+    renderV2();
     return;
   }
 
-  const latestSub = quiz.latest_submission && Array.isArray(quiz.latest_submission.proposals)
-    ? quiz.latest_submission
-    : null;
-  const answers = new Map(); // skill_id -> proposed_level (number or null for skip)
+  // ---- Branch 2: Legacy v1 Fallback (`quiz.questions`, strictly clamped <= 2.0) ----
+  const rawQuestions = Array.isArray(quiz.questions) ? quiz.questions : [];
+  const questions = focusSkillId
+    ? rawQuestions.filter((q) => q && q.skill_id === focusSkillId)
+    : rawQuestions;
+
+  if (questions.length === 0) {
+    clear(body);
+    body.appendChild(el("p", { class: "muted-copy", text: "No check questions available for this domain yet." }));
+    return;
+  }
+
+  const answers = new Map(); // skill_id -> proposed_level (number <= 2.0 or null for skip)
+  const selectedOptIdxBySkill = new Map(); // skill_id -> option index (prevents duplicate highlight when 3.0 clamps to 2.0)
   let step = "questions"; // "questions" | "review"
 
-  if (latestSub) {
+  if (latestSub && !focusSkillId) {
     for (const q of questions) {
       answers.set(q.skill_id, 0.0);
     }
     for (const p of latestSub.proposals) {
       if (p && p.skill_id) {
-        answers.set(p.skill_id, Math.min(3.0, Math.max(0.0, Number(p.proposed_level || 0))));
+        answers.set(p.skill_id, clampQuizLevel(p.proposed_level));
       }
     }
     step = "review";
   }
 
-  function renderQuizStep() {
+  function renderLegacyV1() {
+    deactivateQuizPinPad();
     clear(body);
+
     if (step === "questions") {
       body.appendChild(
         el("p", {
           class: "muted-copy",
-          text: quiz.description || "Answer honestly to estimate your starting levels (max 3.0). You can adjust before submitting.",
+          text: "See which Level 2.0 foundations you already know (placement checks cap at Level 2.0; Level 3.0+ is earned through live practice).",
         })
       );
 
@@ -1581,17 +2660,19 @@ async function openQuizModal(domainId) {
           el("strong", { text: q.prompt }),
         ]);
         const optsWrap = el("div", { class: "quiz-options-list" });
-        const currentVal = answers.get(q.skill_id);
-        (q.options || []).forEach((opt) => {
-          const clamped = Math.min(3.0, Math.max(0.0, Number(opt.estimated_level || 0)));
+        const selectedIdx = selectedOptIdxBySkill.get(q.skill_id);
+        (q.options || []).forEach((opt, optIdx) => {
+          const clamped = clampQuizLevel(opt.estimated_level);
+          const isSelected = selectedIdx === optIdx;
           const btn = el(
             "button",
             {
               type: "button",
-              class: `quiz-option-btn${currentVal === clamped ? " selected" : ""}`,
+              class: `quiz-option-btn${isSelected ? " selected" : ""}`,
               onClick: () => {
+                selectedOptIdxBySkill.set(q.skill_id, optIdx);
                 answers.set(q.skill_id, clamped);
-                renderQuizStep();
+                renderLegacyV1();
               },
             },
             [
@@ -1609,157 +2690,147 @@ async function openQuizModal(domainId) {
       body.appendChild(
         el("div", { class: "admin-toolbar" }, [
           el("span", {
-            class: "muted-copy",
+            class: "muted-copy tabular",
             text: `${answeredCount} of ${questions.length} answered`,
           }),
           el("button", {
             type: "button",
             class: "metro-btn accent",
-            text: "Review Estimated Levels →",
+            text: "Review Starting Levels →",
             onClick: () => {
               step = "review";
-              renderQuizStep();
+              renderLegacyV1();
             },
+          }),
+        ])
+      );
+      return;
+    }
+
+    if (latestSub && latestSub.status === "pending") {
+      body.appendChild(
+        el("div", { class: "banner-info" }, [
+          el("strong", { text: "Pending Guide Review" }),
+          el("span", {
+            text: " — Your latest check is loaded below (capped at 2.0). Adjust any level to update it, or try again anytime.",
+          }),
+        ])
+      );
+    } else if (latestSub && latestSub.status === "reviewed") {
+      body.appendChild(
+        el("div", { class: "banner-info" }, [
+          el("strong", { text: "Previous Check Loaded" }),
+          el("span", {
+            text: " — Your last check was confirmed. Adjust any levels up to 2.0 or start fresh anytime.",
           }),
         ])
       );
     } else {
-      if (latestSub && latestSub.status === "pending") {
-        body.appendChild(
-          el("div", { class: "banner-info" }, [
-            el("strong", { text: "Pending Admin Review" }),
-            el("span", {
-              text: " — Your latest submission is loaded below. Adjust any level to update it (replaces your previous submission), or start the quiz over.",
-            }),
-          ])
-        );
-      } else if (latestSub && latestSub.status === "reviewed") {
-        body.appendChild(
-          el("div", { class: "banner-info" }, [
-            el("strong", { text: "Previous Placement Loaded" }),
-            el("span", {
-              text: " — Your last submission was already reviewed. Adjust any levels to submit an updated request, or start over.",
-            }),
-          ])
-        );
-      } else {
-        body.appendChild(
-          el("p", {
-            class: "muted-copy",
-            text: "Review and fine-tune your estimated starting levels before sending to an Admin leader for approval.",
-          })
-        );
-      }
+      body.appendChild(
+        el("p", {
+          class: "muted-copy",
+          text: "Review your starting levels (max 2.0) before sending to a Guide or confirming with a Guide PIN.",
+        })
+      );
+    }
 
-      questions.forEach((q) => {
-        const skill = getSkillById(q.skill_id);
-        const val = answers.has(q.skill_id) ? answers.get(q.skill_id) : 0.0;
-        const controls = el("div", { class: "chip-list" });
+    questions.forEach((q) => {
+      const skill = getSkillById(q.skill_id);
+      const val = answers.has(q.skill_id) ? answers.get(q.skill_id) : 0.0;
+      const controls = el("div", { class: "chip-list" });
 
-        QUIZ_LEVELS.forEach((lvl) => {
-          controls.appendChild(
-            el("button", {
-              type: "button",
-              class: `metro-btn sm${val === lvl ? " active" : " subtle"}`,
-              text: formatLevel(lvl),
-              onClick: () => {
-                answers.set(q.skill_id, lvl);
-                renderQuizStep();
-              },
-            })
-          );
-        });
+      QUIZ_LEVELS.forEach((lvl) => {
         controls.appendChild(
           el("button", {
             type: "button",
-            class: `metro-btn sm${val === null ? " active" : " subtle"}`,
-            text: "Skip",
+            class: `metro-btn sm${val === lvl ? " active" : " subtle"}`,
+            text: formatLevel(lvl),
             onClick: () => {
-              answers.set(q.skill_id, null);
-              renderQuizStep();
+              answers.set(q.skill_id, lvl);
+              renderLegacyV1();
             },
           })
         );
-
-        body.appendChild(
-          el("div", { class: "quiz-question-card" }, [
-            el("strong", { text: (skill && skill.name) || q.skill_id }),
-            controls,
-          ])
-        );
       });
-
-      const leftActions = el("div", { class: "chip-list" }, [
+      controls.appendChild(
         el("button", {
           type: "button",
-          class: "metro-btn subtle",
-          text: "← Edit Questions",
+          class: `metro-btn sm${val === null ? " active" : " subtle"}`,
+          text: "Skip",
           onClick: () => {
-            step = "questions";
-            renderQuizStep();
+            answers.set(q.skill_id, null);
+            renderLegacyV1();
           },
-        }),
-        el("button", {
-          type: "button",
-          class: "metro-btn subtle",
-          text: "Start Over",
-          onClick: () => {
-            answers.clear();
-            step = "questions";
-            renderQuizStep();
-          },
-        }),
-      ]);
+        })
+      );
 
       body.appendChild(
-        el("div", { class: "admin-toolbar" }, [
-          leftActions,
-          el("button", {
-            type: "button",
-            class: "metro-btn accent",
-            text: latestSub && latestSub.status === "pending" ? "Update Submission" : "Submit for Admin Review",
-            onClick: async () => {
-              const proposals = [];
-              for (const q of questions) {
-                const chosen = answers.has(q.skill_id) ? answers.get(q.skill_id) : 0.0;
-                if (chosen !== null && chosen > 0) {
-                  proposals.push({
-                    skill_id: q.skill_id,
-                    proposed_level: Math.min(3.0, Number(chosen)),
-                  });
-                }
-              }
-              if (proposals.length === 0) {
-                showToast("Select at least one skill level > 0.0 or adjust an estimate.", "error");
-                return;
-              }
-              try {
-                await apiFetch(`/api/domains/${encodeURIComponent(domainId)}/quiz/submit`, {
-                  method: "POST",
-                  body: { proposals },
-                });
-                closeModal("quizModalBackdrop");
-                await refreshLearnerState();
-                if (appState.view === "home") renderHomeView();
-                if (appState.view === "tree" && appState.treeController) {
-                  appState.treeController.update(appState.learnerState);
-                }
-                showToast(
-                  latestSub && latestSub.status === "pending"
-                    ? "Placement submission updated for Admin review."
-                    : "Placement check submitted for Admin review."
-                );
-              } catch (err) {
-                showToast(err.message, "error");
-              }
-            },
-          }),
+        el("div", { class: "quiz-question-card" }, [
+          el("strong", { text: (skill && skill.name) || q.skill_id }),
+          controls,
         ])
       );
+    });
+
+    const proposals = [];
+    for (const q of questions) {
+      const chosen = answers.has(q.skill_id) ? answers.get(q.skill_id) : 0.0;
+      if (chosen !== null && clampQuizLevel(chosen) > 0) {
+        proposals.push({
+          skill_id: q.skill_id,
+          proposed_level: clampQuizLevel(chosen),
+        });
+      }
+    }
+
+    const leftActions = el("div", { class: "chip-list" }, [
+      el("button", {
+        type: "button",
+        class: "metro-btn subtle",
+        text: "← Edit Questions",
+        onClick: () => {
+          step = "questions";
+          renderLegacyV1();
+        },
+      }),
+      el("button", {
+        type: "button",
+        class: "metro-btn subtle",
+        text: "Try Again Anytime",
+        onClick: () => {
+          answers.clear();
+          selectedOptIdxBySkill.clear();
+          step = "questions";
+          renderLegacyV1();
+        },
+      }),
+    ]);
+
+    body.appendChild(
+      el("div", { class: "admin-toolbar" }, [
+        leftActions,
+        el("button", {
+          type: "button",
+          class: "metro-btn",
+          disabled: proposals.length === 0,
+          text: latestSub && latestSub.status === "pending" ? "Update for Guide Review" : "Submit for Guide Review",
+          onClick: async () => {
+            try {
+              await submitQuizProposals(proposals);
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          },
+        }),
+      ])
+    );
+
+    if (proposals.length > 0) {
+      body.appendChild(buildInlineConfirmPanel(proposals));
     }
   }
 
-  renderQuizStep();
+  renderLegacyV1();
 }
 
 // ============================================================================
@@ -1858,29 +2929,60 @@ async function renderAdminPlacementsTab(container) {
   submissions.forEach((sub) => {
     const proposals = sub.proposals || [];
     const decisions = new Map(
-      proposals.map((p) => [p.skill_id, Number(p.proposed_level || 0)])
+      proposals.map((p) => [p.skill_id, clampQuizLevel(p.proposed_level)])
     );
 
     const rowsWrap = el("div", { class: "slot-body" });
     proposals.forEach((p) => {
+      const defaultLvl = clampQuizLevel(p.proposed_level);
+      const overrideLevels = LEVELS_ALL.filter((lvl) => lvl > 2.0);
+      const placementGroup = el(
+        "optgroup",
+        { label: "Placement Check (0.0 – 2.0)" },
+        QUIZ_LEVELS.map((lvl) => {
+          const opt = el("option", {
+            value: lvl,
+            text: lvl === 0 ? "0.0 (Skip / Defer)" : `Approve ${formatLevel(lvl)}`,
+          });
+          if (Number(lvl) === Number(defaultLvl)) opt.selected = true;
+          return opt;
+        })
+      );
+      const overrideGroup = el(
+        "optgroup",
+        { label: "Direct Guide Override (2.5 – 4.0)" },
+        overrideLevels.map((lvl) =>
+          el("option", {
+            value: lvl,
+            text: `Override ${formatLevel(lvl)}`,
+          })
+        )
+      );
+
       const select = el(
         "select",
         {
           class: "metro-select",
-          style: { width: "auto", minWidth: "150px" },
+          style: { width: "auto", minWidth: "175px" },
           onChange: (evt) => {
             decisions.set(p.skill_id, Number(evt.target.value));
           },
         },
-        [0, ...LEVELS_ALL].map((lvl) => {
-          const opt = el("option", {
-            value: lvl,
-            text: lvl === 0 ? "0.0 (Skip / Reject)" : `Approve ${formatLevel(lvl)}`,
-          });
-          if (Number(lvl) === Number(p.proposed_level)) opt.selected = true;
-          return opt;
-        })
+        [placementGroup, overrideGroup]
       );
+
+      const titleRow = el("div", { class: "chip-list", style: { alignItems: "center" } }, [
+        el("strong", { text: p.skill_name || p.skill_id }),
+        p.score ? el("span", { class: "badge accent tabular", text: `Score ${p.score}` }) : null,
+        p.safety_review_required === true
+          ? el("span", { class: "badge warning", text: "Safety Review" })
+          : null,
+      ]);
+
+      const subNote =
+        p.safety_review_required === true
+          ? `Proposed: ${formatLevel(defaultLvl)} · Review life-safety rule together before approving above 1.0`
+          : `Proposed: ${formatLevel(defaultLvl)}`;
 
       rowsWrap.appendChild(
         el("div", {
@@ -1888,10 +2990,10 @@ async function renderAdminPlacementsTab(container) {
           style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" },
         }, [
           el("div", {}, [
-            el("strong", { text: p.skill_name || p.skill_id }),
+            titleRow,
             el("div", {
               class: "muted-copy",
-              text: `Learner estimated: ${formatLevel(p.proposed_level)}`,
+              text: subNote,
             }),
           ]),
           select,
@@ -1902,7 +3004,9 @@ async function renderAdminPlacementsTab(container) {
     const submitReview = async (useProposed) => {
       const payload = proposals.map((p) => ({
         skill_id: p.skill_id,
-        approved_level: useProposed ? Number(p.proposed_level) : Number(decisions.get(p.skill_id) || 0),
+        approved_level: useProposed
+          ? clampQuizLevel(p.proposed_level)
+          : Number(decisions.get(p.skill_id) || 0),
       }));
       try {
         await apiFetch(`/api/admin/placements/${sub.id}/review`, {

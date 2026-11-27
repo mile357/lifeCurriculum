@@ -1,0 +1,69 @@
+{
+  "id": "safety-readiness.kitchen-safety",
+  "domain_id": "safety-readiness",
+  "name": "Kitchen Safety & Fire Prevention",
+  "summary": "Clear your kitchen pre-flight check: stop grease fires safely, prevent cross-contamination, and handle heat and sharp blades with confidence.",
+  "order": 1,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains why water must never be poured on a grease fire and identifies the safe smothering response (turn off heat, slide a metal lid or baking sheet over the pan; leave covered to cool, or evacuate and call 911 if flames spread).",
+        "Identifies core stove, oven, and sharp-blade safety rules (pot handles turned inward, dry oven mitts only, towels/sleeves clear of burners, never leave active heat unattended, carry knives blade-down at your side, and never soak sharp knives hidden in soapy water).",
+        "Explains raw meat and poultry cross-contamination hazards (separate boards, utensils, and hand-washing before touching ready-to-eat foods) and why perishable food stays out of the temperature danger zone."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Completes a live Pre-Flight Kitchen Walkthrough with zero safety violations: locates the smoke alarm, fire extinguisher or smothering lid, and clear exits, and clears flammable towels, packaging, and cords away from burners and heat appliances.",
+        "Spots and fixes at least three real or staged kitchen hazards during a walkthrough (such as an outward-facing pot handle, damp mitt, knife resting on a counter edge, or raw-protein vs. produce board mix-up).",
+        "Executes a calm cold-pan grease-fire drill (cut heat, slide lid away from face, keep clear) and demonstrates safe dry-mitt handling of a warm pot or tray plus safe knife carrying, resting, and hand-washing sequence."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Adapts and executes a full kitchen safety setup for a constrained or unfamiliar cooking environment (such as a camp stove, shared multi-cook kitchen, or vacation rental), resolving fire-clearance, ventilation, cord, extinguisher-gauge, and cold-storage gaps.",
+        "Coaches a beginner through a Pre-Flight Kitchen Walkthrough and cold-pan grease-fire drill (with a Guide/adult present for younger learners) using Active Listening, safe struggle, and clear criterion-based feedback without taking over."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Safety with Cooking Equipment",
+      "type": "guide",
+      "author_or_source": "National Fire Protection Association (NFPA)",
+      "url": "https://www.nfpa.org/en/education-and-research/home-fire-safety/cooking",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min visual guide + printable tip sheet",
+      "co_review_recommended": false,
+      "notes": "Clear, fast-ramp breakdown of stovetop fire prevention, burner clearance, and smothering a pan fire safely."
+    },
+    {
+      "title": "4 Steps to Food Safety (Clean, Separate, Cook, Chill)",
+      "type": "guide",
+      "author_or_source": "USDA FoodSafety.gov",
+      "url": "https://www.foodsafety.gov/keep-food-safe/4-simple-steps",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min illustrated reference",
+      "co_review_recommended": false,
+      "notes": "Directly teaches cross-contamination prevention, hand-washing, and safe cold/hot food holding basics."
+    },
+    {
+      "title": "The Complete Cookbook for Young Chefs",
+      "type": "book",
+      "author_or_source": "America's Test Kitchen",
+      "isbn": "978-1492670025",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Kitchen Basics & Safety intro (~10 pages)",
+      "co_review_recommended": false,
+      "notes": "Youth-facing, photo-illustrated guide to safe stove setup, dry mitts, and basic blade handling before you start cooking."
+    }
+  ]
+}

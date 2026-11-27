@@ -1,0 +1,69 @@
+{
+  "id": "communication-agency.active-listening",
+  "domain_id": "communication-agency",
+  "name": "Active Listening & Clarifying",
+  "summary": "Hear what people actually mean and feel, avoid listening roadblocks, and confirm shared understanding cleanly.",
+  "order": 1,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies Gordon's common Roadblocks to Communication (ordering, lecturing, judging, unsolicited advising, dismissing feelings, interrogating, or distracting) and explains why they shut down open conversation.",
+        "Explains how reflecting both the speaker's core message (content) and underlying feeling helps the speaker feel understood without the listener taking over the problem.",
+        "Explains how open-ended clarifying questions check shared meaning when details are ambiguous instead of guessing or assuming intent."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Gives focused attention during a real conversation or explanation—using whatever body or sensory posture supports genuine focus (no forced eye contact or stillness), with distracting devices parked.",
+        "Accurately paraphrases both the speaker's main message and underlying feeling in own words before offering a reply, avoiding Roadblocks with no major errors.",
+        "Asks at least one specific, open-ended clarifying question when a detail or next step is unclear and confirms shared understanding with the speaker."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Uses calm, roadblock-free Active Listening during a genuinely tense or emotional conversation—accurately reflecting feelings and facts without escalating, defending, or taking over.",
+        "Coaches a peer or younger learner through an Active Listening practice conversation using warm encouragement, safe struggle, and descriptive feedback on reflecting feelings versus Roadblocks."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Active Listening",
+      "type": "guide",
+      "author_or_source": "Greater Good in Action (UC Berkeley)",
+      "url": "https://ggia.berkeley.edu/practice/active_listening",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min step-by-step practice guide",
+      "co_review_recommended": false,
+      "notes": "Clear, research-backed walkthrough of reflecting both words and feelings and checking understanding with open questions."
+    },
+    {
+      "title": "What Are the Roadblocks to Helping Your Child?",
+      "type": "guide",
+      "author_or_source": "Gordon Training International",
+      "url": "https://www.gordontraining.com/parenting/what-are-the-roadblocks-to-helping-your-child/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "8 min read (12 Roadblocks overview)",
+      "co_review_recommended": true,
+      "notes": "Direct overview of Dr. Thomas Gordon's 12 Communication Roadblocks; best explored with a Guide or parent co-reading."
+    },
+    {
+      "title": "Parent Effectiveness Training: The Proven Program for Raising Responsible Children",
+      "type": "book",
+      "author_or_source": "Dr. Thomas Gordon",
+      "isbn": "978-0609806937",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 2–3: Active Listening & Roadblocks (~35 pages)",
+      "co_review_recommended": true,
+      "notes": "Original source on Active Listening and decoding feelings behind words; best for parent/learner co-reading."
+    }
+  ]
+}

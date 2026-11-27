@@ -1,0 +1,79 @@
+{
+  "id": "everyday-craft-home.simple-household-fixes",
+  "domain_id": "everyday-craft-home",
+  "name": "Simple Household Fixes",
+  "summary": "Handle everyday home hiccups safely—swap lightbulbs, change and recycle batteries, tighten wobbly hardware, and clear a clog with a plunger.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-craft-home.basic-hand-tools",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains safe lightbulb replacement: switching the fixture off (and letting hot bulbs cool), matching base type and staying at or below the socket's maximum wattage rating (preferring cool-running LEDs), and keeping fingers out of the live socket.",
+        "Explains safe battery replacement and disposal: matching battery size and +/- polarity, never mixing old and new cells or different chemistries, spotting leaking/corroded batteries safely, and recycling rechargeable or lithium batteries instead of trashing them.",
+        "Identifies how loose cabinet knobs, drawer pulls, and door hinges attach and why using an exact-fit screwdriver prevents stripping screw heads.",
+        "Distinguishes a cup plunger (flat rim for sinks and tubs) from a flange plunger (fold-out rubber lip for toilets) and explains why sealing sink overflow vents and NEVER plunging caustic chemical drain cleaners keeps you safe."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Switches off power, verifies a cool bulb and safe LED/wattage match, and replaces a lightbulb safely without touching live socket contacts (any electrical safety violation pauses at 2.5 for safe re-practice).",
+        "Replaces batteries in a household device with matching size and +/- orientation, checks safely for corrosion, and places spent batteries into the proper recycling or disposal container.",
+        "Tightens at least two loose household hardware items (such as a cabinet knob, drawer pull, or door hinge screw) cleanly using an exact-fit hand tool without stripping fasteners.",
+        "Selects the right plunger (cup vs. flange) and demonstrates a clean water-sealed plunging technique—either clearing a minor clog or running a full water-seal walkthrough covering the sink overflow vent—without ever using caustic drain chemicals."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Diagnoses and safely resolves an unexpected minor household fix—such as safely cleaning minor dried alkaline battery residue with vinegar on a cotton swab, realigning a crooked cabinet hinge, or clearing hair from a pop-up sink stopper—and clearly identifies when a job crosses into higher-risk electrical wiring or plumbing repair requiring an adult or licensed pro.",
+        "Coaches a beginner through at least two simple household fixes (such as safe bulb/battery swaps or tightening loose hardware) using step-by-step safety checks and descriptive feedback without taking over the tools."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "How to Use a Plunger",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/plumbing/21339659/how-to-use-a-plunger",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min step-by-step illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Shows the exact difference between cup and flange plungers, how to create a strong water seal, and why chemical drain cleaners don't mix with plunging."
+    },
+    {
+      "title": "Used Household Batteries — Safe Handling & Recycling",
+      "type": "guide",
+      "author_or_source": "U.S. Environmental Protection Agency (EPA)",
+      "url": "https://www.epa.gov/recycle/used-household-batteries",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min official battery safety & recycling guide",
+      "co_review_recommended": false,
+      "notes": "Explains which batteries must be recycled (lithium, rechargeable, button cells) and how taping terminals prevents trash-truck fires."
+    },
+    {
+      "title": "Dad, How Do I? Practical \"Dadvice\" for Everyday Tasks and Successful Living",
+      "type": "book",
+      "author_or_source": "Rob Kenney",
+      "isbn": "978-0063074996",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Everyday Home Fixes section (~15 pages)",
+      "co_review_recommended": false,
+      "notes": "Encouraging, plain-language guide to tackling everyday household fixes safely and knowing when to call for backup."
+    }
+  ]
+}
