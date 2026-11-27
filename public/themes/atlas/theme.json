@@ -1,0 +1,27 @@
+{
+  "id": "atlas",
+  "name": "Modern Field Atlas",
+  "description": "Warm cartographic field atlas in light mode and luminous night observatory star chart in dark mode.",
+  "order": 1,
+  "modes": ["dark", "light"],
+  "defaultMode": "dark",
+  "defaultAccent": "#1F8A88",
+  "accents": [
+    { "name": "Compass Teal", "hex": "#1F8A88" },
+    { "name": "Atlas Cobalt", "hex": "#2D6CDF" },
+    { "name": "Ocean Cerulean", "hex": "#0E7C9E" },
+    { "name": "Celestial Indigo", "hex": "#635BFF" },
+    { "name": "Sextant Plum", "hex": "#8B4FA8" },
+    { "name": "Canyon Rose", "hex": "#B84A6E" },
+    { "name": "Terracotta", "hex": "#C85A32" }
+  ],
+  "metaThemeColor": {
+    "dark": "#0B111A",
+    "light": "#F4F0E6"
+  },
+  "preview": {
+    "dark": { "canvas": "#0B111A", "tile": "#131C2A", "accent": "#1F8A88" },
+    "light": { "canvas": "#F4F0E6", "tile": "#FAF7F0", "accent": "#1F8A88" }
+  },
+  "stylesheet": "theme.css"
+}

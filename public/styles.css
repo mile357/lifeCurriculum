@@ -1,132 +1,167 @@
 /* ==========================================================================
-   LifeCurriculum — Base Design System & 10-Theme Token Contract
+   LifeCurriculum — Modern Field Atlas Design System
+   Dark Mode:  Night Observatory / Star Chart
+   Light Mode: Field Atlas / Cartographic Roadmap
    ========================================================================== */
 
 :root {
-  --font-display: "Segoe UI", "Roboto", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Segoe UI", "Roboto", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
-  --title-size: 32px;
-  --title-weight: 300;
-  --title-tracking: -0.01em;
-  --title-letter-spacing: -0.01em;
-  --slot-title-size: 20px;
-  --slot-title-weight: 400;
-  --slot-title-letter-spacing: 0em;
+  --title-size: 23px;
+  --title-weight: 650;
+  --title-tracking: -0.02em;
+  --title-letter-spacing: -0.02em;
+  --slot-title-size: 18px;
+  --slot-title-weight: 600;
+  --slot-title-letter-spacing: -0.01em;
   --card-title-weight: 600;
   --body-weight: 400;
   --letter-spacing-body: 0em;
 
-  --clock-size: 32px;
-  --clock-weight: 300;
-  --date-size: 14px;
-  --date-weight: 400;
-  --header-height: 68px;
+  --clock-size: 26px;
+  --clock-weight: 500;
+  --date-size: 13px;
+  --date-weight: 500;
+  --header-height: 62px;
 
   --title-transform: none;
   --slot-title-transform: none;
   --section-transform: uppercase;
   --label-transform: none;
   --btn-transform: none;
-  --badge-transform: uppercase;
+  --badge-transform: none;
   --clock-transform: none;
   --date-transform: none;
   --agenda-day-transform: none;
 
-  /* Dark Baseline (Metro OLED) */
-  --bg-canvas: #000000;
-  --bg-canvas-image: none;
-  --bg-header: rgba(0, 0, 0, 0.92);
-  --bg-surface: #0e0e0e;
-  --bg-surface-elevated: #191919;
-  --bg-tile: #111111;
-  --bg-tile-hover: #1c1c1c;
-  --bg-tile-subtle: rgba(255, 255, 255, 0.05);
-  --bg-appbar: #0a0a0a;
-  --bg-input: #0a0a0a;
-  --bg-flyout: #111111;
-  --bg-backdrop: rgba(0, 0, 0, 0.72);
-  --bg-wireframe-overlay: rgba(0, 0, 0, 0.85);
+  /* Dark Mode — Night Observatory / Star Chart */
+  --bg-canvas: #0b111a;
+  --bg-canvas-image:
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(44, 78, 122, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 95%, rgba(31, 138, 136, 0.08) 0%, transparent 65%);
+  --bg-header: rgba(11, 17, 26, 0.88);
+  --bg-surface: #111926;
+  --bg-surface-elevated: #182334;
+  --bg-tile: #131c2a;
+  --bg-tile-hover: #1b273a;
+  --bg-tile-subtle: rgba(216, 228, 244, 0.055);
+  --bg-appbar: #0e1622;
+  --bg-input: #0d1520;
+  --bg-flyout: #101824;
+  --bg-backdrop: rgba(4, 8, 14, 0.68);
+  --bg-wireframe-overlay: rgba(11, 17, 26, 0.88);
 
-  --text-primary: #ffffff;
-  --text-secondary: #c4c4c4;
-  --text-muted: #8a8a8a;
+  --text-primary: #ecf1f8;
+  --text-secondary: #b4c2d4;
+  --text-muted: #7e90a8;
 
-  --accent: #00ABA9;
+  --accent: #1f8a88;
   --accent-fg: #ffffff;
-  --accent-text: #22d3d0;
-  --slot-accent: #00ABA9;
+  --accent-text: #45c7c4;
+  --slot-accent: #1f8a88;
   --slot-accent-fg: #ffffff;
-  --slot-accent-text: #22d3d0;
+  --slot-accent-text: #45c7c4;
 
-  --border-color: rgba(255, 255, 255, 0.16);
-  --border-strong: rgba(255, 255, 255, 0.34);
+  --border-color: rgba(180, 204, 232, 0.14);
+  --border-strong: rgba(180, 204, 232, 0.30);
 
-  --danger-color: #e53935;
-  --danger-text: #ff7770;
-  --success-color: #4caf50;
-  --warning-color: #f0a30a;
-  --info-color: #29b6f6;
+  /* Invariant Semantic Mastery & Status Tokens */
+  --danger-color: #e05a5a;
+  --danger-text: #f28b8b;
+  --success-color: #2eb67d;
+  --success-fg: #062116;
+  --success-soft: rgba(46, 182, 125, 0.16);
+  --master-gold: #e8b949;
+  --master-gold-glow: rgba(232, 185, 73, 0.34);
+  --warning-color: #e5a93b;
+  --info-color: #58b4e8;
   --current-hour-bg: color-mix(in srgb, var(--accent) 14%, transparent);
 
-  --radius-slot: 0px;
-  --radius-card: 0px;
-  --radius-btn: 0px;
-  --radius-input: 0px;
-  --radius-pill: 0px;
-  --radius-chip: 0px;
-  --radius-badge: 0px;
-  --radius-checkbox: 0px;
+  /* Tree Atmosphere Tokens (Night Star Chart) */
+  --tree-canvas-bg: #090f18;
+  --tree-orbit-stroke: rgba(180, 204, 232, 0.20);
+  --tree-orbit-boundary: rgba(180, 204, 232, 0.28);
+  --tree-compass-tick: rgba(180, 204, 232, 0.34);
+  --tree-node-glow: 0 0 12px color-mix(in srgb, var(--accent) 42%, transparent);
+  --tree-master-glow: 0 0 14px var(--master-gold-glow);
 
-  --shadow-slot: none;
-  --shadow-card: none;
-  --shadow-flyout: -8px 0 28px rgba(0, 0, 0, 0.65);
+  --radius-slot: 12px;
+  --radius-card: 10px;
+  --radius-btn: 8px;
+  --radius-input: 8px;
+  --radius-pill: 999px;
+  --radius-chip: 6px;
+  --radius-badge: 6px;
+  --radius-checkbox: 4px;
+
+  --shadow-slot: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-flyout: -12px 0 36px rgba(0, 0, 0, 0.55);
 
   --slot-border: 1px solid var(--border-color);
-  --slot-border-top: 2px solid var(--slot-accent);
+  --slot-border-top: 1px solid var(--border-color);
   --card-border: 1px solid var(--border-color);
   --header-border-bottom: 1px solid var(--border-color);
   --backdrop-filter-slot: none;
-  --backdrop-filter-flyout: none;
+  --backdrop-filter-flyout: blur(12px);
 
-  --scrollbar-track: #080808;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.24);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.45);
+  --scrollbar-track: #0d1420;
+  --scrollbar-thumb: rgba(180, 204, 232, 0.22);
+  --scrollbar-thumb-hover: rgba(180, 204, 232, 0.42);
 }
 
+/* Light Mode — Field Atlas / Cartographic Roadmap */
 [data-theme="light"] {
-  --bg-canvas: #ffffff;
-  --bg-canvas-image: none;
-  --bg-header: rgba(255, 255, 255, 0.94);
-  --bg-surface: #f7f7f7;
-  --bg-surface-elevated: #ffffff;
-  --bg-tile: #f4f4f4;
-  --bg-tile-hover: #eaeaea;
-  --bg-tile-subtle: rgba(0, 0, 0, 0.045);
-  --bg-appbar: #efefef;
-  --bg-input: #ffffff;
-  --bg-flyout: #f8f8f8;
-  --bg-backdrop: rgba(0, 0, 0, 0.38);
-  --bg-wireframe-overlay: rgba(255, 255, 255, 0.88);
+  --bg-canvas: #f4f0e6;
+  --bg-canvas-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 253, 248, 0.72) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 55% at 100% 100%, rgba(196, 181, 152, 0.16) 0%, transparent 70%);
+  --bg-header: rgba(244, 240, 230, 0.92);
+  --bg-surface: #ece6d8;
+  --bg-surface-elevated: #fcfbf7;
+  --bg-tile: #faf7f0;
+  --bg-tile-hover: #f1ece0;
+  --bg-tile-subtle: rgba(34, 42, 52, 0.045);
+  --bg-appbar: #e8e1d1;
+  --bg-input: #fffdf9;
+  --bg-flyout: #f8f4ec;
+  --bg-backdrop: rgba(24, 30, 38, 0.36);
+  --bg-wireframe-overlay: rgba(244, 240, 230, 0.90);
 
-  --text-primary: #111111;
-  --text-secondary: #444444;
-  --text-muted: #6b6b6b;
+  --text-primary: #1c232b;
+  --text-secondary: #47525e;
+  --text-muted: #68737f;
 
-  --border-color: rgba(0, 0, 0, 0.14);
-  --border-strong: rgba(0, 0, 0, 0.34);
+  --border-color: rgba(36, 46, 56, 0.13);
+  --border-strong: rgba(36, 46, 56, 0.28);
 
-  --danger-color: #c62828;
-  --danger-text: #b71c1c;
-  --success-color: #2e7d32;
-  --warning-color: #b26a00;
-  --info-color: #0277bd;
+  /* Invariant Semantic Mastery & Status Tokens (Atlas Ink) */
+  --danger-color: #c23636;
+  --danger-text: #a12525;
+  --success-color: #1f7a53;
+  --success-fg: #ffffff;
+  --success-soft: rgba(31, 122, 83, 0.12);
+  --master-gold: #b88212;
+  --master-gold-glow: rgba(184, 130, 18, 0.22);
+  --warning-color: #b4690e;
+  --info-color: #1d6fa5;
 
-  --shadow-flyout: -8px 0 28px rgba(0, 0, 0, 0.16);
-  --scrollbar-track: #efefef;
-  --scrollbar-thumb: rgba(0, 0, 0, 0.24);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.45);
+  /* Tree Atmosphere Tokens (Day Field Atlas) */
+  --tree-canvas-bg: #f1ece0;
+  --tree-orbit-stroke: rgba(42, 54, 66, 0.20);
+  --tree-orbit-boundary: rgba(42, 54, 66, 0.30);
+  --tree-compass-tick: rgba(42, 54, 66, 0.34);
+  --tree-node-glow: 0 2px 8px rgba(28, 35, 43, 0.14);
+  --tree-master-glow: 0 0 10px var(--master-gold-glow);
+
+  --shadow-slot: 0 1px 2px rgba(28, 35, 43, 0.05), 0 6px 20px rgba(28, 35, 43, 0.05);
+  --shadow-card: 0 1px 2px rgba(28, 35, 43, 0.04);
+  --shadow-flyout: -10px 0 30px rgba(28, 35, 43, 0.14);
+  --scrollbar-track: #eae3d4;
+  --scrollbar-thumb: rgba(36, 46, 56, 0.22);
+  --scrollbar-thumb-hover: rgba(36, 46, 56, 0.42);
 }
 
 *,
@@ -1192,14 +1227,61 @@ a {
   color: var(--text-primary);
 }
 
-.quiz-prescreen-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px;
+.quiz-prescreen-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-branch-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.quiz-branch-children {
+  position: relative;
+  margin-left: 20px;
+  padding-left: 20px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border-color));
+  animation: quiz-branch-unfold 175ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quiz-branch-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.quiz-branch-children > .quiz-branch-item::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 26px;
+  width: 18px;
+  height: 2px;
+  background: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+  border-radius: 0 2px 2px 0;
+}
+
+@keyframes quiz-branch-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .quiz-prescreen-card {
-  min-height: 68px;
+  width: 100%;
+  min-height: 64px;
   padding: 12px 14px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
@@ -1221,12 +1303,12 @@ a {
 
 .quiz-prescreen-card.selected {
   border-color: var(--accent);
-  border-width: 2px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg-tile));
+  box-shadow: 0 0 0 1px var(--accent) inset;
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-tile));
 }
 
 .quiz-prescreen-card.already-ready {
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .quiz-prescreen-card-top {
@@ -1241,7 +1323,7 @@ a {
   height: 20px;
   min-width: 20px;
   border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-checkbox, 2px);
+  border-radius: var(--radius-checkbox, 4px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1253,6 +1335,32 @@ a {
 .quiz-prescreen-card.selected .quiz-prescreen-check {
   border-color: var(--accent);
   background: var(--accent);
+}
+
+.quiz-skipped-card {
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-skipped-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-branch-children {
+    animation: none;
+  }
 }
 
 .quiz-shine-hero {
@@ -1582,15 +1690,15 @@ a {
   color: var(--text-muted);
 }
 
-.theme-picker-grid {
+.mode-picker-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
-.theme-card-btn {
-  min-height: 68px;
-  padding: 10px;
+.mode-card-btn {
+  min-height: 92px;
+  padding: 12px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
   background: var(--bg-tile);
@@ -1601,46 +1709,88 @@ a {
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.theme-card-btn.selected {
+.mode-card-btn:hover {
+  background: var(--bg-tile-hover);
+  border-color: var(--border-strong);
+}
+
+.mode-card-btn.selected {
   border-color: var(--accent);
-  border-width: 2px;
+  box-shadow: 0 0 0 1px var(--accent) inset;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-tile));
 }
 
-.theme-swatch-row {
+.mode-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mode-card-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.mode-preview-strip {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
-.theme-swatch-chip {
-  width: 16px;
-  height: 16px;
-  border: 1px solid rgba(128, 128, 128, 0.45);
-  border-radius: 2px;
+.mode-preview-chip {
+  width: 20px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.accent-header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.accent-header-row .flyout-section-title {
+  margin-bottom: 0;
+}
+
+.accent-active-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
 }
 
 .accent-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .accent-swatch-btn {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-btn);
+  border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.accent-swatch-btn:hover {
+  transform: scale(1.06);
 }
 
 .accent-swatch-btn.selected {
   border-color: var(--text-primary);
-  box-shadow: 0 0 0 2px var(--bg-flyout) inset;
+  box-shadow: 0 0 0 3px var(--bg-flyout) inset;
 }
 
 /* ==========================================================================

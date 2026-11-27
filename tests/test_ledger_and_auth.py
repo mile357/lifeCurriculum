@@ -522,6 +522,19 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
         self.assertEqual(latest["proposals"][0]["proposed_level"], 2.0)
         self.assertEqual(latest["proposals"][1]["proposed_level"], 2.0)
 
+        # build_learner_state exposes pending_proposed_level on affected skills while pending
+        state_pending = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        by_id = {s["id"]: s for s in state_pending["skills"]}
+        self.assertEqual(by_id["d1.prereq"]["pending_proposed_level"], 2.0)
+        self.assertEqual(by_id["d1.extra"]["pending_proposed_level"], 2.0)
+
+        # Once a skill reaches or surpasses the proposed level directly, pending_proposed_level clears
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 2.0, self.admin["id"], self.catalog)
+        state_after = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        by_id_after = {s["id"]: s for s in state_after["skills"]}
+        self.assertIsNone(by_id_after["d1.prereq"]["pending_proposed_level"])
+        self.assertEqual(by_id_after["d1.extra"]["pending_proposed_level"], 2.0)
+
     def test_placement_quiz_clamp_metadata_inline_confirm_and_state_fields(self) -> None:
         # Enrich catalog with skill_type, resources, and a v2 quiz
         self.catalog["skills"]["d1.prereq"]["skill_type"] = "capability"

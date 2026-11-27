@@ -99,10 +99,31 @@ def _expires_iso(days: int = SESSION_TTL_DAYS) -> str:
     return (datetime.now(timezone.utc) + timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+CANONICAL_THEME_ID = "atlas"
+DEFAULT_ACCENT_COLOR = "#1F8A88"
+LEGACY_RETIRED_THEMES = {
+    "apollo",
+    "apple",
+    "beos",
+    "bladerunner",
+    "gameboy",
+    "metro",
+    "midcentury",
+    "skyrim",
+}
+
+
+def _normalize_theme_id(raw: Optional[str]) -> str:
+    tid = str(raw or "").strip()
+    if not tid or tid in LEGACY_RETIRED_THEMES:
+        return CANONICAL_THEME_ID
+    return tid
+
+
 def serialize_user(row: sqlite3.Row) -> Dict[str, Any]:
-    theme_id = row["theme_id"] or "metro"
+    theme_id = _normalize_theme_id(row["theme_id"])
     theme_mode = row["theme_mode"] or "dark"
-    accent_color = row["accent_color"] or "#00ABA9"
+    accent_color = row["accent_color"] or DEFAULT_ACCENT_COLOR
     return {
         "id": row["id"],
         "name": row["name"],
@@ -280,7 +301,7 @@ def update_user_preferences(
         if not THEME_ID_RE.match(tid):
             raise ValidationError("Invalid themeId.")
         updates.append("theme_id = ?")
-        params.append(tid)
+        params.append(_normalize_theme_id(tid))
 
     if theme_mode is not None:
         mode = str(theme_mode).strip().lower()

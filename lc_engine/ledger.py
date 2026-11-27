@@ -386,7 +386,7 @@ def build_learner_state(
     with DB_LOCK:
         pending_rows = conn.execute(
             """
-            SELECT id, domain_id
+            SELECT id, domain_id, proposals_json
             FROM placement_submissions
             WHERE learner_id = ? AND status = 'pending'
             ORDER BY id DESC
@@ -394,8 +394,31 @@ def build_learner_state(
             (learner_id,),
         ).fetchall()
     pending_quiz_by_domain: Dict[str, int] = {}
+    pending_proposed_by_skill: Dict[str, float] = {}
     for r in pending_rows:
-        pending_quiz_by_domain.setdefault(r["domain_id"], r["id"])
+        did = r["domain_id"]
+        if did in pending_quiz_by_domain:
+            continue
+        pending_quiz_by_domain[did] = r["id"]
+        try:
+            raw_proposals = json.loads(r["proposals_json"])
+        except Exception:
+            raw_proposals = []
+        if isinstance(raw_proposals, list):
+            for item in raw_proposals:
+                if not isinstance(item, dict):
+                    continue
+                sid_prop = str(item.get("skill_id") or "").strip()
+                if not sid_prop:
+                    continue
+                try:
+                    lvl_prop = min(max(float(item.get("proposed_level", 0.0)), 0.0), 2.0)
+                except (TypeError, ValueError):
+                    lvl_prop = 0.0
+                if lvl_prop > 0.0:
+                    pending_proposed_by_skill[sid_prop] = max(
+                        pending_proposed_by_skill.get(sid_prop, 0.0), lvl_prop
+                    )
 
     quizzes = catalog.get("quizzes", {})
     quiz_covered_by_domain: Dict[str, Set[str]] = {
@@ -444,6 +467,8 @@ def build_learner_state(
         total_xp += xp_earned
         dom_id = s_def.get("domain_id", "")
         raw_resources = s_def.get("resources")
+        proposed_lvl = pending_proposed_by_skill.get(sid, 0.0)
+        pending_proposed = proposed_lvl if proposed_lvl > effective else None
         skills_out.append(
             {
                 "id": sid,
@@ -460,6 +485,7 @@ def build_learner_state(
                 "status": status,
                 "achieved_level": achieved,
                 "effective_level": effective,
+                "pending_proposed_level": pending_proposed,
                 "xp_earned": xp_earned,
                 "unmet_requirements": list(s_eval.get("unmet_requirements", [])),
                 "pending_peer_endorsement": standing["pending_peer_endorsement"] if standing else None,

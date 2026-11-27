@@ -22,9 +22,9 @@ SCHEMA_STATEMENTS = [
       role TEXT NOT NULL CHECK(role IN ('admin', 'learner')),
       pin_hash TEXT NOT NULL,
       pin_salt TEXT NOT NULL,
-      theme_id TEXT DEFAULT 'metro',
+      theme_id TEXT DEFAULT 'atlas',
       theme_mode TEXT DEFAULT 'dark',
-      accent_color TEXT DEFAULT '#00ABA9',
+      accent_color TEXT DEFAULT '#1F8A88',
       created_at TEXT NOT NULL
     )
     """,

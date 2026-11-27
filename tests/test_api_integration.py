@@ -127,17 +127,13 @@ class TestApiIntegration(unittest.TestCase):
         self.assertIn(f'./tree.js?v={ver}', app_js)
         self.assertIn(f'./print.js?v={ver}', app_js)
 
-        # Verify GET /api/themes returns all 8 curated themes + Cache-Control: no-store
+        # Verify GET /api/themes returns the unified Modern Field Atlas theme + Cache-Control: no-store
         status, hdrs, themes_data = client.request("GET", "/api/themes")
         self.assertEqual(status, 200)
         self.assertEqual(hdrs.get("cache-control"), "no-store")
         themes = themes_data["themes"]
-        self.assertEqual(len(themes), 8)
-        expected_ids = {
-            "apollo", "apple", "beos", "bladerunner",
-            "gameboy", "metro", "midcentury", "skyrim",
-        }
-        self.assertEqual({t["id"] for t in themes}, expected_ids)
+        self.assertEqual(len(themes), 1)
+        self.assertEqual({t["id"] for t in themes}, {"atlas"})
         for t in themes:
             s_status, _, _ = client.request("GET", f"{t['stylesheetUrl']}?v={ver}")
             self.assertEqual(s_status, 200, f"Missing stylesheet {t['stylesheetUrl']}")
@@ -168,14 +164,16 @@ class TestApiIntegration(unittest.TestCase):
         self.assertEqual(boot_res["default_view"], "admin")
         admin_id = boot_res["user"]["id"]
 
-        # Preferences update
+        # Preferences update (and graceful legacy themeId normalization -> atlas)
         st, _, pref_res = admin_client.request(
             "PUT",
             "/api/me/preferences",
-            {"themeId": "skyrim", "theme": "dark", "accentColor": "#C9A227"},
+            {"themeId": "skyrim", "theme": "light", "accentColor": "#2D6CDF"},
         )
         self.assertEqual(st, 200)
-        self.assertEqual(pref_res["preferences"]["themeId"], "skyrim")
+        self.assertEqual(pref_res["preferences"]["themeId"], "atlas")
+        self.assertEqual(pref_res["preferences"]["theme"], "light")
+        self.assertEqual(pref_res["preferences"]["accentColor"], "#2D6CDF")
 
         # Create learners + second admin
         st, _, u_sam = admin_client.request(

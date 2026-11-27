@@ -1,49 +1,53 @@
 /**
- * LifeCurriculum — 10-Theme Drop-In Engine & WCAG Contrast Contract
- * Compatible with HeyJournal / FamilyCoordination `public/themes/<id>/` format.
+ * LifeCurriculum — Modern Field Atlas Theme Engine & WCAG Contrast Contract
+ * Single cohesive visual system:
+ *   - Light Mode: Field Atlas / Cartographic Roadmap
+ *   - Dark Mode:  Night Observatory / Star Chart
+ *   - Curated per-learner explorer accents + invariant semantic status colors
  */
 
-export const ASSET_VERSION = "5";
+export const ASSET_VERSION = "9";
 export const THEME_CACHE_KEY = "lifecurriculum_active_theme_cache_v1";
+export const CANONICAL_THEME_ID = "atlas";
+export const DEFAULT_ACCENT_HEX = "#1F8A88";
 
-export const METRO_ACCENTS = [
-  { name: "Teal", hex: "#00ABA9" },
-  { name: "Cobalt", hex: "#1BA1E2" },
-  { name: "Crimson", hex: "#A20025" },
-  { name: "Lime", hex: "#60A917" },
-  { name: "Orange", hex: "#FA6800" },
-  { name: "Magenta", hex: "#D80073" },
-  { name: "Violet", hex: "#6A00FF" },
-  { name: "Amber", hex: "#F0A30A" },
+export const ATLAS_ACCENTS = [
+  { name: "Compass Teal", hex: "#1F8A88" },
+  { name: "Atlas Cobalt", hex: "#2D6CDF" },
+  { name: "Ocean Cerulean", hex: "#0E7C9E" },
+  { name: "Celestial Indigo", hex: "#635BFF" },
+  { name: "Sextant Plum", hex: "#8B4FA8" },
+  { name: "Canyon Rose", hex: "#B84A6E" },
+  { name: "Terracotta", hex: "#C85A32" },
 ];
 
 export const FALLBACK_THEMES = [
   {
-    id: "metro",
-    name: "Metro",
-    description: "Classic Windows Phone 8 / Metro typography with sharp edges and pitch-black OLED dark mode.",
+    id: CANONICAL_THEME_ID,
+    name: "Modern Field Atlas",
+    description: "Warm cartographic field atlas in light mode and luminous night observatory star chart in dark mode.",
     order: 1,
     modes: ["dark", "light"],
     defaultMode: "dark",
-    defaultAccent: "#00ABA9",
-    accents: METRO_ACCENTS,
-    metaThemeColor: { dark: "#000000", light: "#FFFFFF" },
+    defaultAccent: DEFAULT_ACCENT_HEX,
+    accents: ATLAS_ACCENTS,
+    metaThemeColor: { dark: "#0B111A", light: "#F4F0E6" },
     preview: {
-      dark: { canvas: "#000000", tile: "#111111", accent: "#00ABA9" },
-      light: { canvas: "#FFFFFF", tile: "#F3F3F3", accent: "#00ABA9" },
+      dark: { canvas: "#0B111A", tile: "#131C2A", accent: DEFAULT_ACCENT_HEX },
+      light: { canvas: "#F4F0E6", tile: "#FAF7F0", accent: DEFAULT_ACCENT_HEX },
     },
-    stylesheetUrl: "/themes/metro/theme.css",
+    stylesheetUrl: "/themes/atlas/theme.css",
   },
 ];
 
 export const ThemeRegistry = new Map();
 
-export function sanitizeColor(val, fallback = "#00ABA9") {
+export function sanitizeColor(val, fallback = DEFAULT_ACCENT_HEX) {
   const str = String(val || "").trim();
   return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(str) ? str : fallback;
 }
 
-export function parseHexColor(hexColor, fallback = "#00ABA9") {
+export function parseHexColor(hexColor, fallback = DEFAULT_ACCENT_HEX) {
   const clean = sanitizeColor(hexColor, fallback).slice(1);
   const full =
     clean.length === 3
@@ -58,7 +62,7 @@ export function parseHexColor(hexColor, fallback = "#00ABA9") {
   return { r, g, b, hex: `#${full.toUpperCase()}` };
 }
 
-export function parseCssColorToHex(rawColor, fallback = "#000000") {
+export function parseCssColorToHex(rawColor, fallback = "#0B111A") {
   const str = String(rawColor || "").trim();
   if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(str)) {
     return parseHexColor(str, fallback).hex;
@@ -71,11 +75,11 @@ export function parseCssColorToHex(rawColor, fallback = "#000000") {
         .padStart(2, "0");
     return `#${toHex(match[1])}${toHex(match[2])}${toHex(match[3])}`.toUpperCase();
   }
-  return parseHexColor(fallback, "#000000").hex;
+  return parseHexColor(fallback, "#0B111A").hex;
 }
 
 function relativeLuminance(hexColor) {
-  const { r, g, b } = parseHexColor(hexColor, "#00ABA9");
+  const { r, g, b } = parseHexColor(hexColor, DEFAULT_ACCENT_HEX);
   const toLin = (c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -92,7 +96,7 @@ export function contrastRatio(hexA, hexB) {
 }
 
 function mixHexColors(hexA, hexB, amount) {
-  const a = parseHexColor(hexA, "#000000");
+  const a = parseHexColor(hexA, "#0B111A");
   const b = parseHexColor(hexB, "#FFFFFF");
   const t = Math.max(0, Math.min(1, Number(amount) || 0));
   const ch = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
@@ -100,17 +104,17 @@ function mixHexColors(hexA, hexB, amount) {
 }
 
 export function getContrastColor(hexColor) {
-  const { r, g, b, hex } = parseHexColor(hexColor, "#00ABA9");
+  const { r, g, b, hex } = parseHexColor(hexColor, DEFAULT_ACCENT_HEX);
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
   const whiteContrast = contrastRatio(hex, "#FFFFFF");
-  return whiteContrast >= 2.8 && yiq < 155 ? "#FFFFFF" : "#000000";
+  return whiteContrast >= 2.8 && yiq < 155 ? "#FFFFFF" : "#11161C";
 }
 
 export function ensureReadableOnSurface(fgHex, bgHex, minRatio = 4.5) {
-  const fg = parseHexColor(fgHex, "#00ABA9").hex;
-  const bg = parseHexColor(bgHex, "#000000").hex;
+  const fg = parseHexColor(fgHex, DEFAULT_ACCENT_HEX).hex;
+  const bg = parseHexColor(bgHex, "#0B111A").hex;
   if (contrastRatio(fg, bg) >= minRatio) return fg;
-  const target = contrastRatio("#FFFFFF", bg) >= contrastRatio("#000000", bg) ? "#FFFFFF" : "#000000";
+  const target = contrastRatio("#FFFFFF", bg) >= contrastRatio("#11161C", bg) ? "#FFFFFF" : "#11161C";
   let low = 0;
   let high = 1;
   let best = target;
@@ -145,15 +149,14 @@ export async function discoverAndLoadThemes() {
   for (const def of themes) {
     if (def && def.id) ThemeRegistry.set(def.id, def);
   }
-  if (!ThemeRegistry.has("metro")) {
-    ThemeRegistry.set("metro", FALLBACK_THEMES[0]);
+  if (!ThemeRegistry.has(CANONICAL_THEME_ID)) {
+    ThemeRegistry.set(CANONICAL_THEME_ID, FALLBACK_THEMES[0]);
   }
   return Array.from(ThemeRegistry.values());
 }
 
-export function getActiveThemeDef(settings) {
-  const id = (settings && settings.themeId) || "metro";
-  return ThemeRegistry.get(id) || ThemeRegistry.get("metro") || FALLBACK_THEMES[0];
+export function getActiveThemeDef(_settings) {
+  return ThemeRegistry.get(CANONICAL_THEME_ID) || FALLBACK_THEMES[0];
 }
 
 export function getEffectiveThemeMode(settings, themeDef = getActiveThemeDef(settings)) {
@@ -163,19 +166,20 @@ export function getEffectiveThemeMode(settings, themeDef = getActiveThemeDef(set
   return themeDef.defaultMode && allowed.includes(themeDef.defaultMode) ? themeDef.defaultMode : allowed[0];
 }
 
-export function getThemeAccents(themeDef) {
-  return Array.isArray(themeDef.accents) && themeDef.accents.length > 0 ? themeDef.accents : METRO_ACCENTS;
+export function getThemeAccents(themeDef = getActiveThemeDef()) {
+  return Array.isArray(themeDef.accents) && themeDef.accents.length > 0 ? themeDef.accents : ATLAS_ACCENTS;
 }
 
 export function getEffectiveThemeAccent(settings, themeDef = getActiveThemeDef(settings)) {
   const raw = settings && settings.accentColor;
-  return sanitizeColor(raw, sanitizeColor(themeDef.defaultAccent, "#00ABA9"));
+  return sanitizeColor(raw, sanitizeColor(themeDef.defaultAccent, DEFAULT_ACCENT_HEX));
 }
 
 function getEffectiveSurfaceHex(themeDef, mode) {
   const previewSurface =
     (themeDef.preview && themeDef.preview[mode] && (themeDef.preview[mode].tile || themeDef.preview[mode].canvas)) ||
     null;
+  const fallbackSurface = mode === "light" ? "#FAF7F0" : "#131C2A";
   const activeLink = document.getElementById("activeThemeStylesheet");
   const expectedPrefix = themeDef.stylesheetUrl || "";
   const linkMatches =
@@ -185,10 +189,10 @@ function getEffectiveSurfaceHex(themeDef, mode) {
     const cs = getComputedStyle(document.documentElement);
     const tileVar = cs.getPropertyValue("--bg-tile").trim() || cs.getPropertyValue("--bg-canvas").trim();
     if (tileVar && !tileVar.startsWith("color-mix")) {
-      return parseCssColorToHex(tileVar, previewSurface || (mode === "light" ? "#FFFFFF" : "#000000"));
+      return parseCssColorToHex(tileVar, previewSurface || fallbackSurface);
     }
   }
-  return sanitizeColor(previewSurface, mode === "light" ? "#FFFFFF" : "#000000");
+  return sanitizeColor(previewSurface, fallbackSurface);
 }
 
 export function updateAccentContrastTokens(settings) {
@@ -240,7 +244,7 @@ export function applyThemeAndAccent(settings) {
 
   const metaColor =
     (themeDef.metaThemeColor && themeDef.metaThemeColor[mode]) ||
-    (mode === "light" ? "#FFFFFF" : "#000000");
+    (mode === "light" ? "#F4F0E6" : "#0B111A");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", metaColor);
 

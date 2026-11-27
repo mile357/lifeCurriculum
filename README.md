@@ -13,7 +13,7 @@ Designed for desktop browsers, tablets, and shared family/community touchscreens
 - **Name + 4-Digit PIN & Shared-Screen Sign-Off**: Inline approver PIN modal lets an Admin (`0.5–4.0`) or two active Level-4 peers (`0.5–3.0`) sign off directly without logging the learner out.
 - **Admin Audit, Rollbacks & Placement Reviews**: Batch-review learner `"Where are you at?"` placement quizzes (`<= 3.0`), and run dry-run previews + reversible single-approver or colluding-pair endorsement rollbacks.
 - **Drop-In Packs & 3-Way GitHub Sync**: Ships with `core` (`14` domains, `148` skills) and `example-extension` (`backcountry-aquatics`, `1` domain, `3` skills), plus non-destructive SQLite overrides, local custom skills (`packs/local-custom/`), and 3-way hash merge for upstream GitHub updates.
-- **8 Curated Drop-In Themes**: Auto-discovered from `public/themes/` (`metro`, `apple`, `beos`, `bladerunner`, `skyrim`, `gameboy`, `apollo`, `midcentury`) with Dark/Light modes and accent swatches.
+- **Unified "Modern Field Atlas" Design System**: Warm cartographic roadmap in Light Mode (`Field Atlas`) and luminous midnight observatory in Dark Mode (`Star Chart`), paired with 7 contrast-checked per-learner accent colors and invariant semantic mastery colors.
 
 ---
 
@@ -61,5 +61,5 @@ python3 scripts/validate_packs.py
 ## Extending LifeCurriculum
 
 - **Drop-In Curriculum Packs (`packs/`)**: Add a folder under `packs/<pack-id>/` with `pack.json`, `domains/<domain-id>/domain.json`, optional `quiz.json`, and `skills/<slug>.json`. See [`packs/README.md`](packs/README.md) for the full schema and `unlock_rules` contract.
-- **Drop-In UI Themes (`public/themes/`)**: Add a folder under `public/themes/<theme-id>/` with `theme.json` and `theme.css`; `GET /api/themes` discovers it automatically. See [`public/themes/README.md`](public/themes/README.md).
+- **Theme System (`public/themes/atlas/`)**: Single cohesive Modern Field Atlas visual system (`theme.json` + `theme.css`) served via `GET /api/themes`. See [`public/themes/README.md`](public/themes/README.md).
 - **Architecture & API Contracts**: See [`docs/CONTRACTS.md`](docs/CONTRACTS.md).

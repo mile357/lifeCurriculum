@@ -1,33 +1,33 @@
-/* Synchronous pre-paint theme cache boot loader (CSP script-src 'self' compliant) */
+/* Synchronous pre-paint Modern Field Atlas theme boot loader (CSP script-src 'self' compliant) */
 (function () {
   try {
+    document.documentElement.setAttribute("data-theme-id", "atlas");
+    var mode = "dark";
+    var accent = "";
     var raw = localStorage.getItem("lifecurriculum_active_theme_cache_v1");
-    if (!raw) return;
-    var cached = JSON.parse(raw);
-    if (!cached || typeof cached !== "object") return;
-    if (cached.themeId && /^[a-z0-9][a-z0-9_-]*$/.test(cached.themeId)) {
-      document.documentElement.setAttribute("data-theme-id", cached.themeId);
+    if (raw) {
+      var cached = JSON.parse(raw);
+      if (cached && typeof cached === "object") {
+        if (cached.mode === "light" || cached.mode === "dark") {
+          mode = cached.mode;
+        }
+        if (cached.accent && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cached.accent)) {
+          accent = cached.accent;
+        }
+      }
     }
-    if (cached.mode === "light" || cached.mode === "dark") {
-      document.documentElement.setAttribute("data-theme", cached.mode);
+    document.documentElement.setAttribute("data-theme", mode);
+    if (accent) {
+      document.documentElement.style.setProperty("--accent", accent);
     }
-    if (cached.accent && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cached.accent)) {
-      document.documentElement.style.setProperty("--accent", cached.accent);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", mode === "light" ? "#F4F0E6" : "#0B111A");
     }
-    if (cached.metaColor) {
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", cached.metaColor);
-    }
-    if (
-      cached.stylesheetUrl &&
-      /^\/themes\/[a-zA-Z0-9._\/-]+\.css$/.test(cached.stylesheetUrl) &&
-      cached.stylesheetUrl.indexOf("..") === -1
-    ) {
-      var link = document.createElement("link");
-      link.id = "activeThemeStylesheet";
-      link.rel = "stylesheet";
-      link.href = cached.stylesheetUrl + "?v=5";
-      document.head.appendChild(link);
-    }
+    var link = document.createElement("link");
+    link.id = "activeThemeStylesheet";
+    link.rel = "stylesheet";
+    link.href = "/themes/atlas/theme.css?v=9";
+    document.head.appendChild(link);
   } catch (e) {}
 })();

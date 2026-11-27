@@ -58,6 +58,24 @@ function formatLevel(lvl) {
   return num.toFixed(1);
 }
 
+/**
+ * Builds an exact clockwise circular SVG arc path starting at 12 o'clock (0 -> 1 around the rim).
+ */
+function buildRimArcPath(r, startRatio, endRatio) {
+  const clampedStart = clamp(startRatio, 0, 1);
+  const clampedEnd = clamp(endRatio, clampedStart, 0.9999);
+  const span = clampedEnd - clampedStart;
+  if (span <= 0.002) return "";
+  const a1 = -Math.PI / 2 + clampedStart * Math.PI * 2;
+  const a2 = -Math.PI / 2 + clampedEnd * Math.PI * 2;
+  const x1 = Math.cos(a1) * r;
+  const y1 = Math.sin(a1) * r;
+  const x2 = Math.cos(a2) * r;
+  const y2 = Math.sin(a2) * r;
+  const largeArc = span > 0.5 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+
 function loadSavedViewMode() {
   try {
     if (typeof window !== "undefined" && window.localStorage) {
@@ -1129,7 +1147,9 @@ export function createSkillTree(containerEl, callbacks = {}) {
   // Camera state
   let cam = { tx: 0, ty: 0, scale: 0.5 };
   let animFrameId = null;
+  let hoverShowTimer = null;
   let hoverHideTimer = null;
+  let activeTooltipKey = null;
 
   // Pointer & gesture state
   const activePointers = new Map();
@@ -1278,6 +1298,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       ["Next Up (1-Hop)", "next"],
       ["Working On", "active"],
       ["In Progress", "progress"],
+      ["Proposed (Pending)", "proposed"],
       ["Proficient (3.0+)", "proficient"],
       ["Mastered (4.0)", "mastered"],
       ["Domain Portal", "portal"],
@@ -1304,11 +1325,23 @@ export function createSkillTree(containerEl, callbacks = {}) {
       } else if (kind === "progress") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--border-color)", "stroke-width": 2 }));
         sw.appendChild(svgEl("path", { d: "M 0 -9 A 9 9 0 1 1 -9 0", fill: "none", stroke: "var(--accent)", "stroke-width": 3 }));
+      } else if (kind === "proposed") {
+        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--border-color)", "stroke-width": 1.8 }));
+        sw.appendChild(
+          svgEl("path", {
+            d: "M 0 -9 A 9 9 0 0 1 0 9",
+            fill: "none",
+            stroke: "var(--warning-color)",
+            "stroke-width": 3,
+            "stroke-linecap": "round",
+            "stroke-dasharray": "1.8 3.6",
+          })
+        );
       } else if (kind === "proficient") {
-        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--accent)", stroke: "var(--accent-fg)", "stroke-width": 1.5 }));
+        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--success-color)", stroke: "var(--success-fg)", "stroke-width": 1.5 }));
       } else if (kind === "mastered") {
-        sw.appendChild(svgEl("circle", { r: 11, fill: "none", stroke: "var(--warning-color)", "stroke-width": 1.6 }));
-        sw.appendChild(svgEl("circle", { r: 8, fill: "var(--accent)", stroke: "var(--accent-fg)", "stroke-width": 1.5 }));
+        sw.appendChild(svgEl("circle", { r: 11, fill: "none", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.7 }));
+        sw.appendChild(svgEl("circle", { r: 8, fill: "var(--success-color)", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.4 }));
       } else if (kind === "suspended") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-surface)", stroke: "var(--warning-color)", "stroke-width": 2, "stroke-dasharray": "3 2" }));
       } else if (kind === "peer") {
@@ -1890,12 +1923,29 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
     }
 
-    // Center RPG Core Crest & spokes to Ring 1
+    // Center Compass / Astrolabe Core Crest & spokes to Ring 1
     const coreG = svgEl("g", { class: "lc-tree-core" });
     coreG.append(
       svgEl("circle", { class: "lc-tree-core-ring-outer", cx: 0, cy: 0, r: 62 }),
       svgEl("circle", { class: "lc-tree-core-ring", cx: 0, cy: 0, r: 52 })
     );
+    for (let deg = 0; deg < 360; deg += 30) {
+      const rad = (deg * Math.PI) / 180;
+      const isCardinal = deg % 90 === 0;
+      const rIn = 62;
+      const rOut = isCardinal ? 71 : 66;
+      coreG.appendChild(
+        svgEl("line", {
+          class: isCardinal
+            ? "lc-tree-compass-tick lc-tree-compass-tick--cardinal"
+            : "lc-tree-compass-tick",
+          x1: (Math.cos(rad) * rIn).toFixed(1),
+          y1: (Math.sin(rad) * rIn).toFixed(1),
+          x2: (Math.cos(rad) * rOut).toFixed(1),
+          y2: (Math.sin(rad) * rOut).toFixed(1),
+        })
+      );
+    }
     const rpg = currentState?.rpg || {};
     const lvlText = rpg.level ? `LV ${rpg.level}` : "CORE";
     const rankText = rpg.rank_title || "CURRICULUM";
@@ -1980,16 +2030,15 @@ export function createSkillTree(containerEl, callbacks = {}) {
         );
       }
 
-      g.appendChild(
-        svgEl("rect", {
-          class: "lc-domain-bg",
-          x: -halfW,
-          y: -halfH,
-          width: MEDALLION_W,
-          height: MEDALLION_H,
-          rx: 8,
-        })
-      );
+      const bgRect = svgEl("rect", {
+        class: "lc-domain-bg",
+        x: -halfW,
+        y: -halfH,
+        width: MEDALLION_W,
+        height: MEDALLION_H,
+        rx: 8,
+      });
+      g.appendChild(bgRect);
 
       // Domain icon on left
       const iconG = svgEl("g", {
@@ -2051,42 +2100,26 @@ export function createSkillTree(containerEl, callbacks = {}) {
         );
       }
 
-      // Subtle Placement Quiz trigger when unlocked & quiz exists
-      if (d.unlocked && d.has_quiz) {
-        const isPending = Boolean(d.pending_quiz_submission_id);
-        const quizBtn = svgEl("g", {
-          class: `lc-domain-quiz-btn${isPending ? " lc-domain-quiz-btn--pending" : ""}`,
-          transform: `translate(${halfW - 28} 10)`,
-          role: "button",
-          "aria-label": isPending ? `Quiz pending review for ${d.name}` : `Take placement quiz for ${d.name}`,
-        });
-        quizBtn.append(
-          svgEl("rect", { class: "lc-domain-quiz-pill", x: -22, y: -9, width: 44, height: 18, rx: 9 }),
-          svgEl("text", { class: "lc-domain-quiz-text", x: 0, y: 0 }, isPending ? "PEND" : "QUIZ")
-        );
-        quizBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
-        quizBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (Date.now() < suppressClickUntil) return;
-          cb.onTakeQuiz?.(d.id);
-        });
-        g.appendChild(quizBtn);
-      }
-
       // Medallion interactions
       const key = `domain:${d.id}`;
       g.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "mouse") {
           hoveredKey = key;
           updateIllumination();
-          showDomainTooltip(dLayout, e);
+          scheduleShowTooltip(() => showDomainTooltip(dLayout, bgRect, key));
         }
       });
       g.addEventListener("pointerleave", (e) => {
-        if (e.pointerType === "mouse" && hoveredKey === key) {
-          hoveredKey = null;
-          updateIllumination();
-          scheduleHideTooltip();
+        if (e.pointerType === "mouse") {
+          if (hoverShowTimer) {
+            clearTimeout(hoverShowTimer);
+            hoverShowTimer = null;
+          }
+          if (hoveredKey === key) {
+            hoveredKey = null;
+            updateIllumination();
+            scheduleHideTooltip();
+          }
         }
       });
       g.addEventListener("click", (e) => {
@@ -2161,16 +2194,15 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
 
       // Portal shell pill
-      g.appendChild(
-        svgEl("rect", {
-          class: "lc-portal-bg",
-          x: -halfW,
-          y: -halfH,
-          width: PORTAL_W,
-          height: PORTAL_H,
-          rx: 27,
-        })
-      );
+      const portalBg = svgEl("rect", {
+        class: "lc-portal-bg",
+        x: -halfW,
+        y: -halfH,
+        width: PORTAL_W,
+        height: PORTAL_H,
+        rx: 27,
+      });
+      g.appendChild(portalBg);
 
       // Left circular emblem crest with accent dashed ring
       const crestCx = -halfW + 27;
@@ -2223,14 +2255,20 @@ export function createSkillTree(containerEl, callbacks = {}) {
         if (e.pointerType === "mouse") {
           hoveredKey = key;
           updateIllumination();
-          showDomainTooltip(dLayout, e);
+          scheduleShowTooltip(() => showDomainTooltip(dLayout, portalBg, key));
         }
       });
       g.addEventListener("pointerleave", (e) => {
-        if (e.pointerType === "mouse" && hoveredKey === key) {
-          hoveredKey = null;
-          updateIllumination();
-          scheduleHideTooltip();
+        if (e.pointerType === "mouse") {
+          if (hoverShowTimer) {
+            clearTimeout(hoverShowTimer);
+            hoverShowTimer = null;
+          }
+          if (hoveredKey === key) {
+            hoveredKey = null;
+            updateIllumination();
+            scheduleHideTooltip();
+          }
         }
       });
       g.addEventListener("click", (e) => {
@@ -2274,10 +2312,17 @@ export function createSkillTree(containerEl, callbacks = {}) {
         else stateClass = "lc-node--available";
       }
 
+      const pendingProposed =
+        (s.status === "unlocked" || s.status === "mastered") &&
+        Number(s.pending_proposed_level) > lvl
+          ? clamp(Number(s.pending_proposed_level), 0, 2.0)
+          : 0;
+
       const isDayOneWelcome =
         isDayOne &&
         sLayout.ring === 1 &&
-        stateClass === "lc-node--available";
+        stateClass === "lc-node--available" &&
+        pendingProposed <= 0;
       const isStarterRoot =
         isDayOneWelcome &&
         (Number(s.order) === 1 || (layout.intraParents.get(s.id) || []).length === 0);
@@ -2290,6 +2335,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         isStarterRoot ? "lc-node--starter-root" : "",
         isBlooming ? "lc-node--bloom" : "",
         s.is_active ? "lc-node--active" : "",
+        pendingProposed > 0 ? "lc-node--proposed" : "",
         s.pending_peer_endorsement ? "lc-node--pending-peer" : "",
       ]
         .filter(Boolean)
@@ -2303,39 +2349,43 @@ export function createSkillTree(containerEl, callbacks = {}) {
         "aria-label": buildSkillAriaLabel(s, isFrontierNext),
       });
 
-      // Invisible >= 68px diameter touch target
+      // Invisible >= 68px diameter touch target (stays stationary on hover to prevent jitter)
       g.appendChild(svgEl("circle", { class: "lc-node-hit", r: HIT_R }));
-      g.appendChild(svgEl("circle", { class: "lc-node-hover-halo", r: NODE_R + 7 }));
+
+      // Visual node emblem group (smooth radial pop on hover/select)
+      const visualG = svgEl("g", { class: "lc-node-visual" });
+      visualG.appendChild(svgEl("circle", { class: "lc-node-hover-halo", r: NODE_R + 7 }));
 
       // Day 1 gentle welcoming halo for unlocked Ring 1 root skills
       if (isDayOneWelcome) {
-        g.appendChild(svgEl("circle", { class: "lc-node-welcome-halo", r: NODE_R + 5 }));
+        visualG.appendChild(svgEl("circle", { class: "lc-node-welcome-halo", r: NODE_R + 5 }));
       }
 
       // Session unlock bloom ring
       if (isBlooming) {
-        g.appendChild(svgEl("circle", { class: "lc-node-bloom-ring", r: NODE_R + 9 }));
+        visualG.appendChild(svgEl("circle", { class: "lc-node-bloom-ring", r: NODE_R + 9 }));
       }
 
       // Active / Working On beacon
       if (s.is_active) {
-        g.appendChild(svgEl("circle", { class: "lc-node-active-ring", r: NODE_R + 5.5 }));
+        visualG.appendChild(svgEl("circle", { class: "lc-node-active-ring", r: NODE_R + 5.5 }));
       }
 
       // Proficient / Mastered outer rings
       if (stateClass === "lc-node--proficient") {
-        g.appendChild(svgEl("circle", { class: "lc-node-outer-ring", r: NODE_R + 3.5 }));
+        visualG.appendChild(svgEl("circle", { class: "lc-node-outer-ring", r: NODE_R + 3.5 }));
       } else if (stateClass === "lc-node--mastered") {
-        g.appendChild(svgEl("circle", { class: "lc-node-master-ring", r: NODE_R + 4.5 }));
+        visualG.appendChild(svgEl("circle", { class: "lc-node-master-ring", r: NODE_R + 4.5 }));
       }
 
-      // Main disc
-      g.appendChild(svgEl("circle", { class: "lc-node-disc", r: NODE_R }));
+      // Main disc (anchor element for the slide-out drawer)
+      const discEl = svgEl("circle", { class: "lc-node-disc", r: NODE_R });
+      visualG.appendChild(discEl);
 
       // Radial progress arc for In Progress (0.5 - 2.5)
       if (stateClass === "lc-node--progress") {
         const ratio = clamp(lvl / 4.0, 0.05, 1);
-        g.appendChild(
+        visualG.appendChild(
           svgEl("circle", {
             class: "lc-node-progress-arc",
             r: NODE_R,
@@ -2345,18 +2395,28 @@ export function createSkillTree(containerEl, callbacks = {}) {
         );
       }
 
+      // Dotted amber rim arc for proposed Level Check progress awaiting Guide confirmation
+      if (pendingProposed > lvl) {
+        const startRatio = lvl > 0 ? clamp(lvl / 4.0 + 0.025, 0, 1) : 0;
+        const endRatio = clamp(pendingProposed / 4.0, startRatio, 0.5);
+        const arcD = buildRimArcPath(NODE_R, startRatio, endRatio);
+        if (arcD) {
+          visualG.appendChild(svgEl("path", { class: "lc-node-proposed-arc", d: arcD }));
+        }
+      }
+
       // Inner emblem or numeric level
       if (stateClass === "lc-node--locked") {
         if (isFrontierNext) {
           // Muted next-step hollow diamond silhouette instead of heavy padlock
-          g.appendChild(
+          visualG.appendChild(
             svgEl("path", {
               class: "lc-node-glyph lc-node-glyph--next",
               d: "M 0 -5.5 L 4.5 0 L 0 5.5 L -4.5 0 Z",
             })
           );
         } else {
-          g.appendChild(
+          visualG.appendChild(
             svgEl("path", {
               class: "lc-node-glyph",
               d: "M -4 -1 V -4 A 4 4 0 0 1 4 -4 V -1 M -6 -1 H 6 V 7 H -6 Z",
@@ -2364,17 +2424,17 @@ export function createSkillTree(containerEl, callbacks = {}) {
           );
         }
       } else if (stateClass === "lc-node--available") {
-        g.appendChild(
+        visualG.appendChild(
           svgEl("path", {
             class: "lc-node-glyph",
             d: "M 0 -6 L 4.5 0 L 0 6 L -4.5 0 Z",
           })
         );
       } else if (stateClass === "lc-node--suspended") {
-        g.appendChild(svgEl("text", { class: "lc-node-level-text", x: 0, y: 0 }, formatLevel(ach)));
+        visualG.appendChild(svgEl("text", { class: "lc-node-level-text", x: 0, y: 0 }, formatLevel(ach)));
         // Pause emblem at bottom-right
-        g.appendChild(svgEl("circle", { class: "lc-node-pause-badge", cx: 16, cy: 15, r: 7 }));
-        g.appendChild(
+        visualG.appendChild(svgEl("circle", { class: "lc-node-pause-badge", cx: 16, cy: 15, r: 7 }));
+        visualG.appendChild(
           svgEl("path", {
             d: "M 14.2 12 V 18 M 17.8 12 V 18",
             stroke: "var(--bg-canvas)",
@@ -2383,12 +2443,12 @@ export function createSkillTree(containerEl, callbacks = {}) {
           })
         );
       } else {
-        g.appendChild(svgEl("text", { class: "lc-node-level-text", x: 0, y: 0 }, formatLevel(lvl)));
+        visualG.appendChild(svgEl("text", { class: "lc-node-level-text", x: 0, y: 0 }, formatLevel(lvl)));
       }
 
       // Mastered 4.0 top crown star
       if (stateClass === "lc-node--mastered") {
-        g.appendChild(
+        visualG.appendChild(
           svgEl("path", {
             class: "lc-node-master-star",
             d: "M 0 -31 L 2.2 -25.8 L 7.5 -25 L 3.4 -21.4 L 4.5 -16 L 0 -18.8 L -4.5 -16 L -3.4 -21.4 L -7.5 -25 L -2.2 -25.8 Z",
@@ -2398,19 +2458,20 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
       // Active pin dot at top-right
       if (s.is_active) {
-        g.appendChild(svgEl("circle", { class: "lc-node-active-pin", cx: 17, cy: -16, r: 5 }));
+        visualG.appendChild(svgEl("circle", { class: "lc-node-active-pin", cx: 17, cy: -16, r: 5 }));
       }
 
       // Pending Peer 1/2 half-filled pip at top-left
       if (s.pending_peer_endorsement) {
-        g.appendChild(svgEl("circle", { class: "lc-node-peer-pip-bg", cx: -17, cy: -16, r: 6 }));
-        g.appendChild(
+        visualG.appendChild(svgEl("circle", { class: "lc-node-peer-pip-bg", cx: -17, cy: -16, r: 6 }));
+        visualG.appendChild(
           svgEl("path", {
             class: "lc-node-peer-pip-half",
             d: "M -17 -22 A 6 6 0 0 1 -17 -10 Z",
           })
         );
       }
+      g.appendChild(visualG);
 
       // Skill Label
       const lines = wrapLabelLines(s.name, 15);
@@ -2428,14 +2489,20 @@ export function createSkillTree(containerEl, callbacks = {}) {
         if (e.pointerType === "mouse") {
           hoveredKey = key;
           updateIllumination();
-          showSkillTooltip(sLayout, e, isFrontierNext);
+          scheduleShowTooltip(() => showSkillTooltip(sLayout, discEl, isFrontierNext, key));
         }
       });
       g.addEventListener("pointerleave", (e) => {
-        if (e.pointerType === "mouse" && hoveredKey === key) {
-          hoveredKey = null;
-          updateIllumination();
-          scheduleHideTooltip();
+        if (e.pointerType === "mouse") {
+          if (hoverShowTimer) {
+            clearTimeout(hoverShowTimer);
+            hoverShowTimer = null;
+          }
+          if (hoveredKey === key) {
+            hoveredKey = null;
+            updateIllumination();
+            scheduleHideTooltip();
+          }
         }
       });
       g.addEventListener("click", (e) => {
@@ -2469,7 +2536,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
       return isFrontierNext ? `${s.name}: Next unlock ahead` : `${s.name}: Locked`;
     }
     const levelDesc = s.effective_level >= 4.0 ? "Mastered 4.0 Peer Mentor" : `Level ${formatLevel(s.effective_level)}`;
-    return `${s.name}: ${levelDesc}${s.is_active ? ", Working On" : ""}`;
+    const propDesc =
+      Number(s.pending_proposed_level) > Number(s.effective_level || 0)
+        ? `, proposed ${formatLevel(s.pending_proposed_level)} awaiting Guide confirmation`
+        : "";
+    return `${s.name}: ${levelDesc}${propDesc}${s.is_active ? ", Working On" : ""}`;
   }
 
   function updateIllumination() {
@@ -2537,45 +2608,87 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
   }
 
-  function scheduleHideTooltip() {
-    if (hoverHideTimer) clearTimeout(hoverHideTimer);
-    hoverHideTimer = setTimeout(() => {
-      hideTooltip();
-    }, 130);
-  }
-
-  function hideTooltip() {
+  function scheduleShowTooltip(showFn) {
     if (hoverHideTimer) {
       clearTimeout(hoverHideTimer);
       hoverHideTimer = null;
     }
+    if (hoverShowTimer) {
+      clearTimeout(hoverShowTimer);
+      hoverShowTimer = null;
+    }
+    const delayMs = tooltipEl.classList.contains("is-visible") ? 45 : 80;
+    hoverShowTimer = setTimeout(() => {
+      hoverShowTimer = null;
+      if (!destroyed) showFn();
+    }, delayMs);
+  }
+
+  function scheduleHideTooltip() {
+    if (hoverShowTimer) {
+      clearTimeout(hoverShowTimer);
+      hoverShowTimer = null;
+    }
+    if (hoverHideTimer) clearTimeout(hoverHideTimer);
+    hoverHideTimer = setTimeout(() => {
+      hideTooltip();
+    }, 180);
+  }
+
+  function hideTooltip() {
+    if (hoverShowTimer) {
+      clearTimeout(hoverShowTimer);
+      hoverShowTimer = null;
+    }
+    if (hoverHideTimer) {
+      clearTimeout(hoverHideTimer);
+      hoverHideTimer = null;
+    }
+    activeTooltipKey = null;
     tooltipEl.classList.remove("is-visible");
   }
 
-  function positionTooltipNearEvent(clientX, clientY) {
-    const rect = root.getBoundingClientRect();
-    const relX = clientX - rect.left;
-    const relY = clientY - rect.top;
-    const tipW = tooltipEl.offsetWidth || 276;
-    const tipH = tooltipEl.offsetHeight || 150;
-
-    let left = relX + 18;
-    if (left + tipW > rect.width - 12) {
-      left = relX - tipW - 18;
+  function revealTooltipAnchored(anchorEl, tooltipKey, { gap = 10 } = {}) {
+    if (!anchorEl) return;
+    const isSwitchingTarget = activeTooltipKey !== tooltipKey;
+    if (isSwitchingTarget) {
+      tooltipEl.classList.remove("is-visible");
     }
-    left = clamp(left, 12, Math.max(12, rect.width - tipW - 12));
+    activeTooltipKey = tooltipKey;
 
-    let top = relY - 24;
-    if (top + tipH > rect.height - 12) {
-      top = rect.height - tipH - 12;
-    }
-    top = clamp(top, 64, Math.max(64, rect.height - tipH - 12));
+    const rootRect = root.getBoundingClientRect();
+    const anchorRect = anchorEl.getBoundingClientRect();
+    const anchorCenterX = anchorRect.left - rootRect.left + anchorRect.width / 2;
+    const anchorTop = anchorRect.top - rootRect.top;
+    const anchorBottom = anchorRect.bottom - rootRect.top;
+
+    const tipW = tooltipEl.offsetWidth || 284;
+    const tipH = tooltipEl.offsetHeight || 160;
+
+    // Prefer sliding cleanly below the anchor (never covers medallion or quiz button);
+    // flip above only when near the bottom edge and there is better room above.
+    const fitsBelow = anchorBottom + gap + tipH <= rootRect.height - 12;
+    const roomAbove = anchorTop - gap - 60;
+    const roomBelow = rootRect.height - anchorBottom - gap - 12;
+    const placement = fitsBelow || roomBelow >= roomAbove ? "below" : "above";
+
+    const rawTop = placement === "below" ? anchorBottom + gap : anchorTop - tipH - gap;
+    const top = clamp(rawTop, 60, Math.max(60, rootRect.height - tipH - 12));
+    const left = clamp(anchorCenterX - tipW / 2, 12, Math.max(12, rootRect.width - tipW - 12));
+    const caretX = clamp(anchorCenterX - left, 18, Math.max(18, tipW - 18));
 
     tooltipEl.style.left = `${Math.round(left)}px`;
     tooltipEl.style.top = `${Math.round(top)}px`;
+    tooltipEl.style.setProperty("--caret-x", `${Math.round(caretX)}px`);
+    tooltipEl.classList.toggle("lc-tree-tooltip--below", placement === "below");
+    tooltipEl.classList.toggle("lc-tree-tooltip--above", placement === "above");
+
+    // Flush starting transform so slide-out drawer unfolds crisply from the anchor
+    void tooltipEl.offsetWidth;
+    tooltipEl.classList.add("is-visible");
   }
 
-  function showRootsCrestTooltip(event) {
+  function showRootsCrestTooltip() {
     const r1 = getRing1Breadth();
     if (!r1) return;
     if (hoverHideTimer) {
@@ -2637,15 +2750,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
       tooltipEl.appendChild(list);
     }
 
-    tooltipEl.classList.add("is-visible");
-    const rect = rootsCrestBtn.getBoundingClientRect();
-    positionTooltipNearEvent(
-      event?.clientX || rect.left + rect.width / 2,
-      rect.bottom + 28
-    );
+    revealTooltipAnchored(rootsCrestBtn, "roots-crest", { gap: 10 });
   }
 
-  function showSkillTooltip(sLayout, event, isFrontierNext = false) {
+  function showSkillTooltip(sLayout, anchorEl, isFrontierNext = false, tooltipKey = "") {
     if (hoverHideTimer) {
       clearTimeout(hoverHideTimer);
       hoverHideTimer = null;
@@ -2689,6 +2797,19 @@ export function createSkillTree(containerEl, callbacks = {}) {
       tooltipEl.appendChild(reqList);
     }
 
+    if (
+      (s.status === "unlocked" || s.status === "mastered") &&
+      Number(s.pending_proposed_level) > Number(s.effective_level || 0)
+    ) {
+      tooltipEl.appendChild(
+        el(
+          "div",
+          { class: "lc-tree-tooltip-proposed" },
+          `Proposed ${formatLevel(s.pending_proposed_level)} · Awaiting Guide confirmation`
+        )
+      );
+    }
+
     if (s.pending_peer_endorsement) {
       const p = s.pending_peer_endorsement;
       tooltipEl.appendChild(
@@ -2719,11 +2840,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
     actions.appendChild(el("span", { class: "lc-tree-tooltip-hint" }, "Click for scale & sign-off"));
     tooltipEl.appendChild(actions);
 
-    tooltipEl.classList.add("is-visible");
-    positionTooltipNearEvent(event.clientX, event.clientY);
+    revealTooltipAnchored(anchorEl, tooltipKey || `skill:${s.id}`, { gap: 11 });
   }
 
-  function showDomainTooltip(dLayout, event) {
+  function showDomainTooltip(dLayout, anchorEl, tooltipKey = "") {
     if (hoverHideTimer) {
       clearTimeout(hoverHideTimer);
       hoverHideTimer = null;
@@ -2752,16 +2872,35 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
       tooltipEl.appendChild(reqList);
     }
-    tooltipEl.appendChild(
+
+    const actions = el("div", { class: "lc-tree-tooltip-actions" });
+    if (d.unlocked && d.has_quiz && cb.onTakeQuiz) {
+      const isPending = Boolean(d.pending_quiz_submission_id);
+      const quizBtn = el(
+        "button",
+        {
+          type: "button",
+          class: `lc-tree-tooltip-btn${isPending ? "" : " is-active"}`,
+        },
+        isPending ? "Level Check Pending" : "Level Check"
+      );
+      quizBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideTooltip();
+        cb.onTakeQuiz(d.id);
+      });
+      actions.appendChild(quizBtn);
+    }
+    actions.appendChild(
       el(
         "span",
         { class: "lc-tree-tooltip-hint" },
-        isPortal ? "Complete prerequisites to bloom this domain" : "Click to focus domain"
+        isPortal ? "Complete prerequisites to bloom" : "Click to focus domain"
       )
     );
+    tooltipEl.appendChild(actions);
 
-    tooltipEl.classList.add("is-visible");
-    positionTooltipNearEvent(event.clientX, event.clientY);
+    revealTooltipAnchored(anchorEl, tooltipKey || `domain:${d.id}`, { gap: 9 });
   }
 
   // =========================================================================
@@ -3099,6 +3238,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     if (destroyed) return;
     destroyed = true;
     cancelAnim();
+    if (hoverShowTimer) clearTimeout(hoverShowTimer);
     if (hoverHideTimer) clearTimeout(hoverHideTimer);
     if (bloomClearTimer) clearTimeout(bloomClearTimer);
     if (resizeObserver) {

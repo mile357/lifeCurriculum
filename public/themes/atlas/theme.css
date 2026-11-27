@@ -1,0 +1,14 @@
+/* ==========================================================================
+   LifeCurriculum — Modern Field Atlas Theme Manifest Stylesheet
+   Light Mode: Field Atlas / Cartographic Roadmap
+   Dark Mode:  Night Observatory / Star Chart
+   Base tokens live directly in /styles.css for zero-flash first paint.
+   ========================================================================== */
+
+[data-theme-id="atlas"][data-theme="dark"] .panorama-header {
+  box-shadow: 0 1px 0 rgba(180, 204, 232, 0.08);
+}
+
+[data-theme-id="atlas"][data-theme="light"] .panorama-header {
+  box-shadow: 0 1px 0 rgba(38, 48, 58, 0.06);
+}

@@ -1,6 +1,7 @@
 /*
- * LifeCurriculum — Interactive 3-Ring RPG Skill Tree Stylesheet ("Frontier Horizon")
- * Strictly uses CSS theme tokens for seamless compatibility across all 10 themes (dark & light).
+ * LifeCurriculum — Interactive 3-Ring Skill Tree ("Modern Field Atlas")
+ * Light Mode: Field Atlas / Cartographic Roadmap
+ * Dark Mode:  Night Observatory / Star Chart
  */
 
 .lc-tree-root {
@@ -13,10 +14,35 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  background: var(--bg-canvas);
-  background-image: var(--bg-canvas-image);
+  background-color: var(--tree-canvas-bg, var(--bg-canvas));
   color: var(--text-primary);
   font-family: var(--font-body);
+}
+
+/* Dark Mode: Night Observatory Starfield Canvas */
+[data-theme="dark"] .lc-tree-root {
+  background-color: var(--tree-canvas-bg, #090f18);
+  background-image:
+    radial-gradient(1.2px 1.2px at 18% 24%, rgba(232, 241, 255, 0.30) 50%, transparent 100%),
+    radial-gradient(1px 1px at 72% 16%, rgba(232, 241, 255, 0.24) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 84% 62%, rgba(232, 241, 255, 0.22) 50%, transparent 100%),
+    radial-gradient(1px 1px at 31% 78%, rgba(232, 241, 255, 0.26) 50%, transparent 100%),
+    radial-gradient(1px 1px at 56% 42%, rgba(232, 241, 255, 0.16) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 9% 64%, rgba(232, 241, 255, 0.20) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 28%, rgba(232, 241, 255, 0.20) 50%, transparent 100%),
+    radial-gradient(ellipse 70% 60% at 50% 48%, rgba(36, 68, 108, 0.22) 0%, rgba(15, 25, 42, 0.08) 55%, rgba(5, 9, 15, 0.55) 100%);
+  background-size: 420px 420px, 340px 340px, 510px 510px, 380px 380px, 290px 290px, 460px 460px, 370px 370px, 100% 100%;
+}
+
+/* Light Mode: Cartographic Field Atlas Paper & Graticule Grid */
+[data-theme="light"] .lc-tree-root {
+  background-color: var(--tree-canvas-bg, #f1ece0);
+  background-image:
+    radial-gradient(ellipse 68% 60% at 50% 48%, rgba(255, 253, 247, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 58%, rgba(140, 124, 96, 0.14) 100%),
+    linear-gradient(to right, rgba(42, 54, 66, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 54, 66, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
 }
 
 .lc-tree-svg {
@@ -36,88 +62,102 @@
 /* Concentric Ring Guides, Sector Dividers & Atmospheric Horizon */
 .lc-tree-orbit {
   fill: none;
-  stroke: var(--border-color);
+  stroke: var(--tree-orbit-stroke, var(--border-color));
   stroke-width: 1.25;
-  stroke-dasharray: 4 8;
-  opacity: 0.45;
+  stroke-dasharray: 4 7;
+  opacity: 0.72;
   pointer-events: none;
 }
 
 .lc-tree-orbit--boundary {
+  stroke: var(--tree-orbit-boundary, var(--border-color));
   stroke-dasharray: none;
-  stroke-width: 1.5;
-  opacity: 0.35;
+  stroke-width: 1.35;
+  opacity: 0.52;
 }
 
 .lc-tree-orbit--portal-ring {
   stroke: var(--border-strong);
   stroke-dasharray: 2 7;
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
 .lc-tree-horizon-ring {
   fill: none;
-  stroke: var(--border-color);
+  stroke: var(--tree-orbit-stroke, var(--border-color));
   stroke-width: 1.25;
   stroke-dasharray: 2 10;
-  opacity: 0.34;
+  opacity: 0.5;
   pointer-events: none;
 }
 
 .lc-tree-horizon-ring--outer {
   stroke-width: 1;
   stroke-dasharray: 1 14;
-  opacity: 0.2;
+  opacity: 0.3;
 }
 
 .lc-tree-horizon-label {
   fill: var(--text-muted);
   font-family: var(--font-display, var(--font-body));
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  opacity: 0.62;
+  opacity: 0.68;
   pointer-events: none;
 }
 
 .lc-tree-ring-label {
   fill: var(--text-muted);
   font-family: var(--font-display, var(--font-body));
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-anchor: middle;
-  opacity: 0.72;
+  opacity: 0.78;
   pointer-events: none;
 }
 
 .lc-tree-sector-divider {
-  stroke: var(--border-color);
+  stroke: var(--tree-orbit-stroke, var(--border-color));
   stroke-width: 1;
-  opacity: 0.28;
+  opacity: 0.42;
   pointer-events: none;
 }
 
-/* Center Core Emblem */
+/* Center Core Compass / Astrolabe Emblem */
 .lc-tree-core {
   pointer-events: none;
 }
 
 .lc-tree-core-ring {
-  fill: var(--bg-tile);
+  fill: var(--bg-surface-elevated);
   stroke: var(--accent);
-  stroke-width: 2;
-  opacity: 0.92;
+  stroke-width: 2.2;
+  opacity: 0.98;
 }
 
 .lc-tree-core-ring-outer {
   fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1;
+  stroke: var(--tree-compass-tick, var(--border-strong));
+  stroke-width: 1.1;
   stroke-dasharray: 3 5;
-  opacity: 0.55;
+  opacity: 0.72;
+}
+
+.lc-tree-compass-tick {
+  stroke: var(--tree-compass-tick, var(--border-strong));
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+
+.lc-tree-compass-tick--cardinal {
+  stroke: var(--accent-text);
+  stroke-width: 1.8;
+  opacity: 0.85;
 }
 
 .lc-tree-core-level {
@@ -296,43 +336,6 @@
   font-weight: 600;
 }
 
-.lc-domain-quiz-btn {
-  cursor: pointer;
-}
-
-.lc-domain-quiz-pill {
-  fill: var(--bg-surface-elevated);
-  stroke: var(--accent-text);
-  stroke-width: 1.25;
-}
-
-.lc-domain-quiz-btn:hover .lc-domain-quiz-pill {
-  fill: var(--accent);
-}
-
-.lc-domain-quiz-text {
-  fill: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-.lc-domain-quiz-btn:hover .lc-domain-quiz-text {
-  fill: var(--accent-fg);
-}
-
-.lc-domain-quiz-btn--pending .lc-domain-quiz-pill {
-  stroke: var(--warning-color);
-}
-
-.lc-domain-quiz-btn--pending .lc-domain-quiz-text {
-  fill: var(--warning-color);
-}
-
 /* Collapsed Domain Portals (Hinted Horizon in Frontier Mode) */
 .lc-portal-hit {
   fill: transparent;
@@ -439,6 +442,17 @@
 .lc-node {
   cursor: pointer;
   transition: opacity 150ms ease;
+}
+
+.lc-node-visual {
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lc-node:hover .lc-node-visual,
+.lc-node--selected .lc-node-visual {
+  transform: scale(1.09);
 }
 
 .lc-node--dimmed {
@@ -562,37 +576,60 @@
   stroke-linecap: round;
 }
 
-/* 4. Proficient 3.0 - 3.5 */
+/* 3b. Proposed Level Check Progress (Dotted Amber Rim Arc — Awaiting Guide) */
+.lc-node--available.lc-node--proposed .lc-node-disc {
+  stroke: var(--border-color);
+  stroke-width: 2;
+}
+
+.lc-node-proposed-arc {
+  fill: none;
+  stroke: var(--warning-color);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2.5 5.5;
+  pointer-events: none;
+}
+
+/* 4. Proficient 3.0 - 3.5 (Invariant Botanical Emerald) */
 .lc-node--proficient .lc-node-disc {
-  fill: var(--accent);
-  stroke: var(--accent-fg);
+  fill: var(--success-color);
+  stroke: var(--success-fg);
   stroke-width: 2;
 }
 
 .lc-node--proficient .lc-node-outer-ring {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
+  stroke: var(--success-color);
+  stroke-width: 1.6;
   opacity: 0.65;
 }
 
-/* 5. Mastered 4.0 (Peer Mentor Halo) */
+[data-theme="dark"] .lc-node--proficient .lc-node-disc {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--success-color) 42%, transparent));
+}
+
+/* 5. Mastered 4.0 (Peer Mentor Gold Halo & Star) */
 .lc-node--mastered .lc-node-disc {
-  fill: var(--accent);
-  stroke: var(--accent-fg);
-  stroke-width: 2.2;
+  fill: var(--success-color);
+  stroke: var(--master-gold);
+  stroke-width: 2.4;
+}
+
+[data-theme="dark"] .lc-node--mastered .lc-node-disc {
+  filter: drop-shadow(var(--tree-master-glow));
 }
 
 .lc-node-master-ring {
   fill: none;
-  stroke: var(--warning-color);
-  stroke-width: 2;
+  stroke: var(--master-gold);
+  stroke-width: 2.1;
 }
 
 .lc-node-master-star {
-  fill: var(--warning-color);
-  stroke: var(--bg-canvas);
-  stroke-width: 1;
+  fill: var(--master-gold);
+  stroke: var(--tree-canvas-bg, var(--bg-canvas));
+  stroke-width: 1.1;
 }
 
 /* 6. Suspended (locked_suspended) */
@@ -641,7 +678,7 @@
 
 .lc-node--proficient .lc-node-level-text,
 .lc-node--mastered .lc-node-level-text {
-  fill: var(--accent-fg);
+  fill: var(--success-fg);
 }
 
 .lc-node--suspended .lc-node-level-text {
@@ -742,6 +779,11 @@
   backdrop-filter: blur(8px);
 }
 
+.lc-tree-mode-toggle,
+.lc-tree-ring-bar {
+  overflow: hidden;
+}
+
 .lc-tree-domain-bar {
   flex: 1 1 240px;
   min-width: 0;
@@ -756,9 +798,9 @@
   justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-body);
@@ -896,11 +938,11 @@
   color: var(--accent-fg);
 }
 
-/* Tooltip Card */
+/* Anchored Slide-Out Drawer Tooltip Card */
 .lc-tree-tooltip {
   position: absolute;
   z-index: 6;
-  width: 280px;
+  width: 284px;
   max-width: calc(100% - 24px);
   padding: 12px 14px;
   background: var(--bg-surface-elevated);
@@ -908,12 +950,76 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-slot);
   color: var(--text-primary);
-  pointer-events: auto;
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top center;
+  transform: translateY(-8px) scaleY(0.94);
+  transition:
+    opacity 145ms ease-out,
+    transform 165ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 165ms;
+}
+
+.lc-tree-tooltip--below {
+  transform-origin: top center;
+  transform: translateY(-8px) scaleY(0.94);
+}
+
+.lc-tree-tooltip--above {
+  transform-origin: bottom center;
+  transform: translateY(8px) scaleY(0.94);
 }
 
 .lc-tree-tooltip.is-visible {
-  display: block;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scaleY(1);
+  transition:
+    opacity 145ms ease-out,
+    transform 165ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* Connected Anchor Caret */
+.lc-tree-tooltip::before {
+  content: "";
+  position: absolute;
+  left: var(--caret-x, 50%);
+  width: 10px;
+  height: 10px;
+  background: var(--bg-surface-elevated);
+  border-top: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border-strong);
+  pointer-events: none;
+}
+
+.lc-tree-tooltip--below::before {
+  top: -6px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.lc-tree-tooltip--above::before {
+  bottom: -6px;
+  transform: translateX(-50%) rotate(225deg);
+}
+
+/* Invisible pointer corridor bridge so moving from marker to drawer never drops hover */
+.lc-tree-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+
+.lc-tree-tooltip--below::after {
+  top: -14px;
+}
+
+.lc-tree-tooltip--above::after {
+  bottom: -14px;
 }
 
 .lc-tree-tooltip-domain {
@@ -954,8 +1060,8 @@
 }
 
 .lc-tree-tooltip-status--mastered {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--success-color);
+  color: var(--success-fg);
 }
 
 .lc-tree-tooltip-summary {
@@ -1000,6 +1106,13 @@
   font-family: var(--font-mono);
   font-size: 11px;
   opacity: 0.85;
+}
+
+.lc-tree-tooltip-proposed {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--warning-color);
+  margin-bottom: 8px;
 }
 
 .lc-tree-tooltip-peer {
@@ -1142,7 +1255,9 @@
   .lc-portal-bg,
   .lc-portal-crest-halo,
   .lc-node,
+  .lc-node-visual,
   .lc-node-label,
+  .lc-tree-tooltip,
   .lc-tree-pill-btn,
   .lc-tree-roots-crest {
     transition: none;

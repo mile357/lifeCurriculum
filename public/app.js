@@ -1,14 +1,16 @@
 import {
-  ThemeRegistry,
+  CANONICAL_THEME_ID,
+  DEFAULT_ACCENT_HEX,
+  THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
   getActiveThemeDef,
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=5";
-import { createSkillTree } from "./tree.js?v=5";
-import { printProficiencyScale } from "./print.js?v=5";
+} from "./theme-engine.js?v=9";
+import { createSkillTree } from "./tree.js?v=9";
+import { printProficiencyScale } from "./print.js?v=9";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
 const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
@@ -55,9 +57,9 @@ const appState = {
   treeController: null,
   activePinHandler: null,
   themeSettings: {
-    themeId: "metro",
+    themeId: CANONICAL_THEME_ID,
     theme: "dark",
-    accentColor: "#00ABA9",
+    accentColor: DEFAULT_ACCENT_HEX,
   },
   auditFilters: {
     approver_id: "",
@@ -330,9 +332,9 @@ async function apiFetch(url, options = {}) {
 function syncThemeFromUser(user) {
   if (!user) return;
   appState.themeSettings = {
-    themeId: user.themeId || user.theme_id || appState.themeSettings.themeId || "metro",
+    themeId: CANONICAL_THEME_ID,
     theme: user.theme || user.theme_mode || appState.themeSettings.theme || "dark",
-    accentColor: user.accentColor || user.accent_color || appState.themeSettings.accentColor || "#00ABA9",
+    accentColor: user.accentColor || user.accent_color || appState.themeSettings.accentColor || DEFAULT_ACCENT_HEX,
   };
   applyThemeAndAccent(appState.themeSettings);
 }
@@ -722,7 +724,7 @@ function renderSetupView() {
     [
       el("p", {
         class: "muted-copy",
-        text: "Create the first Admin Leader account to set up learners, review placements, and unlock the curriculum.",
+        text: "Create the first Guide (Admin) account to set up learners, review Level Checks, and unlock the curriculum.",
       }),
       el("div", { class: "field-group" }, [
         el("label", { class: "field-label", text: "Leader Name" }),
@@ -1063,6 +1065,17 @@ function renderHomeView() {
       } else if (skill.status === "locked") {
         statusBadges.appendChild(el("span", { class: "badge", text: "Locked" }));
       }
+      if (
+        (skill.status === "unlocked" || skill.status === "mastered") &&
+        Number(skill.pending_proposed_level) > Number(skill.effective_level || 0)
+      ) {
+        statusBadges.appendChild(
+          el("span", {
+            class: "badge warning",
+            text: `Proposed ${formatLevel(skill.pending_proposed_level)}`,
+          })
+        );
+      }
       if (skill.pending_peer_endorsement) {
         const p = skill.pending_peer_endorsement;
         statusBadges.appendChild(
@@ -1124,7 +1137,7 @@ function renderHomeView() {
     el("div", { class: "section-header" }, [
       el("div", {}, [
         el("span", { class: "eyebrow", text: "Curriculum Rings" }),
-        el("h2", { class: "section-title", text: "Domains & Placement Checks" }),
+        el("h2", { class: "section-title", text: "Domains & Level Checks" }),
       ]),
     ])
   );
@@ -1150,7 +1163,7 @@ function renderHomeView() {
         el("button", {
           type: "button",
           class: "metro-btn subtle sm",
-          text: d.pending_quiz_submission_id ? "View / Retake Check" : "Fast-Forward Check",
+          text: d.pending_quiz_submission_id ? "View / Retake Level Check" : "Level Check",
           onClick: () => openQuizModal(d.id),
         })
       );
@@ -1315,7 +1328,7 @@ function openDomainModal(domainId) {
             ? el("button", {
                 type: "button",
                 class: "metro-btn subtle",
-                text: "Fast-Forward Check",
+                text: domain.pending_quiz_submission_id ? "Level Check Pending" : "Level Check",
                 onClick: () => {
                   close();
                   openQuizModal(domain.id);
@@ -1380,7 +1393,7 @@ function openSkillModal(skillId) {
       ? el("button", {
           type: "button",
           class: "metro-btn subtle",
-          text: "Fast-Forward Check (90 sec)",
+          text: "Level Check (90 sec)",
           onClick: () => openQuizModal(skill.domain_id, { focusSkillId: skill.id }),
         })
       : null,
@@ -1437,6 +1450,23 @@ function openSkillModal(skillId) {
       el("div", { class: "callout-banner info" }, [
         el("strong", { text: "Skill Locked" }),
         el("span", { class: "muted-copy", text: reqText }),
+      ])
+    );
+  }
+
+  if (
+    (skill.status === "unlocked" || skill.status === "mastered") &&
+    Number(skill.pending_proposed_level) > Number(skill.effective_level || 0)
+  ) {
+    body.appendChild(
+      el("div", { class: "callout-banner warning" }, [
+        el("strong", {
+          text: `Level Check Proposed: ${formatLevel(skill.pending_proposed_level)} — Awaiting Guide Confirmation`,
+        }),
+        el("span", {
+          class: "muted-copy",
+          text: "Shown as a dotted arc on the map until a Guide confirms or adjusts it.",
+        }),
       ])
     );
   }
@@ -1866,6 +1896,97 @@ function getShineTierLabel(level) {
   return "Fresh Start at Level 0.0";
 }
 
+function evaluateSkillUnlockRule(rule, getProjectedLevel) {
+  if (!rule || typeof rule !== "object") return true;
+  if (Array.isArray(rule.all_of)) {
+    return rule.all_of.every((child) => evaluateSkillUnlockRule(child, getProjectedLevel));
+  }
+  if (Array.isArray(rule.any_of)) {
+    if (rule.any_of.length === 0) return true;
+    return rule.any_of.some((child) => evaluateSkillUnlockRule(child, getProjectedLevel));
+  }
+  if (rule.type === "skill_min" && rule.skill_id) {
+    const reqLvl = Number(rule.min_level) || 0;
+    return Number(getProjectedLevel(rule.skill_id) || 0) >= reqLvl;
+  }
+  if (rule.type === "domain_unlocked" && rule.domain_id) {
+    const dom = getDomainById(rule.domain_id);
+    return !dom || Boolean(dom.unlocked);
+  }
+  if (rule.type === "domain_count" && rule.domain_id) {
+    const reqLvl = Number(rule.min_level) || 0;
+    const reqCount = Number(rule.count) || 1;
+    const skills = (appState.learnerState && appState.learnerState.skills) || [];
+    const met = skills.filter(
+      (s) => s.domain_id === rule.domain_id && Number(getProjectedLevel(s.id) || 0) >= reqLvl
+    ).length;
+    return met >= reqCount;
+  }
+  if (rule.type === "ring_breadth") {
+    const rb = appState.learnerState && appState.learnerState.ring_breadth;
+    const ringKey = String(rule.ring || 1);
+    const info = rb && (rb[ringKey] || rb[Number(ringKey)]);
+    return !info || Boolean(info.roots_ready_2);
+  }
+  return true;
+}
+
+function extractSkillMinRefs(rule, out = [], seen = new Set()) {
+  if (!rule || typeof rule !== "object") return out;
+  if (Array.isArray(rule.all_of)) {
+    rule.all_of.forEach((c) => extractSkillMinRefs(c, out, seen));
+  }
+  if (Array.isArray(rule.any_of)) {
+    rule.any_of.forEach((c) => extractSkillMinRefs(c, out, seen));
+  }
+  if (rule.type === "skill_min" && rule.skill_id && !seen.has(rule.skill_id)) {
+    seen.add(rule.skill_id);
+    out.push({ skill_id: rule.skill_id, min_level: Number(rule.min_level) || 0 });
+  }
+  return out;
+}
+
+function sortSkillIdsTopologically(skillIds, orderIndexMap) {
+  const idSet = new Set(skillIds);
+  const inDegree = new Map();
+  const dependents = new Map();
+  for (const sid of idSet) {
+    inDegree.set(sid, 0);
+    dependents.set(sid, []);
+  }
+  for (const sid of idSet) {
+    const sk = getSkillById(sid);
+    const refs = extractSkillMinRefs(sk && sk.unlock_rules);
+    for (const ref of refs) {
+      if (ref.skill_id !== sid && idSet.has(ref.skill_id)) {
+        inDegree.set(sid, (inDegree.get(sid) || 0) + 1);
+        dependents.get(ref.skill_id).push(sid);
+      }
+    }
+  }
+  const byOrder = (a, b) => (orderIndexMap.get(a) ?? 9999) - (orderIndexMap.get(b) ?? 9999);
+  const ready = Array.from(idSet).filter((sid) => (inDegree.get(sid) || 0) === 0).sort(byOrder);
+  const sorted = [];
+  while (ready.length > 0) {
+    const curr = ready.shift();
+    sorted.push(curr);
+    for (const dep of dependents.get(curr) || []) {
+      const nextDeg = (inDegree.get(dep) || 1) - 1;
+      inDegree.set(dep, nextDeg);
+      if (nextDeg === 0) {
+        ready.push(dep);
+        ready.sort(byOrder);
+      }
+    }
+  }
+  if (sorted.length < idSet.size) {
+    for (const sid of Array.from(idSet).sort(byOrder)) {
+      if (!sorted.includes(sid)) sorted.push(sid);
+    }
+  }
+  return sorted;
+}
+
 async function openQuizModal(domainId, { focusSkillId = null } = {}) {
   const eyebrowEl = document.getElementById("quizModalEyebrow");
   const titleEl = document.getElementById("quizModalTitle");
@@ -1875,14 +1996,14 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
 
   if (eyebrowEl) {
     eyebrowEl.textContent = focusSkillId
-      ? "Fast-Forward Check · Max Level 2.0"
-      : "Where Should We Start? · Max Level 2.0";
+      ? "Level Check · Up to 2.0 (No Grade)"
+      : "Level Check · Find Your Starting Point (Up to 2.0)";
   }
   titleEl.textContent = focusSkill
-    ? `${focusSkill.name} — Fast-Forward Check`
+    ? `${focusSkill.name} — Level Check`
     : domain
-      ? `${domain.name} — Fast-Forward Check`
-      : "Fast-Forward Check";
+      ? `${domain.name} — Level Check`
+      : "Level Check";
 
   let activeQuizPinPad = null;
   function deactivateQuizPinPad() {
@@ -1970,8 +2091,8 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     } else {
       await refreshAfterQuizAction(
         latestSub && latestSub.status === "pending"
-          ? "Check updated and sent for Guide confirmation."
-          : "Sent to your Guide for quick confirmation!"
+          ? "Level Check updated and sent for Guide confirmation."
+          : "Level Check sent to your Guide for quick confirmation!"
       );
     }
   }
@@ -2097,29 +2218,37 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     return container;
   }
 
-  // ---- Branch 1: Placement Quiz v2 (`schema_version === 2` / `skill_checks`) ----
+  // ---- Branch 1: Level Check v2 (`schema_version === 2` / `skill_checks`) ----
   const isV2 = quiz.schema_version === 2 || Array.isArray(quiz.skill_checks);
 
   if (isV2) {
-    const allChecks = (Array.isArray(quiz.skill_checks) ? quiz.skill_checks : []).filter(
+    const rawChecks = (Array.isArray(quiz.skill_checks) ? quiz.skill_checks : []).filter(
       (sc) => sc && sc.skill_id && Array.isArray(sc.questions) && sc.questions.length > 0
     );
 
-    if (allChecks.length === 0) {
+    if (rawChecks.length === 0) {
       clear(body);
       body.appendChild(el("p", { class: "muted-copy", text: "No check questions available for this domain yet." }));
       return;
     }
 
+    const checkById = new Map(rawChecks.map((sc) => [sc.skill_id, sc]));
+    const checkOrderMap = new Map(rawChecks.map((sc, idx) => [sc.skill_id, idx]));
+    const topoAllIds = sortSkillIdsTopologically(
+      rawChecks.map((sc) => sc.skill_id),
+      checkOrderMap
+    );
+    const allChecks = topoAllIds.map((sid) => checkById.get(sid)).filter(Boolean);
+
     const isSingleSkillMode = Boolean(focusSkillId);
     let selectedSkillIds = new Set();
 
     if (isSingleSkillMode) {
-      const match = allChecks.find((sc) => sc.skill_id === focusSkillId);
+      const match = checkById.get(focusSkillId);
       if (!match) {
         clear(body);
         body.appendChild(
-          el("p", { class: "muted-copy", text: "No Fast-Forward Check questions found for this skill yet." })
+          el("p", { class: "muted-copy", text: "No Level Check questions found for this skill yet." })
         );
         return;
       }
@@ -2130,16 +2259,117 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     let currentQIdx = 0;
     const answersByQId = new Map();
     const shuffledOptionsByQId = new Map();
+    const finalizedSkillIds = new Set();
+    let skipBannerMessage = null;
 
-    function getActiveChecks() {
-      return allChecks.filter((sc) => selectedSkillIds.has(sc.skill_id));
+    function getConfirmedLevel(sid) {
+      const sk = getSkillById(sid);
+      return sk ? Number(sk.effective_level || 0) : 0;
+    }
+
+    function makePrescreenProjector(selSet, excludeSkillId = null) {
+      return (sid) => {
+        const eff = getConfirmedLevel(sid);
+        if (sid !== excludeSkillId && selSet.has(sid)) {
+          return Math.max(eff, 2.0);
+        }
+        return eff;
+      };
+    }
+
+    function isReachableInPrescreen(sid, selSet = selectedSkillIds) {
+      const sk = getSkillById(sid);
+      if (!sk || !sk.unlock_rules) return true;
+      return evaluateSkillUnlockRule(sk.unlock_rules, makePrescreenProjector(selSet, sid));
+    }
+
+    function pruneUnreachableSelections() {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const sid of Array.from(selectedSkillIds)) {
+          if (!isReachableInPrescreen(sid, selectedSkillIds)) {
+            selectedSkillIds.delete(sid);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    function countAdditionalUnlocks(sid) {
+      if (selectedSkillIds.has(sid) || getConfirmedLevel(sid) >= 2.0) return 0;
+      const before = new Set(
+        allChecks.filter((sc) => isReachableInPrescreen(sc.skill_id, selectedSkillIds)).map((sc) => sc.skill_id)
+      );
+      const nextSel = new Set(selectedSkillIds);
+      nextSel.add(sid);
+      let added = 0;
+      for (const sc of allChecks) {
+        if (!before.has(sc.skill_id) && isReachableInPrescreen(sc.skill_id, nextSel)) {
+          added += 1;
+        }
+      }
+      return added;
+    }
+
+    function getOrderedSelectedChecks() {
+      const orderedIds = sortSkillIdsTopologically(Array.from(selectedSkillIds), checkOrderMap);
+      return orderedIds.map((sid) => checkById.get(sid)).filter(Boolean);
+    }
+
+    function computeLiveQueue() {
+      const ordered = getOrderedSelectedChecks();
+      const eligibleChecks = [];
+      const eligibleIds = new Set();
+      const skippedChecks = [];
+
+      const liveLevel = (sid) => {
+        const eff = getConfirmedLevel(sid);
+        if (finalizedSkillIds.has(sid) && checkById.has(sid)) {
+          const sc = checkById.get(sid);
+          const scored = scoreSkillCheck(sc.questions, answersByQId);
+          return Math.max(eff, scored.proposed_level);
+        }
+        if (eligibleIds.has(sid)) {
+          return Math.max(eff, 2.0);
+        }
+        return eff;
+      };
+
+      for (const sc of ordered) {
+        const sid = sc.skill_id;
+        const sk = getSkillById(sid);
+        const isEligible =
+          isSingleSkillMode ||
+          !sk ||
+          !sk.unlock_rules ||
+          evaluateSkillUnlockRule(sk.unlock_rules, (other) => (other === sid ? getConfirmedLevel(sid) : liveLevel(other)));
+
+        if (isEligible) {
+          eligibleChecks.push(sc);
+          eligibleIds.add(sid);
+        } else {
+          const refs = extractSkillMinRefs(sk && sk.unlock_rules);
+          const unmetNames = refs
+            .filter((r) => liveLevel(r.skill_id) < r.min_level)
+            .map((r) => {
+              const pSk = getSkillById(r.skill_id);
+              return (pSk && pSk.name) || r.skill_id;
+            });
+          skippedChecks.push({ skillCheck: sc, skill: sk, unmetNames });
+        }
+      }
+
+      return { ordered, eligibleChecks, skippedChecks };
     }
 
     function prepareAttempt() {
       answersByQId.clear();
       shuffledOptionsByQId.clear();
+      finalizedSkillIds.clear();
+      skipBannerMessage = null;
       currentQIdx = 0;
-      for (const sc of getActiveChecks()) {
+      for (const sc of getOrderedSelectedChecks()) {
         for (const q of sc.questions) {
           shuffledOptionsByQId.set(q.id, shuffleQuestionOptions(q.options));
         }
@@ -2154,32 +2384,37 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
       deactivateQuizPinPad();
       clear(body);
 
-      // Step 1: Domain Pre-Screen
+      // Step 1: Progressive Prerequisite-Gated Pre-Screen Tree
       if (step === "prescreen") {
+        pruneUnreachableSelections();
+
         if (latestSub && latestSub.status === "pending") {
           body.appendChild(
             el("div", { class: "banner-info" }, [
               el("strong", { text: "Pending Guide Confirmation" }),
               el("span", {
-                text: " — You have a previous check waiting for Guide confirmation. Completing a new check will update it cleanly.",
+                text: " — You have a previous Level Check waiting for Guide confirmation. Completing a new one will update it cleanly.",
               }),
             ])
           );
         }
 
+        const reachableChecks = allChecks.filter((sc) => isReachableInPrescreen(sc.skill_id));
+        const reachableIds = new Set(reachableChecks.map((sc) => sc.skill_id));
+        const projector = makePrescreenProjector(selectedSkillIds);
+
         body.appendChild(
           el("p", {
             class: "muted-copy",
-            text: "Tap any skills you already know a bit about — everything else starts cleanly at 0.0.",
+            text:
+              reachableChecks.length < allChecks.length
+                ? "Start with the foundation skills you already know — checking a skill reveals the connected skills that build on it."
+                : "Tap any skills you already know a bit about — everything else starts cleanly at 0.0.",
           })
         );
 
-        const selectableChecks = allChecks.filter((sc) => {
-          const sk = getSkillById(sc.skill_id);
-          return !sk || Number(sk.effective_level || 0) < 2.0;
-        });
-
-        const selectedQuestionTotal = getActiveChecks().reduce(
+        const activeOrdered = getOrderedSelectedChecks();
+        const selectedQuestionTotal = activeOrdered.reduce(
           (sum, sc) => sum + sc.questions.length,
           0
         );
@@ -2193,73 +2428,151 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
                   ? `${selectedSkillIds.size} skill${selectedSkillIds.size === 1 ? "" : "s"} selected · ${selectedQuestionTotal} questions`
                   : "No skills selected yet",
             }),
-            el("div", { class: "chip-list" }, [
-              el("button", {
-                type: "button",
-                class: "quiz-link-btn",
-                text: "Select All",
-                onClick: () => {
-                  const targets = selectableChecks.length > 0 ? selectableChecks : allChecks;
-                  targets.forEach((sc) => selectedSkillIds.add(sc.skill_id));
-                  renderV2();
-                },
-              }),
-              el("button", {
-                type: "button",
-                class: "quiz-link-btn",
-                text: "Clear",
-                onClick: () => {
-                  selectedSkillIds.clear();
-                  renderV2();
-                },
-              }),
-            ]),
+            selectedSkillIds.size > 0
+              ? el("div", { class: "chip-list" }, [
+                  el("button", {
+                    type: "button",
+                    class: "quiz-link-btn",
+                    text: "Clear",
+                    onClick: () => {
+                      selectedSkillIds.clear();
+                      renderV2();
+                    },
+                  }),
+                ])
+              : null,
           ])
         );
 
-        const grid = el("div", { class: "quiz-prescreen-grid" });
-        allChecks.forEach((sc) => {
-          const sk = getSkillById(sc.skill_id);
-          const lvl = sk ? Number(sk.effective_level || 0) : 0;
-          const alreadyReady = lvl >= 2.0;
-          const isSelected = selectedSkillIds.has(sc.skill_id);
+        // Build parent -> children map among reachable checks so visual connectors reflect prerequisites
+        const childrenByParent = new Map();
+        const roots = [];
+        const viaLabelBySkill = new Map();
 
-          grid.appendChild(
-            el(
-              "button",
-              {
-                type: "button",
-                class: `quiz-prescreen-card${isSelected ? " selected" : ""}${alreadyReady ? " already-ready" : ""}`,
-                "aria-pressed": String(isSelected),
-                onClick: () => {
-                  if (selectedSkillIds.has(sc.skill_id)) {
-                    selectedSkillIds.delete(sc.skill_id);
-                  } else {
-                    selectedSkillIds.add(sc.skill_id);
-                  }
-                  renderV2();
-                },
-              },
-              [
-                el("div", { class: "quiz-prescreen-card-top" }, [
-                  el("strong", { text: (sk && sk.name) || sc.skill_id }),
-                  el("span", {
-                    class: "quiz-prescreen-check",
-                    "aria-hidden": "true",
-                    text: isSelected ? "✓" : "",
-                  }),
-                ]),
-                el("div", { class: "chip-list" }, [
-                  el("span", { class: "badge tabular", text: `${sc.questions.length} Qs` }),
-                  alreadyReady
-                    ? el("span", { class: "badge success tabular", text: `Already ${formatLevel(lvl)}` })
-                    : el("span", { class: "badge tabular", text: `Current ${formatLevel(lvl)}` }),
-                ]),
-              ]
+        for (const sc of reachableChecks) {
+          const sid = sc.skill_id;
+          const sk = getSkillById(sid);
+          const refs = extractSkillMinRefs(sk && sk.unlock_rules);
+          const qualifyingParents = refs
+            .filter(
+              (r) =>
+                r.skill_id !== sid &&
+                reachableIds.has(r.skill_id) &&
+                projector(r.skill_id) >= r.min_level
             )
+            .map((r) => r.skill_id);
+
+          if (qualifyingParents.length === 0) {
+            roots.push(sc);
+          } else {
+            const isAllOfMulti =
+              sk &&
+              sk.unlock_rules &&
+              Array.isArray(sk.unlock_rules.all_of) &&
+              qualifyingParents.length > 1;
+            let primaryParentId;
+            if (isAllOfMulti) {
+              // Place beneath the last prerequisite in topological order
+              primaryParentId = qualifyingParents.reduce((best, pid) =>
+                (checkOrderMap.get(pid) ?? 0) > (checkOrderMap.get(best) ?? 0) ? pid : best
+              );
+              const pNames = qualifyingParents.map((pid) => {
+                const pSk = getSkillById(pid);
+                return (pSk && pSk.name) || pid;
+              });
+              viaLabelBySkill.set(sid, `Requires ${pNames.join(" + ")}`);
+            } else {
+              // Prefer an explicitly selected parent, else the first already-earned parent
+              primaryParentId =
+                qualifyingParents.find((pid) => selectedSkillIds.has(pid)) || qualifyingParents[0];
+              if (qualifyingParents.length > 1) {
+                const pSk = getSkillById(primaryParentId);
+                viaLabelBySkill.set(sid, `Via ${(pSk && pSk.name) || primaryParentId}`);
+              }
+            }
+            if (!childrenByParent.has(primaryParentId)) {
+              childrenByParent.set(primaryParentId, []);
+            }
+            childrenByParent.get(primaryParentId).push(sc);
+          }
+        }
+
+        function renderPrescreenBranch(sc) {
+          const sid = sc.skill_id;
+          const sk = getSkillById(sid);
+          const lvl = getConfirmedLevel(sid);
+          const alreadyReady = lvl >= 2.0;
+          const isSelected = selectedSkillIds.has(sid);
+          const extraUnlocks = countAdditionalUnlocks(sid);
+          const viaLabel = viaLabelBySkill.get(sid);
+          const childChecks = childrenByParent.get(sid) || [];
+
+          const badges = [
+            el("span", { class: "badge tabular", text: `${sc.questions.length} Qs` }),
+            alreadyReady
+              ? el("span", { class: "badge success tabular", text: `Already ${formatLevel(lvl)}` })
+              : el("span", { class: "badge tabular", text: `Current ${formatLevel(lvl)}` }),
+          ];
+          if (extraUnlocks > 0) {
+            badges.push(
+              el("span", {
+                class: "badge accent",
+                text: `Unlocks ${extraUnlocks} more →`,
+              })
+            );
+          } else if (viaLabel) {
+            badges.push(el("span", { class: "badge", text: viaLabel }));
+          }
+
+          const cardBtn = el(
+            "button",
+            {
+              type: "button",
+              class: `quiz-prescreen-card${isSelected ? " selected" : ""}${alreadyReady ? " already-ready" : ""}`,
+              "aria-pressed": String(isSelected),
+              onClick: () => {
+                if (selectedSkillIds.has(sid)) {
+                  selectedSkillIds.delete(sid);
+                  pruneUnreachableSelections();
+                } else {
+                  selectedSkillIds.add(sid);
+                }
+                renderV2();
+              },
+            },
+            [
+              el("div", { class: "quiz-prescreen-card-top" }, [
+                el("strong", { text: (sk && sk.name) || sid }),
+                el("span", {
+                  class: "quiz-prescreen-check",
+                  "aria-hidden": "true",
+                  text: isSelected ? "✓" : "",
+                }),
+              ]),
+              el("div", { class: "chip-list" }, badges),
+            ]
           );
-        });
-        body.appendChild(grid);
+
+          const itemWrap = el("div", { class: "quiz-branch-item" }, [cardBtn]);
+          if (childChecks.length > 0) {
+            const branchList = el(
+              "div",
+              { class: "quiz-branch-children" },
+              childChecks.map((childSc) => renderPrescreenBranch(childSc))
+            );
+            itemWrap.appendChild(branchList);
+          }
+          return itemWrap;
+        }
+
+        const treeWrap = el(
+          "div",
+          { class: "quiz-prescreen-tree" },
+          roots.map((rootSc) =>
+            el("div", { class: "quiz-branch-group" }, [renderPrescreenBranch(rootSc)])
+          )
+        );
+        body.appendChild(treeWrap);
 
         body.appendChild(
           el("div", { class: "admin-toolbar" }, [
@@ -2268,13 +2581,13 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               text:
                 selectedSkillIds.size === 0
                   ? "Tap at least one skill to check, or close to start fresh at 0.0."
-                  : "Short, zero-pressure check — unlimited retries anytime.",
+                  : "Short, zero-pressure check — prerequisites are checked first.",
             }),
             el("button", {
               type: "button",
               class: "metro-btn accent",
               disabled: selectedSkillIds.size === 0,
-              text: `Start Check (${selectedQuestionTotal} Qs) →`,
+              text: `Start Level Check (${selectedQuestionTotal} Qs) →`,
               onClick: () => {
                 prepareAttempt();
                 step = "questions";
@@ -2286,10 +2599,10 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
         return;
       }
 
-      // Step 2: Objective Questions (Shuffled options, is_unsure pinned last)
-      const activeChecks = getActiveChecks();
+      // Step 2: Objective Questions (Topological order + Live Adaptive Skip)
+      const { ordered: orderedAllSelected, eligibleChecks, skippedChecks } = computeLiveQueue();
       const flatQuestions = [];
-      activeChecks.forEach((sc) => {
+      eligibleChecks.forEach((sc) => {
         const sk = getSkillById(sc.skill_id);
         sc.questions.forEach((q, idx) => {
           flatQuestions.push({
@@ -2314,6 +2627,15 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
         const entry = flatQuestions[currentQIdx];
         const q = entry.question;
         const pct = Math.round(((currentQIdx + 1) / flatQuestions.length) * 100);
+
+        if (skipBannerMessage) {
+          body.appendChild(
+            el("div", { class: "callout-banner info" }, [
+              el("strong", { text: "Skipping follow-up skills for now" }),
+              el("span", { class: "muted-copy", text: skipBannerMessage }),
+            ])
+          );
+        }
 
         body.appendChild(
           el("div", { class: "field-group" }, [
@@ -2382,6 +2704,16 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               class: "metro-btn subtle",
               text: "← Previous",
               onClick: () => {
+                skipBannerMessage = null;
+                const prevEntry = flatQuestions[currentQIdx - 1];
+                const prevSkillIdx = orderedAllSelected.findIndex(
+                  (sc) => sc.skill_id === prevEntry.skillCheck.skill_id
+                );
+                if (prevSkillIdx >= 0) {
+                  for (let i = prevSkillIdx; i < orderedAllSelected.length; i += 1) {
+                    finalizedSkillIds.delete(orderedAllSelected[i].skill_id);
+                  }
+                }
                 currentQIdx -= 1;
                 renderV2();
               },
@@ -2394,6 +2726,8 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               class: "metro-btn subtle",
               text: "← Change Skills",
               onClick: () => {
+                skipBannerMessage = null;
+                finalizedSkillIds.clear();
                 step = "prescreen";
                 renderV2();
               },
@@ -2410,7 +2744,31 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               disabled: !hasAnswer,
               text: isLast ? "See My Results →" : "Next Question →",
               onClick: () => {
-                if (isLast) {
+                skipBannerMessage = null;
+                const isLastInSkill = entry.skillQIndex === entry.skillQTotal - 1;
+                if (isLastInSkill) {
+                  const prevSkippedIds = new Set(skippedChecks.map((s) => s.skillCheck.skill_id));
+                  finalizedSkillIds.add(entry.skillCheck.skill_id);
+                  const updated = computeLiveQueue();
+                  const newlySkipped = updated.skippedChecks.filter(
+                    (s) => !prevSkippedIds.has(s.skillCheck.skill_id)
+                  );
+                  if (newlySkipped.length > 0) {
+                    const parentName =
+                      (entry.skill && entry.skill.name) || entry.skillCheck.skill_id;
+                    const scored = scoreSkillCheck(entry.skillCheck.questions, answersByQId);
+                    skipBannerMessage = `Nice start on ${parentName} (${formatLevel(scored.proposed_level)}) — reach 2.0 there first and ${newlySkipped.length} connected skill${newlySkipped.length === 1 ? "" : "s"} will open right up!`;
+                  }
+                  const updatedTotalQs = updated.eligibleChecks.reduce(
+                    (sum, sc) => sum + sc.questions.length,
+                    0
+                  );
+                  if (currentQIdx + 1 >= updatedTotalQs) {
+                    step = "results";
+                  } else {
+                    currentQIdx += 1;
+                  }
+                } else if (isLast) {
                   step = "results";
                 } else {
                   currentQIdx += 1;
@@ -2424,7 +2782,7 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
       }
 
       // Step 3: Instant Shine Results + Explanations + Inline Guide PIN Confirm
-      const results = activeChecks.map((sc) => {
+      const results = eligibleChecks.map((sc) => {
         const sk = getSkillById(sc.skill_id);
         return {
           skillCheck: sc,
@@ -2556,6 +2914,30 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
         );
       });
 
+      if (skippedChecks.length > 0) {
+        body.appendChild(
+          el("div", { class: "quiz-skipped-card" }, [
+            el("strong", {
+              text: `Paused for Now (${skippedChecks.length} follow-up skill${skippedChecks.length === 1 ? "" : "s"})`,
+            }),
+            el("p", {
+              class: "muted-copy",
+              text: "Reach Level 2.0 on the prerequisite foundation first — these skills will unlock right away and you can check them anytime.",
+            }),
+            el(
+              "ul",
+              { class: "quiz-skipped-list" },
+              skippedChecks.map((item) => {
+                const name = (item.skill && item.skill.name) || item.skillCheck.skill_id;
+                const reqText =
+                  item.unmetNames.length > 0 ? ` (needs ${item.unmetNames.join(" + ")} 2.0)` : "";
+                return el("li", { text: `${name}${reqText}` });
+              })
+            ),
+          ])
+        );
+      }
+
       const submittableProposals = results
         .filter((r) => r.proposed_level > 0)
         .map((r) => ({
@@ -2582,6 +2964,8 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               class: "metro-btn subtle",
               text: "Change Skills",
               onClick: () => {
+                finalizedSkillIds.clear();
+                skipBannerMessage = null;
                 step = "prescreen";
                 renderV2();
               },
@@ -2616,47 +3000,112 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
 
   // ---- Branch 2: Legacy v1 Fallback (`quiz.questions`, strictly clamped <= 2.0) ----
   const rawQuestions = Array.isArray(quiz.questions) ? quiz.questions : [];
-  const questions = focusSkillId
+  const filteredRaw = focusSkillId
     ? rawQuestions.filter((q) => q && q.skill_id === focusSkillId)
-    : rawQuestions;
+    : rawQuestions.filter((q) => q && q.skill_id);
 
-  if (questions.length === 0) {
+  if (filteredRaw.length === 0) {
     clear(body);
     body.appendChild(el("p", { class: "muted-copy", text: "No check questions available for this domain yet." }));
     return;
   }
 
+  const qBySkillId = new Map(filteredRaw.map((q) => [q.skill_id, q]));
+  const qOrderMap = new Map(filteredRaw.map((q, idx) => [q.skill_id, idx]));
+  const questions = sortSkillIdsTopologically(
+    filteredRaw.map((q) => q.skill_id),
+    qOrderMap
+  )
+    .map((sid) => qBySkillId.get(sid))
+    .filter(Boolean);
+
   const answers = new Map(); // skill_id -> proposed_level (number <= 2.0 or null for skip)
   const selectedOptIdxBySkill = new Map(); // skill_id -> option index (prevents duplicate highlight when 3.0 clamps to 2.0)
   let step = "questions"; // "questions" | "review"
 
-  if (latestSub && !focusSkillId) {
-    for (const q of questions) {
-      answers.set(q.skill_id, 0.0);
+  function getV1ProjectedLevel(sid, excludeSid = null) {
+    const sk = getSkillById(sid);
+    const eff = sk ? Number(sk.effective_level || 0) : 0;
+    if (sid !== excludeSid && answers.has(sid)) {
+      const ans = answers.get(sid);
+      if (ans !== null && ans !== undefined) {
+        return Math.max(eff, clampQuizLevel(ans));
+      }
     }
+    return eff;
+  }
+
+  function isV1QuestionReachable(q) {
+    if (focusSkillId) return true;
+    const sk = getSkillById(q.skill_id);
+    if (!sk || !sk.unlock_rules) return true;
+    return evaluateSkillUnlockRule(sk.unlock_rules, (other) =>
+      getV1ProjectedLevel(other, q.skill_id)
+    );
+  }
+
+  function pruneUnreachableV1Answers() {
+    if (focusSkillId) return;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const q of questions) {
+        if (!isV1QuestionReachable(q)) {
+          if (answers.has(q.skill_id) || selectedOptIdxBySkill.has(q.skill_id)) {
+            answers.delete(q.skill_id);
+            selectedOptIdxBySkill.delete(q.skill_id);
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+
+  if (latestSub && !focusSkillId) {
     for (const p of latestSub.proposals) {
       if (p && p.skill_id) {
         answers.set(p.skill_id, clampQuizLevel(p.proposed_level));
       }
     }
+    pruneUnreachableV1Answers();
     step = "review";
   }
 
   function renderLegacyV1() {
     deactivateQuizPinPad();
     clear(body);
+    pruneUnreachableV1Answers();
+
+    const visibleQuestions = questions.filter((q) => isV1QuestionReachable(q));
 
     if (step === "questions") {
       body.appendChild(
         el("p", {
           class: "muted-copy",
-          text: "See which Level 2.0 foundations you already know (placement checks cap at Level 2.0; Level 3.0+ is earned through live practice).",
+          text:
+            visibleQuestions.length < questions.length
+              ? "Start with the foundation skills — reaching 2.0 on a foundation unlocks connected follow-up skills below."
+              : "See which Level 2.0 foundations you already know (Level Checks cap at Level 2.0; Level 3.0+ is earned through live practice).",
         })
       );
 
-      questions.forEach((q, idx) => {
+      visibleQuestions.forEach((q, idx) => {
+        const sk = getSkillById(q.skill_id);
+        const refs = extractSkillMinRefs(sk && sk.unlock_rules).filter((r) => qBySkillId.has(r.skill_id));
+        const viaNote =
+          refs.length > 0
+            ? `Connected to ${refs
+                .map((r) => {
+                  const pSk = getSkillById(r.skill_id);
+                  return (pSk && pSk.name) || r.skill_id;
+                })
+                .join(" + ")}`
+            : null;
         const qCard = el("div", { class: "quiz-question-card" }, [
-          el("span", { class: "eyebrow", text: `Question ${idx + 1} of ${questions.length}` }),
+          el("div", { class: "chip-list" }, [
+            el("span", { class: "eyebrow", text: `Question ${idx + 1} of ${visibleQuestions.length}` }),
+            viaNote ? el("span", { class: "badge accent", text: viaNote }) : null,
+          ]),
           el("strong", { text: q.prompt }),
         ]);
         const optsWrap = el("div", { class: "quiz-options-list" });
@@ -2672,6 +3121,7 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               onClick: () => {
                 selectedOptIdxBySkill.set(q.skill_id, optIdx);
                 answers.set(q.skill_id, clamped);
+                pruneUnreachableV1Answers();
                 renderLegacyV1();
               },
             },
@@ -2686,12 +3136,12 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
         body.appendChild(qCard);
       });
 
-      const answeredCount = questions.filter((q) => answers.has(q.skill_id)).length;
+      const answeredCount = visibleQuestions.filter((q) => answers.has(q.skill_id)).length;
       body.appendChild(
         el("div", { class: "admin-toolbar" }, [
           el("span", {
             class: "muted-copy tabular",
-            text: `${answeredCount} of ${questions.length} answered`,
+            text: `${answeredCount} of ${visibleQuestions.length} answered`,
           }),
           el("button", {
             type: "button",
@@ -2712,14 +3162,14 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
         el("div", { class: "banner-info" }, [
           el("strong", { text: "Pending Guide Review" }),
           el("span", {
-            text: " — Your latest check is loaded below (capped at 2.0). Adjust any level to update it, or try again anytime.",
+            text: " — Your latest Level Check is loaded below (capped at 2.0). Adjust any level to update it, or try again anytime.",
           }),
         ])
       );
     } else if (latestSub && latestSub.status === "reviewed") {
       body.appendChild(
         el("div", { class: "banner-info" }, [
-          el("strong", { text: "Previous Check Loaded" }),
+          el("strong", { text: "Previous Level Check Loaded" }),
           el("span", {
             text: " — Your last check was confirmed. Adjust any levels up to 2.0 or start fresh anytime.",
           }),
@@ -2734,7 +3184,7 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
       );
     }
 
-    questions.forEach((q) => {
+    visibleQuestions.forEach((q) => {
       const skill = getSkillById(q.skill_id);
       const val = answers.has(q.skill_id) ? answers.get(q.skill_id) : 0.0;
       const controls = el("div", { class: "chip-list" });
@@ -2747,6 +3197,7 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
             text: formatLevel(lvl),
             onClick: () => {
               answers.set(q.skill_id, lvl);
+              pruneUnreachableV1Answers();
               renderLegacyV1();
             },
           })
@@ -2759,6 +3210,7 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
           text: "Skip",
           onClick: () => {
             answers.set(q.skill_id, null);
+            pruneUnreachableV1Answers();
             renderLegacyV1();
           },
         })
@@ -2773,7 +3225,7 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     });
 
     const proposals = [];
-    for (const q of questions) {
+    for (const q of visibleQuestions) {
       const chosen = answers.has(q.skill_id) ? answers.get(q.skill_id) : 0.0;
       if (chosen !== null && clampQuizLevel(chosen) > 0) {
         proposals.push({
@@ -2850,7 +3302,7 @@ async function renderAdminView() {
   }
 
   const tabs = [
-    ["placements", "Pending Placements"],
+    ["placements", "Level Checks"],
     ["signoff", "Quick Sign-Off"],
     ["audit", "Audit & Rollback"],
     ["curriculum", "Curriculum & Sync"],
@@ -2912,7 +3364,7 @@ async function renderAdminView() {
 // --- Tab 1: Pending Placement Reviews ---
 
 async function renderAdminPlacementsTab(container) {
-  container.appendChild(el("p", { class: "muted-copy", text: "Loading pending placements…" }));
+  container.appendChild(el("p", { class: "muted-copy", text: "Loading pending Level Checks…" }));
   const data = await apiFetch("/api/admin/placements");
   clear(container);
 
@@ -2920,7 +3372,7 @@ async function renderAdminPlacementsTab(container) {
   if (submissions.length === 0) {
     container.appendChild(
       el("div", { class: "metro-slot" }, [
-        el("p", { class: "muted-copy", text: "No pending placement quiz submissions right now." }),
+        el("p", { class: "muted-copy", text: "No pending Level Check submissions right now." }),
       ])
     );
     return;
@@ -2938,7 +3390,7 @@ async function renderAdminPlacementsTab(container) {
       const overrideLevels = LEVELS_ALL.filter((lvl) => lvl > 2.0);
       const placementGroup = el(
         "optgroup",
-        { label: "Placement Check (0.0 – 2.0)" },
+        { label: "Level Check (0.0 – 2.0)" },
         QUIZ_LEVELS.map((lvl) => {
           const opt = el("option", {
             value: lvl,
@@ -3013,7 +3465,7 @@ async function renderAdminPlacementsTab(container) {
           method: "POST",
           body: { decisions: payload },
         });
-        showToast(`Reviewed placement for ${sub.learner_name || "learner"}.`);
+        showToast(`Reviewed Level Check for ${sub.learner_name || "learner"}.`);
         await renderAdminPlacementsTab(clear(container));
       } catch (err) {
         showToast(err.message, "error");
@@ -4317,13 +4769,17 @@ function openPersonDialog(user, onSaved) {
 // ============================================================================
 
 async function persistThemeSettings(nextSettings) {
-  appState.themeSettings = nextSettings;
-  applyThemeAndAccent(nextSettings);
+  const normalized = {
+    ...nextSettings,
+    themeId: CANONICAL_THEME_ID,
+  };
+  appState.themeSettings = normalized;
+  applyThemeAndAccent(normalized);
   if (appState.user) {
     try {
       await apiFetch("/api/me/preferences", {
         method: "PUT",
-        body: nextSettings,
+        body: normalized,
       });
     } catch {
       // Non-fatal if offline or transient
@@ -4338,36 +4794,67 @@ function renderSettingsFlyout() {
   const activeTheme = getActiveThemeDef(appState.themeSettings);
   const effectiveMode = getEffectiveThemeMode(appState.themeSettings, activeTheme);
   const effectiveAccent = getEffectiveThemeAccent(appState.themeSettings, activeTheme);
-  const themes = Array.from(ThemeRegistry.values()).sort((a, b) => (a.order || 99) - (b.order || 99));
 
-  // Mode Toggle
-  const allowedModes = Array.isArray(activeTheme.modes) && activeTheme.modes.length ? activeTheme.modes : ["dark", "light"];
+  // Appearance Mode Cards: Field Atlas (Light) & Star Chart (Dark)
+  const modeChoices = [
+    {
+      mode: "light",
+      title: "Field Atlas",
+      subtitle: "Warm paper & roadmap",
+      canvas: "#F4F0E6",
+      tile: "#FAF7F0",
+    },
+    {
+      mode: "dark",
+      title: "Star Chart",
+      subtitle: "Midnight observatory",
+      canvas: "#0B111A",
+      tile: "#131C2A",
+    },
+  ];
+
   const modeSection = el("div", {}, [
-    el("h3", { class: "flyout-section-title", text: "Color Mode" }),
+    el("h3", { class: "flyout-section-title", text: "Appearance" }),
     el(
       "div",
-      { class: "card-actions-row" },
-      ["dark", "light"].map((mode) => {
-        const supported = allowedModes.includes(mode);
-        return el("button", {
-          type: "button",
-          class: `metro-btn sm${effectiveMode === mode ? " active" : " subtle"}`,
-          disabled: !supported,
-          text: mode === "dark" ? "Dark" : "Light",
-          onClick: async () => {
-            await persistThemeSettings({ ...appState.themeSettings, theme: mode });
-            renderSettingsFlyout();
+      { class: "mode-picker-grid", role: "group", "aria-label": "Appearance mode" },
+      modeChoices.map((choice) => {
+        const isSelected = effectiveMode === choice.mode;
+        return el(
+          "button",
+          {
+            type: "button",
+            class: `mode-card-btn${isSelected ? " selected" : ""}`,
+            "aria-pressed": isSelected ? "true" : "false",
+            onClick: async () => {
+              await persistThemeSettings({ ...appState.themeSettings, theme: choice.mode });
+              renderSettingsFlyout();
+            },
           },
-        });
+          [
+            el("div", {}, [
+              el("div", { class: "mode-card-title", text: choice.title }),
+              el("div", { class: "mode-card-subtitle", text: choice.subtitle }),
+            ]),
+            el("div", { class: "mode-preview-strip", "aria-hidden": "true" }, [
+              el("span", { class: "mode-preview-chip", style: { backgroundColor: choice.canvas } }),
+              el("span", { class: "mode-preview-chip", style: { backgroundColor: choice.tile } }),
+              el("span", { class: "mode-preview-chip", style: { backgroundColor: effectiveAccent } }),
+            ]),
+          ]
+        );
       })
     ),
   ]);
 
-  // Accent Swatches
+  // Curated Explorer Accent Swatches
   const accents = getThemeAccents(activeTheme);
+  const activeAccentObj = accents.find(
+    (a) => String(a.hex || a).toUpperCase() === String(effectiveAccent).toUpperCase()
+  );
   const accentGrid = el(
     "div",
-    { class: "accent-grid" },
+    { class: "accent-grid", role: "group", "aria-label": "Accent color" },
     accents.map((a) => {
       const hex = a.hex || a;
       const isSelected = String(effectiveAccent).toUpperCase() === String(hex).toUpperCase();
@@ -4377,6 +4864,7 @@ function renderSettingsFlyout() {
         style: { backgroundColor: hex },
         title: a.name || hex,
         "aria-label": `Accent ${a.name || hex}`,
+        "aria-pressed": isSelected ? "true" : "false",
         onClick: async () => {
           await persistThemeSettings({ ...appState.themeSettings, accentColor: hex });
           renderSettingsFlyout();
@@ -4385,58 +4873,17 @@ function renderSettingsFlyout() {
     })
   );
 
-  // Theme Picker
-  const themeGrid = el(
-    "div",
-    { class: "theme-picker-grid" },
-    themes.map((t) => {
-      const preview =
-        (t.preview && (t.preview[effectiveMode] || t.preview[t.defaultMode || "dark"] || t.preview.dark || t.preview.light)) ||
-        { canvas: "#000000", tile: "#111111", accent: t.defaultAccent || "#00ABA9" };
-      const isSelected = t.id === activeTheme.id;
-      return el(
-        "button",
-        {
-          type: "button",
-          class: `theme-card-btn${isSelected ? " selected" : ""}`,
-          title: t.description || t.name,
-          onClick: async () => {
-            const nextMode =
-              Array.isArray(t.modes) && t.modes.includes(appState.themeSettings.theme)
-                ? appState.themeSettings.theme
-                : t.defaultMode || "dark";
-            const nextAccent = t.defaultAccent || appState.themeSettings.accentColor;
-            await persistThemeSettings({
-              themeId: t.id,
-              theme: nextMode,
-              accentColor: nextAccent,
-            });
-            renderSettingsFlyout();
-          },
-        },
-        [
-          el("strong", { text: t.name }),
-          el("div", { class: "theme-swatch-row" }, [
-            el("span", { class: "theme-swatch-chip", style: { backgroundColor: preview.canvas } }),
-            el("span", { class: "theme-swatch-chip", style: { backgroundColor: preview.tile } }),
-            el("span", { class: "theme-swatch-chip", style: { backgroundColor: preview.accent } }),
-          ]),
-        ]
-      );
-    })
-  );
-
   body.appendChild(modeSection);
   body.appendChild(
     el("div", {}, [
-      el("h3", { class: "flyout-section-title", text: "Accent Color" }),
+      el("div", { class: "accent-header-row" }, [
+        el("h3", { class: "flyout-section-title", text: "Accent Color" }),
+        el("span", {
+          class: "accent-active-label",
+          text: activeAccentObj ? activeAccentObj.name : effectiveAccent,
+        }),
+      ]),
       accentGrid,
-    ])
-  );
-  body.appendChild(
-    el("div", {}, [
-      el("h3", { class: "flyout-section-title", text: `Themes (${themes.length})` }),
-      themeGrid,
     ])
   );
 
@@ -4537,6 +4984,22 @@ function bindChromeEvents() {
 
 async function boot() {
   bindChromeEvents();
+  try {
+    const rawCache = localStorage.getItem(THEME_CACHE_KEY);
+    if (rawCache) {
+      const cached = JSON.parse(rawCache);
+      if (cached && typeof cached === "object") {
+        if (cached.mode === "light" || cached.mode === "dark") {
+          appState.themeSettings.theme = cached.mode;
+        }
+        if (cached.accent && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cached.accent)) {
+          appState.themeSettings.accentColor = cached.accent;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
   await discoverAndLoadThemes();
   applyThemeAndAccent(appState.themeSettings);
 

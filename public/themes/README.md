@@ -1,15 +1,9 @@
-# LifeCurriculum Drop-In Themes
+# LifeCurriculum — Modern Field Atlas Theme
 
-Drop any theme folder into `public/themes/<theme-id>/` and it is automatically discovered by the server (`GET /api/themes`) and appears in **Settings (`•••`) → Appearance**.
+LifeCurriculum uses a single cohesive visual system — **Modern Field Atlas** (`public/themes/atlas/`) — engineered for readability, developmental clarity (ages 8–18), and guide usability:
 
-Ships with **8 curated, distinct themes** (100% token-compatible with HeyJournal / FamilyCoordination):
-`metro`, `apple`, `bladerunner`, `skyrim`, `gameboy`, `apollo`, `midcentury`, `beos`.
+- **Field Atlas (Light Mode):** Warm archival paper canvas, cartographic grid lines, crisp drafting arcs, and grounded expedition contrast.
+- **Star Chart (Dark Mode):** Deep midnight observatory slate, subtle starfield depth, luminous constellation paths, and calm contrast.
+- **Curated Explorer Accents:** Personal ownership via 7 contrast-checked accent hues that never collide with invariant semantic mastery states (Proficient emerald, Mentor 4.0 gold, Pending amber, Lockout crimson).
 
-## Folder Structure
-
-```text
-public/themes/<theme-id>/
-├── theme.json   # Metadata, supported modes, accents & preview swatches
-├── theme.css    # Scoped under [data-theme-id="<theme-id>"]
-└── fonts/       # Optional self-hosted .woff2 / .ttf font files
-```
+Base tokens are loaded synchronously in `public/styles.css` for zero-flash first paint, while `GET /api/themes` serves `public/themes/atlas/theme.json` for mode/accent metadata.
