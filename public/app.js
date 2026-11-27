@@ -8,9 +8,9 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=10";
-import { createSkillTree } from "./tree.js?v=10";
-import { printProficiencyScale } from "./print.js?v=10";
+} from "./theme-engine.js?v=11";
+import { createSkillTree } from "./tree.js?v=11";
+import { printProficiencyScale } from "./print.js?v=11";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
 const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
@@ -904,32 +904,454 @@ function getDownstreamUnlocks(skillId) {
   return skills.filter((s) => s.id !== skillId && matchesRule(s.unlock_rules));
 }
 
+const MAX_FOCUS_DOMAINS = 2;
+const MAX_FOCUS_SKILLS_PER_DOMAIN = 2;
+
+async function commitToggleActiveSkill(skillId) {
+  return apiFetch("/api/active-skills/toggle", {
+    method: "POST",
+    body: { skill_id: skillId },
+  });
+}
+
+async function refreshAfterFocusChange(toastMsg, refreshSkillId = null) {
+  await refreshLearnerState();
+  if (appState.view === "home") {
+    renderHomeView();
+  } else if (appState.view === "tree" && appState.treeController) {
+    appState.treeController.update(appState.learnerState);
+  }
+  const skillBackdrop = document.getElementById("skillModalBackdrop");
+  if (refreshSkillId && skillBackdrop && !skillBackdrop.hidden) {
+    openSkillModal(refreshSkillId);
+  }
+  if (toastMsg) showToast(toastMsg);
+}
+
 async function toggleActiveSkill(skillId) {
-  if (appState.user && appState.user.role === "admin" && appState.inspectingLearnerId && appState.inspectingLearnerId !== appState.user.id) {
-    showToast("Working On pins are controlled by the signed-in learner.", "error");
+  if (
+    appState.user &&
+    appState.user.role === "admin" &&
+    appState.inspectingLearnerId &&
+    appState.inspectingLearnerId !== appState.user.id
+  ) {
+    showToast("Current Focus pins are controlled by the signed-in learner.", "error");
     return;
   }
-  try {
-    const res = await apiFetch("/api/active-skills/toggle", {
-      method: "POST",
-      body: { skill_id: skillId },
-    });
-    await refreshLearnerState();
-    if (appState.view === "home") {
-      renderHomeView();
-    } else if (appState.view === "tree" && appState.treeController) {
-      appState.treeController.update(appState.learnerState);
+
+  const state = appState.learnerState;
+  const targetSkill = getSkillById(skillId);
+  if (!state || !targetSkill) return;
+
+  // Unpinning always happens immediately with zero friction
+  if (targetSkill.is_active) {
+    try {
+      await commitToggleActiveSkill(skillId);
+      await refreshAfterFocusChange("Removed from Current Focus.");
+    } catch (err) {
+      showToast(err.message, "error");
     }
-    const activeSet = new Set(res.active_skill_ids || []);
-    showToast(activeSet.has(skillId) ? "Pinned to Working On." : "Removed from Working On.");
+    return;
+  }
+
+  // Enforce WIP = max 2 domains, max 2 skills per domain via a warm 1-tap swap
+  const allSkills = state.skills || [];
+  const activeIds = new Set(state.active_skill_ids || []);
+  const pinnedByDomain = new Map();
+  for (const s of allSkills) {
+    if (!activeIds.has(s.id)) continue;
+    if (!pinnedByDomain.has(s.domain_id)) pinnedByDomain.set(s.domain_id, []);
+    pinnedByDomain.get(s.domain_id).push(s);
+  }
+
+  const targetDomId = targetSkill.domain_id;
+  const targetDom = getDomainById(targetDomId);
+  const targetDomName = (targetDom && targetDom.name) || targetDomId;
+  const currentInDomain = pinnedByDomain.get(targetDomId) || [];
+
+  // Case 1: Already 2 skills focused in this domain -> 1-tap skill swap
+  if (currentInDomain.length >= MAX_FOCUS_SKILLS_PER_DOMAIN) {
+    openDialogModal({
+      eyebrow: `Current Focus · ${targetDomName}`,
+      title: `Swap a skill in ${targetDomName}?`,
+      renderBody: (body, close) => {
+        body.appendChild(
+          el("p", {
+            class: "muted-copy",
+            text: `Focusing on ${MAX_FOCUS_SKILLS_PER_DOMAIN} skills at a time inside ${targetDomName} makes it easier to finish what you start. Pick one to swap out for “${targetSkill.name}”:`,
+          })
+        );
+        const list = el("div", { class: "slot-body" });
+        currentInDomain.forEach((existing) => {
+          list.appendChild(
+            el(
+              "button",
+              {
+                type: "button",
+                class: "metro-btn",
+                style: { justifyContent: "space-between", width: "100%" },
+                onClick: async () => {
+                  try {
+                    await commitToggleActiveSkill(existing.id);
+                    await commitToggleActiveSkill(skillId);
+                    close();
+                    await refreshAfterFocusChange(`Swapped in “${targetSkill.name}”.`, skillId);
+                  } catch (err) {
+                    showToast(err.message, "error");
+                  }
+                },
+              },
+              [
+                el("span", { text: `Swap out: ${existing.name}` }),
+                el("span", { class: "badge tabular", text: `Lv ${formatLevel(existing.effective_level)}` }),
+              ]
+            )
+          );
+        });
+        body.appendChild(list);
+        body.appendChild(
+          el("div", { class: "card-actions-row" }, [
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "Keep Current Focus",
+              onClick: () => close(),
+            }),
+          ])
+        );
+      },
+    });
+    return;
+  }
+
+  // Case 2: New domain while 2 domains are already active -> 1-tap domain swap
+  if (!pinnedByDomain.has(targetDomId) && pinnedByDomain.size >= MAX_FOCUS_DOMAINS) {
+    openDialogModal({
+      eyebrow: `Current Focus · ${MAX_FOCUS_DOMAINS} Active Domains`,
+      title: `Focus on ${targetDomName} instead?`,
+      renderBody: (body, close) => {
+        body.appendChild(
+          el("p", {
+            class: "muted-copy",
+            text: `Keeping focus to ${MAX_FOCUS_DOMAINS} domains at a time helps you make steady progress. Choose a domain to pause while you focus on “${targetSkill.name}”:`,
+          })
+        );
+        const list = el("div", { class: "slot-body" });
+        for (const [domId, domSkills] of pinnedByDomain.entries()) {
+          const dom = getDomainById(domId);
+          const domLabel = (dom && dom.name) || domId;
+          const skillNames = domSkills.map((s) => s.name).join(", ");
+          list.appendChild(
+            el(
+              "button",
+              {
+                type: "button",
+                class: "metro-btn",
+                style: { justifyContent: "space-between", width: "100%", textAlign: "left" },
+                onClick: async () => {
+                  try {
+                    for (const oldSkill of domSkills) {
+                      await commitToggleActiveSkill(oldSkill.id);
+                    }
+                    await commitToggleActiveSkill(skillId);
+                    close();
+                    await refreshAfterFocusChange(`Switched focus to ${targetDomName}.`, skillId);
+                  } catch (err) {
+                    showToast(err.message, "error");
+                  }
+                },
+              },
+              [
+                el("span", { text: `Pause ${domLabel}` }),
+                el("span", { class: "muted-copy", text: skillNames }),
+              ]
+            )
+          );
+        }
+        body.appendChild(list);
+        body.appendChild(
+          el("div", { class: "card-actions-row" }, [
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "Keep Current Focus",
+              onClick: () => close(),
+            }),
+          ])
+        );
+      },
+    });
+    return;
+  }
+
+  // Within WIP limits -> pin directly
+  try {
+    await commitToggleActiveSkill(skillId);
+    await refreshAfterFocusChange("Added to Current Focus.");
   } catch (err) {
     showToast(err.message, "error");
   }
 }
 
 // ============================================================================
-// Learner Home View
+// Learner Home View (Action-Oriented Focus + Decorative XP Sparkline)
 // ============================================================================
+
+function buildDecorativeXpSparkline(xpHistory, totalXp) {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const svgNode = (tag, attrs = {}) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+
+  const w = 220;
+  const h = 68;
+  const svg = svgNode("svg", {
+    class: "xp-sparkline",
+    viewBox: `0 0 ${w} ${h}`,
+    "aria-hidden": "true",
+    focusable: "false",
+  });
+
+  const pts = Array.isArray(xpHistory) ? xpHistory.filter((p) => p && Number.isFinite(Number(p.xp))) : [];
+  if (pts.length < 2 || Number(totalXp || 0) <= 0) {
+    // Calm Day-1 dotted horizon waiting for the learner's first XP climb
+    svg.appendChild(
+      svgNode("line", {
+        class: "xp-sparkline-horizon",
+        x1: 8,
+        y1: h - 14,
+        x2: w - 10,
+        y2: h - 14,
+      })
+    );
+    svg.appendChild(svgNode("circle", { class: "xp-sparkline-dot-halo", cx: 12, cy: h - 14, r: 6 }));
+    svg.appendChild(svgNode("circle", { class: "xp-sparkline-dot", cx: 12, cy: h - 14, r: 2.8 }));
+    return svg;
+  }
+
+  const gradId = `xp-spark-fill-${Math.random().toString(36).slice(2, 8)}`;
+  const defs = svgNode("defs");
+  const grad = svgNode("linearGradient", { id: gradId, x1: "0", y1: "0", x2: "0", y2: "1" });
+  grad.appendChild(svgNode("stop", { offset: "0%", "stop-color": "var(--accent)", "stop-opacity": "0.24" }));
+  grad.appendChild(svgNode("stop", { offset: "100%", "stop-color": "var(--accent)", "stop-opacity": "0.0" }));
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+
+  const maxXp = Math.max(75, ...pts.map((p) => Number(p.xp) || 0));
+  const padX = 8;
+  const padTop = 10;
+  const padBottom = 10;
+  const plotW = w - padX * 2;
+  const plotH = h - padTop - padBottom;
+
+  const coords = pts.map((p, idx) => {
+    const t = pts.length === 1 ? 1 : idx / (pts.length - 1);
+    const x = padX + t * plotW;
+    const y = padTop + plotH * (1 - clampRatio((Number(p.xp) || 0) / maxXp));
+    return { x, y };
+  });
+
+  function clampRatio(val) {
+    return Math.max(0, Math.min(1, val));
+  }
+
+  // Smooth monotone-ish path through history points
+  let lineD = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+  for (let i = 1; i < coords.length; i += 1) {
+    const prev = coords[i - 1];
+    const curr = coords[i];
+    const midX = ((prev.x + curr.x) / 2).toFixed(1);
+    lineD += ` C ${midX} ${prev.y.toFixed(1)}, ${midX} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+  }
+
+  const last = coords[coords.length - 1];
+  const first = coords[0];
+  const baseY = (padTop + plotH).toFixed(1);
+  const areaD = `${lineD} L ${last.x.toFixed(1)} ${baseY} L ${first.x.toFixed(1)} ${baseY} Z`;
+
+  svg.appendChild(svgNode("path", { d: areaD, fill: `url(#${gradId})` }));
+  svg.appendChild(svgNode("path", { class: "xp-sparkline-line", d: lineD }));
+  svg.appendChild(svgNode("circle", { class: "xp-sparkline-dot-halo", cx: last.x.toFixed(1), cy: last.y.toFixed(1), r: 6.5 }));
+  svg.appendChild(svgNode("circle", { class: "xp-sparkline-dot", cx: last.x.toFixed(1), cy: last.y.toFixed(1), r: 3.2 }));
+  return svg;
+}
+
+function openRankLadderModal(rpg, rankLadder = []) {
+  const ladder = Array.isArray(rankLadder) && rankLadder.length > 0 ? rankLadder : [];
+  const currentLvl = Number(rpg.level || 1);
+  const currentXp = Number(rpg.total_xp || 0);
+
+  openDialogModal({
+    eyebrow: `Current Standing · ${currentXp} XP`,
+    title: `Level ${currentLvl} · ${rpg.rank_title || "Initiate"}`,
+    renderBody: (body) => {
+      body.appendChild(
+        el("p", {
+          class: "muted-copy",
+          text: "Every skill endorsement adds uniform XP toward your next level and rank title.",
+        })
+      );
+      const list = el("div", { class: "rank-ladder-list" });
+      ladder.forEach((band) => {
+        const isCurrentBand =
+          currentLvl >= band.min_level &&
+          (band.max_level === null || band.max_level === undefined || currentLvl <= band.max_level);
+        const rangeLabel =
+          band.max_level === null || band.max_level === undefined
+            ? `Lv ${band.min_level}+`
+            : `Lv ${band.min_level}–${band.max_level}`;
+
+        const chips = el(
+          "div",
+          { class: "rank-level-chips" },
+          (band.levels || []).map((entry) => {
+            const isCurrent = entry.level === currentLvl;
+            const isReached = entry.level < currentLvl;
+            return el("span", {
+              class: `rank-level-chip${isCurrent ? " is-current" : isReached ? " is-reached" : ""}`,
+              text: `Lv ${entry.level} · ${entry.xp.toLocaleString()} XP`,
+            });
+          })
+        );
+
+        list.appendChild(
+          el("div", { class: `rank-band-card${isCurrentBand ? " is-current" : ""}` }, [
+            el("div", { class: "rank-band-head" }, [
+              el("strong", { text: band.title }),
+              el("span", {
+                class: `badge${isCurrentBand ? " accent" : ""} tabular`,
+                text: `${rangeLabel} · ${Number(band.unlock_xp || 0).toLocaleString()} XP`,
+              }),
+            ]),
+            chips,
+          ])
+        );
+      });
+      body.appendChild(list);
+    },
+  });
+}
+
+function selectHomeFocusGroups(state) {
+  const skills = state.skills || [];
+  const activeIds = state.active_skill_ids || [];
+  const skillById = new Map(skills.map((s) => [s.id, s]));
+
+  // 1. Pinned skills always take precedence (preserving pin order, capped at 2 domains x 2 skills)
+  const groupsMap = new Map(); // domain_id -> [{ skill, source: "pinned" | "recent" }]
+  const domainOrder = [];
+
+  for (const sid of activeIds) {
+    const sk = skillById.get(sid);
+    if (!sk) continue;
+    const domId = sk.domain_id;
+    if (!groupsMap.has(domId)) {
+      if (domainOrder.length >= MAX_FOCUS_DOMAINS) continue;
+      groupsMap.set(domId, []);
+      domainOrder.push(domId);
+    }
+    const bucket = groupsMap.get(domId);
+    if (bucket.length < MAX_FOCUS_SKILLS_PER_DOMAIN) {
+      bucket.push({ skill: sk, source: "pinned" });
+    }
+  }
+
+  // 2. Fallback: fill remaining slots with most recently progressed in-progress skills (< 4.0)
+  const usedIds = new Set();
+  for (const bucket of groupsMap.values()) {
+    bucket.forEach((item) => usedIds.add(item.skill.id));
+  }
+
+  const recentCandidates = skills
+    .filter((s) => {
+      if (usedIds.has(s.id)) return false;
+      if (s.status !== "unlocked" && s.status !== "mastered") return false;
+      const eff = Number(s.effective_level || 0);
+      const prop = Number(s.pending_proposed_level || 0);
+      const inProgress = (eff > 0 && eff < 4.0) || prop > eff;
+      return inProgress && Boolean(s.last_activity_at);
+    })
+    .sort((a, b) => String(b.last_activity_at || "").localeCompare(String(a.last_activity_at || "")));
+
+  // First top up already-selected focus domains (up to 2 skills each)
+  for (const sk of recentCandidates) {
+    const bucket = groupsMap.get(sk.domain_id);
+    if (bucket && bucket.length < MAX_FOCUS_SKILLS_PER_DOMAIN) {
+      bucket.push({ skill: sk, source: "recent" });
+      usedIds.add(sk.id);
+    }
+  }
+
+  // Then fill any remaining domain slots (up to 2 domains total)
+  for (const sk of recentCandidates) {
+    if (usedIds.has(sk.id)) continue;
+    const domId = sk.domain_id;
+    if (!groupsMap.has(domId)) {
+      if (domainOrder.length >= MAX_FOCUS_DOMAINS) continue;
+      groupsMap.set(domId, []);
+      domainOrder.push(domId);
+    }
+    const bucket = groupsMap.get(domId);
+    if (bucket.length < MAX_FOCUS_SKILLS_PER_DOMAIN) {
+      bucket.push({ skill: sk, source: "recent" });
+      usedIds.add(sk.id);
+    }
+  }
+
+  return domainOrder
+    .map((domId) => ({
+      domain: getDomainById(domId),
+      domainId: domId,
+      items: groupsMap.get(domId) || [],
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+function getNextTargetInfo(skill) {
+  const lvl = Number(skill.effective_level || 0);
+  const scale = skill.scale || {};
+  const tierCriteria = (key) => {
+    const t = scale[key];
+    return t && Array.isArray(t.criteria) ? t.criteria.filter(Boolean) : [];
+  };
+
+  if (lvl >= 4.0) {
+    return {
+      isMastered: true,
+      targetKey: "4.0",
+      heading: "Mastered at 4.0 ★",
+      sub: "You can mentor peers up to 3.0 — ready to explore what this unlocks next?",
+      criteria: [],
+    };
+  }
+  if (lvl >= 3.0) {
+    return {
+      isMastered: false,
+      targetKey: "4.0",
+      heading: `Proficient (${formatLevel(lvl)}) · Next Target: Level 4.0`,
+      sub: "Transfer, synthesis, or mentoring",
+      criteria: tierCriteria("4.0"),
+    };
+  }
+  if (lvl >= 2.0) {
+    return {
+      isMastered: false,
+      targetKey: "3.0",
+      heading: `Foundations Ready (${formatLevel(lvl)}) · Next Target: Level 3.0`,
+      sub: "Independent mastery",
+      criteria: tierCriteria("3.0"),
+    };
+  }
+  return {
+    isMastered: false,
+    targetKey: "2.0",
+    heading: lvl > 0 ? `In Progress (${formatLevel(lvl)}) · Next Target: Level 2.0` : "Next Target: Level 2.0",
+    sub: "Pre-flight foundations",
+    criteria: tierCriteria("2.0"),
+  };
+}
 
 function renderHomeView() {
   const container = document.getElementById("homeView");
@@ -944,32 +1366,55 @@ function renderHomeView() {
     xp_into_level: 0,
     xp_for_next_level: 100,
     progress_pct: 0,
+    rank_ladder: [],
   };
   const skills = state.skills || [];
   const domains = state.domains || [];
-  const activeIds = new Set(state.active_skill_ids || []);
-  const activeSkills = skills.filter((s) => activeIds.has(s.id));
   const proficientCount = skills.filter((s) => s.effective_level >= 3.0).length;
   const masteredCount = skills.filter((s) => s.effective_level >= 4.0).length;
   const unlockedDomains = domains.filter((d) => d.unlocked).length;
-  const suspendedCount = skills.filter((s) => s.status === "locked_suspended").length;
 
-  // 1. RPG Progress Hero
+  // 1. Character Progress Hero (clickable Rank Ladder + unlabeled decorative XP sparkline)
+  const rankTriggerBtn = el(
+    "button",
+    {
+      type: "button",
+      class: "rpg-rank-trigger",
+      title: "View all levels and XP unlocks",
+      "aria-label": `Level ${rpg.level} ${rpg.rank_title}. Click to view all levels and XP unlocks.`,
+      onClick: () => openRankLadderModal(rpg, state.rank_ladder || []),
+    },
+    [
+      el("span", { class: "rpg-level-badge", text: `Lv. ${rpg.level}` }),
+      el("span", { class: "rpg-rank-title", text: rpg.rank_title }),
+      el("span", { class: "rpg-rank-chevron", "aria-hidden": "true", text: "▾" }),
+    ]
+  );
+
   const hero = el("div", { class: "metro-slot" }, [
     el("div", { class: "rpg-hero" }, [
       el("div", { class: "rpg-identity" }, [
         el("span", { class: "eyebrow", text: `${state.learner.name} · Character Progress` }),
         el("div", { class: "rpg-headline" }, [
-          el("span", { class: "rpg-level-badge", text: `Lv. ${rpg.level}` }),
-          el("span", { class: "rpg-rank-title", text: rpg.rank_title }),
+          rankTriggerBtn,
           el("span", { class: "badge accent tabular", text: `${rpg.total_xp} XP` }),
         ]),
-        el("div", { class: "xp-bar-track", role: "progressbar", "aria-valuenow": String(rpg.progress_pct || 0), "aria-valuemin": "0", "aria-valuemax": "100" }, [
-          el("div", {
-            class: "xp-bar-fill",
-            style: { width: `${Math.max(2, Math.min(100, Number(rpg.progress_pct || 0)))}%` },
-          }),
-        ]),
+        el(
+          "div",
+          {
+            class: "xp-bar-track",
+            role: "progressbar",
+            "aria-valuenow": String(rpg.progress_pct || 0),
+            "aria-valuemin": "0",
+            "aria-valuemax": "100",
+          },
+          [
+            el("div", {
+              class: "xp-bar-fill",
+              style: { width: `${Math.max(2, Math.min(100, Number(rpg.progress_pct || 0)))}%` },
+            }),
+          ]
+        ),
         el("div", { class: "rpg-meta-row tabular" }, [
           el("span", {
             text: `${rpg.xp_into_level} / ${rpg.xp_for_next_level} XP to Level ${rpg.level + 1}`,
@@ -979,222 +1424,312 @@ function renderHomeView() {
           }),
         ]),
       ]),
-      el("div", { class: "rpg-actions" }, [
-        el("button", {
-          type: "button",
-          class: "metro-btn accent",
-          text: "Open RPG Skill Tree",
-          onClick: () => openTreeView(null),
-        }),
-        suspendedCount > 0
-          ? el("span", {
-              class: "badge warning",
-              text: `${suspendedCount} Paused Skill${suspendedCount > 1 ? "s" : ""}`,
-            })
-          : null,
+      el("div", { class: "rpg-sparkline-box" }, [
+        buildDecorativeXpSparkline(state.xp_history || [], rpg.total_xp),
       ]),
     ]),
   ]);
 
   container.appendChild(hero);
 
-  // 2. Active Skills Section
-  const activeSectionHead = el("div", { class: "section-header" }, [
-    el("div", {}, [
-      el("span", { class: "eyebrow", text: "Current Focus" }),
-      el("h2", { class: "section-title", text: `Working On (${activeSkills.length})` }),
-    ]),
-    el("button", {
-      type: "button",
-      class: "metro-btn subtle sm",
-      text: "Browse All Skills in Tree",
-      onClick: () => openTreeView(null),
-    }),
-  ]);
-  container.appendChild(activeSectionHead);
+  // 2. Current Focus (Strict WIP: max 2 domains, max 2 skills per domain, expanded next steps)
+  const focusGroups = selectHomeFocusGroups(state);
 
-  if (activeSkills.length === 0) {
+  if (focusGroups.length === 0) {
     container.appendChild(
-      el("div", { class: "metro-slot" }, [
-        el("div", { class: "slot-body" }, [
-          el("p", {
-            class: "muted-copy",
-            text: "No active skills pinned yet. Open the Skill Tree to pick 1–3 skills you're actively working toward.",
-          }),
-          el("div", { class: "card-actions-row" }, [
-            el("button", {
-              type: "button",
-              class: "metro-btn accent",
-              text: "Explore Skill Tree",
-              onClick: () => openTreeView(null),
-            }),
-          ]),
-        ]),
+      el("div", { class: "metro-slot home-empty-focus" }, [
+        el("span", { class: "eyebrow", text: "Ready to Begin" }),
+        el("h2", { text: "Choose what you want to work on next" }),
+        el("p", {
+          class: "muted-copy",
+          text: "Explore the Skill Tree to pick up to 2 domains and 2 skills per domain. Once you start, your next steps and learning guides will appear right here.",
+        }),
+        el("button", {
+          type: "button",
+          class: "metro-btn accent",
+          text: "Explore Skill Tree",
+          onClick: () => openTreeView(null),
+        }),
       ])
     );
-  } else {
-    const grid = el("div", { class: "cards-grid" });
-    for (const skill of activeSkills) {
-      const domain = getDomainById(skill.domain_id);
-      const pillClass =
-        skill.status === "locked_suspended"
-          ? "level-pill suspended"
-          : skill.effective_level >= 4.0
-            ? "level-pill mastered"
-            : skill.effective_level >= 3.0
-              ? "level-pill proficient"
-              : "level-pill";
+    return;
+  }
 
-      const statusBadges = el("div", { class: "chip-list" });
+  const totalFocusSkills = focusGroups.reduce((sum, g) => sum + g.items.length, 0);
+  container.appendChild(
+    el("div", { class: "section-header" }, [
+      el("div", {}, [
+        el("span", { class: "eyebrow", text: "Current Focus" }),
+        el("h2", {
+          class: "section-title",
+          text: `Up Next (${totalFocusSkills} skill${totalFocusSkills === 1 ? "" : "s"} across ${focusGroups.length} domain${focusGroups.length === 1 ? "" : "s"})`,
+        }),
+      ]),
+    ])
+  );
+
+  // Precompute downstream dependents within each domain for relationship cues
+  const downstreamBySkill = new Map();
+  for (const s of skills) {
+    for (const ref of extractSkillMinRefs(s.unlock_rules)) {
+      if (!downstreamBySkill.has(ref.skill_id)) downstreamBySkill.set(ref.skill_id, []);
+      downstreamBySkill.get(ref.skill_id).push(s);
+    }
+  }
+
+  const canPinSelf =
+    appState.user &&
+    (appState.user.role === "learner" ||
+      !appState.inspectingLearnerId ||
+      Number(appState.inspectingLearnerId) === Number(appState.user.id));
+
+  function buildFocusSkillCard(entry, { nestedUnderParentId = null } = {}) {
+    const { skill, source } = entry;
+    const domain = getDomainById(skill.domain_id);
+    const nextInfo = getNextTargetInfo(skill);
+
+    const pillClass =
+      skill.status === "locked_suspended"
+        ? "level-pill suspended"
+        : skill.effective_level >= 4.0
+          ? "level-pill mastered"
+          : skill.effective_level >= 3.0
+            ? "level-pill proficient"
+            : "level-pill";
+
+    const statusBadges = el("div", { class: "chip-list" });
+    statusBadges.appendChild(
+      el("span", {
+        class: source === "pinned" ? "badge accent" : "badge",
+        text: source === "pinned" ? "★ Focused" : "Recent Progress",
+      })
+    );
+    if (skill.status === "locked_suspended") {
+      statusBadges.appendChild(
+        el("span", { class: "badge warning", text: `Paused at ${formatLevel(skill.achieved_level)}` })
+      );
+    }
+    if (
+      (skill.status === "unlocked" || skill.status === "mastered") &&
+      Number(skill.pending_proposed_level) > Number(skill.effective_level || 0)
+    ) {
       statusBadges.appendChild(
         el("span", {
-          class: "badge",
-          text: (domain && (domain.short_name || domain.name)) || skill.domain_id,
+          class: "badge warning",
+          text: `Proposed ${formatLevel(skill.pending_proposed_level)}`,
         })
       );
-      if (skill.xp_earned > 0) {
-        statusBadges.appendChild(el("span", { class: "badge accent tabular", text: `+${skill.xp_earned} XP` }));
-      }
-      if (skill.status === "locked_suspended") {
-        statusBadges.appendChild(
-          el("span", {
-            class: "badge warning",
-            text: `Paused at ${formatLevel(skill.achieved_level)}`,
-          })
-        );
-      } else if (skill.status === "locked") {
-        statusBadges.appendChild(el("span", { class: "badge", text: "Locked" }));
-      }
-      if (
-        (skill.status === "unlocked" || skill.status === "mastered") &&
-        Number(skill.pending_proposed_level) > Number(skill.effective_level || 0)
-      ) {
-        statusBadges.appendChild(
-          el("span", {
-            class: "badge warning",
-            text: `Proposed ${formatLevel(skill.pending_proposed_level)}`,
-          })
-        );
-      }
-      if (skill.pending_peer_endorsement) {
-        const p = skill.pending_peer_endorsement;
-        statusBadges.appendChild(
-          el("span", {
-            class: "badge info",
-            text: `${p.count}/${p.required} Peer → ${formatLevel(p.target_level)}`,
-          })
-        );
-      }
+    }
+    if (skill.pending_peer_endorsement) {
+      const p = skill.pending_peer_endorsement;
+      statusBadges.appendChild(
+        el("span", {
+          class: "badge info",
+          text: `${p.count}/${p.required} Peer → ${formatLevel(p.target_level)}`,
+        })
+      );
+    }
 
-      const card = el("article", { class: "metro-list-item skill-card" }, [
-        el("div", { class: "skill-card-top" }, [
-          el("div", {}, [
-            statusBadges,
-            el("h3", { class: "skill-card-title", text: skill.name }),
-            el("p", { class: "muted-copy", text: skill.summary }),
-          ]),
-          el("div", {
-            class: pillClass,
-            title: "Current effective Marzano level",
-            text: formatLevel(skill.effective_level),
-          }),
-        ]),
-        el("div", { class: "card-actions-row" }, [
-          el("button", {
-            type: "button",
-            class: "metro-btn sm",
-            text: "Scale & Details",
-            onClick: () => openSkillModal(skill.id),
-          }),
-          el("button", {
+    // Subtle prerequisite / unlock relationship cue
+    const prereqRefs = extractSkillMinRefs(skill.unlock_rules).filter(
+      (r) => r.skill_id !== nestedUnderParentId
+    );
+    const downSkills = (downstreamBySkill.get(skill.id) || []).filter(
+      (ds) => ds.domain_id === skill.domain_id
+    );
+    const relParts = [];
+    if (prereqRefs.length > 0) {
+      const names = prereqRefs.slice(0, 2).map((r) => {
+        const pSk = getSkillById(r.skill_id);
+        return (pSk && pSk.name) || r.skill_id;
+      });
+      relParts.push(`Builds on ${names.join(" & ")}`);
+    }
+    if (downSkills.length > 0) {
+      const names = downSkills.slice(0, 2).map((ds) => ds.name);
+      const more = downSkills.length > 2 ? ` +${downSkills.length - 2}` : "";
+      relParts.push(`Unlocks ${names.join(", ")}${more}`);
+    }
+
+    // Auto-expanded Next Target box + inline Learn & Practice resources
+    const nextBoxChildren = [
+      el("div", { class: "focus-next-head" }, [
+        el("span", { class: "focus-next-title", text: nextInfo.heading }),
+        el("span", { class: "muted-copy", text: nextInfo.sub }),
+      ]),
+    ];
+
+    if (nextInfo.criteria.length > 0) {
+      nextBoxChildren.push(
+        el(
+          "ul",
+          { class: "focus-next-bullets" },
+          nextInfo.criteria.map((line) => el("li", { text: line }))
+        )
+      );
+    }
+
+    // Matching Learn & Practice resources inline (1-tap access)
+    const allRes = Array.isArray(skill.resources) ? skill.resources.filter((r) => r && r.title) : [];
+    const targetedRes = allRes.filter(
+      (r) => Array.isArray(r.covers_levels) && r.covers_levels.includes(nextInfo.targetKey)
+    );
+    const showRes = (targetedRes.length > 0 ? targetedRes : allRes).slice(0, 4);
+    if (showRes.length > 0 && !nextInfo.isMastered) {
+      const resRow = el("div", { class: "focus-resources-row" });
+      showRes.forEach((res) => {
+        const typeLabel = formatModalityLabel(String(res.type || "").toLowerCase());
+        const label = typeLabel ? `${typeLabel}: ${res.title}` : res.title;
+        if (isSafeHttpsUrl(res.url)) {
+          resRow.appendChild(
+            el("a", {
+              class: "focus-resource-link",
+              href: res.url.trim(),
+              target: "_blank",
+              rel: "noopener noreferrer",
+              text: `${label} ↗`,
+            })
+          );
+        } else {
+          resRow.appendChild(el("span", { class: "badge", text: label }));
+        }
+      });
+      nextBoxChildren.push(resRow);
+    }
+
+    const canLevelCheck =
+      Boolean(skill.has_quiz_check) &&
+      skill.status === "unlocked" &&
+      Number(skill.effective_level || 0) < 2.0;
+
+    const actions = el("div", { class: "card-actions-row" }, [
+      !nextInfo.isMastered
+        ? el("button", {
             type: "button",
             class: "metro-btn accent sm",
             text: "Sign Off",
             disabled: skill.status === "locked",
             onClick: () => openSignoffModal(skill.id),
+          })
+        : el("button", {
+            type: "button",
+            class: "metro-btn accent sm",
+            text: "Find Next Skill in Tree",
+            onClick: async () => {
+              await openTreeView(null);
+              if (appState.treeController) appState.treeController.focusDomain(skill.domain_id);
+            },
           }),
-          el("button", {
+      canLevelCheck
+        ? el("button", {
             type: "button",
             class: "metro-btn subtle sm",
-            text: "Print",
-            onClick: () => printProficiencyScale(skill, domain, state.learner.name),
-          }),
-          el("button", {
-            type: "button",
-            class: "metro-btn subtle sm",
-            text: "Unpin",
-            onClick: () => toggleActiveSkill(skill.id),
-          }),
-        ]),
-      ]);
-      grid.appendChild(card);
-    }
-    container.appendChild(grid);
-  }
-
-  // 3. Domains & Quick Placement Checks
-  container.appendChild(
-    el("div", { class: "section-header" }, [
-      el("div", {}, [
-        el("span", { class: "eyebrow", text: "Curriculum Rings" }),
-        el("h2", { class: "section-title", text: "Domains & Level Checks" }),
-      ]),
-    ])
-  );
-
-  const domainGrid = el("div", { class: "domain-grid" });
-  const sortedDomains = [...domains].sort((a, b) => (a.ring - b.ring) || (a.order - b.order));
-  for (const d of sortedDomains) {
-    const stats = d.stats || { total: 0, unlocked: 0, proficient: 0, mastered: 0 };
-    const actions = el("div", { class: "card-actions-row" }, [
+            text: "Level Check",
+            onClick: () => openQuizModal(skill.domain_id, { focusSkillId: skill.id }),
+          })
+        : null,
       el("button", {
         type: "button",
-        class: "metro-btn sm",
-        text: "Focus in Tree",
-        onClick: async () => {
-          await openTreeView(null);
-          if (appState.treeController) appState.treeController.focusDomain(d.id);
-        },
+        class: "metro-btn subtle sm",
+        text: "Full Scale",
+        onClick: () => openSkillModal(skill.id),
       }),
+      canPinSelf
+        ? el("button", {
+            type: "button",
+            class: "metro-btn subtle sm",
+            text: source === "pinned" ? "Pause" : "★ Pin Focus",
+            onClick: () => toggleActiveSkill(skill.id),
+          })
+        : null,
     ]);
 
-    if (d.has_quiz && d.unlocked) {
-      actions.appendChild(
-        el("button", {
+    return el("article", { class: "focus-skill-card" }, [
+      el("div", { class: "skill-card-top" }, [
+        el("div", {}, [
+          statusBadges,
+          el("h3", { class: "skill-card-title", text: skill.name }),
+          relParts.length > 0
+            ? el("div", { class: "focus-relation-line", text: relParts.join(" · ") })
+            : null,
+        ]),
+        el("div", {
+          class: pillClass,
+          title: "Current effective Marzano level",
+          text: formatLevel(skill.effective_level),
+        }),
+      ]),
+      el(
+        "div",
+        { class: `focus-next-box${nextInfo.isMastered ? " is-mastered" : ""}` },
+        nextBoxChildren
+      ),
+      actions,
+    ]);
+  }
+
+  const domainsGrid = el("div", { class: "focus-domains-grid" });
+
+  focusGroups.forEach((group) => {
+    const d = group.domain;
+    const stats = (d && d.stats) || { total: 0, proficient: 0 };
+    const domHeader = el("div", { class: "focus-domain-header" }, [
+      el(
+        "button",
+        {
           type: "button",
-          class: "metro-btn subtle sm",
-          text: d.pending_quiz_submission_id ? "View / Retake Level Check" : "Level Check",
-          onClick: () => openQuizModal(d.id),
-        })
-      );
-      if (d.pending_quiz_submission_id) {
-        actions.appendChild(el("span", { class: "badge info", text: "Pending Guide Review" }));
+          class: "focus-domain-title-btn",
+          title: `Focus ${(d && d.name) || group.domainId} in Skill Tree`,
+          onClick: async () => {
+            await openTreeView(null);
+            if (appState.treeController) appState.treeController.focusDomain(group.domainId);
+          },
+        },
+        [
+          el("span", { text: (d && d.name) || group.domainId }),
+        ]
+      ),
+      el("div", { class: "chip-list" }, [
+        d ? el("span", { class: "badge", text: `Ring ${d.ring}` }) : null,
+        el("span", {
+          class: "badge tabular",
+          text: `${stats.proficient || 0}/${stats.total || 0}`,
+        }),
+      ]),
+    ]);
+
+    // Mirror Level Check parent -> child visual connector if one focus skill depends on the other
+    const skillList = el("div", { class: "focus-skill-list" });
+    if (group.items.length === 2) {
+      const [first, second] = group.items;
+      const firstRefs = extractSkillMinRefs(first.skill.unlock_rules).map((r) => r.skill_id);
+      const secondRefs = extractSkillMinRefs(second.skill.unlock_rules).map((r) => r.skill_id);
+      if (secondRefs.includes(first.skill.id)) {
+        skillList.appendChild(buildFocusSkillCard(first));
+        skillList.appendChild(
+          el("div", { class: "focus-branch-children" }, [
+            buildFocusSkillCard(second, { nestedUnderParentId: first.skill.id }),
+          ])
+        );
+      } else if (firstRefs.includes(second.skill.id)) {
+        skillList.appendChild(buildFocusSkillCard(second));
+        skillList.appendChild(
+          el("div", { class: "focus-branch-children" }, [
+            buildFocusSkillCard(first, { nestedUnderParentId: second.skill.id }),
+          ])
+        );
+      } else {
+        skillList.appendChild(buildFocusSkillCard(first));
+        skillList.appendChild(buildFocusSkillCard(second));
       }
+    } else {
+      group.items.forEach((item) => skillList.appendChild(buildFocusSkillCard(item)));
     }
 
-    domainGrid.appendChild(
-      el("article", { class: `metro-list-item domain-card${d.unlocked ? "" : " locked"}` }, [
-        el("div", {}, [
-          el("div", { class: "chip-list" }, [
-            el("span", { class: "badge", text: `Ring ${d.ring}` }),
-            el("span", {
-              class: `badge${d.unlocked ? " success" : ""}`,
-              text: d.unlocked ? `${stats.proficient}/${stats.total} Proficient` : "Locked",
-            }),
-          ]),
-          el("h3", { class: "skill-card-title", text: d.name }),
-          el("p", {
-            class: "muted-copy",
-            text: d.unlocked
-              ? d.description
-              : (d.unmet_requirements && d.unmet_requirements.join(" · ")) || d.description,
-          }),
-        ]),
-        actions,
-      ])
-    );
-  }
-  container.appendChild(domainGrid);
+    domainsGrid.appendChild(el("section", { class: "focus-domain-group" }, [domHeader, skillList]));
+  });
+
+  container.appendChild(domainsGrid);
 }
 
 // ============================================================================

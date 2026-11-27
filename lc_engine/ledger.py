@@ -92,6 +92,102 @@ def rank_title_for_level(char_level: int) -> str:
     return "Polymath"
 
 
+def build_rank_ladder(current_level: int = 1) -> List[Dict[str, Any]]:
+    """Build rank bands and exact per-level XP unlock thresholds."""
+    top_level = max(45, int(current_level) + 4)
+    ladder: List[Dict[str, Any]] = []
+    prev_max = 0
+    for max_lvl, title in RANK_BANDS:
+        min_lvl = prev_max + 1
+        levels = [{"level": lvl, "xp": level_threshold(lvl)} for lvl in range(min_lvl, max_lvl + 1)]
+        ladder.append(
+            {
+                "title": title,
+                "min_level": min_lvl,
+                "max_level": max_lvl,
+                "unlock_xp": level_threshold(min_lvl),
+                "levels": levels,
+            }
+        )
+        prev_max = max_lvl
+    poly_min = prev_max + 1
+    ladder.append(
+        {
+            "title": "Polymath",
+            "min_level": poly_min,
+            "max_level": None,
+            "unlock_xp": level_threshold(poly_min),
+            "levels": [{"level": lvl, "xp": level_threshold(lvl)} for lvl in range(poly_min, top_level + 1)],
+        }
+    )
+    return ladder
+
+
+def compute_xp_history(
+    standings: Mapping[str, Mapping[str, Any]],
+    valid_skill_ids: Set[str],
+    final_total_xp: int,
+    origin_at: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Replay active endorsements chronologically to produce a cumulative XP progression series."""
+    events: List[Tuple[str, int, str, int, int, bool]] = []
+    for sid, st in standings.items():
+        if sid not in valid_skill_ids:
+            continue
+        for e in st.get("endorsements", []):
+            lvl_x2 = int(round(float(e.get("level", 0.0)) * 2.0))
+            if lvl_x2 <= 0:
+                continue
+            events.append(
+                (
+                    str(e.get("created_at") or ""),
+                    int(e.get("id") or 0),
+                    sid,
+                    lvl_x2,
+                    int(e.get("approver_id") or 0),
+                    bool(e.get("approver_was_admin")),
+                )
+            )
+    if not events:
+        return []
+
+    events.sort(key=lambda item: (item[0], item[1]))
+    admin_max_by_skill: Dict[str, int] = defaultdict(int)
+    peer_levels_by_skill: Dict[str, Dict[int, int]] = defaultdict(dict)
+    achieved_x2_by_skill: Dict[str, int] = defaultdict(int)
+    running_xp = 0
+    points: List[Dict[str, Any]] = [{"at": origin_at or events[0][0], "xp": 0}]
+
+    for created_at, _eid, sid, lvl_x2, approver_id, is_admin in events:
+        if is_admin:
+            if lvl_x2 > admin_max_by_skill[sid]:
+                admin_max_by_skill[sid] = lvl_x2
+        else:
+            prev_peer = peer_levels_by_skill[sid].get(approver_id, 0)
+            if lvl_x2 > prev_peer:
+                peer_levels_by_skill[sid][approver_id] = lvl_x2
+
+        best_x2 = admin_max_by_skill[sid]
+        peer_vals = list(peer_levels_by_skill[sid].values())
+        if len(peer_vals) >= 2:
+            for cand in range(6, best_x2, -1):
+                if sum(1 for v in peer_vals if v >= cand) >= 2:
+                    best_x2 = cand
+                    break
+
+        old_x2 = achieved_x2_by_skill[sid]
+        if best_x2 > old_x2:
+            running_xp += XP_BY_LEVEL_X2[best_x2] - XP_BY_LEVEL_X2[old_x2]
+            achieved_x2_by_skill[sid] = best_x2
+            points.append({"at": created_at, "xp": running_xp})
+
+    if len(points) == 1:
+        return []
+    if points[-1]["xp"] != final_total_xp:
+        points.append({"at": points[-1]["at"], "xp": max(0, int(final_total_xp))})
+    return points
+
+
 def compute_rpg_summary(total_xp: int) -> Dict[str, Any]:
     xp = max(0, int(total_xp))
     char_level = 1
@@ -386,7 +482,7 @@ def build_learner_state(
     with DB_LOCK:
         pending_rows = conn.execute(
             """
-            SELECT id, domain_id, proposals_json
+            SELECT id, domain_id, proposals_json, created_at
             FROM placement_submissions
             WHERE learner_id = ? AND status = 'pending'
             ORDER BY id DESC
@@ -395,11 +491,13 @@ def build_learner_state(
         ).fetchall()
     pending_quiz_by_domain: Dict[str, int] = {}
     pending_proposed_by_skill: Dict[str, float] = {}
+    pending_created_by_skill: Dict[str, str] = {}
     for r in pending_rows:
         did = r["domain_id"]
         if did in pending_quiz_by_domain:
             continue
         pending_quiz_by_domain[did] = r["id"]
+        sub_created = str(r["created_at"] or "")
         try:
             raw_proposals = json.loads(r["proposals_json"])
         except Exception:
@@ -419,6 +517,8 @@ def build_learner_state(
                     pending_proposed_by_skill[sid_prop] = max(
                         pending_proposed_by_skill.get(sid_prop, 0.0), lvl_prop
                     )
+                    if sub_created and sub_created > pending_created_by_skill.get(sid_prop, ""):
+                        pending_created_by_skill[sid_prop] = sub_created
 
     quizzes = catalog.get("quizzes", {})
     quiz_covered_by_domain: Dict[str, Set[str]] = {
@@ -469,6 +569,10 @@ def build_learner_state(
         raw_resources = s_def.get("resources")
         proposed_lvl = pending_proposed_by_skill.get(sid, 0.0)
         pending_proposed = proposed_lvl if proposed_lvl > effective else None
+        endorsements_list = standing["endorsements"] if standing else []
+        last_endorsement_at = str(endorsements_list[0].get("created_at") or "") if endorsements_list else ""
+        last_pending_at = pending_created_by_skill.get(sid, "") if pending_proposed else ""
+        last_activity_at = max(last_endorsement_at, last_pending_at) or None
         skills_out.append(
             {
                 "id": sid,
@@ -486,10 +590,11 @@ def build_learner_state(
                 "achieved_level": achieved,
                 "effective_level": effective,
                 "pending_proposed_level": pending_proposed,
+                "last_activity_at": last_activity_at,
                 "xp_earned": xp_earned,
                 "unmet_requirements": list(s_eval.get("unmet_requirements", [])),
                 "pending_peer_endorsement": standing["pending_peer_endorsement"] if standing else None,
-                "endorsements": standing["endorsements"] if standing else [],
+                "endorsements": endorsements_list,
                 "is_active": sid in active_set,
                 "is_overridden": bool(s_def.get("is_overridden", False)),
             }
@@ -497,12 +602,22 @@ def build_learner_state(
     skills_out.sort(key=lambda s: (s["domain_id"], s["order"], s["name"].lower()))
 
     approvers_map = get_eligible_approvers_by_skill(conn, learner_id, catalog) if include_approvers else {}
+    valid_skill_ids = set(catalog.get("skills", {}).keys())
+    xp_history = compute_xp_history(
+        standings,
+        valid_skill_ids,
+        total_xp,
+        origin_at=learner.get("created_at"),
+    )
 
+    rpg_summary = compute_rpg_summary(total_xp)
     return {
         "learner": {"id": learner["id"], "name": learner["name"], "role": learner["role"]},
-        "rpg": compute_rpg_summary(total_xp),
+        "rpg": rpg_summary,
+        "rank_ladder": build_rank_ladder(rpg_summary["level"]),
+        "xp_history": xp_history,
         "ring_breadth": eval_res.get("ring_breadth", {}),
-        "active_skill_ids": [sid for sid in active_ids if sid in catalog.get("skills", {})],
+        "active_skill_ids": [sid for sid in active_ids if sid in valid_skill_ids],
         "domains": domains_out,
         "skills": skills_out,
         "eligible_approvers_by_skill": approvers_map,

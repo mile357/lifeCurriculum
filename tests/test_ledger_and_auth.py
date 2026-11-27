@@ -461,7 +461,15 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
 
         # Upgrade d1.prereq to 4.0 -> 275 + 150 = 425 (not 150+275+150)
         ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 4.0, self.admin["id"], self.catalog)
-        self.assertEqual(ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["rpg"]["total_xp"], 425)
+        state_425 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        self.assertEqual(state_425["rpg"]["total_xp"], 425)
+        self.assertEqual([p["xp"] for p in state_425["xp_history"]], [0, 150, 300, 425])
+        self.assertEqual(len(state_425["rank_ladder"]), 8)
+        self.assertEqual(state_425["rank_ladder"][0]["title"], "Initiate")
+        self.assertEqual(state_425["rank_ladder"][-1]["title"], "Polymath")
+        by_id_425 = {s["id"]: s for s in state_425["skills"]}
+        self.assertIsNotNone(by_id_425["d1.prereq"]["last_activity_at"])
+        self.assertIsNone(by_id_425["d1.extra"]["last_activity_at"])
 
         # Revoke d1.prereq -> d2.downstream pauses (XP drops to 0), re-earn d1.prereq at 3.0 -> total 150 + 150 = 300
         ledger.commit_rollback(
