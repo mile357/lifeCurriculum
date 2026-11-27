@@ -61,3 +61,27 @@ Because Josh focuses heavily on visual minimalism, iterative feel, and clean mod
      - *Multi-device concurrency*: Will whole-blob state saves (`POST /api/state`) cause one device on the LAN to overwrite another?
      - *Time-based resets*: Should daily items (like chores) auto-reset or archive at midnight?
      - *Browser/Server caching*: Always ensure cache-busting (`?v=N` or `Cache-Control: no-store`) and graceful fallback if a background server process hasn't been restarted yet.
+
+---
+
+## 5. Advisory Review Panels (Invoke by Name)
+
+Josh likes to stress-test non-trivial decisions by convening a small, opinionated panel of domain experts before implementing. When Josh refers to any of these panels by name (e.g., *"Run this by the Design Review Panel"* or *"Ask the Architecture Panel"*), review the proposal candidly through **each member's distinct lens**, synthesize trade-offs with a clear recommendation (never rubber-stamp), surface edge cases up front, and wait for approval before writing code.
+
+### Curriculum Review Panel
+*Use for: curriculum structure, skill progression, 0.0–4.0 rubric criteria, Level Checks, and learner/guide pedagogy.*
+- **Robert Marzano** *(Proficiency Scales & Mastery Architecture)* — Evaluates 0.0–4.0 rubric clarity, prerequisite DAG coherence, fair separation between foundational (`2.0`), independent mastery (`3.0`), and transfer/mentoring (`4.0`) criteria, and assessment integrity.
+- **Child & Adolescent Psychologist** *(Developmental Fit, Ages 8–18)* — Reviews age-band appropriateness, reading comprehension, working-memory load, autonomy/respect across 8–11 vs. 12–18, and avoiding school-test anxiety or infantilizing framing.
+- **BJ Fogg** *(Behavior Design & Habit Formation — `B = MAP`)* — Evaluates Motivation, Ability (friction), Prompts, real-world habit formation, tiny achievable starting steps, and honest positive reinforcement ("Shine").
+
+### Design Review Panel
+*Use for: UI/UX changes, visual hierarchy, navigation, interaction design, wording, and visual systems.*
+- **Steve Krug** *(UX & Usability — Don't Make Me Think)* — Reviews visual hierarchy, scannability, intuitive affordances, mouse/touch ergonomics, "Content, Not Chrome" minimalism, and zero-confusion discoverability for both learners and Guides.
+- **Child & Adolescent Psychologist** *(Attention, Comprehension & Identity, Ages 8–18)* — Audits typography, word-shape legibility, visual noise, motion restraint, and ensuring the look and wording feel aspirational to an 8-year-old, respectful to an 18-year-old, and calm for adult Guides.
+- **BJ Fogg** *(Behavior Design & Micro-Interactions — `B = MAP`)* — Evaluates whether the interface lowers friction on the next right action, avoids distracting settings/novelty traps, and concentrates emotional reward ("Shine") on real progress.
+
+### Architecture Panel
+*Use for: system design, data modeling, API contracts, refactoring, security, concurrency, and deployment architecture.*
+- **Principal Systems Architect** *(Abstractions, Modularity & Contracts)* — Evaluates uniform abstractions ("No Special Cases"), strict module decoupling, clean API/event contracts, and zero-ceremony extensibility.
+- **Staff Reliability & Security Engineer** *(Edge Cases, Concurrency & Data Integrity)* — Audits state-transition matrices, boundary/failure modes, multi-device concurrency, non-destructive/reversible persistence, CSP/input security, and cache-busting (`?v=N` / `Cache-Control: no-store`).
+- **Pragmatic Senior Developer** *(Simplicity, Maintainability & Zero-Dependency Craft)* — Guards against over-engineering and fragile build chains, favors standard platform primitives (Python stdlib + SQLite, native ES modules/CSS/SVG), and ensures readable code with focused automated tests across macOS dev and Linux deployment.

@@ -1123,17 +1123,21 @@ export function createSkillTree(containerEl, callbacks = {}) {
     onToggleActive: typeof callbacks.onToggleActive === "function" ? callbacks.onToggleActive : null,
   };
 
-  // Internal state
+  // Internal state (defaults cleanly to Frontier mode on open)
   let currentState = null;
   let layout = null;
   let visibility = null;
-  let viewMode = loadSavedViewMode(); // "frontier" | "full"
+  let viewMode = "frontier"; // "frontier" | "full"
   let ringFilter = "all"; // 'all' | 1 | 2 | 3
   let focusedDomainId = null;
   let selectedSkillId = null;
   let hoveredKey = null;
   let hasFittedOnce = false;
   let destroyed = false;
+  let focusRevealTimer = null;
+  let searchOpen = false;
+  let searchHighlightedIdx = -1;
+  let currentSearchItems = [];
 
   // Session bloom state (tracks newly unlocked domains/skills/portals for the same learner)
   let lastLearnerId = null;
@@ -1174,88 +1178,131 @@ export function createSkillTree(containerEl, callbacks = {}) {
   worldG.append(guidesLayer, edgesLayer, domainsLayer, nodesLayer);
   svg.append(defsEl, worldG);
 
-  // Top HUD: Mode Toggle + Roots Progress Crest + Ring Filters + Domain Quick-Jump Bar
+  // Top HUD: Progressive Ring Pills (top-left) + Expanding Search (top-right)
   const hudTop = el("div", { class: "lc-tree-hud-top" });
 
-  // Frontier / Full Map segmented toggle
-  const modeToggle = el("div", {
-    class: "lc-tree-mode-toggle",
+  const ringPillsWrap = el("div", {
+    class: "lc-tree-ring-pills",
     role: "group",
-    "aria-label": "Map view mode",
-  });
-  const btnModeFrontier = el(
-    "button",
-    {
-      type: "button",
-      class: "lc-tree-pill-btn lc-tree-mode-btn",
-      "aria-pressed": viewMode === "frontier" ? "true" : "false",
-      title: "Show unlocked skills, immediate next steps, and outer domain portals",
-    },
-    "Frontier"
-  );
-  const btnModeFull = el(
-    "button",
-    {
-      type: "button",
-      class: "lc-tree-pill-btn lc-tree-mode-btn",
-      "aria-pressed": viewMode === "full" ? "true" : "false",
-      title: "Show all domains and every skill across all three rings",
-    },
-    "Full Map"
-  );
-  btnModeFrontier.addEventListener("click", () => setViewMode("frontier"));
-  btnModeFull.addEventListener("click", () => setViewMode("full"));
-  modeToggle.append(btnModeFrontier, btnModeFull);
-
-  // Roots Progress Crest (shown when state.ring_breadth["1"] is present)
-  const rootsCrestBtn = el("button", {
-    type: "button",
-    class: "lc-tree-roots-crest",
-    hidden: "hidden",
-    "aria-label": "Ring 1 Roots readiness progress",
-  });
-  rootsCrestBtn.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse") showRootsCrestTooltip(e);
-  });
-  rootsCrestBtn.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") scheduleHideTooltip();
-  });
-  rootsCrestBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    showRootsCrestTooltip(e);
+    "aria-label": "Ring focus and progress",
   });
 
-  // Ring Filter Bar
-  const ringBar = el("div", { class: "lc-tree-ring-bar", role: "group", "aria-label": "Ring filter" });
-  const ringButtons = new Map();
-  for (const [val, label] of [
-    ["all", "All Rings"],
-    [1, "1 · Roots"],
-    [2, "2 · Practical"],
-    [3, "3 · Adulthood"],
-  ]) {
-    const btn = el("button", { type: "button", class: "lc-tree-pill-btn" }, label);
-    btn.addEventListener("click", () => setRingFilter(val));
-    ringButtons.set(val, btn);
-    ringBar.appendChild(btn);
+  const ringPillButtons = new Map();
+  for (const r of [1, 2, 3]) {
+    const btn = el("button", {
+      type: "button",
+      class: "lc-tree-ring-pill",
+      hidden: "hidden",
+      "data-ring": String(r),
+      "aria-pressed": "false",
+    });
+    btn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") {
+        scheduleShowTooltip(() => showRingSummaryTooltip(r, btn));
+      }
+    });
+    btn.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") scheduleHideTooltip();
+    });
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      hideTooltip();
+      if (ringFilter === r && !focusedDomainId) {
+        resetView();
+      } else {
+        setRingFilter(r);
+      }
+    });
+    ringPillButtons.set(r, btn);
+    ringPillsWrap.appendChild(btn);
   }
 
-  // Domain Quick-Jump Bar
-  const domainBar = el("div", {
-    class: "lc-tree-domain-bar",
-    role: "navigation",
-    "aria-label": "Domain quick jump",
+  // Top-Right Expanding Search (shows unlocked domains immediately; matches domains & skills on type)
+  const searchWrap = el("div", { class: "lc-tree-search" });
+  const searchBar = el("div", { class: "lc-tree-search-bar" });
+  const btnSearchToggle = el("button", {
+    type: "button",
+    class: "lc-tree-search-toggle",
+    "aria-label": "Search domains and skills",
+    "aria-expanded": "false",
+    title: "Jump to domain or skill (/)",
   });
-  hudTop.append(modeToggle, rootsCrestBtn, ringBar, domainBar);
+  const searchIconSvg = svgEl("svg", {
+    viewBox: "0 0 24 24",
+    width: "18",
+    height: "18",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2.1",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+  });
+  searchIconSvg.append(
+    svgEl("circle", { cx: "11", cy: "11", r: "7" }),
+    svgEl("path", { d: "M 20 20 L 16.2 16.2" })
+  );
+  btnSearchToggle.appendChild(searchIconSvg);
 
-  // Bottom-Right HUD: Zoom + Fit + Legend
+  const searchInput = el("input", {
+    type: "search",
+    class: "lc-tree-search-input",
+    placeholder: "Jump to domain or skill…",
+    "aria-label": "Search domains and skills",
+    autocomplete: "off",
+    spellcheck: "false",
+  });
+  const btnSearchClear = el(
+    "button",
+    {
+      type: "button",
+      class: "lc-tree-search-clear",
+      "aria-label": "Close search",
+      title: "Close search (Esc)",
+    },
+    "✕"
+  );
+  const searchResultsEl = el("div", {
+    class: "lc-tree-search-results",
+    role: "listbox",
+    "aria-label": "Matching domains and skills",
+  });
+  searchBar.append(btnSearchToggle, searchInput, btnSearchClear);
+  searchWrap.append(searchBar, searchResultsEl);
+  hudTop.append(ringPillsWrap, searchWrap);
+
+  // Bottom-Right HUD: Zoom + Fit + Full-Map Globe + Legend
   const hudZoom = el("div", { class: "lc-tree-hud-zoom" });
   const zoomGroup = el("div", { class: "lc-tree-zoom-group" });
   const btnZoomIn = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Zoom in", title: "Zoom in" }, "+");
   const btnZoomOut = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Zoom out", title: "Zoom out" }, "−");
-  const btnFit = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Fit view", title: "Fit frontier" }, "⌖");
+  const btnFit = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Fit view", title: "Fit active frontier" }, "⌖");
+  const btnFullMap = el("button", {
+    type: "button",
+    class: "lc-tree-icon-btn",
+    "aria-label": "Show full map (all rings)",
+    "aria-pressed": "false",
+    title: "Show full map (all rings)",
+  });
+  const globeSvg = svgEl("svg", {
+    viewBox: "0 0 24 24",
+    width: "18",
+    height: "18",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.9",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+  });
+  globeSvg.append(
+    svgEl("circle", { cx: "12", cy: "12", r: "9" }),
+    svgEl("ellipse", { cx: "12", cy: "12", rx: "4.2", ry: "9" }),
+    svgEl("path", { d: "M 3.5 9.2 H 20.5 M 3.5 14.8 H 20.5" })
+  );
+  btnFullMap.appendChild(globeSvg);
   const btnLegend = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Toggle legend", title: "Symbol guide" }, "?");
-  zoomGroup.append(btnZoomIn, btnZoomOut, btnFit, btnLegend);
+  zoomGroup.append(btnZoomIn, btnZoomOut, btnFit, btnFullMap, btnLegend);
   hudZoom.appendChild(zoomGroup);
 
   // Tooltip Card
@@ -1561,7 +1608,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
   }
 
-  function setViewMode(nextMode) {
+  function setViewMode(nextMode, { refit = false } = {}) {
     const normalized = nextMode === "full" ? "full" : "frontier";
     if (normalized === viewMode && visibility) return;
     viewMode = normalized;
@@ -1576,7 +1623,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     visibility = computeVisibilityProjection(layout, currentState, viewMode);
 
     // If switching back to Frontier while filtering a ring with no visible content, clear filter cleanly
-    let needsRefit = false;
+    let needsRefit = Boolean(refit);
     if (viewMode === "frontier" && ringFilter !== "all" && !visibility.hasVisibleRing[ringFilter]) {
       ringFilter = "all";
       needsRefit = true;
@@ -1590,19 +1637,33 @@ export function createSkillTree(containerEl, callbacks = {}) {
       focusedDomainId = null;
       needsRefit = true;
     }
+    if (
+      viewMode === "frontier" &&
+      selectedSkillId &&
+      !visibility.visibleSkills.has(selectedSkillId)
+    ) {
+      selectedSkillId = null;
+    }
 
     // Re-render HUD & SVG in place — existing nodes NEVER move!
-    renderDomainQuickBar();
+    renderRingPills();
     renderTreeSvg();
+    if (searchOpen) renderSearchResults();
 
     if (needsRefit) {
-      fitBounds(computeFrontierBounds(), true, 48);
+      if (viewMode === "full") {
+        fitBounds(layout.worldBounds, true, 52);
+      } else {
+        fitBounds(computeFrontierBounds(), true, 48);
+      }
     }
   }
 
   function setRingFilter(nextRing) {
     ringFilter = nextRing;
     focusedDomainId = null;
+    selectedSkillId = null;
+    hideTooltip();
     updateHudSelection();
     updateIllumination();
 
@@ -1636,19 +1697,79 @@ export function createSkillTree(containerEl, callbacks = {}) {
       viewMode = "full";
       saveViewMode(viewMode);
       visibility = computeVisibilityProjection(layout, currentState, viewMode);
-      renderDomainQuickBar();
+      renderRingPills();
       renderTreeSvg();
     }
 
     focusedDomainId = domainId;
+    selectedSkillId = null;
     ringFilter = "all";
+    hideTooltip();
     updateHudSelection();
     updateIllumination();
     const bounds = getDomainFocusBounds(domainId);
     if (bounds) fitBounds(bounds, true, 64);
   }
 
+  function focusSkill(skillId) {
+    if (!layout || !layout.skillLayouts.has(skillId)) return;
+    if (focusRevealTimer) {
+      clearTimeout(focusRevealTimer);
+      focusRevealTimer = null;
+    }
+
+    // If target skill is hidden in Frontier mode, switch to Full Map so the user lands right on it
+    if (
+      viewMode === "frontier" &&
+      visibility &&
+      !visibility.visibleSkills.has(skillId)
+    ) {
+      viewMode = "full";
+      saveViewMode(viewMode);
+      visibility = computeVisibilityProjection(layout, currentState, viewMode);
+      renderRingPills();
+      renderTreeSvg();
+    }
+
+    const sLayout = layout.skillLayouts.get(skillId);
+    if (!sLayout) return;
+
+    ringFilter = "all";
+    focusedDomainId = null;
+    selectedSkillId = skillId;
+    hoveredKey = null;
+    hideTooltip();
+    updateHudSelection();
+    updateIllumination();
+
+    const w = root.clientWidth || containerEl.clientWidth || 800;
+    const h = root.clientHeight || containerEl.clientHeight || 600;
+    const targetScale = clamp(Math.max(cam.scale, 1.05), 0.95, 1.35);
+    const targetTx = w / 2 - sLayout.x * targetScale;
+    const targetTy = h * 0.42 - sLayout.y * targetScale;
+    animateCamera(targetTx, targetTy, targetScale, 240);
+
+    // Once the camera settles on the skill, smoothly open its anchored card beneath the node
+    focusRevealTimer = setTimeout(() => {
+      focusRevealTimer = null;
+      if (destroyed || selectedSkillId !== skillId) return;
+      const rendered = renderedNodes.get(skillId);
+      if (rendered && rendered.discEl) {
+        showSkillTooltip(
+          rendered.layout,
+          rendered.discEl,
+          Boolean(rendered.isFrontierNext),
+          `skill:${skillId}`
+        );
+      }
+    }, 260);
+  }
+
   function resetView() {
+    if (focusRevealTimer) {
+      clearTimeout(focusRevealTimer);
+      focusRevealTimer = null;
+    }
     ringFilter = "all";
     focusedDomainId = null;
     selectedSkillId = null;
@@ -1674,127 +1795,377 @@ export function createSkillTree(containerEl, callbacks = {}) {
     return r1;
   }
 
-  function renderRootsCrest() {
-    const r1 = getRing1Breadth();
-    if (!r1) {
-      rootsCrestBtn.hidden = true;
-      rootsCrestBtn.innerHTML = "";
-      return;
+  function getRingMetricsSummary(ringNum) {
+    if (ringNum === 1) {
+      const r1 = getRing1Breadth();
+      if (r1) {
+        const total = Number(r1.core_domains_total) || 0;
+        const at2 = Number(r1.domains_at_2) || 0;
+        const perDomain = r1.per_domain && typeof r1.per_domain === "object" ? r1.per_domain : {};
+        const domains = (layout?.domainsByRing[1] || []).map((d) => {
+          const c2 = Number(perDomain[d.id]?.count_at_2) || 0;
+          return { domain: d, countAt2: c2, met: c2 >= 2 };
+        });
+        return {
+          ring: 1,
+          name: "Roots",
+          title: "Ring 1 · Roots",
+          total,
+          at2,
+          at3: Number(r1.domains_at_3) || 0,
+          isReady: Boolean(r1.roots_ready_2),
+          isProven: Boolean(r1.proven_roots_3),
+          hasUnlocked: true,
+          domains,
+        };
+      }
     }
-    const total = Number(r1.core_domains_total) || 0;
-    const at2 = Number(r1.domains_at_2) || 0;
-    const isReady = Boolean(r1.roots_ready_2);
-    const isProven = Boolean(r1.proven_roots_3);
 
-    rootsCrestBtn.hidden = false;
-    rootsCrestBtn.classList.toggle("is-ready", isReady);
-    rootsCrestBtn.classList.toggle("is-proven", isProven);
-    rootsCrestBtn.setAttribute(
-      "title",
-      isProven
-        ? `Roots Proven (${r1.domains_at_3 || at2}/${total}) · 2+ skills at 2.0 and 1+ at 3.0 in each Ring 1 domain`
-        : "2+ skills at 2.0 in each Ring 1 domain"
-    );
+    const ringDomains = layout ? layout.domainsByRing[ringNum] || [] : [];
+    const total = ringDomains.length;
+    let at2 = 0;
+    let hasUnlocked = false;
+    const domains = ringDomains.map((d) => {
+      if (d.unlocked) hasUnlocked = true;
+      const skills = layout ? layout.skillsByDomain.get(d.id) || [] : [];
+      const countAt2 = skills.filter((s) => Number(s.effective_level || 0) >= 2.0).length;
+      const met = countAt2 >= 2;
+      if (met) at2 += 1;
+      return { domain: d, countAt2, met };
+    });
+    const labelMap = { 1: "Roots", 2: "Practical", 3: "Adulthood" };
+    const titleMap = {
+      1: "Ring 1 · Roots",
+      2: "Ring 2 · Practical Independence",
+      3: "Ring 3 · Adulthood & Mastery",
+    };
+    return {
+      ring: ringNum,
+      name: labelMap[ringNum] || `Ring ${ringNum}`,
+      title: titleMap[ringNum] || `Ring ${ringNum}`,
+      total,
+      at2,
+      at3: 0,
+      isReady: total > 0 && at2 >= total,
+      isProven: false,
+      hasUnlocked,
+      domains,
+    };
+  }
 
-    rootsCrestBtn.innerHTML = "";
-    const labelText = isReady ? `★ Roots Ready ${at2}/${total}` : `Roots ${at2}/${total}`;
-    rootsCrestBtn.appendChild(el("span", { class: "lc-tree-roots-label" }, labelText));
+  function renderRingPills() {
+    for (const r of [1, 2, 3]) {
+      const btn = ringPillButtons.get(r);
+      if (!btn) continue;
+      if (!layout || (layout.domainsByRing[r] || []).length === 0) {
+        btn.hidden = true;
+        btn.innerHTML = "";
+        continue;
+      }
 
-    // Subtle visual pip encoding (no clutter)
-    const pips = el("span", { class: "lc-tree-roots-pips", "aria-hidden": "true" });
-    for (let i = 0; i < total; i++) {
-      pips.appendChild(
-        el("span", { class: `lc-tree-roots-pip${i < at2 ? " is-filled" : ""}` })
-      );
+      const info = getRingMetricsSummary(r);
+      // Roots always shows; Practical & Adulthood appear once unlocked or when Full Map (Globe) is active
+      const shouldShow = r === 1 || info.hasUnlocked || viewMode === "full";
+      btn.hidden = !shouldShow;
+      if (!shouldShow) continue;
+
+      btn.classList.toggle("is-ready", info.isReady);
+      btn.classList.toggle("is-proven", info.isProven);
+      btn.innerHTML = "";
+
+      if (r === 1) {
+        const labelText = info.isReady ? "★ Roots Ready" : "Roots";
+        btn.append(
+          el("span", { class: "lc-tree-ring-pill-label" }, labelText),
+          el("span", { class: "lc-tree-ring-pill-count" }, `${info.at2}/${info.total}`)
+        );
+        const pips = el("span", { class: "lc-tree-roots-pips", "aria-hidden": "true" });
+        for (let i = 0; i < info.total; i++) {
+          pips.appendChild(
+            el("span", { class: `lc-tree-roots-pip${i < info.at2 ? " is-filled" : ""}` })
+          );
+        }
+        btn.appendChild(pips);
+        btn.setAttribute(
+          "aria-label",
+          `Focus Roots ring (${info.at2} of ${info.total} domains at 2.0+ breadth)`
+        );
+      } else {
+        btn.append(
+          el("span", { class: "lc-tree-ring-pill-label" }, info.name),
+          el("span", { class: "lc-tree-ring-pill-count" }, `${info.at2}/${info.total}`)
+        );
+        btn.setAttribute(
+          "aria-label",
+          `Focus ${info.name} ring (${info.at2} of ${info.total} domains at 2.0+ breadth)`
+        );
+      }
     }
-    rootsCrestBtn.appendChild(pips);
+    updateHudSelection();
   }
 
   function updateHudSelection() {
     root.classList.toggle("lc-tree-mode--frontier", viewMode === "frontier");
     root.classList.toggle("lc-tree-mode--full", viewMode === "full");
 
-    btnModeFrontier.classList.toggle("is-active", viewMode === "frontier");
-    btnModeFrontier.setAttribute("aria-pressed", viewMode === "frontier" ? "true" : "false");
-    btnModeFull.classList.toggle("is-active", viewMode === "full");
-    btnModeFull.setAttribute("aria-pressed", viewMode === "full" ? "true" : "false");
+    const isFull = viewMode === "full";
+    btnFullMap.classList.toggle("is-active", isFull);
+    btnFullMap.setAttribute("aria-pressed", isFull ? "true" : "false");
+    btnFullMap.setAttribute(
+      "title",
+      isFull ? "Return to active frontier" : "Show full map (all rings)"
+    );
+    btnFullMap.setAttribute(
+      "aria-label",
+      isFull ? "Return to active frontier" : "Show full map (all rings)"
+    );
 
-    btnFit.setAttribute("title", viewMode === "frontier" ? "Fit active frontier" : "Fit all skills");
-    btnFit.setAttribute("aria-label", viewMode === "frontier" ? "Fit active frontier" : "Fit all skills");
+    btnFit.setAttribute("title", isFull ? "Fit all skills" : "Fit active frontier");
+    btnFit.setAttribute("aria-label", isFull ? "Fit all skills" : "Fit active frontier");
 
-    for (const [val, btn] of ringButtons.entries()) {
-      if (val === "all") {
-        btn.textContent = viewMode === "frontier" ? "Frontier" : "All Rings";
-        btn.hidden = false;
-      } else if (viewMode === "frontier" && visibility) {
-        btn.hidden = !visibility.hasVisibleRing[val];
-      } else {
-        btn.hidden = false;
-      }
-      btn.classList.toggle("is-active", ringFilter === val && !focusedDomainId);
-    }
-
-    const domainBtns = domainBar.querySelectorAll("[data-domain-id]");
-    for (const btn of domainBtns) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-domain-id") === focusedDomainId);
+    for (const [r, btn] of ringPillButtons.entries()) {
+      const active = ringFilter === r && !focusedDomainId;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
   }
 
-  function renderDomainQuickBar() {
-    domainBar.innerHTML = "";
-    renderRootsCrest();
+  function openSearch() {
+    if (searchOpen) {
+      searchInput.focus();
+      return;
+    }
+    searchOpen = true;
+    searchHighlightedIdx = -1;
+    hideTooltip();
+    searchWrap.classList.add("is-open");
+    btnSearchToggle.setAttribute("aria-expanded", "true");
+    renderSearchResults();
+    setTimeout(() => {
+      if (searchOpen && !destroyed) searchInput.focus();
+    }, 30);
+  }
+
+  function closeSearch() {
+    if (!searchOpen) return;
+    searchOpen = false;
+    searchHighlightedIdx = -1;
+    searchInput.value = "";
+    searchWrap.classList.remove("is-open");
+    btnSearchToggle.setAttribute("aria-expanded", "false");
+    searchInput.blur();
+  }
+
+  function activateSearchItem(item) {
+    if (!item) return;
+    closeSearch();
+    if (item.type === "domain") {
+      focusDomain(item.id);
+    } else if (item.type === "skill") {
+      focusSkill(item.id);
+    }
+  }
+
+  function updateSearchHighlight() {
+    const btns = searchResultsEl.querySelectorAll(".lc-tree-search-item");
+    btns.forEach((b, idx) => {
+      b.classList.toggle("is-highlighted", idx === searchHighlightedIdx);
+      if (idx === searchHighlightedIdx) {
+        b.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function renderSearchResults() {
+    searchResultsEl.innerHTML = "";
+    currentSearchItems = [];
+    searchHighlightedIdx = -1;
+
     if (!layout) {
-      domainBar.hidden = true;
-      updateHudSelection();
+      searchResultsEl.appendChild(el("div", { class: "lc-tree-search-empty" }, "Loading map…"));
       return;
     }
 
-    const ordered = [
+    const rawQ = String(searchInput.value || "").trim().toLowerCase();
+    const allDomains = [
       ...layout.domainsByRing[1],
       ...layout.domainsByRing[2],
       ...layout.domainsByRing[3],
     ];
 
-    // Frontier mode: unlocked domains ONLY (zero padlock wall!)
-    // Full Map mode: all domains as before
-    const domainsToShow = viewMode === "frontier" ? ordered.filter((d) => d.unlocked) : ordered;
+    const ringNames = { 1: "Roots", 2: "Practical", 3: "Adulthood" };
 
-    if (domainsToShow.length === 0) {
-      domainBar.hidden = true;
-      updateHudSelection();
+    if (!rawQ) {
+      // Default view before typing (Option A): unlocked domains in Frontier, all domains in Full Map
+      const listDomains =
+        viewMode === "full" ? allDomains : allDomains.filter((d) => d.unlocked);
+      if (listDomains.length === 0) {
+        searchResultsEl.appendChild(
+          el("div", { class: "lc-tree-search-empty" }, "No unlocked domains yet.")
+        );
+        return;
+      }
+
+      searchResultsEl.appendChild(
+        el(
+          "div",
+          { class: "lc-tree-search-section" },
+          viewMode === "full" ? "All Domains" : "Active Domains"
+        )
+      );
+
+      for (const d of listDomains) {
+        const stats = d.stats || {};
+        const total = Number(stats.total) || (layout.skillsByDomain.get(d.id) || []).length;
+        const prof = Number(stats.proficient) || 0;
+        const item = { type: "domain", id: d.id };
+        const idx = currentSearchItems.length;
+        currentSearchItems.push(item);
+
+        const row = el("button", {
+          type: "button",
+          role: "option",
+          class: `lc-tree-search-item${d.unlocked ? "" : " is-locked"}`,
+        });
+        const main = el("div", { class: "lc-tree-search-item-main" });
+        main.append(
+          el("span", { class: "lc-tree-search-item-title" }, d.unlocked ? d.name : `🔒 ${d.name}`),
+          el("span", { class: "lc-tree-search-item-sub" }, `Ring ${d.ring} · ${ringNames[d.ring] || ""}`)
+        );
+        row.append(
+          main,
+          el(
+            "span",
+            { class: `lc-tree-search-item-meta${prof > 0 && prof >= total ? " is-proficient" : ""}` },
+            `${prof}/${total}`
+          )
+        );
+        row.addEventListener("pointerenter", () => {
+          searchHighlightedIdx = idx;
+          updateSearchHighlight();
+        });
+        row.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activateSearchItem(item);
+        });
+        searchResultsEl.appendChild(row);
+      }
       return;
     }
-    domainBar.hidden = false;
 
-    for (const d of domainsToShow) {
-      const stats = d.stats || {};
-      const total =
-        Number(stats.total) ||
-        (layout.skillsByDomain.get(d.id) || []).length;
-      const prof = Number(stats.proficient) || 0;
-      const label = d.short_name || d.name || d.id;
+    // Active query: match BOTH domains and skills across all rings
+    const tokens = rawQ.split(/\s+/).filter(Boolean);
+    const matchesText = (haystack) => {
+      const lower = String(haystack || "").toLowerCase();
+      return tokens.every((t) => lower.includes(t));
+    };
 
-      const btn = el("button", {
-        type: "button",
-        class: `lc-tree-pill-btn${d.unlocked ? "" : " is-locked"}`,
-        "data-domain-id": d.id,
-        title: `${d.name} (${prof}/${total} proficient)`,
-      });
-      btn.append(
-        el("span", {}, d.unlocked ? label : `🔒 ${label}`),
-        el("span", { class: "lc-tree-pill-count" }, `${prof}/${total}`)
+    const matchedDomains = allDomains
+      .filter((d) => matchesText(`${d.name} ${d.short_name || ""} ${d.description || ""}`))
+      .sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || a.ring - b.ring);
+
+    const allSkills = Array.from(layout.skillsById.values());
+    const matchedSkills = allSkills
+      .filter((s) => {
+        const dom = layout.domainsById.get(s.domain_id);
+        return matchesText(`${s.name} ${s.summary || ""} ${dom ? dom.name : ""}`);
+      })
+      .sort((a, b) => {
+        const aUnlocked = a.status !== "locked" ? 1 : 0;
+        const bUnlocked = b.status !== "locked" ? 1 : 0;
+        if (bUnlocked !== aUnlocked) return bUnlocked - aUnlocked;
+        const aNameHit = String(a.name || "").toLowerCase().includes(rawQ) ? 1 : 0;
+        const bNameHit = String(b.name || "").toLowerCase().includes(rawQ) ? 1 : 0;
+        return bNameHit - aNameHit;
+      })
+      .slice(0, 18);
+
+    if (matchedDomains.length === 0 && matchedSkills.length === 0) {
+      searchResultsEl.appendChild(
+        el("div", { class: "lc-tree-search-empty" }, `No domains or skills matching “${searchInput.value.trim()}”`)
       );
-      btn.addEventListener("click", () => {
-        if (focusedDomainId === d.id) {
-          resetView();
-        } else {
-          focusDomain(d.id);
-          cb.onSelectDomain?.(d.id);
-        }
-      });
-      domainBar.appendChild(btn);
+      return;
     }
-    updateHudSelection();
+
+    if (matchedDomains.length > 0) {
+      searchResultsEl.appendChild(el("div", { class: "lc-tree-search-section" }, "Domains"));
+      for (const d of matchedDomains) {
+        const stats = d.stats || {};
+        const total = Number(stats.total) || (layout.skillsByDomain.get(d.id) || []).length;
+        const prof = Number(stats.proficient) || 0;
+        const item = { type: "domain", id: d.id };
+        const idx = currentSearchItems.length;
+        currentSearchItems.push(item);
+
+        const row = el("button", {
+          type: "button",
+          role: "option",
+          class: `lc-tree-search-item${d.unlocked ? "" : " is-locked"}`,
+        });
+        const main = el("div", { class: "lc-tree-search-item-main" });
+        main.append(
+          el("span", { class: "lc-tree-search-item-title" }, d.unlocked ? d.name : `🔒 ${d.name}`),
+          el("span", { class: "lc-tree-search-item-sub" }, `Ring ${d.ring} · ${ringNames[d.ring] || ""}`)
+        );
+        row.append(main, el("span", { class: "lc-tree-search-item-meta" }, `${prof}/${total}`));
+        row.addEventListener("pointerenter", () => {
+          searchHighlightedIdx = idx;
+          updateSearchHighlight();
+        });
+        row.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activateSearchItem(item);
+        });
+        searchResultsEl.appendChild(row);
+      }
+    }
+
+    if (matchedSkills.length > 0) {
+      searchResultsEl.appendChild(el("div", { class: "lc-tree-search-section" }, "Skills"));
+      for (const s of matchedSkills) {
+        const dom = layout.domainsById.get(s.domain_id);
+        const isLocked = s.status === "locked";
+        const lvl = Number(s.effective_level || 0);
+        const item = { type: "skill", id: s.id };
+        const idx = currentSearchItems.length;
+        currentSearchItems.push(item);
+
+        const row = el("button", {
+          type: "button",
+          role: "option",
+          class: `lc-tree-search-item${isLocked ? " is-locked" : ""}`,
+        });
+        const main = el("div", { class: "lc-tree-search-item-main" });
+        main.append(
+          el("span", { class: "lc-tree-search-item-title" }, isLocked ? `🔒 ${s.name}` : s.name),
+          el("span", { class: "lc-tree-search-item-sub" }, dom ? dom.name : s.domain_id)
+        );
+        const metaText = isLocked
+          ? "Locked"
+          : s.status === "locked_suspended"
+            ? `Paused ${formatLevel(s.achieved_level)}`
+            : lvl >= 4.0
+              ? "4.0 ★"
+              : formatLevel(lvl);
+        row.append(
+          main,
+          el(
+            "span",
+            { class: `lc-tree-search-item-meta${!isLocked && lvl >= 3.0 ? " is-proficient" : ""}` },
+            metaText
+          )
+        );
+        row.addEventListener("pointerenter", () => {
+          searchHighlightedIdx = idx;
+          updateSearchHighlight();
+        });
+        row.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activateSearchItem(item);
+        });
+        searchResultsEl.appendChild(row);
+      }
+    }
   }
 
   function renderTreeSvg() {
@@ -2522,7 +2893,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       });
 
       nodesLayer.appendChild(g);
-      renderedNodes.set(s.id, { layout: sLayout, el: g });
+      renderedNodes.set(s.id, { layout: sLayout, el: g, discEl, isFrontierNext });
     }
 
     updateIllumination();
@@ -2688,69 +3059,85 @@ export function createSkillTree(containerEl, callbacks = {}) {
     tooltipEl.classList.add("is-visible");
   }
 
-  function showRootsCrestTooltip() {
-    const r1 = getRing1Breadth();
-    if (!r1) return;
+  function showRingSummaryTooltip(ringNum, anchorEl) {
+    if (!layout) return;
+    const info = getRingMetricsSummary(ringNum);
+    if (!info || info.total <= 0) return;
     if (hoverHideTimer) {
       clearTimeout(hoverHideTimer);
       hoverHideTimer = null;
     }
 
-    const total = Number(r1.core_domains_total) || 0;
-    const at2 = Number(r1.domains_at_2) || 0;
-    const at3 = Number(r1.domains_at_3) || 0;
-    const isReady = Boolean(r1.roots_ready_2);
-    const isProven = Boolean(r1.proven_roots_3);
-
     tooltipEl.innerHTML = "";
-    tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-domain" }, "Ring 1 Breadth Milestone"));
+    tooltipEl.appendChild(
+      el(
+        "div",
+        { class: "lc-tree-tooltip-domain" },
+        ringNum === 1 ? "Ring 1 Breadth Milestone" : `Ring ${ringNum} Progress`
+      )
+    );
     tooltipEl.appendChild(
       el(
         "div",
         { class: "lc-tree-tooltip-title" },
-        isReady ? `Roots Ready (${at2}/${total})` : `Ring 1 Roots (${at2}/${total})`
+        ringNum === 1 && info.isReady
+          ? `Roots Ready (${info.at2}/${info.total})`
+          : `${info.title} (${info.at2}/${info.total})`
       )
     );
     tooltipEl.appendChild(
       el(
         "div",
         {
-          class: `lc-tree-tooltip-status${isReady ? " lc-tree-tooltip-status--mastered" : ""}`,
+          class: `lc-tree-tooltip-status${info.isReady ? " lc-tree-tooltip-status--mastered" : ""}`,
         },
-        isProven
-          ? `Proven Roots · ${at3}/${total} at 3.0+`
-          : isReady
-            ? "Adulthood & Capstone Gates Ready"
-            : "2+ skills at 2.0 in each Ring 1 domain"
+        ringNum === 1
+          ? info.isProven
+            ? `Proven Roots · ${info.at3}/${info.total} at 3.0+`
+            : info.isReady
+              ? "Adulthood & Capstone Gates Ready"
+              : "2+ skills at 2.0 in each Ring 1 domain"
+          : `${info.at2} of ${info.total} domains at 2.0+ breadth`
       )
     );
-    tooltipEl.appendChild(
-      el(
-        "p",
-        { class: "lc-tree-tooltip-summary" },
-        "Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and Adulthood domains."
-      )
-    );
+    if (ringNum === 1) {
+      tooltipEl.appendChild(
+        el(
+          "p",
+          { class: "lc-tree-tooltip-summary" },
+          "Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and Adulthood domains."
+        )
+      );
+    }
 
-    const perDomain = r1.per_domain && typeof r1.per_domain === "object" ? r1.per_domain : null;
-    if (perDomain && layout) {
+    if (info.domains.length > 0) {
       const list = el("ul", { class: "lc-tree-tooltip-breadth-list" });
-      for (const [domId, counts] of Object.entries(perDomain)) {
-        const dom = layout.domainsById.get(domId);
-        const name = dom ? dom.short_name || dom.name : domId;
-        const c2 = Number(counts?.count_at_2) || 0;
-        const met = c2 >= 2;
-        const row = el("li", { class: met ? "is-met" : "" });
+      for (const entry of info.domains) {
+        const d = entry.domain;
+        const name = d.short_name || d.name || d.id;
+        const row = el("li", { class: entry.met ? "is-met" : "" });
         row.append(
-          el("span", {}, `${met ? "✓" : "○"} ${name}`),
-          el("span", { class: "lc-tree-tooltip-breadth-val" }, `${Math.min(c2, 2)}/2`)
+          el("span", {}, `${entry.met ? "✓" : d.unlocked ? "○" : "🔒"} ${name}`),
+          el("span", { class: "lc-tree-tooltip-breadth-val" }, `${Math.min(entry.countAt2, 2)}/2`)
         );
         list.appendChild(row);
       }
       tooltipEl.appendChild(list);
     }
 
-    revealTooltipAnchored(rootsCrestBtn, "roots-crest", { gap: 10 });
+    const hintRow = el("div", { class: "lc-tree-tooltip-actions", style: "margin-top: 8px;" });
+    hintRow.appendChild(
+      el(
+        "span",
+        { class: "lc-tree-tooltip-hint" },
+        ringFilter === ringNum && !focusedDomainId
+          ? "Click pill again to show all"
+          : `Click to focus ${info.name}`
+      )
+    );
+    tooltipEl.appendChild(hintRow);
+
+    revealTooltipAnchored(anchorEl, `ring-pill:${ringNum}`, { gap: 10 });
   }
 
   function showSkillTooltip(sLayout, anchorEl, isFrontierNext = false, tooltipKey = "") {
@@ -2914,6 +3301,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
     legendEl.classList.remove("is-visible");
     btnLegend.classList.remove("is-active");
+    closeSearch();
     hideTooltip();
 
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -3029,7 +3417,19 @@ export function createSkillTree(containerEl, callbacks = {}) {
   }
 
   function onKeyDown(e) {
+    if (e.key === "/" && !searchOpen) {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault();
+        openSearch();
+        return;
+      }
+    }
     if (e.key === "Escape") {
+      if (searchOpen) {
+        closeSearch();
+        return;
+      }
       legendEl.classList.remove("is-visible");
       btnLegend.classList.remove("is-active");
       hideTooltip();
@@ -3038,6 +3438,74 @@ export function createSkillTree(containerEl, callbacks = {}) {
         focusedDomainId = null;
         updateHudSelection();
         updateIllumination();
+      }
+    }
+  }
+
+  function onDocumentPointerDown(e) {
+    if (searchOpen && !searchWrap.contains(e.target)) {
+      closeSearch();
+    }
+  }
+
+  function onSearchToggleClick(e) {
+    e.stopPropagation();
+    if (searchOpen) {
+      searchInput.focus();
+    } else {
+      openSearch();
+    }
+  }
+
+  function onSearchClearClick(e) {
+    e.stopPropagation();
+    if (searchInput.value) {
+      searchInput.value = "";
+      renderSearchResults();
+      searchInput.focus();
+    } else {
+      closeSearch();
+    }
+  }
+
+  function onSearchInput() {
+    renderSearchResults();
+  }
+
+  function onSearchKeyDown(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (searchInput.value) {
+        searchInput.value = "";
+        renderSearchResults();
+      } else {
+        closeSearch();
+      }
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (currentSearchItems.length > 0) {
+        searchHighlightedIdx = (searchHighlightedIdx + 1) % currentSearchItems.length;
+        updateSearchHighlight();
+      }
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (currentSearchItems.length > 0) {
+        searchHighlightedIdx =
+          searchHighlightedIdx <= 0 ? currentSearchItems.length - 1 : searchHighlightedIdx - 1;
+        updateSearchHighlight();
+      }
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (currentSearchItems.length > 0) {
+        const targetIdx = searchHighlightedIdx >= 0 ? searchHighlightedIdx : 0;
+        activateSearchItem(currentSearchItems[targetIdx]);
       }
     }
   }
@@ -3056,6 +3524,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
     resetView();
   }
 
+  function onFullMapClick() {
+    setViewMode(viewMode === "full" ? "frontier" : "full", { refit: true });
+  }
+
   function onLegendClick() {
     const open = legendEl.classList.toggle("is-visible");
     btnLegend.classList.toggle("is-active", open);
@@ -3065,14 +3537,21 @@ export function createSkillTree(containerEl, callbacks = {}) {
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerUp);
+  document.addEventListener("pointerdown", onDocumentPointerDown);
   svg.addEventListener("wheel", onWheel, { passive: false });
   svg.addEventListener("click", onSvgClick);
   svg.addEventListener("dblclick", onSvgDblClick);
   root.addEventListener("keydown", onKeyDown);
 
+  btnSearchToggle.addEventListener("click", onSearchToggleClick);
+  btnSearchClear.addEventListener("click", onSearchClearClick);
+  searchInput.addEventListener("input", onSearchInput);
+  searchInput.addEventListener("keydown", onSearchKeyDown);
+
   btnZoomIn.addEventListener("click", onZoomInClick);
   btnZoomOut.addEventListener("click", onZoomOutClick);
   btnFit.addEventListener("click", onFitClick);
+  btnFullMap.addEventListener("click", onFullMapClick);
   btnLegend.addEventListener("click", onLegendClick);
 
   let resizeObserver = null;
@@ -3213,8 +3692,9 @@ export function createSkillTree(containerEl, callbacks = {}) {
       ringFilter = "all";
     }
 
-    renderDomainQuickBar();
+    renderRingPills();
     renderTreeSvg();
+    if (searchOpen) renderSearchResults();
 
     const shouldFit = !hasFittedOnce || learnerSwitched || (opts && opts.resetView);
     if (shouldFit) {
@@ -3240,6 +3720,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     cancelAnim();
     if (hoverShowTimer) clearTimeout(hoverShowTimer);
     if (hoverHideTimer) clearTimeout(hoverHideTimer);
+    if (focusRevealTimer) clearTimeout(focusRevealTimer);
     if (bloomClearTimer) clearTimeout(bloomClearTimer);
     if (resizeObserver) {
       resizeObserver.disconnect();
@@ -3249,14 +3730,20 @@ export function createSkillTree(containerEl, callbacks = {}) {
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", onPointerUp);
     window.removeEventListener("pointercancel", onPointerUp);
+    document.removeEventListener("pointerdown", onDocumentPointerDown);
     svg.removeEventListener("wheel", onWheel);
     svg.removeEventListener("click", onSvgClick);
     svg.removeEventListener("dblclick", onSvgDblClick);
     root.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("resize", handleResize);
+    btnSearchToggle.removeEventListener("click", onSearchToggleClick);
+    btnSearchClear.removeEventListener("click", onSearchClearClick);
+    searchInput.removeEventListener("input", onSearchInput);
+    searchInput.removeEventListener("keydown", onSearchKeyDown);
     btnZoomIn.removeEventListener("click", onZoomInClick);
     btnZoomOut.removeEventListener("click", onZoomOutClick);
     btnFit.removeEventListener("click", onFitClick);
+    btnFullMap.removeEventListener("click", onFullMapClick);
     btnLegend.removeEventListener("click", onLegendClick);
     activePointers.clear();
     containerEl.innerHTML = "";
@@ -3265,6 +3752,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
   return {
     update,
     focusDomain,
+    focusSkill,
     resetView,
     destroy,
   };

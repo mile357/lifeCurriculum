@@ -11,6 +11,7 @@ Before non-trivial changes:
 1. **Check Institutional Memory**: Scan [`docs/solutions/`](docs/solutions/README.md) for relevant prior gotchas, invariants, and contracts before designing or editing.
 2. **Co-Architect First, Implement Second**:
    - When Josh asks a design or architectural question, **do not jump straight into writing code**. Provide a concise, structured trade-off analysis with a concrete recommendation and wait for approval.
+   - When Josh invokes one of his named review panels (**Curriculum Review Panel**, **Design Review Panel**, or **Architecture Panel** — defined in [`WORKING_WITH_JOSH.md`](WORKING_WITH_JOSH.md#5-advisory-review-panels-invoke-by-name)), review candidly through each panelist's role before proposing next steps.
    - Once a direction is approved, execute the full change cleanly without half-measures.
 3. **Map Edge Cases Up Front**: Before coding state transitions, scales, persistence, or cross-cutting logic, explicitly map boundary and failure states.
 4. **Review Before Finishing**: Check edits against the **4 Blind Spots** below, verify syntax/runtime behavior and tests, and keep explanations concise and high-signal.

@@ -8,9 +8,9 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=9";
-import { createSkillTree } from "./tree.js?v=9";
-import { printProficiencyScale } from "./print.js?v=9";
+} from "./theme-engine.js?v=10";
+import { createSkillTree } from "./tree.js?v=10";
+import { printProficiencyScale } from "./print.js?v=10";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
 const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
