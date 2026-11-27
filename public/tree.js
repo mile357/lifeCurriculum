@@ -886,6 +886,13 @@ function computeVisibilityProjection(layout, state, viewMode) {
     // Locked skill: only eligible as 1-hop silhouette inside an UNLOCKED domain
     if (!unlockedDomains.has(s.domain_id)) continue;
 
+    // Always surface any skill with a pending Level Check proposal inside an unlocked domain
+    if (Number(s.pending_proposed_level || 0) > Number(s.effective_level || 0)) {
+      visibleSkills.add(s.id);
+      frontierNextSkills.add(s.id);
+      continue;
+    }
+
     const refs = layout.skillRefsMap.get(s.id) || { skillRefs: [], domainRefs: [], ringBreadthRefs: [] };
     let isOneHop = false;
     if (refs.skillRefs.length > 0) {
@@ -2684,7 +2691,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
 
       const pendingProposed =
-        (s.status === "unlocked" || s.status === "mastered") &&
+        s.status !== "locked_suspended" &&
         Number(s.pending_proposed_level) > lvl
           ? clamp(Number(s.pending_proposed_level), 0, 2.0)
           : 0;
@@ -3185,7 +3192,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
 
     if (
-      (s.status === "unlocked" || s.status === "mastered") &&
+      s.status !== "locked_suspended" &&
       Number(s.pending_proposed_level) > Number(s.effective_level || 0)
     ) {
       tooltipEl.appendChild(

@@ -582,13 +582,22 @@
   stroke-width: 2;
 }
 
+.lc-node--locked.lc-node--proposed .lc-node-disc,
+.lc-node--frontier-next.lc-node--proposed .lc-node-disc {
+  opacity: 0.9;
+}
+
 .lc-node-proposed-arc {
   fill: none;
   stroke: var(--warning-color);
-  stroke-width: 4;
+  stroke-width: 4.2;
   stroke-linecap: round;
   stroke-dasharray: 2.5 5.5;
   pointer-events: none;
+}
+
+[data-theme="dark"] .lc-node-proposed-arc {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning-color) 48%, transparent));
 }
 
 /* 4. Proficient 3.0 - 3.5 (Invariant Botanical Emerald) */

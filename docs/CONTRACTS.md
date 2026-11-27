@@ -13,7 +13,7 @@
 - **Security & Caching**:
   - Strict CSP header on HTML responses: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'` (no inline `<script>` tags or `onclick=` handlers anywhere!).
   - All `/api/*` responses MUST include `Cache-Control: no-store`.
-  - All static asset references (`styles.css`, `tree.css`, `app.js`, `tree.js`, `print.js`, `theme-boot.js`, `theme-engine.js`) use `?v=11` matching `ASSET_VERSION = "11"` in `public/theme-engine.js`.
+  - All static asset references (`styles.css`, `tree.css`, `app.js`, `tree.js`, `print.js`, `theme-boot.js`, `theme-engine.js`) use `?v=12` matching `ASSET_VERSION = "12"` in `public/theme-engine.js`.
 - **Target Form Factors**: Desktop browsers, tablets, and shared wall touchscreens (minimum `44px` touch targets for PIN keys, skill actions, and nav buttons). No offline queue; every skill provides a **Print Proficiency Scale** button (`public/print.js`) that renders a clean printable Marzano 0–4 sheet with paper sign-off lines.
 
 ---

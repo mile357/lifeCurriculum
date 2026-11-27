@@ -8,9 +8,9 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=11";
-import { createSkillTree } from "./tree.js?v=11";
-import { printProficiencyScale } from "./print.js?v=11";
+} from "./theme-engine.js?v=12";
+import { createSkillTree } from "./tree.js?v=12";
+import { printProficiencyScale } from "./print.js?v=12";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
 const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
@@ -1990,7 +1990,7 @@ function openSkillModal(skillId) {
   }
 
   if (
-    (skill.status === "unlocked" || skill.status === "mastered") &&
+    skill.status !== "locked_suspended" &&
     Number(skill.pending_proposed_level) > Number(skill.effective_level || 0)
   ) {
     body.appendChild(
