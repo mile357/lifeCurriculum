@@ -1,0 +1,37 @@
+{
+  "id": "home-maintenance-trades.hvac-seasonal-upkeep",
+  "domain_id": "home-maintenance-trades",
+  "name": "Seasonal Home Upkeep & Appliance Care",
+  "summary": "Keep heating, cooling, vents, alarms, and plumbing protected year-round with simple preventive maintenance.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "home-maintenance-trades.plumbing-electrical-safety", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why clogged furnace filters, lint-packed dryer ducts, and dusty refrigerator coils waste energy and create fire hazards.",
+        "Describes smoke and carbon monoxide detector placement, testing schedules, and 10-year sensor replacement lifespans.",
+        "Lists seasonal tasks: disconnecting/draining outdoor hoses before frost, clearing gutters/downspouts, checking weatherstripping, and reading utility meters."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Replaces a furnace/HVAC air filter with the correct size and airflow arrow direction.",
+        "Tests all smoke/CO alarms, vacuums dryer lint traps/exhaust ducting and fridge coils safely, and cleans range-hood grease filters.",
+        "Completes a seasonal home walkthrough (outdoor spigots, window seals, sump/drain check, fire extinguisher pressure gauge)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Sets up and runs a recurring 12-month home maintenance calendar covering every major appliance and seasonal check.",
+        "Audits home drafts, lighting efficiency, or water leaks and implements measurable utility-saving improvements."
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "career-tech-logistics.tech-troubleshooting",
+  "domain_id": "career-tech-logistics",
+  "name": "Troubleshooting Tech Issues",
+  "summary": "Diagnose hardware, Wi-Fi, and software problems systematically without panic or unsafe quick fixes.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.digital-file-hygiene",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.cybersecurity-privacy",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Describes a structured divide-and-conquer troubleshooting loop (reproduce, read exact error text, check physical/power/network layer, isolate one variable at a time).",
+        "Explains how to verify whether an issue is device-specific, app-specific, local-network, or upstream service outage.",
+        "Identifies dangerous troubleshooting advice (random registry cleaners, untrusted driver downloads, disabling firewalls permanently)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Resolves common everyday tech issues independently (printer/Bluetooth pairing, Wi-Fi/DNS hiccup, browser cache/extension conflict, storage full, mic/camera permissions).",
+        "Captures exact error messages, OS/app versions, and steps to reproduce when escalating an unresolved bug to IT support.",
+        "Verifies the fix cleanly and confirms backups or settings weren't broken in the process."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Diagnoses and resolves a multi-layer issue (e.g., router/mesh setup, OS recovery/reinstall from verified media, or hardware RAM/SSD upgrade) safely.",
+        "Walks a non-technical family member or coworker through resolving a tech problem calmly without taking over the keyboard abruptly."
+      ]
+    }
+  }
+}

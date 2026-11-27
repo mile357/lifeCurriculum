@@ -1,0 +1,47 @@
+{
+  "id": "career-tech-logistics.lifelong-learning",
+  "domain_id": "career-tech-logistics",
+  "name": "Lifelong Learning & Skill Acquisition",
+  "summary": "Deconstruct unfamiliar subjects, design deliberate practice loops, find mentors, and ship real learning projects.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.project-planning",
+        "min_level": 2.5
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "career-tech-logistics",
+        "min_level": 2.5,
+        "count": 4
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes passive consumption (watching tutorials, rereading highlights) from deliberate practice (targeted feedback loops, spaced repetition, building real outputs).",
+        "Explains how to deconstruct a complex skill into its 20% highest-leverage sub-skills and spot common beginner traps.",
+        "Identifies credible learning resources (primary manuals, textbooks, experienced practitioners) vs. hype or clickbait courses."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Selects an unfamiliar practical or intellectual skill, builds a 4-to-6-week deliberate practice plan with concrete observable milestones, and executes it consistently.",
+        "Keeps a concise practice log tracking mistakes, adjustments, and mentor/peer feedback rather than repeating easy drills.",
+        "Produces a tangible capstone artifact or live demonstration proving real capability in the new skill."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Teaches a self-learned skill clearly to others and publishes a beginner's roadmap showing the fastest path past common pitfalls.",
+        "Demonstrates sustained multi-year learning agility by transferring methods from one mastered field to accelerate learning in a completely new domain."
+      ]
+    }
+  }
+}

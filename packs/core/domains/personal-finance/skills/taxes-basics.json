@@ -1,0 +1,37 @@
+{
+  "id": "personal-finance.taxes-basics",
+  "domain_id": "personal-finance",
+  "name": "Income Taxes & Filing Basics",
+  "summary": "Read paystubs and tax forms, distinguish marginal vs. effective tax rates, and prepare an accurate return.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.budgeting", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes marginal tax brackets from effective tax rate—explaining why earning into a higher bracket does not reduce take-home pay.",
+        "Identifies the purpose of W-4, W-2, 1099-NEC/MISC, and 1099-INT/DIV forms and key filing deadlines.",
+        "Explains the difference between tax deductions (standard vs. itemized) and tax credits, plus FICA payroll taxes."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Audits a paycheck stub line-by-line, verifying federal/state withholding, FICA, and pre-tax deductions.",
+        "Completes or walks through an accurate mock or real tax return (Form 1040) using sample W-2/1099 documents and standard deduction rules.",
+        "Estimates quarterly tax set-asides for freelance/1099 side income and adjusts W-4 withholding to avoid surprise balances or oversized refunds."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains an organized year-round tax folder with deductible expense logs, charitable receipts, and quarterly estimates.",
+        "Models the tax impact of pre-tax vs. Roth contributions, capital gains holding periods, or self-employment deductions."
+      ]
+    }
+  }
+}

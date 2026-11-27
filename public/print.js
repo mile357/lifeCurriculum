@@ -1,0 +1,368 @@
+/**
+ * LifeCurriculum — CSP-Safe Printable Marzano 0.0–4.0 Proficiency Scale Worksheet
+ */
+
+const DERIVED_GUIDE = [
+  ["4.0", "Independent full mastery of 4.0 advanced/passion criteria."],
+  ["3.5", "Independent 3.0 mastery + partial success at 4.0 advanced criteria."],
+  ["3.0", "Independent full mastery of 3.0 performative target criteria."],
+  ["2.5", "Independent 2.0 mastery + partial success at 3.0 target criteria."],
+  ["2.0", "Independent full mastery of 2.0 foundational/declarative criteria."],
+  ["1.5", "Independent partial success at 2.0 foundational content."],
+  ["1.0", "With help, partial success at 2.0 and/or 3.0 content."],
+  ["0.5", "With help, partial success at 2.0 basics."],
+  ["0.0", "No success yet, even with help."],
+];
+
+function escHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderTierSection(levelKey, fallbackLabel, tierData) {
+  const label = (tierData && tierData.label) || fallbackLabel;
+  const criteria = Array.isArray(tierData && tierData.criteria) ? tierData.criteria : [];
+  const itemsHtml =
+    criteria.length > 0
+      ? criteria
+          .map(
+            (item) =>
+              `<li><span class="box" aria-hidden="true"></span><span>${escHtml(item)}</span></li>`
+          )
+          .join("")
+      : `<li><span class="box" aria-hidden="true"></span><span>No criteria specified.</span></li>`;
+
+  return `
+    <section class="tier-block">
+      <div class="tier-head">
+        <span class="tier-score">${escHtml(levelKey)}</span>
+        <span class="tier-title">${escHtml(label)}</span>
+      </div>
+      <ul class="criteria-list">${itemsHtml}</ul>
+    </section>
+  `;
+}
+
+function buildWorksheetBody(skill, domain, learnerName) {
+  const domainName = (domain && domain.name) || (skill && skill.domain_id) || "LifeCurriculum";
+  const ringLabel = domain && domain.ring ? `Ring ${domain.ring}` : "";
+  const skillName = (skill && skill.name) || "Skill";
+  const summary = (skill && skill.summary) || "";
+  const scale = (skill && skill.scale) || {};
+  const learnerDisplay = learnerName ? escHtml(learnerName) : "______________________________";
+  const currentLvl =
+    skill && typeof skill.effective_level === "number"
+      ? `${skill.effective_level.toFixed(1)}`
+      : "____";
+
+  const guideRows = DERIVED_GUIDE.map(
+    ([score, desc]) =>
+      `<tr><td class="g-score">${escHtml(score)}</td><td>${escHtml(desc)}</td></tr>`
+  ).join("");
+
+  return `
+    <div class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="eyebrow">${escHtml(domainName)}${ringLabel ? ` · ${escHtml(ringLabel)}` : ""}</div>
+          <h1>${escHtml(skillName)}</h1>
+          ${summary ? `<p class="summary">${escHtml(summary)}</p>` : ""}
+        </div>
+        <div class="meta-box">
+          <div class="meta-row"><span>Learner:</span><strong>${learnerDisplay}</strong></div>
+          <div class="meta-row"><span>Current Level:</span><strong>${escHtml(currentLvl)}</strong></div>
+          <div class="meta-row"><span>Date:</span><strong>__________________</strong></div>
+        </div>
+      </header>
+
+      <div class="tiers-grid">
+        ${renderTierSection("4.0", "Above & Beyond (Admin Only: 3.5–4.0)", scale["4.0"])}
+        ${renderTierSection("3.0", "Independent Mastery Target", scale["3.0"])}
+        ${renderTierSection("2.0", "Foundational Knowledge", scale["2.0"])}
+      </div>
+
+      <section class="guide-block">
+        <h2>Marzano 0.0–4.0 Half-Step Reference</h2>
+        <table class="guide-table">
+          <tbody>${guideRows}</tbody>
+        </table>
+      </section>
+
+      <section class="signoff-block">
+        <h2>Field &amp; Paper Sign-Off (Record in App When Back Online)</h2>
+        <p class="signoff-note">
+          Two distinct active Level 4 peers may endorse up to <strong>3.0</strong>.
+          Levels <strong>3.5</strong> and <strong>4.0</strong> require an Admin leader.
+        </p>
+        <div class="signoff-grid">
+          <div class="signoff-card">
+            <div class="signoff-role">Peer 1 (Level 4 Mentor · max 3.0)</div>
+            <div class="line-field"><span>Approver Name:</span><span class="rule"></span></div>
+            <div class="line-field"><span>Level Earned:</span><span class="rule"></span></div>
+            <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
+          </div>
+          <div class="signoff-card">
+            <div class="signoff-role">Peer 2 (Level 4 Mentor · max 3.0)</div>
+            <div class="line-field"><span>Approver Name:</span><span class="rule"></span></div>
+            <div class="line-field"><span>Level Earned:</span><span class="rule"></span></div>
+            <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
+          </div>
+          <div class="signoff-card">
+            <div class="signoff-role">Admin Leader (Unilateral · 0.5–4.0)</div>
+            <div class="line-field"><span>Admin Name:</span><span class="rule"></span></div>
+            <div class="line-field"><span>Level Earned:</span><span class="rule"></span></div>
+            <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+const PRINT_STYLES = `
+  @page { size: letter portrait; margin: 0.5in; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.38;
+  }
+  .print-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px;
+    background: #f3f4f6;
+    border-bottom: 1px solid #d1d5db;
+    font-size: 13px;
+    color: #374151;
+  }
+  .sheet {
+    max-width: 7.5in;
+    margin: 0 auto;
+    padding: 14px 18px;
+  }
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .eyebrow {
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #444444;
+    margin-bottom: 3px;
+  }
+  h1 {
+    margin: 0 0 4px 0;
+    font-size: 18pt;
+    line-height: 1.15;
+    color: #000000;
+  }
+  .summary {
+    margin: 0;
+    font-size: 10pt;
+    color: #333333;
+  }
+  .meta-box {
+    min-width: 210px;
+    border: 1px solid #222222;
+    padding: 7px 10px;
+    font-size: 9.5pt;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .meta-row:last-child { margin-bottom: 0; }
+  .tiers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tier-block {
+    border: 1.2px solid #222222;
+    padding: 8px 10px;
+    break-inside: avoid;
+  }
+  .tier-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    border-bottom: 1px solid #cccccc;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .tier-score {
+    display: inline-block;
+    font-weight: 800;
+    font-size: 11pt;
+    border: 1.5px solid #111111;
+    padding: 1px 6px;
+  }
+  .tier-title {
+    font-weight: 700;
+    font-size: 10.5pt;
+  }
+  .criteria-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .criteria-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .box {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    min-width: 11px;
+    border: 1.4px solid #111111;
+    margin-top: 2px;
+  }
+  .guide-block {
+    margin-bottom: 12px;
+    break-inside: avoid;
+  }
+  .guide-block h2,
+  .signoff-block h2 {
+    margin: 0 0 5px 0;
+    font-size: 10.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.8pt;
+  }
+  .guide-table td {
+    border: 1px solid #bbbbbb;
+    padding: 3px 6px;
+    vertical-align: top;
+  }
+  .g-score {
+    width: 44px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .signoff-block {
+    border-top: 2px solid #111111;
+    padding-top: 8px;
+    break-inside: avoid;
+  }
+  .signoff-note {
+    margin: 0 0 8px 0;
+    font-size: 8.8pt;
+    color: #333333;
+  }
+  .signoff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .signoff-card {
+    border: 1.2px solid #222222;
+    padding: 7px 8px;
+  }
+  .signoff-role {
+    font-size: 8.5pt;
+    font-weight: 700;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #dddddd;
+    padding-bottom: 3px;
+  }
+  .line-field {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 8.5pt;
+    margin-top: 7px;
+  }
+  .rule {
+    flex: 1;
+    border-bottom: 1px solid #333333;
+    min-height: 11px;
+  }
+  @media print {
+    .print-toolbar { display: none !important; }
+    .sheet { padding: 0; max-width: none; }
+  }
+`;
+
+export function printProficiencyScale(skill, domain, learnerName) {
+  if (!skill) return;
+
+  const title = `${skill.name || "Skill"} — Proficiency Scale`;
+  const bodyHtml = buildWorksheetBody(skill, domain, learnerName);
+
+  const docHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>${escHtml(title)}</title>
+  <style>${PRINT_STYLES}</style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <span><strong>LifeCurriculum Printable Field Sheet</strong> — ${escHtml(skill.name || "")}</span>
+    <span>Use Ctrl+P / Cmd+P if the print dialog does not open automatically.</span>
+  </div>
+  ${bodyHtml}
+</body>
+</html>`;
+
+  const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
+  let opened = null;
+
+  try {
+    opened = window.open(blobUrl, "_blank");
+  } catch (e) {
+    opened = null;
+  }
+
+  if (opened) {
+    opened.addEventListener("load", () => {
+      try {
+        opened.focus();
+        opened.print();
+      } catch (e) {
+        // User can trigger print manually from the opened tab
+      }
+    });
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    return;
+  }
+
+  URL.revokeObjectURL(blobUrl);
+
+  // Fallback for popup-blocked kiosks/tablets: render into @media print root and print
+  const fallbackRoot = document.getElementById("printFallbackRoot");
+  if (fallbackRoot) {
+    fallbackRoot.innerHTML = `<style>${PRINT_STYLES}</style>${bodyHtml}`;
+    window.print();
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "cooking-nutrition.nutrition-labels",
+  "domain_id": "cooking-nutrition",
+  "name": "Nutrition Basics & Label Reading",
+  "summary": "Evaluate real food quality by reading nutrition labels, ingredient lists, and balanced macronutrient needs.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the roles of protein, carbohydrates, dietary fiber, healthy fats, and hydration in daily energy and recovery.",
+        "Locates serving size, servings per container, added sugars, sodium, and ingredient order on a Nutrition Facts panel.",
+        "Distinguishes minimally processed whole foods from ultra-processed foods with misleading front-of-package health claims."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Compares two packaged grocery items using per-serving macros, added sugars, sodium, and ingredient lists to select the better option.",
+        "Builds balanced daily plates combining protein, fiber-rich produce, slow-digesting carbs, and healthy fats.",
+        "Calculates actual calories, protein, and sodium consumed when eating realistic portions rather than single listed servings."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Adapts a week of meals for a specific goal or dietary constraint (e.g., athletic recovery, budget nutrition, or allergy) while meeting micronutrient needs.",
+        "Audits a household pantry with a family member and swaps high-sugar or high-sodium staples for practical whole-food alternatives."
+      ]
+    }
+  }
+}

@@ -1,0 +1,1183 @@
+"""Endorsement ledger, Marzano 0-4 scale, RPG XP/Level curve, placements, and rollbacks."""
+
+from __future__ import annotations
+
+import json
+import math
+import sqlite3
+from collections import defaultdict
+from datetime import datetime, timezone
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple
+
+from lc_engine.auth import (
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+    ValidationError,
+    get_user_by_id,
+    list_users_raw,
+)
+from lc_engine.db import DB_LOCK, utc_now_iso
+
+XP_BY_LEVEL_X2: Dict[int, int] = {
+    0: 0,
+    1: 15,
+    2: 30,
+    3: 50,
+    4: 75,
+    5: 105,
+    6: 150,
+    7: 200,
+    8: 275,
+}
+
+RANK_BANDS: List[Tuple[int, str]] = [
+    (3, "Initiate"),
+    (7, "Apprentice"),
+    (12, "Pathfinder"),
+    (18, "Wayfarer"),
+    (25, "Artisan"),
+    (33, "Steward"),
+    (41, "Master"),
+]
+
+
+def _evaluate_graph(catalog: Dict[str, Any], achieved_levels: Dict[str, float]) -> Dict[str, Any]:
+    from lc_engine.graph import evaluate_learner_graph
+
+    return evaluate_learner_graph(catalog, achieved_levels)
+
+
+def level_to_x2(level: Any, allow_zero: bool = False) -> int:
+    """Convert a Marzano 0.0-4.0 half-step float into integer level_x2."""
+    if isinstance(level, bool) or level is None:
+        raise ValidationError("Level must be a number between 0.5 and 4.0.")
+    try:
+        val = float(level)
+    except (TypeError, ValueError) as exc:
+        raise ValidationError("Level must be a valid number.") from exc
+    if not math.isfinite(val):
+        raise ValidationError("Level must be finite.")
+    x2_float = val * 2.0
+    if abs(x2_float - round(x2_float)) > 1e-9:
+        raise ValidationError("Level must be a multiple of 0.5.")
+    x2 = int(round(x2_float))
+    min_x2 = 0 if allow_zero else 1
+    if x2 < min_x2 or x2 > 8:
+        low_str = "0.0" if allow_zero else "0.5"
+        raise ValidationError(f"Level must be between {low_str} and 4.0.")
+    return x2
+
+
+def x2_to_level(level_x2: int) -> float:
+    return round(int(level_x2) / 2.0, 1)
+
+
+def xp_for_level(level: float) -> int:
+    x2 = level_to_x2(level, allow_zero=True)
+    return XP_BY_LEVEL_X2[x2]
+
+
+def level_threshold(char_level: int) -> int:
+    if char_level <= 1:
+        return 0
+    return 20 * (char_level - 1) * (char_level + 3)
+
+
+def rank_title_for_level(char_level: int) -> str:
+    for max_lvl, title in RANK_BANDS:
+        if char_level <= max_lvl:
+            return title
+    return "Polymath"
+
+
+def compute_rpg_summary(total_xp: int) -> Dict[str, Any]:
+    xp = max(0, int(total_xp))
+    char_level = 1
+    while level_threshold(char_level + 1) <= xp:
+        char_level += 1
+    cur_xp = level_threshold(char_level)
+    nxt_xp = level_threshold(char_level + 1)
+    xp_into = xp - cur_xp
+    xp_for_next = nxt_xp - cur_xp
+    progress_pct = round((xp_into / xp_for_next) * 100.0, 1) if xp_for_next > 0 else 0.0
+    return {
+        "total_xp": xp,
+        "level": char_level,
+        "rank_title": rank_title_for_level(char_level),
+        "current_level_xp": cur_xp,
+        "next_level_xp": nxt_xp,
+        "xp_into_level": xp_into,
+        "xp_for_next_level": xp_for_next,
+        "progress_pct": progress_pct,
+    }
+
+
+def compute_skill_standing(endorsement_rows: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Compute achieved level, pending 1/2 peer status, and history for one skill."""
+    rows = list(endorsement_rows)
+    achieved_x2 = 0
+    for lvl in range(8, 0, -1):
+        has_admin = any(r["approver_was_admin"] == 1 and r["level_x2"] >= lvl for r in rows)
+        peer_approvers = {
+            r["approver_id"] for r in rows if r["approver_was_admin"] == 0 and r["level_x2"] >= lvl
+        }
+        if has_admin or (lvl <= 6 and len(peer_approvers) >= 2):
+            achieved_x2 = lvl
+            break
+
+    pending_peer: Optional[Dict[str, Any]] = None
+    max_peer_candidate = min(6, 6)
+    for lvl in range(max_peer_candidate, achieved_x2, -1):
+        matching_peers: Dict[int, Mapping[str, Any]] = {}
+        for r in rows:
+            if r["approver_was_admin"] == 0 and r["level_x2"] >= lvl:
+                aid = r["approver_id"]
+                prev = matching_peers.get(aid)
+                if prev is None or (r["created_at"], r["id"]) > (prev["created_at"], prev["id"]):
+                    matching_peers[aid] = r
+        if len(matching_peers) == 1:
+            approver_row = next(iter(matching_peers.values()))
+            pending_peer = {
+                "target_level": x2_to_level(lvl),
+                "count": 1,
+                "required": 2,
+                "approvers": [
+                    {
+                        "id": approver_row["approver_id"],
+                        "name": approver_row["approver_name"],
+                        "created_at": approver_row["created_at"],
+                    }
+                ],
+            }
+            break
+
+    ordered_rows = sorted(rows, key=lambda r: (r["created_at"], r["id"]), reverse=True)
+    formatted = [
+        {
+            "id": r["id"],
+            "level": x2_to_level(r["level_x2"]),
+            "approver_id": r["approver_id"],
+            "approver_name": r["approver_name"],
+            "approver_was_admin": bool(r["approver_was_admin"]),
+            "created_at": r["created_at"],
+        }
+        for r in ordered_rows
+    ]
+
+    return {
+        "achieved_x2": achieved_x2,
+        "achieved_level": x2_to_level(achieved_x2),
+        "pending_peer_endorsement": pending_peer,
+        "endorsements": formatted,
+    }
+
+
+def _fetch_active_endorsements_for_learner(
+    conn: sqlite3.Connection, learner_id: int
+) -> List[sqlite3.Row]:
+    with DB_LOCK:
+        return conn.execute(
+            """
+            SELECT e.*, u.name AS approver_name
+            FROM endorsements e
+            JOIN users u ON u.id = e.approver_id
+            WHERE e.learner_id = ? AND e.revoked_by_batch_id IS NULL
+            ORDER BY e.created_at ASC, e.id ASC
+            """,
+            (learner_id,),
+        ).fetchall()
+
+
+def get_learner_standings(conn: sqlite3.Connection, learner_id: int) -> Dict[str, Dict[str, Any]]:
+    rows = _fetch_active_endorsements_for_learner(conn, learner_id)
+    grouped: Dict[str, List[sqlite3.Row]] = defaultdict(list)
+    for row in rows:
+        grouped[row["skill_id"]].append(row)
+    return {skill_id: compute_skill_standing(skill_rows) for skill_id, skill_rows in grouped.items()}
+
+
+def get_learner_achieved_levels(conn: sqlite3.Connection, learner_id: int) -> Dict[str, float]:
+    standings = get_learner_standings(conn, learner_id)
+    return {
+        skill_id: data["achieved_level"]
+        for skill_id, data in standings.items()
+        if data["achieved_level"] > 0.0
+    }
+
+
+def get_active_skill_ids(conn: sqlite3.Connection, user_id: int) -> List[str]:
+    with DB_LOCK:
+        rows = conn.execute(
+            "SELECT skill_id FROM active_skills WHERE user_id = ? ORDER BY pinned_at ASC, skill_id ASC",
+            (user_id,),
+        ).fetchall()
+    return [r["skill_id"] for r in rows]
+
+
+def toggle_active_skill(
+    conn: sqlite3.Connection,
+    user_id: int,
+    skill_id: str,
+    catalog: Optional[Dict[str, Any]] = None,
+) -> Tuple[List[str], bool]:
+    if not isinstance(skill_id, str) or not skill_id.strip():
+        raise ValidationError("skill_id is required.")
+    sid = skill_id.strip()
+    if catalog is not None and sid not in catalog.get("skills", {}):
+        raise NotFoundError(f"Skill '{sid}' not found.")
+
+    now = utc_now_iso()
+    with DB_LOCK:
+        existing = conn.execute(
+            "SELECT 1 FROM active_skills WHERE user_id = ? AND skill_id = ?",
+            (user_id, sid),
+        ).fetchone()
+        with conn:
+            if existing is not None:
+                conn.execute(
+                    "DELETE FROM active_skills WHERE user_id = ? AND skill_id = ?",
+                    (user_id, sid),
+                )
+                is_active = False
+            else:
+                conn.execute(
+                    "INSERT INTO active_skills (user_id, skill_id, pinned_at) VALUES (?, ?, ?)",
+                    (user_id, sid, now),
+                )
+                is_active = True
+        updated = get_active_skill_ids(conn, user_id)
+    return updated, is_active
+
+
+def _skill_is_unlocked_l4(eval_res: Dict[str, Any], skill_id: str) -> bool:
+    skills_map = eval_res.get("skills", {})
+    s_eval = skills_map.get(skill_id)
+    if not s_eval:
+        return False
+    status = s_eval.get("status")
+    unlocked_set = eval_res.get("unlocked_skills")
+    is_unlocked = (skill_id in unlocked_set) if unlocked_set is not None else (
+        status not in ("locked", "locked_suspended")
+    )
+    return bool(is_unlocked and float(s_eval.get("effective_level", 0.0)) >= 4.0)
+
+
+def grant_endorsement(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    skill_id: str,
+    level: Any,
+    approver_id: int,
+    catalog: Dict[str, Any],
+) -> Dict[str, Any]:
+    if not isinstance(skill_id, str) or not skill_id.strip():
+        raise ValidationError("skill_id is required.")
+    sid = skill_id.strip()
+    level_x2 = level_to_x2(level, allow_zero=False)
+
+    skill_def = catalog.get("skills", {}).get(sid)
+    if skill_def is None:
+        raise NotFoundError(f"Skill '{sid}' not found in active curriculum.")
+    if skill_def.get("disabled"):
+        raise ValidationError(f"Skill '{sid}' is currently disabled.")
+
+    learner = get_user_by_id(conn, int(learner_id))
+    approver = get_user_by_id(conn, int(approver_id))
+
+    if approver["role"] == "admin":
+        approver_was_admin = 1
+    else:
+        if approver["id"] == learner["id"]:
+            raise ForbiddenError("Learners cannot endorse their own skills.")
+        if level_x2 > 6:
+            raise ForbiddenError("Levels above 3.0 (3.5 and 4.0) require an Admin.")
+        approver_achieved = get_learner_achieved_levels(conn, approver["id"])
+        approver_eval = _evaluate_graph(catalog, approver_achieved)
+        if not _skill_is_unlocked_l4(approver_eval, sid):
+            raise ForbiddenError(
+                "Peer approver must hold an active, unlocked Level 4.0 on this skill."
+            )
+        approver_was_admin = 0
+
+    now = utc_now_iso()
+    with DB_LOCK:
+        with conn:
+            cur = conn.execute(
+                """
+                INSERT INTO endorsements
+                  (learner_id, skill_id, level_x2, approver_id, approver_was_admin, created_at, revoked_by_batch_id)
+                VALUES (?, ?, ?, ?, ?, ?, NULL)
+                """,
+                (learner["id"], sid, level_x2, approver["id"], approver_was_admin, now),
+            )
+            eid = cur.lastrowid
+
+    return {
+        "id": eid,
+        "learner_id": learner["id"],
+        "skill_id": sid,
+        "level": x2_to_level(level_x2),
+        "approver_id": approver["id"],
+        "approver_name": approver["name"],
+        "approver_was_admin": bool(approver_was_admin),
+        "created_at": now,
+    }
+
+
+def get_eligible_approvers_by_skill(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    catalog: Dict[str, Any],
+) -> Dict[str, List[Dict[str, Any]]]:
+    users = list_users_raw(conn)
+    admins = [{"id": u["id"], "name": u["name"], "role": u["role"]} for u in users if u["role"] == "admin"]
+    users_by_id = {u["id"]: u for u in users}
+
+    with DB_LOCK:
+        l4_candidates = conn.execute(
+            """
+            SELECT DISTINCT learner_id
+            FROM endorsements
+            WHERE level_x2 = 8 AND revoked_by_batch_id IS NULL AND learner_id != ?
+            """,
+            (learner_id,),
+        ).fetchall()
+
+    l4_peers_by_skill: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for row in l4_candidates:
+        cid = row["learner_id"]
+        peer_user = users_by_id.get(cid)
+        if not peer_user or peer_user["role"] != "learner":
+            continue
+        achieved = get_learner_achieved_levels(conn, cid)
+        eval_res = _evaluate_graph(catalog, achieved)
+        for sid in catalog.get("skills", {}):
+            if _skill_is_unlocked_l4(eval_res, sid):
+                l4_peers_by_skill[sid].append(
+                    {"id": peer_user["id"], "name": peer_user["name"], "role": peer_user["role"]}
+                )
+
+    result: Dict[str, List[Dict[str, Any]]] = {}
+    for sid in catalog.get("skills", {}):
+        peers = sorted(l4_peers_by_skill.get(sid, []), key=lambda p: p["name"].lower())
+        result[sid] = list(admins) + peers
+    return result
+
+
+def build_learner_state(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    catalog: Dict[str, Any],
+    include_approvers: bool = True,
+) -> Dict[str, Any]:
+    learner = get_user_by_id(conn, learner_id)
+    standings = get_learner_standings(conn, learner_id)
+    achieved_levels = {
+        sid: data["achieved_level"]
+        for sid, data in standings.items()
+        if data["achieved_level"] > 0.0
+    }
+    eval_res = _evaluate_graph(catalog, achieved_levels)
+    active_ids = get_active_skill_ids(conn, learner_id)
+    active_set = set(active_ids)
+
+    with DB_LOCK:
+        pending_rows = conn.execute(
+            """
+            SELECT id, domain_id
+            FROM placement_submissions
+            WHERE learner_id = ? AND status = 'pending'
+            ORDER BY id DESC
+            """,
+            (learner_id,),
+        ).fetchall()
+    pending_quiz_by_domain: Dict[str, int] = {}
+    for r in pending_rows:
+        pending_quiz_by_domain.setdefault(r["domain_id"], r["id"])
+
+    quizzes = catalog.get("quizzes", {})
+    eval_domains = eval_res.get("domains", {})
+    domains_out: List[Dict[str, Any]] = []
+    for did, d_def in catalog.get("domains", {}).items():
+        d_eval = eval_domains.get(did, {})
+        domains_out.append(
+            {
+                "id": did,
+                "name": d_def.get("name", did),
+                "short_name": d_def.get("short_name", d_def.get("name", did)),
+                "ring": d_def.get("ring", 1),
+                "order": d_def.get("order", 999),
+                "icon": d_def.get("icon", "circle"),
+                "accent_hint": d_def.get("accent_hint", "#00ABA9"),
+                "description": d_def.get("description", ""),
+                "pack_id": d_def.get("pack_id", "core"),
+                "unlocked": bool(d_eval.get("unlocked", False)),
+                "unmet_requirements": list(d_eval.get("unmet_requirements", [])),
+                "stats": d_eval.get(
+                    "stats", {"total": 0, "unlocked": 0, "proficient": 0, "mastered": 0}
+                ),
+                "has_quiz": did in quizzes,
+                "pending_quiz_submission_id": pending_quiz_by_domain.get(did),
+            }
+        )
+    domains_out.sort(key=lambda d: (d["ring"], d["order"], d["name"].lower()))
+
+    eval_skills = eval_res.get("skills", {})
+    skills_out: List[Dict[str, Any]] = []
+    total_xp = 0
+    for sid, s_def in catalog.get("skills", {}).items():
+        s_eval = eval_skills.get(sid, {})
+        standing = standings.get(sid)
+        achieved = standing["achieved_level"] if standing else 0.0
+        status = s_eval.get("status", "locked")
+        if status == "mastered":
+            status = "unlocked"
+        effective = float(s_eval.get("effective_level", 0.0))
+        xp_earned = xp_for_level(effective)
+        total_xp += xp_earned
+        skills_out.append(
+            {
+                "id": sid,
+                "domain_id": s_def.get("domain_id", ""),
+                "pack_id": s_def.get("pack_id", "core"),
+                "name": s_def.get("name", sid),
+                "summary": s_def.get("summary", ""),
+                "order": s_def.get("order", 999),
+                "scale": s_def.get("scale", {}),
+                "unlock_rules": s_def.get("unlock_rules"),
+                "status": status,
+                "achieved_level": achieved,
+                "effective_level": effective,
+                "xp_earned": xp_earned,
+                "unmet_requirements": list(s_eval.get("unmet_requirements", [])),
+                "pending_peer_endorsement": standing["pending_peer_endorsement"] if standing else None,
+                "endorsements": standing["endorsements"] if standing else [],
+                "is_active": sid in active_set,
+                "is_overridden": bool(s_def.get("is_overridden", False)),
+            }
+        )
+    skills_out.sort(key=lambda s: (s["domain_id"], s["order"], s["name"].lower()))
+
+    approvers_map = get_eligible_approvers_by_skill(conn, learner_id, catalog) if include_approvers else {}
+
+    return {
+        "learner": {"id": learner["id"], "name": learner["name"], "role": learner["role"]},
+        "rpg": compute_rpg_summary(total_xp),
+        "active_skill_ids": [sid for sid in active_ids if sid in catalog.get("skills", {})],
+        "domains": domains_out,
+        "skills": skills_out,
+        "eligible_approvers_by_skill": approvers_map,
+    }
+
+
+def get_latest_placement_submission(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    domain_id: str,
+) -> Optional[Dict[str, Any]]:
+    with DB_LOCK:
+        row = conn.execute(
+            """
+            SELECT id, learner_id, domain_id, proposals_json, status, created_at, reviewed_at
+            FROM placement_submissions
+            WHERE learner_id = ? AND domain_id = ?
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (learner_id, domain_id),
+        ).fetchone()
+    if row is None:
+        return None
+    try:
+        proposals = json.loads(row["proposals_json"])
+    except (TypeError, ValueError):
+        proposals = []
+    return {
+        "id": row["id"],
+        "learner_id": row["learner_id"],
+        "domain_id": row["domain_id"],
+        "proposals": proposals if isinstance(proposals, list) else [],
+        "status": row["status"],
+        "created_at": row["created_at"],
+        "reviewed_at": row["reviewed_at"],
+    }
+
+
+def submit_placement_quiz(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    domain_id: str,
+    proposals: Any,
+    catalog: Dict[str, Any],
+) -> Dict[str, Any]:
+    if domain_id not in catalog.get("domains", {}):
+        raise NotFoundError(f"Domain '{domain_id}' not found.")
+    if not isinstance(proposals, list) or len(proposals) == 0:
+        raise ValidationError("proposals must be a non-empty list.")
+
+    skills_map = catalog.get("skills", {})
+    cleaned: List[Dict[str, Any]] = []
+    seen: Set[str] = set()
+    for item in proposals:
+        if not isinstance(item, dict):
+            raise ValidationError("Each proposal must be an object.")
+        sid = str(item.get("skill_id", "")).strip()
+        if not sid or sid not in skills_map:
+            raise ValidationError(f"Unknown skill_id in proposals: '{sid}'.")
+        if sid in seen:
+            continue
+        seen.add(sid)
+        x2 = level_to_x2(item.get("proposed_level", 0.0), allow_zero=True)
+        clamped_level = min(x2_to_level(x2), 3.0)
+        cleaned.append({"skill_id": sid, "proposed_level": clamped_level})
+
+    now = utc_now_iso()
+    payload = json.dumps(cleaned)
+    with DB_LOCK:
+        with conn:
+            # At most one pending approval per (learner, domain): replace any prior pending submission
+            conn.execute(
+                """
+                DELETE FROM placement_submissions
+                WHERE learner_id = ? AND domain_id = ? AND status = 'pending'
+                """,
+                (learner_id, domain_id),
+            )
+            cur = conn.execute(
+                """
+                INSERT INTO placement_submissions
+                  (learner_id, domain_id, proposals_json, status, created_at)
+                VALUES (?, ?, ?, 'pending', ?)
+                """,
+                (learner_id, domain_id, payload, now),
+            )
+            sub_id = cur.lastrowid
+
+    return {
+        "id": sub_id,
+        "learner_id": learner_id,
+        "domain_id": domain_id,
+        "proposals": cleaned,
+        "status": "pending",
+        "created_at": now,
+    }
+
+
+def list_pending_placements(conn: sqlite3.Connection, catalog: Dict[str, Any]) -> List[Dict[str, Any]]:
+    with DB_LOCK:
+        with conn:
+            # Clean up any legacy duplicate pending rows per (learner, domain), keeping only the newest
+            conn.execute(
+                """
+                DELETE FROM placement_submissions
+                WHERE status = 'pending'
+                  AND id NOT IN (
+                    SELECT MAX(id)
+                    FROM placement_submissions
+                    WHERE status = 'pending'
+                    GROUP BY learner_id, domain_id
+                  )
+                """
+            )
+        rows = conn.execute(
+            """
+            SELECT p.*, u.name AS learner_name
+            FROM placement_submissions p
+            JOIN users u ON u.id = p.learner_id
+            WHERE p.status = 'pending'
+            ORDER BY p.created_at ASC, p.id ASC
+            """
+        ).fetchall()
+
+    domains_map = catalog.get("domains", {})
+    skills_map = catalog.get("skills", {})
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        did = r["domain_id"]
+        d_def = domains_map.get(did, {})
+        achieved_map = get_learner_achieved_levels(conn, r["learner_id"])
+        raw_proposals = json.loads(r["proposals_json"])
+        enriched = []
+        for p in raw_proposals:
+            sid = p["skill_id"]
+            s_def = skills_map.get(sid, {})
+            enriched.append(
+                {
+                    "skill_id": sid,
+                    "skill_name": s_def.get("name", sid),
+                    "proposed_level": p["proposed_level"],
+                    "current_level": achieved_map.get(sid, 0.0),
+                }
+            )
+        out.append(
+            {
+                "id": r["id"],
+                "learner_id": r["learner_id"],
+                "learner_name": r["learner_name"],
+                "domain_id": did,
+                "domain_name": d_def.get("name", did),
+                "proposals": enriched,
+                "status": r["status"],
+                "created_at": r["created_at"],
+            }
+        )
+    return out
+
+
+def review_placement_submission(
+    conn: sqlite3.Connection,
+    submission_id: int,
+    admin_id: int,
+    decisions: Any,
+    catalog: Dict[str, Any],
+) -> Dict[str, Any]:
+    if not isinstance(decisions, list):
+        raise ValidationError("decisions must be a list.")
+
+    with DB_LOCK:
+        row = conn.execute(
+            "SELECT * FROM placement_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    if row is None:
+        raise NotFoundError("Placement submission not found.")
+    if row["status"] != "pending":
+        raise ConflictError("Placement submission has already been reviewed.")
+
+    skills_map = catalog.get("skills", {})
+    validated_decisions: List[Tuple[str, int]] = []
+    for item in decisions:
+        if not isinstance(item, dict):
+            raise ValidationError("Each decision must be an object.")
+        sid = str(item.get("skill_id", "")).strip()
+        if not sid or sid not in skills_map:
+            raise ValidationError(f"Unknown skill_id in decisions: '{sid}'.")
+        x2 = level_to_x2(item.get("approved_level", 0.0), allow_zero=True)
+        validated_decisions.append((sid, x2))
+
+    now = utc_now_iso()
+    created_count = 0
+    with DB_LOCK:
+        # Re-check status inside lock to avoid concurrent double-review
+        fresh = conn.execute(
+            "SELECT status, learner_id FROM placement_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+        if fresh["status"] != "pending":
+            raise ConflictError("Placement submission has already been reviewed.")
+        with conn:
+            for sid, x2 in validated_decisions:
+                if x2 > 0:
+                    conn.execute(
+                        """
+                        INSERT INTO endorsements
+                          (learner_id, skill_id, level_x2, approver_id, approver_was_admin, created_at, revoked_by_batch_id)
+                        VALUES (?, ?, ?, ?, 1, ?, NULL)
+                        """,
+                        (fresh["learner_id"], sid, x2, admin_id, now),
+                    )
+                    created_count += 1
+            conn.execute(
+                """
+                UPDATE placement_submissions
+                SET status = 'reviewed', reviewed_by_admin_id = ?, reviewed_at = ?
+                WHERE id = ?
+                """,
+                (admin_id, now, submission_id),
+            )
+
+    return {
+        "submission": {
+            "id": submission_id,
+            "learner_id": row["learner_id"],
+            "domain_id": row["domain_id"],
+            "status": "reviewed",
+            "reviewed_by_admin_id": admin_id,
+            "reviewed_at": now,
+        },
+        "endorsements_created": created_count,
+    }
+
+
+def list_admin_users_with_stats(conn: sqlite3.Connection, catalog: Dict[str, Any]) -> List[Dict[str, Any]]:
+    users = list_users_raw(conn)
+    with DB_LOCK:
+        grant_rows = conn.execute(
+            """
+            SELECT approver_id, COUNT(*) AS cnt
+            FROM endorsements
+            WHERE revoked_by_batch_id IS NULL
+            GROUP BY approver_id
+            """
+        ).fetchall()
+        active_rows = conn.execute(
+            "SELECT user_id, COUNT(*) AS cnt FROM active_skills GROUP BY user_id"
+        ).fetchall()
+
+    grants_by_user = {r["approver_id"]: r["cnt"] for r in grant_rows}
+    active_by_user = {r["user_id"]: r["cnt"] for r in active_rows}
+
+    result: List[Dict[str, Any]] = []
+    for u in users:
+        achieved = get_learner_achieved_levels(conn, u["id"])
+        eval_res = _evaluate_graph(catalog, achieved)
+        total_xp = 0
+        l4_count = 0
+        for sid in catalog.get("skills", {}):
+            s_eval = eval_res.get("skills", {}).get(sid, {})
+            eff = float(s_eval.get("effective_level", 0.0))
+            total_xp += xp_for_level(eff)
+            if _skill_is_unlocked_l4(eval_res, sid):
+                l4_count += 1
+        rpg = compute_rpg_summary(total_xp)
+        entry = dict(u)
+        entry.update(
+            {
+                "total_xp": rpg["total_xp"],
+                "level": rpg["level"],
+                "rank_title": rpg["rank_title"],
+                "l4_count": l4_count,
+                "endorsements_granted": grants_by_user.get(u["id"], 0),
+                "active_skill_count": active_by_user.get(u["id"], 0),
+            }
+        )
+        result.append(entry)
+    return result
+
+
+def _parse_iso_dt(value: Optional[str], field_name: str) -> Optional[datetime]:
+    if value is None:
+        return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    if len(raw) == 10 and raw[4] == "-" and raw[7] == "-":
+        raw = f"{raw}T00:00:00Z"
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError as exc:
+        raise ValidationError(f"Invalid ISO timestamp for {field_name}.") from exc
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _select_rollback_endorsements(
+    conn: sqlite3.Connection,
+    mode: str,
+    target_approver_a: int,
+    target_approver_b: Optional[int] = None,
+    skill_id: Optional[str] = None,
+    since_ts: Optional[str] = None,
+    until_ts: Optional[str] = None,
+) -> Tuple[List[sqlite3.Row], Optional[str], Optional[str]]:
+    if mode not in ("single", "pair"):
+        raise ValidationError("Rollback mode must be 'single' or 'pair'.")
+
+    try:
+        app_a = int(target_approver_a)
+    except (TypeError, ValueError) as exc:
+        raise ValidationError("target_approver_a is required.") from exc
+    get_user_by_id(conn, app_a)
+
+    app_b: Optional[int] = None
+    if mode == "pair":
+        if target_approver_b is None:
+            raise ValidationError("target_approver_b is required for pair mode.")
+        try:
+            app_b = int(target_approver_b)
+        except (TypeError, ValueError) as exc:
+            raise ValidationError("Invalid target_approver_b.") from exc
+        if app_b == app_a:
+            raise ValidationError("target_approver_a and target_approver_b must be distinct users.")
+        get_user_by_id(conn, app_b)
+
+    since_dt = _parse_iso_dt(since_ts, "since_ts")
+    until_dt = _parse_iso_dt(until_ts, "until_ts")
+    clean_skill = skill_id.strip() if isinstance(skill_id, str) and skill_id.strip() else None
+
+    with DB_LOCK:
+        if mode == "single":
+            rows = conn.execute(
+                """
+                SELECT e.*, lu.name AS learner_name, au.name AS approver_name
+                FROM endorsements e
+                JOIN users lu ON lu.id = e.learner_id
+                JOIN users au ON au.id = e.approver_id
+                WHERE e.revoked_by_batch_id IS NULL AND e.approver_id = ?
+                ORDER BY e.created_at ASC, e.id ASC
+                """,
+                (app_a,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT e.*, lu.name AS learner_name, au.name AS approver_name
+                FROM endorsements e
+                JOIN users lu ON lu.id = e.learner_id
+                JOIN users au ON au.id = e.approver_id
+                WHERE e.revoked_by_batch_id IS NULL AND e.approver_id IN (?, ?)
+                ORDER BY e.created_at ASC, e.id ASC
+                """,
+                (app_a, app_b),
+            ).fetchall()
+
+    filtered: List[sqlite3.Row] = []
+    for r in rows:
+        if clean_skill and r["skill_id"] != clean_skill:
+            continue
+        created_dt = _parse_iso_dt(r["created_at"], "created_at")
+        if since_dt and created_dt and created_dt < since_dt:
+            continue
+        if until_dt and created_dt and created_dt > until_dt:
+            continue
+        filtered.append(r)
+
+    if mode == "single":
+        return (
+            filtered,
+            since_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if since_dt else None,
+            until_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if until_dt else None,
+        )
+
+    approvers_by_pair: Dict[Tuple[int, str], Set[int]] = defaultdict(set)
+    for r in filtered:
+        approvers_by_pair[(r["learner_id"], r["skill_id"])].add(r["approver_id"])
+
+    colluding_pairs = {
+        pair for pair, approvers in approvers_by_pair.items() if app_a in approvers and app_b in approvers
+    }
+    selected = [r for r in filtered if (r["learner_id"], r["skill_id"]) in colluding_pairs]
+    return (
+        selected,
+        since_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if since_dt else None,
+        until_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if until_dt else None,
+    )
+
+
+def _fallback_evaluate(catalog: Optional[Dict[str, Any]], achieved: Dict[str, float]) -> Dict[str, Any]:
+    if catalog is not None:
+        return _evaluate_graph(catalog, achieved)
+    skills_out = {}
+    for sid, lvl in achieved.items():
+        skills_out[sid] = {
+            "status": "unlocked" if lvl > 0 else "locked",
+            "achieved_level": lvl,
+            "effective_level": lvl,
+        }
+    return {"skills": skills_out, "domains": {}}
+
+
+def preview_rollback(
+    conn: sqlite3.Connection,
+    mode: str,
+    target_approver_a: int,
+    target_approver_b: Optional[int] = None,
+    skill_id: Optional[str] = None,
+    since_ts: Optional[str] = None,
+    until_ts: Optional[str] = None,
+    catalog: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    targets, _, _ = _select_rollback_endorsements(
+        conn, mode, target_approver_a, target_approver_b, skill_id, since_ts, until_ts
+    )
+    target_ids = {r["id"] for r in targets}
+    affected_learners_ids = sorted({r["learner_id"] for r in targets})
+
+    skills_meta = catalog.get("skills", {}) if catalog else {}
+    affected_learners: List[Dict[str, Any]] = []
+    total_skill_drops = 0
+    total_newly_suspended = 0
+
+    for lid in affected_learners_ids:
+        learner = get_user_by_id(conn, lid)
+        all_active = _fetch_active_endorsements_for_learner(conn, lid)
+
+        by_skill_before: Dict[str, List[sqlite3.Row]] = defaultdict(list)
+        by_skill_after: Dict[str, List[sqlite3.Row]] = defaultdict(list)
+        for r in all_active:
+            by_skill_before[r["skill_id"]].append(r)
+            if r["id"] not in target_ids:
+                by_skill_after[r["skill_id"]].append(r)
+
+        before_achieved = {
+            sid: compute_skill_standing(rows)["achieved_level"]
+            for sid, rows in by_skill_before.items()
+        }
+        after_achieved = {
+            sid: compute_skill_standing(rows)["achieved_level"]
+            for sid, rows in by_skill_after.items()
+        }
+        before_achieved = {k: v for k, v in before_achieved.items() if v > 0.0}
+        after_achieved = {k: v for k, v in after_achieved.items() if v > 0.0}
+
+        before_eval = _fallback_evaluate(catalog, before_achieved)
+        after_eval = _fallback_evaluate(catalog, after_achieved)
+
+        all_sids = set(skills_meta.keys()) | set(before_achieved.keys()) | set(after_achieved.keys())
+        before_xp = sum(
+            xp_for_level(float(before_eval["skills"].get(sid, {}).get("effective_level", 0.0)))
+            for sid in all_sids
+        )
+        after_xp = sum(
+            xp_for_level(float(after_eval["skills"].get(sid, {}).get("effective_level", 0.0)))
+            for sid in all_sids
+        )
+
+        skill_drops: List[Dict[str, Any]] = []
+        newly_suspended: List[Dict[str, Any]] = []
+        for sid in sorted(all_sids):
+            b_s = before_eval["skills"].get(sid, {})
+            a_s = after_eval["skills"].get(sid, {})
+            b_ach = before_achieved.get(sid, 0.0)
+            a_ach = after_achieved.get(sid, 0.0)
+            b_eff = float(b_s.get("effective_level", b_ach))
+            a_eff = float(a_s.get("effective_level", a_ach))
+            b_stat = b_s.get("status", "unlocked" if b_ach > 0 else "locked")
+            a_stat = a_s.get("status", "unlocked" if a_ach > 0 else "locked")
+            s_name = skills_meta.get(sid, {}).get("name", sid)
+
+            if b_ach != a_ach or b_eff != a_eff:
+                skill_drops.append(
+                    {
+                        "skill_id": sid,
+                        "skill_name": s_name,
+                        "before_achieved": b_ach,
+                        "after_achieved": a_ach,
+                        "before_effective": b_eff,
+                        "after_effective": a_eff,
+                        "before_status": b_stat,
+                        "after_status": a_stat,
+                    }
+                )
+            if a_stat == "locked_suspended" and b_stat != "locked_suspended":
+                newly_suspended.append(
+                    {
+                        "skill_id": sid,
+                        "skill_name": s_name,
+                        "achieved_level": a_ach,
+                        "before_status": b_stat,
+                        "after_status": a_stat,
+                    }
+                )
+
+        total_skill_drops += len(skill_drops)
+        total_newly_suspended += len(newly_suspended)
+        affected_learners.append(
+            {
+                "learner_id": lid,
+                "learner_name": learner["name"],
+                "before_rpg": compute_rpg_summary(before_xp),
+                "after_rpg": compute_rpg_summary(after_xp),
+                "xp_delta": after_xp - before_xp,
+                "skill_drops": skill_drops,
+                "newly_suspended_skills": newly_suspended,
+            }
+        )
+
+    return {
+        "mode": mode,
+        "affected_endorsement_count": len(target_ids),
+        "affected_endorsement_ids": sorted(target_ids),
+        "affected_learner_count": len(affected_learners),
+        "total_skill_drops": total_skill_drops,
+        "total_newly_suspended": total_newly_suspended,
+        "affected_learners": affected_learners,
+    }
+
+
+def _serialize_batch(row: sqlite3.Row) -> Dict[str, Any]:
+    return {
+        "id": row["id"],
+        "mode": row["mode"],
+        "target_approver_a": row["target_approver_a"],
+        "target_approver_a_name": row["target_approver_a_name"] if "target_approver_a_name" in row.keys() else None,
+        "target_approver_b": row["target_approver_b"],
+        "target_approver_b_name": row["target_approver_b_name"] if "target_approver_b_name" in row.keys() else None,
+        "skill_id": row["skill_id"],
+        "since_ts": row["since_ts"],
+        "until_ts": row["until_ts"],
+        "reason": row["reason"],
+        "created_by_admin_id": row["created_by_admin_id"],
+        "created_by_admin_name": row["created_by_admin_name"] if "created_by_admin_name" in row.keys() else None,
+        "created_at": row["created_at"],
+        "undone_at": row["undone_at"],
+        "undone_by_admin_id": row["undone_by_admin_id"],
+        "undone_by_admin_name": row["undone_by_admin_name"] if "undone_by_admin_name" in row.keys() else None,
+        "affected_count": row["affected_count"] if "affected_count" in row.keys() else 0,
+    }
+
+
+def commit_rollback(
+    conn: sqlite3.Connection,
+    admin_id: int,
+    mode: str,
+    target_approver_a: int,
+    target_approver_b: Optional[int] = None,
+    skill_id: Optional[str] = None,
+    since_ts: Optional[str] = None,
+    until_ts: Optional[str] = None,
+    reason: str = "",
+) -> Dict[str, Any]:
+    clean_reason = str(reason or "").strip()
+    clean_skill = skill_id.strip() if isinstance(skill_id, str) and skill_id.strip() else None
+
+    with DB_LOCK:
+        targets, norm_since, norm_until = _select_rollback_endorsements(
+            conn, mode, target_approver_a, target_approver_b, clean_skill, since_ts, until_ts
+        )
+        if not targets:
+            raise ValidationError("No active endorsements match the rollback criteria.")
+        target_ids = [r["id"] for r in targets]
+        now = utc_now_iso()
+        app_a = int(target_approver_a)
+        app_b = int(target_approver_b) if mode == "pair" and target_approver_b is not None else None
+
+        with conn:
+            cur = conn.execute(
+                """
+                INSERT INTO revocation_batches
+                  (mode, target_approver_a, target_approver_b, skill_id, since_ts, until_ts,
+                   reason, created_by_admin_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (mode, app_a, app_b, clean_skill, norm_since, norm_until, clean_reason, admin_id, now),
+            )
+            batch_id = cur.lastrowid
+            placeholders = ",".join("?" for _ in target_ids)
+            conn.execute(
+                f"""
+                UPDATE endorsements
+                SET revoked_by_batch_id = ?
+                WHERE id IN ({placeholders}) AND revoked_by_batch_id IS NULL
+                """,
+                (batch_id, *target_ids),
+            )
+
+        batch_row = _fetch_batch_row(conn, batch_id)
+
+    return {"batch": _serialize_batch(batch_row), "revoked_count": len(target_ids)}
+
+
+def _fetch_batch_row(conn: sqlite3.Connection, batch_id: int) -> Optional[sqlite3.Row]:
+    return conn.execute(
+        """
+        SELECT b.*,
+               ua.name AS target_approver_a_name,
+               ub.name AS target_approver_b_name,
+               ca.name AS created_by_admin_name,
+               ua2.name AS undone_by_admin_name,
+               (SELECT COUNT(*) FROM endorsements e WHERE e.revoked_by_batch_id = b.id) AS affected_count
+        FROM revocation_batches b
+        JOIN users ua ON ua.id = b.target_approver_a
+        LEFT JOIN users ub ON ub.id = b.target_approver_b
+        JOIN users ca ON ca.id = b.created_by_admin_id
+        LEFT JOIN users ua2 ON ua2.id = b.undone_by_admin_id
+        WHERE b.id = ?
+        """,
+        (batch_id,),
+    ).fetchone()
+
+
+def undo_rollback(conn: sqlite3.Connection, batch_id: int, admin_id: int) -> Dict[str, Any]:
+    now = utc_now_iso()
+    with DB_LOCK:
+        row = _fetch_batch_row(conn, batch_id)
+        if row is None:
+            raise NotFoundError("Rollback batch not found.")
+        if row["undone_at"] is not None:
+            raise ConflictError("Rollback batch has already been undone.")
+        with conn:
+            cur = conn.execute(
+                "UPDATE endorsements SET revoked_by_batch_id = NULL WHERE revoked_by_batch_id = ?",
+                (batch_id,),
+            )
+            restored_count = cur.rowcount
+            conn.execute(
+                """
+                UPDATE revocation_batches
+                SET undone_at = ?, undone_by_admin_id = ?
+                WHERE id = ?
+                """,
+                (now, admin_id, batch_id),
+            )
+        updated = _fetch_batch_row(conn, batch_id)
+    return {"batch": _serialize_batch(updated), "restored_count": restored_count}
+
+
+def get_audit_log(
+    conn: sqlite3.Connection,
+    approver_id: Optional[int] = None,
+    learner_id: Optional[int] = None,
+    skill_id: Optional[str] = None,
+    include_revoked: bool = True,
+) -> Dict[str, Any]:
+    clauses: List[str] = []
+    params: List[Any] = []
+    if approver_id is not None:
+        clauses.append("e.approver_id = ?")
+        params.append(int(approver_id))
+    if learner_id is not None:
+        clauses.append("e.learner_id = ?")
+        params.append(int(learner_id))
+    if skill_id:
+        clauses.append("e.skill_id = ?")
+        params.append(skill_id.strip())
+    if not include_revoked:
+        clauses.append("e.revoked_by_batch_id IS NULL")
+
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+
+    with DB_LOCK:
+        e_rows = conn.execute(
+            f"""
+            SELECT e.*,
+                   lu.name AS learner_name,
+                   au.name AS approver_name
+            FROM endorsements e
+            JOIN users lu ON lu.id = e.learner_id
+            JOIN users au ON au.id = e.approver_id
+            {where_sql}
+            ORDER BY e.created_at DESC, e.id DESC
+            """,
+            tuple(params),
+        ).fetchall()
+
+        b_rows = conn.execute(
+            """
+            SELECT b.*,
+                   ua.name AS target_approver_a_name,
+                   ub.name AS target_approver_b_name,
+                   ca.name AS created_by_admin_name,
+                   ua2.name AS undone_by_admin_name,
+                   (SELECT COUNT(*) FROM endorsements e WHERE e.revoked_by_batch_id = b.id) AS affected_count
+            FROM revocation_batches b
+            JOIN users ua ON ua.id = b.target_approver_a
+            LEFT JOIN users ub ON ub.id = b.target_approver_b
+            JOIN users ca ON ca.id = b.created_by_admin_id
+            LEFT JOIN users ua2 ON ua2.id = b.undone_by_admin_id
+            ORDER BY b.id DESC
+            """
+        ).fetchall()
+
+    endorsements_out = [
+        {
+            "id": r["id"],
+            "learner_id": r["learner_id"],
+            "learner_name": r["learner_name"],
+            "skill_id": r["skill_id"],
+            "level": x2_to_level(r["level_x2"]),
+            "approver_id": r["approver_id"],
+            "approver_name": r["approver_name"],
+            "approver_was_admin": bool(r["approver_was_admin"]),
+            "created_at": r["created_at"],
+            "revoked_by_batch_id": r["revoked_by_batch_id"],
+        }
+        for r in e_rows
+    ]
+    batches_out = [_serialize_batch(b) for b in b_rows]
+
+    return {"endorsements": endorsements_out, "revocation_batches": batches_out}

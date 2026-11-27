@@ -1,0 +1,40 @@
+{
+  "id": "outdoors-wilderness.backpacking-expedition",
+  "domain_id": "outdoors-wilderness",
+  "name": "Multi-Day Backpacking & Survival Basics",
+  "summary": "Pack, ration, navigate, and complete a multi-day backcountry trip, and apply the STOP lost-person protocol.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.shelter-campcraft", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.water-purification", "min_level": 2.5 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.trail-hiking-planning", "min_level": 3.0 },
+      { "type": "domain_count", "domain_id": "outdoors-wilderness", "min_level": 3.0, "count": 5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains pack weight distribution (heavy items close to spine/mid-back), target pack weight (<20–25% of body weight), and multi-day food/fuel rationing.",
+        "Recites the STOP protocol (Stop, Think, Observe, Plan) and prioritizes survival needs (shelter/thermoregulation, signaling, water, food).",
+        "Lists international distress signals (three of anything: whistle blasts, flashes, fires) and ground-to-air signaling basics."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Plans, packs, and completes an overnight or multi-day backpacking trip carrying all personal and shared patrol essentials cleanly.",
+        "Balances pack fit (hip belt, load lifters, sternum strap) and manages multi-day camp setup, cooking, water, and teardown smoothly.",
+        "Demonstrates a realistic lost-person scenario response: halting early, conserving warmth, building visibility/signals, and staying put or relocating deliberately."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Plans and serves as lead navigator or trip leader for a 3+ day backcountry expedition with a group.",
+        "Completes a minimalist survival overnight (planned, safe, controlled) using only core essentials and mentors peers through campcraft."
+      ]
+    }
+  }
+}

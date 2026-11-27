@@ -1,0 +1,33 @@
+{
+  "id": "rhetoric-philosophy.cognitive-biases",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Cognitive Biases & Mental Blind Spots",
+  "summary": "Recognize mental shortcuts like confirmation bias and sunk-cost thinking in yourself and apply debiasing habits.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains System 1 (fast intuitive) vs. System 2 (slow deliberate) judgment and why heuristics evolved alongside predictable blind spots.",
+        "Defines confirmation bias, sunk-cost fallacy, anchoring, availability heuristic, survivorship bias, and hindsight bias.",
+        "Describes why knowing about biases does not automatically make someone immune to them (bias blind spot)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Applies concrete debiasing protocols—such as seeking disconfirming evidence, blind comparisons, or outside-view base rates—on real decisions.",
+        "Identifies at least two cognitive biases in your own recent choices (e.g., sunk cost on a project or anchoring in a purchase) and adjusts course.",
+        "Re-evaluates an issue by writing the strongest counter-case before committing to a conclusion."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Designs a reusable decision checklist or team review ritual that mitigates groupthink, anchoring, and confirmation bias.",
+        "Maintains a personal decision journal tracking predictions, reasoning, and post-hoc calibration over multiple months."
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "science-world.interpreting-studies",
+  "domain_id": "science-world",
+  "name": "Interpreting Statistics & Research Studies",
+  "summary": "Distinguish correlation from causation and evaluate study design, sample size, effect size, and error margins.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "science-world.scientific-method", "min_level": 3.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the evidence hierarchy (case study -> observational/cohort -> randomized controlled trial -> systematic review/meta-analysis).",
+        "Distinguishes statistical significance (p-value) from practical effect size, and absolute risk reduction from relative risk headlines (e.g., '50% higher risk').",
+        "Identifies common study flaws: confounding variables, selection/healthy-user bias, small sample noise, p-hacking, and publication bias."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads an original scientific abstract and methods/results section to extract sample size, comparison group, absolute effect size, and confidence interval.",
+        "Translates a dramatic media headline ('Food X doubles risk of Y') back into actual absolute baseline and absolute change numbers.",
+        "Checks whether an observational association has plausible confounders before changing behavior or recommending it to others."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Writes a crisp, plain-English critical appraisal of two conflicting studies on a single topic, explaining why their methods yielded different results.",
+        "Spots subtle statistical traps such as Simpson's paradox, regression to the mean, or collider bias in real datasets."
+      ]
+    }
+  }
+}

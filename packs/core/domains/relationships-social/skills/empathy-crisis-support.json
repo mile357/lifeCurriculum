@@ -1,0 +1,46 @@
+{
+  "id": "relationships-social.empathy-crisis-support",
+  "domain_id": "relationships-social",
+  "name": "Empathy & Supporting Others in Crisis",
+  "summary": "Show up calmly for people in distress or grief, offer concrete practical help, and escalate to professionals when needed.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.friendships-community",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.healthy-boundaries",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes genuine empathy (presence and validation) from silver-lining clichés, unsolicited advice, or centering oneself.",
+        "Explains why specific practical offers ('I can drop off dinner Tuesday at 5' or 'I can drive you to the appointment') help more than vague offers ('Let me know if you need anything').",
+        "Identifies warning signs of acute mental-health crisis, self-harm, or abuse and knows crisis lines (988, 911, trusted adults/counselors) to involve immediately."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Listens calmly in a roleplay or real situation while someone shares grief, stress, or bad news without interrupting, lecturing, or rushing to fix.",
+        "Delivers concrete, low-burden support during a friend or family hardship (meal drop, errands, quiet company, follow-up check-in weeks later).",
+        "Maintains confidentiality appropriately while recognizing and acting on non-negotiable safety boundaries (connecting a person in danger to qualified help)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Coordinates a meal train, errand rotation, or practical care plan for a household going through bereavement, illness, or crisis.",
+        "Supports someone steadily through a prolonged crisis without burning out, modeling healthy boundaries and steady presence."
+      ]
+    }
+  }
+}

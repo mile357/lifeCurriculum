@@ -1,0 +1,37 @@
+{
+  "id": "outdoors-wilderness.map-compass",
+  "domain_id": "outdoors-wilderness",
+  "name": "Topographic Maps & Compass Navigation",
+  "summary": "Navigate terrain confidently with a topographic map and baseplate compass without relying on phone batteries.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.outdoor-clothing-gear", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Reads topographic map legends, scale bars, contour intervals, and terrain features (ridge, valley, saddle, spur, draw, peak).",
+        "Names baseplate compass parts (direction-of-travel arrow, orienting arrow, bezel, magnetic needle) and explains magnetic declination.",
+        "Describes handrails, catching features, and aiming off for reliable backcountry navigation."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Orients a topographic map to true north accounting for local magnetic declination and identifies current position via terrain association.",
+        "Takes an accurate field bearing on a landmark, converts between map and compass bearings, and follows a bearing cleanly around an obstacle.",
+        "Completes a multi-leg off-trail or orienteering course using map and compass alone."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Determines exact map position via two- or three-point resection (triangulation) in unfamiliar terrain.",
+        "Navigates accurately in poor visibility (fog or night) or designs and runs an orienteering course for others."
+      ]
+    }
+  }
+}

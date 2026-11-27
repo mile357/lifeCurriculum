@@ -1,0 +1,33 @@
+{
+  "id": "rhetoric-philosophy.logical-fallacies",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Logical Fallacies & Flawed Reasoning",
+  "summary": "Identify common formal and informal fallacies in everyday claims and repair flawed reasoning constructively.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Defines and gives accurate examples of core informal fallacies: strawman, ad hominem, false dilemma, slippery slope, appeal to authority, and circular reasoning.",
+        "Distinguishes formal structural errors (e.g., affirming the consequent) from rhetorical distractions (red herring, tu quoque).",
+        "Explains why spotting a fallacy does not automatically prove the opponent's conclusion is false (the fallacy fallacy)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Correctly flags specific fallacies in real-world advertisements, news commentary, or debates without mislabeling valid arguments.",
+        "Rewrites fallacious claims in everyday conversation by addressing the underlying concern rather than scoring rhetorical points.",
+        "Audits your own draft writing or opinions to strip out false dilemmas, hasty generalizations, and weak analogies."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a structured fallacy-spotting workshop or debate review using real media clips, explaining how to reconstruct weak arguments fairly.",
+        "Distinguishes subtle edge cases where an appeal (e.g., relevant expertise or legitimate precedent) is reasonable rather than fallacious."
+      ]
+    }
+  }
+}

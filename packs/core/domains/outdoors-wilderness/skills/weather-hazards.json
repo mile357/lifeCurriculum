@@ -1,0 +1,38 @@
+{
+  "id": "outdoors-wilderness.weather-hazards",
+  "domain_id": "outdoors-wilderness",
+  "name": "Field Weather Reading & Environmental Hazards",
+  "summary": "Read shifting sky and wind cues and make sound safety calls for lightning, storms, floods, and temperature extremes.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.outdoor-clothing-gear", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.map-compass", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies cloud types (cumulonimbus anvil, lenticular, approaching warm/cold front layers) and wind shifts signaling approaching storms.",
+        "States the 30-30 lightning rule, lightning-safe terrain choices (getting off ridges, away from lone trees/water), and safe lightning posture.",
+        "Describes terrain hazards including flash-flood canyons, dead-snag windfall, steep snow/avalanche slopes, and rockfall chutes."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Interprets mountain/regional weather forecasts (wind, precipitation, freezing level, storm timing) before setting out.",
+        "Monitors sky, wind, and temperature changes during a hike and executes timely turnaround or shelter decisions before hazards peak.",
+        "Leads a group smoothly into safe terrain when thunder, high winds, or sudden temperature drops arrive."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Completes a foul-weather outing safely with disciplined timing, layer management, and route adjustments.",
+        "Conducts hazard briefings for a group outing covering lightning, terrain traps, and bailout routes."
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "literacy-communication.storytelling-persuasion",
+  "domain_id": "literacy-communication",
+  "name": "Structured Storytelling & Persuasion",
+  "summary": "Frame ideas for a real audience using vivid examples, clear stakes, and honest evidence.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "literacy-communication.clear-writing", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "literacy-communication.verbal-speaking", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies core story and pitch elements (audience, tension/problem, concrete turning point, clear takeaway or call to action).",
+        "Explains why specific stories and examples stick better than abstract generalizations alone.",
+        "Distinguishes ethical persuasion (transparent evidence and shared benefit) from manipulation."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Crafts and delivers a compelling written or spoken pitch/story tailored to a real audience (e.g., proposing a trip, project, or rule change).",
+        "Backs claims with specific examples and anticipates at least one practical objection fairly.",
+        "Revises wording deliberately to sharpen opening hooks and closing clarity."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Persuades a real decision-maker or group (family council, club, local organization) to adopt a well-structured proposal.",
+        "Mentors peers on tightening a story or presentation so every minute or paragraph earns its place."
+      ]
+    }
+  }
+}

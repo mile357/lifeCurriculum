@@ -1,0 +1,38 @@
+{
+  "id": "science-world.evaluating-claims",
+  "domain_id": "science-world",
+  "name": "Evaluating Scientific Claims & Pseudoscience",
+  "summary": "Audit extraordinary, commercial, or viral science claims for physical plausibility, replication, and conflicts of interest.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "science-world.interpreting-studies", "min_level": 3.0 },
+      { "type": "domain_count", "domain_id": "science-world", "min_level": 3.0, "count": 4 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists hallmarks of pseudoscience (unfalsifiable claims, reliance on anecdotes, cherry-picked preprints, conspiracy framing, 'quantum/toxin' buzzwords).",
+        "Explains why peer review is a minimum filter—not proof—and why independent replication and mechanistic plausibility matter.",
+        "Identifies financial conflicts of interest, predatory journals, and press-release hype."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Runs a structured audit on an extraordinary product, health, or energy claim (checking conservation/physical laws, primary trials, replication, and funding).",
+        "Uses pre-bunking and calm, evidence-based explanations when friends or family ask about questionable wellness or tech claims.",
+        "Distinguishes legitimate scientific debate on the frontier (where uncertainty is real) from settled consensus or manufactured doubt."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Produces a clear, respectful consumer-science teardown of a trending product or viral claim citing primary studies and basic physics/biology.",
+        "Demonstrates intellectual humility—updating past beliefs cleanly when replicated evidence overturns an earlier mainstream assumption."
+      ]
+    }
+  }
+}

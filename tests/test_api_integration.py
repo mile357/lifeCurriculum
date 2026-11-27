@@ -1,0 +1,467 @@
+"""End-to-end HTTP integration tests against real ThreadingHTTPServer and real packs/ catalog."""
+
+from __future__ import annotations
+
+import http.client
+import json
+import re
+import shutil
+import tempfile
+import threading
+import unittest
+from http.cookies import SimpleCookie
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+import server
+from lc_engine import db
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+PUBLIC_DIR = ROOT_DIR / "public"
+REAL_PACKS_DIR = ROOT_DIR / "packs"
+
+
+class _HttpSession:
+    """Minimal stdlib HTTP client preserving cookies and exposing headers/status."""
+
+    def __init__(self, host: str, port: int) -> None:
+        self.host = host
+        self.port = port
+        self.cookies: Dict[str, str] = {}
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        json_body: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[int, Dict[str, str], Any]:
+        conn = http.client.HTTPConnection(self.host, self.port, timeout=10)
+        headers: Dict[str, str] = {}
+        if self.cookies:
+            headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
+        body_bytes: Optional[bytes] = None
+        if json_body is not None:
+            headers["Content-Type"] = "application/json"
+            body_bytes = json.dumps(json_body).encode("utf-8")
+
+        conn.request(method, path, body=body_bytes, headers=headers)
+        resp = conn.getresponse()
+        raw = resp.read()
+        resp_headers = {k.lower(): v for k, v in resp.getheaders()}
+
+        for hdr_key, hdr_val in resp.getheaders():
+            if hdr_key.lower() == "set-cookie":
+                sc = SimpleCookie()
+                sc.load(hdr_val)
+                for name, morsel in sc.items():
+                    if morsel.value == "" or morsel["max-age"] == "0":
+                        self.cookies.pop(name, None)
+                    else:
+                        self.cookies[name] = morsel.value
+
+        conn.close()
+        ctype = resp_headers.get("content-type", "")
+        if "application/json" in ctype and raw:
+            parsed = json.loads(raw.decode("utf-8"))
+        else:
+            parsed = raw.decode("utf-8", errors="replace")
+        return resp.status, resp_headers, parsed
+
+
+class TestApiIntegration(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.tmpdir.name) / "api_test.db"
+        self.conn = db.init_db(db.get_connection(self.db_path))
+        self.httpd = server.LifeCurriculumServer(
+            ("127.0.0.1", 0),
+            server.LifeCurriculumHandler,
+            conn=self.conn,
+            public_dir=PUBLIC_DIR,
+            packs_dir=REAL_PACKS_DIR,
+        )
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.conn.close()
+        self.tmpdir.cleanup()
+
+    def _client(self) -> _HttpSession:
+        return _HttpSession("127.0.0.1", self.port)
+
+    def test_csp_cache_control_asset_versions_and_themes(self) -> None:
+        client = self._client()
+
+        # Verify strict CSP and no-store on /
+        status, hdrs, html = client.request("GET", "/")
+        self.assertEqual(status, 200)
+        csp = hdrs.get("content-security-policy", "")
+        self.assertIn("script-src 'self'", csp)
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("object-src 'none'", csp)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        self.assertEqual(hdrs.get("x-content-type-options"), "nosniff")
+
+        # Verify zero inline <script> or on*= handlers in index.html & print.js
+        for rel in ("index.html", "print.js"):
+            content = (PUBLIC_DIR / rel).read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", content, re.I), [])
+            self.assertEqual(re.findall(r"\bon[a-z]+\s*=", content, re.I), [])
+
+        # Verify ?v=N asset parity across index.html, theme-boot.js, theme-engine.js, app.js
+        theme_engine_js = (PUBLIC_DIR / "theme-engine.js").read_text(encoding="utf-8")
+        m_ver = re.search(r'ASSET_VERSION\s*=\s*"(\d+)"', theme_engine_js)
+        self.assertIsNotNone(m_ver)
+        ver = m_ver.group(1)
+        self.assertIn(f'/theme-boot.js?v={ver}', html)
+        self.assertIn(f'/styles.css?v={ver}', html)
+        self.assertIn(f'/tree.css?v={ver}', html)
+        self.assertIn(f'/app.js?v={ver}', html)
+        self.assertIn(f'?v={ver}', (PUBLIC_DIR / "theme-boot.js").read_text(encoding="utf-8"))
+        app_js = (PUBLIC_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIn(f'./theme-engine.js?v={ver}', app_js)
+        self.assertIn(f'./tree.js?v={ver}', app_js)
+        self.assertIn(f'./print.js?v={ver}', app_js)
+
+        # Verify GET /api/themes returns all 8 curated themes + Cache-Control: no-store
+        status, hdrs, themes_data = client.request("GET", "/api/themes")
+        self.assertEqual(status, 200)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        themes = themes_data["themes"]
+        self.assertEqual(len(themes), 8)
+        expected_ids = {
+            "apollo", "apple", "beos", "bladerunner",
+            "gameboy", "metro", "midcentury", "skyrim",
+        }
+        self.assertEqual({t["id"] for t in themes}, expected_ids)
+        for t in themes:
+            s_status, _, _ = client.request("GET", f"{t['stylesheetUrl']}?v={ver}")
+            self.assertEqual(s_status, 200, f"Missing stylesheet {t['stylesheetUrl']}")
+
+        # Verify Cache-Control: no-store even on unauthenticated 401 /api/auth/me
+        status, hdrs, err = client.request("GET", "/api/auth/me")
+        self.assertEqual(status, 401)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        self.assertIn("error", err)
+
+    def test_full_end_to_end_flows_with_real_catalog(self) -> None:
+        admin_client = self._client()
+        learner_client = self._client()
+
+        # 1. Bootstrap status -> needs_setup=True
+        st, hdrs, bs = admin_client.request("GET", "/api/auth/bootstrap-status")
+        self.assertEqual(st, 200)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        self.assertTrue(bs["needs_setup"])
+
+        # 2. Bootstrap Admin -> 201 + cookie + default_view="admin"
+        st, hdrs, boot_res = admin_client.request(
+            "POST", "/api/auth/bootstrap", {"name": "Mom", "pin": "1234"}
+        )
+        self.assertEqual(st, 201)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        self.assertIn("lc_session", admin_client.cookies)
+        self.assertEqual(boot_res["default_view"], "admin")
+        admin_id = boot_res["user"]["id"]
+
+        # Preferences update
+        st, _, pref_res = admin_client.request(
+            "PUT",
+            "/api/me/preferences",
+            {"themeId": "skyrim", "theme": "dark", "accentColor": "#C9A227"},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(pref_res["preferences"]["themeId"], "skyrim")
+
+        # Create learners + second admin
+        st, _, u_sam = admin_client.request(
+            "POST", "/api/admin/users", {"name": "Sam", "role": "learner", "pin": "2222"}
+        )
+        self.assertEqual(st, 201)
+        sam_id = u_sam["user"]["id"]
+
+        st, _, u_maya = admin_client.request(
+            "POST", "/api/admin/users", {"name": "Maya", "role": "learner", "pin": "3333"}
+        )
+        self.assertEqual(st, 201)
+        maya_id = u_maya["user"]["id"]
+
+        # Admin grants Maya L4 on safety-home-basics.kitchen-safety directly
+        st, _, end_maya = admin_client.request(
+            "POST",
+            "/api/endorsements",
+            {"learner_id": maya_id, "skill_id": "safety-home-basics.kitchen-safety", "level": 4.0},
+        )
+        self.assertEqual(st, 201)
+        self.assertEqual(end_maya["skill"]["effective_level"], 4.0)
+
+        # 3. Learner login (0 active skills) -> default_view="tree"
+        st, _, login_res = learner_client.request(
+            "POST", "/api/auth/login", {"user_id": sam_id, "pin": "2222"}
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(login_res["default_view"], "tree")
+        self.assertEqual(login_res["active_skill_count"], 0)
+
+        # 4. GET /api/state -> real 15 domains, 151 skills
+        st, hdrs, state = learner_client.request("GET", "/api/state")
+        self.assertEqual(st, 200)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        self.assertEqual(len(state["domains"]), 15)
+        self.assertEqual(len(state["skills"]), 151)
+
+        # 5. Toggle active skill -> default_view becomes "home"
+        st, _, tog = learner_client.request(
+            "POST", "/api/active-skills/toggle", {"skill_id": "safety-home-basics.kitchen-safety"}
+        )
+        self.assertEqual(st, 200)
+        self.assertTrue(tog["is_active"])
+        self.assertEqual(tog["active_skill_ids"], ["safety-home-basics.kitchen-safety"])
+
+        st, _, me_sam = learner_client.request("GET", "/api/auth/me")
+        self.assertEqual(st, 200)
+        self.assertEqual(me_sam["default_view"], "home")
+        self.assertEqual(me_sam["active_skill_count"], 1)
+
+        # 6. Inline PIN sign-off WITHOUT switching Sam's session:
+        #    (a) Maya (L4 peer) endorses Sam at 3.0 -> pending 1/2
+        st, _, inline_peer = learner_client.request(
+            "POST",
+            "/api/endorsements",
+            {
+                "learner_id": sam_id,
+                "skill_id": "safety-home-basics.kitchen-safety",
+                "level": 3.0,
+                "approver_id": maya_id,
+                "approver_pin": "3333",
+            },
+        )
+        self.assertEqual(st, 201)
+        self.assertEqual(inline_peer["skill"]["effective_level"], 0.0)
+        self.assertEqual(inline_peer["skill"]["pending_peer_endorsement"]["count"], 1)
+
+        #    (b) Maya (L4 peer) trying 3.5 -> 403 Forbidden
+        st, _, err_35 = learner_client.request(
+            "POST",
+            "/api/endorsements",
+            {
+                "learner_id": sam_id,
+                "skill_id": "safety-home-basics.kitchen-safety",
+                "level": 3.5,
+                "approver_id": maya_id,
+                "approver_pin": "3333",
+            },
+        )
+        self.assertEqual(st, 403)
+
+        #    (c) Admin (Mom) signs off inline with PIN 1234 at 3.0 -> unlocks cooking-nutrition!
+        st, _, inline_admin = learner_client.request(
+            "POST",
+            "/api/endorsements",
+            {
+                "learner_id": sam_id,
+                "skill_id": "safety-home-basics.kitchen-safety",
+                "level": 3.0,
+                "approver_id": admin_id,
+                "approver_pin": "1234",
+            },
+        )
+        self.assertEqual(st, 201)
+        self.assertEqual(inline_admin["skill"]["effective_level"], 3.0)
+        self.assertEqual(inline_admin["rpg"]["total_xp"], 150)
+
+        # Verify session is STILL Sam!
+        st, _, still_sam = learner_client.request("GET", "/api/auth/me")
+        self.assertEqual(st, 200)
+        self.assertEqual(still_sam["user"]["id"], sam_id)
+
+        # Verify cooking-nutrition unlocked in Sam's state
+        st, _, sam_state2 = learner_client.request("GET", "/api/state")
+        cooking_dom = next(d for d in sam_state2["domains"] if d["id"] == "cooking-nutrition")
+        self.assertTrue(cooking_dom["unlocked"])
+
+        # 7. Placement quiz submit (clamping > 3.0) + Admin batch review
+        st, _, quiz = learner_client.request("GET", "/api/domains/cooking-nutrition/quiz")
+        self.assertEqual(st, 200)
+        self.assertTrue(len(quiz["questions"]) > 0)
+        first_q_sid = quiz["questions"][0]["skill_id"]
+
+        st, _, qsub = learner_client.request(
+            "POST",
+            "/api/domains/cooking-nutrition/quiz/submit",
+            {"proposals": [{"skill_id": first_q_sid, "proposed_level": 4.0}]},
+        )
+        self.assertEqual(st, 201)
+        # Server MUST clamp proposed_level <= 3.0!
+        self.assertEqual(qsub["submission"]["proposals"][0]["proposed_level"], 3.0)
+        sub_id = qsub["submission"]["id"]
+
+        st, _, placements = admin_client.request("GET", "/api/admin/placements")
+        self.assertEqual(st, 200)
+        self.assertEqual(len(placements["placements"]), 1)
+
+        st, _, rev = admin_client.request(
+            "POST",
+            f"/api/admin/placements/{sub_id}/review",
+            {"decisions": [{"skill_id": first_q_sid, "approved_level": 2.5}]},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(rev["endorsements_created"], 1)
+
+        st, _, placements_after = admin_client.request("GET", "/api/admin/placements")
+        self.assertEqual(len(placements_after["placements"]), 0)
+
+        # 8. Rollback preview + commit + undo (revoke Mom on kitchen-safety -> suspends first_q_sid!)
+        st, _, prev = admin_client.request(
+            "POST",
+            "/api/admin/rollbacks/preview",
+            {
+                "mode": "single",
+                "target_approver_a": admin_id,
+                "skill_id": "safety-home-basics.kitchen-safety",
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(prev["affected_endorsement_count"], 2)  # Maya L4 + Sam L3.0
+        self.assertGreaterEqual(prev["total_newly_suspended"], 1)
+
+        st, _, rb = admin_client.request(
+            "POST",
+            "/api/admin/rollbacks",
+            {
+                "mode": "single",
+                "target_approver_a": admin_id,
+                "skill_id": "safety-home-basics.kitchen-safety",
+                "reason": "Verification rollback",
+            },
+        )
+        self.assertEqual(st, 201)
+        batch_id = rb["batch"]["id"]
+
+        st, _, sam_suspended = learner_client.request("GET", "/api/state")
+        q_skill_after = next(s for s in sam_suspended["skills"] if s["id"] == first_q_sid)
+        self.assertEqual(q_skill_after["status"], "locked_suspended")
+        self.assertEqual(q_skill_after["effective_level"], 0.0)
+
+        st, _, undo_res = admin_client.request("POST", f"/api/admin/rollbacks/{batch_id}/undo")
+        self.assertEqual(st, 200)
+        self.assertEqual(undo_res["restored_count"], 2)
+
+        st, _, sam_restored = learner_client.request("GET", "/api/state")
+        q_skill_rest = next(s for s in sam_restored["skills"] if s["id"] == first_q_sid)
+        self.assertEqual(q_skill_rest["status"], "unlocked")
+        self.assertEqual(q_skill_rest["effective_level"], 2.5)
+
+        # 9. Curriculum override (save + clear with override_data: null AND {})
+        st, _, cur = admin_client.request("GET", "/api/admin/curriculum")
+        self.assertEqual(st, 200)
+        self.assertEqual(len(cur["skills"]), 151)
+
+        st, _, ov = admin_client.request(
+            "PUT",
+            "/api/admin/curriculum/override",
+            {
+                "entity_type": "skill",
+                "entity_id": "safety-home-basics.kitchen-safety",
+                "pack_id": "core",
+                "override_data": {"name": "Camp Kitchen Safety"},
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(ov["override"]["override_data"]["name"], "Camp Kitchen Safety")
+
+        st, _, sam_ov = learner_client.request("GET", "/api/state")
+        ks = next(s for s in sam_ov["skills"] if s["id"] == "safety-home-basics.kitchen-safety")
+        self.assertEqual(ks["name"], "Camp Kitchen Safety")
+        self.assertTrue(ks["is_overridden"])
+
+        # Clear override with explicit override_data: null (contract: Reset to Pack Default)
+        st, _, ov_clr = admin_client.request(
+            "PUT",
+            "/api/admin/curriculum/override",
+            {
+                "entity_type": "skill",
+                "entity_id": "safety-home-basics.kitchen-safety",
+                "pack_id": "core",
+                "disabled": False,
+                "override_data": None,
+            },
+        )
+        self.assertEqual(st, 200)
+        st, _, sam_clr = learner_client.request("GET", "/api/state")
+        ks_clr = next(s for s in sam_clr["skills"] if s["id"] == "safety-home-basics.kitchen-safety")
+        self.assertFalse(ks_clr["is_overridden"])
+
+        # 10. Sync source CRUD
+        st, _, src_save = admin_client.request(
+            "POST",
+            "/api/admin/sync/sources",
+            {
+                "pack_id": "core",
+                "repo_url": "https://github.com/example/lifecurriculum",
+                "branch": "main",
+                "subpath": "packs/core",
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(src_save["source"]["pack_id"], "core")
+
+        st, _, src_list = admin_client.request("GET", "/api/admin/sync/sources")
+        self.assertEqual(st, 200)
+        self.assertEqual(len(src_list["sources"]), 1)
+
+        # Logout clears cookie
+        st, _, _ = learner_client.request("POST", "/api/auth/logout")
+        self.assertEqual(st, 200)
+        st, _, _ = learner_client.request("GET", "/api/auth/me")
+        self.assertEqual(st, 401)
+
+    def test_custom_skill_endpoint_isolated_packs_dir(self) -> None:
+        # Run a separate server pointing at a temp copy of packs/ to test custom-skill POST safely
+        temp_packs = Path(self.tmpdir.name) / "packs_copy"
+        shutil.copytree(REAL_PACKS_DIR, temp_packs)
+        db2 = db.init_db(db.get_connection(Path(self.tmpdir.name) / "custom.db"))
+        srv2 = server.LifeCurriculumServer(
+            ("127.0.0.1", 0),
+            server.LifeCurriculumHandler,
+            conn=db2,
+            public_dir=PUBLIC_DIR,
+            packs_dir=temp_packs,
+        )
+        t2 = threading.Thread(target=srv2.serve_forever, daemon=True)
+        t2.start()
+        try:
+            c = _HttpSession("127.0.0.1", srv2.server_address[1])
+            c.request("POST", "/api/auth/bootstrap", {"name": "Admin", "pin": "1234"})
+            st, _, res = c.request(
+                "POST",
+                "/api/admin/curriculum/custom-skill",
+                {
+                    "domain_id": "cooking-nutrition",
+                    "name": "Dutch Oven Baking",
+                    "summary": "Bake bread and stew in a cast iron Dutch oven.",
+                    "unlock_rules": None,
+                    "scale": {
+                        "2.0": {"label": "Foundational", "criteria": ["Knows coal spacing."]},
+                        "3.0": {"label": "Target", "criteria": ["Bakes bread evenly."]},
+                        "4.0": {"label": "Advanced", "criteria": ["Leads camp bake."]},
+                    },
+                },
+            )
+            self.assertEqual(st, 201)
+            self.assertEqual(res["skill"]["id"], "cooking-nutrition.dutch-oven-baking")
+            self.assertTrue(
+                (temp_packs / "local-custom" / "domains" / "cooking-nutrition" / "skills" / "dutch-oven-baking.json").is_file()
+            )
+        finally:
+            srv2.shutdown()
+            srv2.server_close()
+            db2.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

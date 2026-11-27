@@ -1,0 +1,117 @@
+{
+  "domain_id": "cooking-nutrition",
+  "title": "Cooking & Nutrition — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "cooking-nutrition.food-safety",
+      "prompt": "How confident are you with food safety, cross-contamination prevention, and checking cooking temperatures?",
+      "options": [
+        { "label": "I haven't practiced food safety rules yet", "estimated_level": 0.0 },
+        { "label": "I wash my hands and follow reminders when someone directs me", "estimated_level": 1.0 },
+        { "label": "I know the temperature danger zone, safe meat temps, and board separation rules", "estimated_level": 2.0 },
+        { "label": "I consistently keep raw/ready foods separate, use a thermometer, and store leftovers safely", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "cooking-nutrition.knife-skills",
+      "prompt": "How comfortable are you using a chef's knife to prep vegetables?",
+      "options": [
+        { "label": "I haven't practiced knife skills yet", "estimated_level": 0.0 },
+        { "label": "I know basic safety and can chop slowly with guidance", "estimated_level": 1.0 },
+        { "label": "I know knife types, pinch grip, claw hand, and honing rules", "estimated_level": 2.0 },
+        { "label": "I regularly dice, slice, and mince meals safely and cleanly on my own", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "cooking-nutrition.nutrition-labels",
+      "prompt": "How well can you read nutrition labels and balance a meal?",
+      "options": [
+        { "label": "I rarely look at nutrition labels or ingredient lists", "estimated_level": 0.0 },
+        { "label": "I can find calories and sugar with help", "estimated_level": 1.0 },
+        { "label": "I understand macros, serving sizes, added sugar, and ingredient order", "estimated_level": 2.0 },
+        { "label": "I compare products accurately and build balanced meals on my own", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "cooking-nutrition.heat-methods",
+      "prompt": "How well do you control pan heat, oils, roasting, and simmering?",
+      "options": [
+        { "label": "I haven't cooked on the stove or oven independently", "estimated_level": 0.0 },
+        { "label": "I can turn on burners/oven and stir food when supervised", "estimated_level": 1.0 },
+        { "label": "I can explain sautéing, roasting, simmering, and oil smoke points", "estimated_level": 2.0 },
+        { "label": "I preheat, sear, roast, and simmer without burning or boiling over", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "cooking-nutrition.breakfast-eggs-grains",
+      "prompt": "Can you cook eggs, rice, pasta, and simple breakfasts cleanly?",
+      "options": [
+        { "label": "I haven't cooked eggs or grains myself yet", "estimated_level": 0.0 },
+        { "label": "I can make toast or oatmeal and help with eggs", "estimated_level": 1.0 },
+        { "label": "I know grain-to-water ratios and egg heat control basics", "estimated_level": 2.0 },
+        { "label": "I reliably cook fluffy rice, al dente pasta, and eggs in multiple styles hot on time", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "cooking-nutrition.meal-planning",
+      "prompt": "Have you planned weekly meals and shopped with a grocery list and budget?",
+      "options": [
+        { "label": "I haven't planned meals or shopped for a week yet", "estimated_level": 0.0 },
+        { "label": "I help pick a meal or grab items off a list", "estimated_level": 1.0 },
+        { "label": "I know how to inventory pantry items, compare unit prices, and plan meals", "estimated_level": 2.0 },
+        { "label": "I plan balanced weekly menus, shop on budget, and minimize food waste", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "cooking-nutrition.protein-cooking",
+      "prompt": "How confident are you cooking meat, fish, or plant proteins from raw to finished?",
+      "options": [
+        { "label": "I haven't cooked raw proteins independently", "estimated_level": 0.0 },
+        { "label": "I can brown ground meat or heat pre-cooked items with guidance", "estimated_level": 1.0 },
+        { "label": "I know safe target temps, resting rules, and seasoning basics", "estimated_level": 2.0 },
+        { "label": "I regularly cook juicy, safe chicken/meat/fish or tofu/legumes on my own", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "cooking-nutrition.soups-sauces-veggies",
+      "prompt": "How comfortable are you cooking vegetables and making soups or sauces from scratch?",
+      "options": [
+        { "label": "I mostly use jarred sauces or haven't made soups/veggies yet", "estimated_level": 0.0 },
+        { "label": "I can boil or microwave frozen vegetables with help", "estimated_level": 1.0 },
+        { "label": "I understand aromatics, roasting spacing, roux, and emulsions", "estimated_level": 2.0 },
+        { "label": "I cook flavorful roasted/sautéed veggies and scratch soups/sauces independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "cooking-nutrition.baking-bread",
+      "prompt": "What is your experience with baking quick breads or yeast doughs?",
+      "options": [
+        { "label": "I haven't baked from scratch yet", "estimated_level": 0.0 },
+        { "label": "I have baked from a box mix or helped measure ingredients", "estimated_level": 1.0 },
+        { "label": "I understand measuring accuracy, leaveners, kneading, and proofing", "estimated_level": 2.0 },
+        { "label": "I independently bake consistent quick breads and yeast loaves/doughs", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q10",
+      "skill_id": "cooking-nutrition.camp-group-cooking",
+      "prompt": "Have you cooked a full meal for a large group or on a camp stove / Dutch oven?",
+      "options": [
+        { "label": "I haven't cooked for a group or at camp yet", "estimated_level": 0.0 },
+        { "label": "I have helped prep or wash dishes for group meals", "estimated_level": 1.0 },
+        { "label": "I know how to scale recipes, time dishes, and follow camp sanitation", "estimated_level": 2.0 },
+        { "label": "I have planned and cooked complete group or camp meals safely on schedule", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

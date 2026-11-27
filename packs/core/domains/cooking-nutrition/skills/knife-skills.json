@@ -1,0 +1,33 @@
+{
+  "id": "cooking-nutrition.knife-skills",
+  "domain_id": "cooking-nutrition",
+  "name": "Knife Skills & Prep",
+  "summary": "Safely grip, hone, and use a chef's knife for uniform everyday meal prep.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Names essential knife types (chef's, paring, serrated) and explains which tasks each performs best.",
+        "Demonstrates the pinch grip and claw hand positioning on an unmoving board and explains cutting-board stabilization.",
+        "Describes why sharp knives are safer than dull ones and explains safe washing, drying, honing, and storage practices."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Maintains a consistent pinch grip and tucked-knuckle claw hand without prompting across an entire prep session.",
+        "Produces uniform dice, slice, mince, and batonnet/julienne cuts on onions, carrots, and herbs cleanly and safely.",
+        "Hones a chef's knife with a honing steel at a steady angle and hand-washes, dries, and stores knives immediately after use."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Sharpens a dull kitchen knife on a whetstone to a clean paper-slicing edge.",
+        "Executes efficient mise en place for a multi-component meal under time pressure, or coaches a beginner through safe knife technique."
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "personal-finance.major-purchases",
+  "domain_id": "personal-finance",
+  "name": "Major Purchases, Autos & Leases",
+  "summary": "Calculate total cost of ownership, compare buying vs. leasing or renting, and inspect contracts cleanly.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.budgeting", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "personal-finance.banking-credit", "min_level": 3.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists hidden ownership costs beyond sticker price (depreciation, insurance, maintenance, registration, property taxes, HOA, utilities).",
+        "Explains the mechanics and trade-offs of auto leasing vs. buying used vs. financing new, and renting vs. buying a home.",
+        "Identifies common dealership and sales add-ons (VIN etching, extended warranties, nitrogen tires, payment-packing) and out-the-door pricing."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Builds a 5-year Total Cost of Ownership (TCO) spreadsheet comparing two real options (e.g., two vehicles or rent vs. buy scenarios).",
+        "Reads a residential lease or vehicle purchase order clause-by-clause, flagging security-deposit, early-termination, and fee terms.",
+        "Negotiates on out-the-door price with pre-approved financing benchmarks and walks away cleanly if terms fail preset limits."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Conducts a complete mock or real major purchase workflow—researching reliability data, pre-purchase inspection, financing quotes, and contract review.",
+        "Helps a peer evaluate a lease or major purchase contract and identify at least three concrete cost or risk improvements."
+      ]
+    }
+  }
+}

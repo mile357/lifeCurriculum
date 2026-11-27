@@ -1,0 +1,38 @@
+{
+  "id": "cooking-nutrition.meal-planning",
+  "domain_id": "cooking-nutrition",
+  "name": "Meal Planning & Smart Grocery Shopping",
+  "summary": "Plan practical weekly meals, shop by unit price, and minimize household food waste.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "cooking-nutrition.nutrition-labels", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.fractions-ratios", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how to inventory the fridge, freezer, and pantry before writing a grocery list.",
+        "Calculates unit price (cost per ounce, pound, or serving) to compare bulk versus single-serve items.",
+        "Describes strategies for repurposing perishable ingredients across multiple meals to reduce food waste."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Creates a balanced 5-to-7-day meal plan anchored by ingredients already on hand and realistic weeknight prep times.",
+        "Produces a categorized grocery list organized by store section and shops within a set budget using unit pricing.",
+        "Executes the planned week with minimal spoiled produce or wasted leftovers."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Designs and shops a nutritious, zero-waste 7-day meal plan under a strict per-person budget target.",
+        "Batches versatile staples (grains, roasted veggies, proteins) once to power fast weekday lunches and dinners."
+      ]
+    }
+  }
+}

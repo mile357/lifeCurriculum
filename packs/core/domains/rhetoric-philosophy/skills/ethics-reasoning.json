@@ -1,0 +1,38 @@
+{
+  "id": "rhetoric-philosophy.ethics-reasoning",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Ethics & Moral Frameworks",
+  "summary": "Analyze real-world moral dilemmas using consequentialist, deontological, and virtue-ethics lenses.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.argument-structure", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.cognitive-biases", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the core logic and blind spots of three major frameworks: consequentialism (outcomes), deontology (duties/rights), and virtue ethics (character).",
+        "Distinguishes descriptive claims ('what people do') from normative claims ('what one ought to do').",
+        "Identifies conflicts between competing genuine goods (e.g., honesty vs. kindness, privacy vs. safety, individual liberty vs. collective harm)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Analyzes a realistic ethical dilemma (workplace, civic, medical, or personal) systematically through all three moral lenses.",
+        "Identifies hidden moral rationalizations (e.g., diffusion of responsibility, 'everyone does it') and states explicit principles guiding a choice.",
+        "Defends a concrete ethical decision in writing or discussion, openly acknowledging its hardest trade-offs and obligations."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Facilitates an ethics case-study discussion with peers, surfacing unexamined stakeholders and second-order consequences.",
+        "Drafts a clear, actionable personal or team code of conduct grounded in consistent principles and real edge-case tests."
+      ]
+    }
+  }
+}

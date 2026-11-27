@@ -1,0 +1,15 @@
+{
+  "id": "cooking-nutrition",
+  "name": "Cooking & Nutrition",
+  "short_name": "Cooking",
+  "ring": 2,
+  "order": 5,
+  "icon": "flame",
+  "accent_hint": "#FA6800",
+  "description": "Knife skills, food safety, everyday cooking, nutrition, and feeding a group.",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-home-basics.kitchen-safety", "min_level": 3.0 }
+    ]
+  }
+}

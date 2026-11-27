@@ -1,0 +1,38 @@
+{
+  "id": "first-aid-health.medical-emergencies",
+  "domain_id": "first-aid-health",
+  "name": "Sudden Illness: Stroke, Cardiac, Asthma & Diabetes",
+  "summary": "Spot time-critical medical emergencies early and deliver safe immediate care while EMS responds.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.scene-assessment", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "first-aid-health.cpr-choking", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the FAST stroke check (Face drooping, Arm weakness, Speech difficulty, Time to call 911 and note time last seen normal).",
+        "Lists classic and atypical heart attack warning signs and explains why aspirin (chewed, if no allergy/bleed risk and advised) and calm rest matter.",
+        "Describes emergency care for asthma attacks, diabetic hypoglycemia (fast-acting sugar for alert patient), seizures (protect head, never restrain or put anything in mouth), and Poison Control (1-800-222-1222)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Executes a FAST stroke screen accurately in simulation and records exact symptom onset time for EMS.",
+        "Assists a simulated patient with their prescribed rescue inhaler or fast-acting oral glucose safely only when alert enough to swallow.",
+        "Manages a simulated seizure calmly: clears hazards, cushions head, times duration, rolls to recovery position afterward, and identifies when 911 is required."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains an organized emergency medical action sheet (allergies, meds, doctor contacts, Poison Control) for household or trip use.",
+        "Leads scenario drills integrating sudden illness recognition with CPR/AED readiness."
+      ]
+    }
+  }
+}

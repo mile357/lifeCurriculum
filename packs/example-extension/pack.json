@@ -1,0 +1,10 @@
+{
+  "id": "backcountry-aquatics",
+  "name": "Backcountry Aquatics (Example Drop-In Pack)",
+  "version": "1.0.0",
+  "description": "Sample third-party drop-in extension pack adding backcountry swimming safety, canoe craft, and cold-water river rescue awareness with zero core modifications.",
+  "author": "LifeCurriculum Community",
+  "source_repo": "",
+  "source_branch": "main",
+  "source_path": "packs/example-extension"
+}

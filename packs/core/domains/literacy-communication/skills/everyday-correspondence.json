@@ -1,0 +1,37 @@
+{
+  "id": "literacy-communication.everyday-correspondence",
+  "domain_id": "literacy-communication",
+  "name": "Emails, Requests & Formal Messages",
+  "summary": "Write clear, polite emails, requests, follow-ups, and thank-you notes that get prompt answers.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "literacy-communication.clear-writing", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists the anatomy of a clean email or letter (informative subject line, greeting, bottom-line-up-front ask, context, sign-off).",
+        "Explains tone adjustments for teachers, employers, neighbors, and customer support.",
+        "Identifies reply-all pitfalls, attachment checks, and safe redaction of private details."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Composes and sends clear requests, scheduling emails, or thank-you notes independently without someone rewriting them.",
+        "Checks recipient address, attachments, and tone before hitting send.",
+        "Follows up politely and persistently when a legitimate request goes unanswered."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Handles sensitive written communication (disputes, refunds, recommendation requests, formal apologies) diplomatically and effectively.",
+        "Manages group announcements or coordination threads cleanly with zero confusion over who does what by when."
+      ]
+    }
+  }
+}

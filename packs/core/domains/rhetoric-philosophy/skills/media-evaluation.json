@@ -1,0 +1,38 @@
+{
+  "id": "rhetoric-philosophy.media-evaluation",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Media Literacy & Source Evaluation",
+  "summary": "Trace claims to primary sources, check incentives and context, and verify evidence before trusting or sharing.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.logical-fallacies", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "literacy-communication.research-basics", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes primary sources, peer-reviewed studies, straight news reporting, opinion commentary, sponsored content, and satire.",
+        "Explains lateral reading (checking external independent sources about a publisher) vs. vertical reading (trusting a site's own 'About' page).",
+        "Identifies how engagement algorithms, outrage framing, and financial incentives shape headlines and selective clips."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Traces a viral claim, quote, or chart back to its original primary document, full video context, or dataset to verify accuracy.",
+        "Applies lateral reading across multiple independent outlets to assess credibility, bias, and missing context before citing or sharing.",
+        "Verifies images or statistics using reverse image search, publication dates, and original denominators."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Produces a clear, non-partisan source audit comparing how three different outlets cover the same underlying event or primary report.",
+        "Maintains a curated personal information diet balancing primary sources, long-form reporting, and opposing serious viewpoints."
+      ]
+    }
+  }
+}

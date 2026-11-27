@@ -1,0 +1,37 @@
+{
+  "id": "self-management.attention-focus",
+  "domain_id": "self-management",
+  "name": "Focus & Attention Hygiene",
+  "summary": "Protect sustained attention by removing distractions and finishing single tasks cleanly.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "self-management.daily-routines", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains attention residue and why task-switching degrades speed and accuracy.",
+        "Identifies environmental and digital distractions (notifications, open tabs, clutter) and how to stage a clean workspace.",
+        "Describes how timed focus sprints (e.g., 25-45 minutes on, 5-10 minutes off) work."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Silences or removes phone/notifications before deep work without being asked.",
+        "Completes focused 25-45 minute work blocks on a single priority task and logs progress cleanly.",
+        "Notices when attention drifts, resets without spiraling, and sees routine assignments through to completion."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Sustains multi-hour deep work on a complex project across multiple days while maintaining high output quality.",
+        "Helps a group or study partner set up distraction-free sprint sessions and stick to shared focus norms."
+      ]
+    }
+  }
+}

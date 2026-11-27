@@ -1,0 +1,33 @@
+{
+  "id": "science-world.everyday-physics",
+  "domain_id": "science-world",
+  "name": "Everyday Physics: Force, Energy & Electricity",
+  "summary": "Apply mechanics, leverage, heat transfer, pressure, and basic electrical relationships safely in daily life.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains mechanical advantage in levers, pulleys, inclined planes, and torque (why longer wrenches or proper lifting posture change force).",
+        "Distinguishes conduction, convection, and radiation in home heating/cooling, cooking, and outdoor layering.",
+        "Explains voltage, current (amps), resistance, and wattage (Watts = Volts x Amps) plus why circuit breakers trip on overloaded circuits."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Calculates real electrical loads before plugging high-draw appliances (space heaters, microwaves, power tools) into a shared 15A/20A circuit.",
+        "Uses leverage, friction, center-of-gravity, and pulley/anchor geometry intentionally to move heavy loads or rig gear safely.",
+        "Diagnoses everyday thermal or pressure issues (condensation/dew point, drafty windows, tire pressure changes with temperature, siphon flow)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Conducts a quantitative home energy or thermal-loss audit (measuring phantom loads with a power meter or diagnosing thermal bridging).",
+        "Builds or repairs a practical mechanical or low-voltage DC system (e.g., solar battery rig, pulley hoist) with documented load and safety math."
+      ]
+    }
+  }
+}

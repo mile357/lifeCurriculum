@@ -1,0 +1,106 @@
+{
+  "domain_id": "science-world",
+  "title": "Science & How the World Works — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "science-world.scientific-method",
+      "prompt": "How comfortable are you designing and running a controlled experiment?",
+      "options": [
+        { "label": "I haven't designed or run a controlled experiment yet", "estimated_level": 0.0 },
+        { "label": "I can follow someone else's lab instructions with guidance", "estimated_level": 1.0 },
+        { "label": "I can explain falsifiable hypotheses, controls, and independent vs. dependent variables", "estimated_level": 2.0 },
+        { "label": "I design, measure, and interpret fair controlled tests independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "science-world.everyday-physics",
+      "prompt": "How well can you apply force, heat transfer, and electrical basics in daily life?",
+      "options": [
+        { "label": "I haven't learned practical mechanics, heat transfer, or electrical math yet", "estimated_level": 0.0 },
+        { "label": "I know basic safety rules like not overloading outlets with help", "estimated_level": 1.0 },
+        { "label": "I can explain leverage, conduction/convection/radiation, and Watts = Volts x Amps", "estimated_level": 2.0 },
+        { "label": "I calculate circuit loads, apply mechanical advantage, and diagnose thermal issues independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "science-world.ecology-systems",
+      "prompt": "How well do you understand local ecosystems, species, and watersheds?",
+      "options": [
+        { "label": "I haven't studied food webs, nutrient cycles, or local ecology yet", "estimated_level": 0.0 },
+        { "label": "I recognize a few local trees or birds and basic recycling/compost ideas", "estimated_level": 1.0 },
+        { "label": "I can explain trophic levels, carbon/nitrogen/water cycles, and invasive species", "estimated_level": 2.0 },
+        { "label": "I identify local natives/invasives, trace my watershed, and practice habitat stewardship", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "science-world.everyday-chemistry",
+      "prompt": "How comfortable are you with household chemistry, pH, and chemical safety?",
+      "options": [
+        { "label": "I haven't studied pH, oxidation, or chemical incompatibilities yet", "estimated_level": 0.0 },
+        { "label": "I read basic warning labels and avoid mixing obvious cleaners with guidance", "estimated_level": 1.0 },
+        { "label": "I can explain pH, dangerous household mixes (like bleach + ammonia), and common reactions", "estimated_level": 2.0 },
+        { "label": "I choose cleaners/solvents by chemistry and handle SDS safety and ventilation independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "science-world.human-biology",
+      "prompt": "How well do you understand nutrition science, metabolism, and sleep biology?",
+      "options": [
+        { "label": "I haven't studied human metabolism, macronutrients, or circadian biology yet", "estimated_level": 0.0 },
+        { "label": "I know general healthy habits like sleep and balanced meals", "estimated_level": 1.0 },
+        { "label": "I can explain macros/micros, glucose regulation, and circadian light/caffeine effects", "estimated_level": 2.0 },
+        { "label": "I read nutrition labels critically and apply physiological evidence to energy and sleep", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "science-world.microbiology-immunity",
+      "prompt": "How clearly do you understand microbes, sanitation, vaccines, and antibiotics?",
+      "options": [
+        { "label": "I haven't studied microbiology or immune science yet", "estimated_level": 0.0 },
+        { "label": "I know washing hands helps prevent illness", "estimated_level": 1.0 },
+        { "label": "I can explain bacteria vs. viruses, how soap/heat work, and why antibiotics don't treat viruses", "estimated_level": 2.0 },
+        { "label": "I apply targeted disinfection, safe fermentation/food hygiene, and antibiotic stewardship", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "science-world.weather-climate",
+      "prompt": "How accurately can you read weather maps and assess weather hazards?",
+      "options": [
+        { "label": "I haven't learned to read weather maps, fronts, or cloud signals yet", "estimated_level": 0.0 },
+        { "label": "I check daily forecast apps and basic storm alerts", "estimated_level": 1.0 },
+        { "label": "I can explain pressure systems, fronts, dew point, cloud types, and weather vs. climate", "estimated_level": 2.0 },
+        { "label": "I read synoptic maps/radar loops and assess lightning, flood, heat, and wind hazards independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "science-world.energy-infrastructure",
+      "prompt": "How well do you understand electricity grids, utility bills, and energy trade-offs?",
+      "options": [
+        { "label": "I haven't studied power grids, energy sources, or utility math yet", "estimated_level": 0.0 },
+        { "label": "I know electricity and water come from utilities that charge monthly bills", "estimated_level": 1.0 },
+        { "label": "I can distinguish kW vs. kWh, baseload vs. intermittent power, and water treatment steps", "estimated_level": 2.0 },
+        { "label": "I audit utility bills accurately and evaluate heating/solar/EV trade-offs using lifecycle math", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "science-world.interpreting-studies",
+      "prompt": "How well can you read and critique a real research study behind a news headline?",
+      "options": [
+        { "label": "I haven't practiced reading scientific studies or checking statistics yet", "estimated_level": 0.0 },
+        { "label": "I know correlation doesn't always prove causation when reminded", "estimated_level": 1.0 },
+        { "label": "I can explain RCT vs. observational studies, absolute vs. relative risk, and confounding bias", "estimated_level": 2.0 },
+        { "label": "I inspect original study methods, sample sizes, and absolute risk changes independently", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

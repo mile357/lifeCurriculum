@@ -1,0 +1,24 @@
+{
+  "id": "backcountry-aquatics",
+  "name": "Backcountry Aquatics",
+  "short_name": "Aquatics",
+  "ring": 3,
+  "order": 15,
+  "icon": "waves",
+  "accent_hint": "#00ABA9",
+  "description": "Open-water swimming safety, flatwater and moving-water canoe craft, and shore-based river and cold-water rescue awareness.",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "outdoors-wilderness.leave-no-trace",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "first-aid-health.cpr-choking",
+        "min_level": 2.0
+      }
+    ]
+  }
+}

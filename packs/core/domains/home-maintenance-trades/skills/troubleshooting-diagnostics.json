@@ -1,0 +1,39 @@
+{
+  "id": "home-maintenance-trades.troubleshooting-diagnostics",
+  "domain_id": "home-maintenance-trades",
+  "name": "Systematic Troubleshooting & Repair Decisions",
+  "summary": "Diagnose household or mechanical faults methodically, use a multimeter safely, and know when to call a licensed pro.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "home-maintenance-trades.plumbing-electrical-safety", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "home-maintenance-trades.woodworking-joinery", "min_level": 2.5 },
+      { "type": "domain_count", "domain_id": "home-maintenance-trades", "min_level": 3.0, "count": 5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains systematic fault isolation (verify symptoms, check power/fuel/supply first, swap/test one variable at a time, consult model numbers and schematics).",
+        "Identifies multimeter settings for DC voltage (batteries), AC voltage, and continuity/resistance, plus probe safety limits.",
+        "Lists clear DIY vs. licensed-professional boundaries (gas lines, main service panels, load-bearing structural framing, refrigerant lines, roof/high-voltage hazards)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Diagnoses a broken household item or appliance methodically using model lookup, visual inspection, and safe multimeter checks (battery/continuity/fuse) without guessing.",
+        "Sources the exact replacement part by part number, compares repair cost versus replacement lifespan, and completes a safe repair.",
+        "Stops cleanly and calls a licensed plumber, electrician, or mechanic when a fault crosses safety or code boundaries, providing clear diagnostic notes."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Repairs multiple household appliances, tools, or electronics cleanly over time, keeping repair notes and spare fuses/parts organized.",
+        "Leads a repair clinic or teaches another learner how to diagnose faults calmly instead of throwing broken gear away."
+      ]
+    }
+  }
+}

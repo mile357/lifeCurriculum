@@ -1,0 +1,38 @@
+{
+  "id": "numeracy-reasoning.proportional-modeling",
+  "domain_id": "numeracy-reasoning",
+  "name": "Rates, Projections & Compound Growth",
+  "summary": "Project timelines, recurring savings/costs, and linear vs. exponential compounding over time.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.fractions-ratios", "min_level": 2.5 },
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.unit-rates-comparison", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes linear growth (constant amount added each period) from compound/exponential growth (constant percentage multiplied each period).",
+        "Explains the Rule of 72 for estimating doubling time at a given percentage rate.",
+        "Shows how small recurring daily or monthly expenses accumulate into large annual totals."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Builds accurate week-by-week or month-by-month projections for savings goals, chore earnings, supply burn rates, or project timelines.",
+        "Calculates simple vs. compound interest outcomes across multi-year horizons to compare loans or savings plans.",
+        "Identifies bottlenecks or capacity limits when scaling a workflow (e.g., cooking for 20 vs. cooking for 4)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Models a multi-variable real-world plan (trip logistics, event budget, or long-term savings scenario) with sensitivity checks for best/expected/worst cases.",
+        "Demonstrates visually how early compounding or high-APR debt diverges dramatically over 5-20 years."
+      ]
+    }
+  }
+}

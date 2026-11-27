@@ -1,0 +1,38 @@
+{
+  "id": "science-world.energy-infrastructure",
+  "domain_id": "science-world",
+  "name": "Energy, Grid & Modern Infrastructure",
+  "summary": "Analyze generation, storage, transmission, water treatment, and engineering trade-offs across modern infrastructure.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "science-world.everyday-physics", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "science-world.weather-climate", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes power (kW) from energy (kWh) and explains grid baseload, dispatchable generation, intermittency, and frequency stability.",
+        "Compares energy density, capacity factor, land footprint, emissions, and storage needs across natural gas, coal, nuclear, hydro, wind, and solar.",
+        "Explains how municipal drinking water treatment, wastewater treatment, and stormwater systems protect public health."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads a household utility bill accurately—calculating kWh rates, peak time-of-use charges, therms, and water tier pricing.",
+        "Evaluates an energy or electrification choice (e.g., heat pump vs. gas furnace, EV vs. hybrid, rooftop solar + battery payback) using lifecycle math.",
+        "Traces where your community's electricity, drinking water, wastewater, and solid waste actually come from and go."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Builds a quantitative local or household decarbonization/resilience plan accounting for peak winter loads, backup power hours, and realistic payback.",
+        "Tours or documents a local utility facility (water plant, substation, landfill/MRF) and briefs peers on key bottlenecks and trade-offs."
+      ]
+    }
+  }
+}

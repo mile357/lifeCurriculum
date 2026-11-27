@@ -1,0 +1,46 @@
+{
+  "id": "relationships-social.negotiation-compromise",
+  "domain_id": "relationships-social",
+  "name": "Principled Negotiation & Compromise",
+  "summary": "Separate underlying interests from rigid positions, create mutually beneficial trades, and close clear agreements.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.difficult-conversations",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.conflict-resolution",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes positions ('what I demand') from underlying interests ('why I care about it').",
+        "Defines BATNA (Best Alternative to a Negotiated Agreement) and reservation price/walk-away point.",
+        "Explains the difference between zero-sum haggling, unhealthy appeasement, and integrative problem-solving."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares a written negotiation plan before a real or simulated negotiation listing priorities, tradeable concessions, and clear walk-away criteria.",
+        "Uncovers the other side's top priorities through open questions and proposes at least two creative multi-issue options rather than splitting blindly down the middle.",
+        "Confirms final negotiated terms aloud and in writing so both parties share identical expectations."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Negotiates a real-world agreement (job offer/schedule, group budget split, vendor quote, lease term, or marketplace purchase) calmly and achieves documented mutual value.",
+        "Recognizes bad-faith pressure tactics (artificial urgency, anchoring extremes, guilt) and stays grounded in objective standards."
+      ]
+    }
+  }
+}

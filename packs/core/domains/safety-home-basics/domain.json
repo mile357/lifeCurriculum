@@ -1,0 +1,11 @@
+{
+  "id": "safety-home-basics",
+  "name": "Safety & Home Basics",
+  "short_name": "Safety & Home",
+  "ring": 1,
+  "order": 4,
+  "icon": "shield",
+  "accent_hint": "#E51400",
+  "description": "Emergency readiness, kitchen safety, cleaning and laundry, basic knots and hand tools, and everyday situational awareness.",
+  "unlock_rules": null
+}

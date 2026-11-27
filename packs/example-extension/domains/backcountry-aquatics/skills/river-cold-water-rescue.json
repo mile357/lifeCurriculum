@@ -1,0 +1,46 @@
+{
+  "id": "backcountry-aquatics.river-cold-water-rescue",
+  "domain_id": "backcountry-aquatics",
+  "name": "River & Cold-Water Rescue Awareness",
+  "summary": "Apply Reach-Throw-Row-Go safely, deploy a throw bag, recognize river hazards, and manage post-immersion hypothermia.",
+  "order": 3,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "backcountry-aquatics.swimming-water-safety",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "backcountry-aquatics.paddling-canoe-craft",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the Reach-Throw-Row-Go rescue priority order and why unequipped contact ('Go') rescues turn one victim into two.",
+        "Identifies lethal moving-water hazards: strainers/downed trees, low-head dams ('drowning machines'), foot-entrapment in shallow current, and undercut rocks.",
+        "Describes defensive vs. aggressive river swimming positions and the steps for field hypothermia rewarming (vapor barrier, dry layers, warm sweet drinks if alert, gentle handling)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Demonstrates low-stance shore anchoring and accurate underhand throw-bag deployment to a moving target within 30 feet, followed by a clean hasty recoil for a second throw.",
+        "Demonstrates defensive river swim posture (feet up downstream, knees bent, ferrying angle) and never standing up in swift water above knee depth.",
+        "Leads a structured cold-water immersion drill or scenario: removes wet clothes safely, insulates from ground, builds a hypothermia wrap, and sets up warm shelter."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Completes a certified swiftwater or wilderness water-safety course and designs a trip-ready shore-safety and throw-bag briefing for a group.",
+        "Audits a river put-in or camp swim site accurately for downstream hazards, throw-bag staging, and evacuation access before anyone enters the water."
+      ]
+    }
+  }
+}

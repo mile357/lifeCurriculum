@@ -1,0 +1,46 @@
+{
+  "id": "civics-law-community.jury-legal-process",
+  "domain_id": "civics-law-community",
+  "name": "Jury Duty, Courts & Legal Process",
+  "summary": "Understand criminal vs. civil court procedure, jury responsibilities, and small-claims or legal-aid steps.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.constitutional-rights",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.contracts-rights",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes criminal cases from civil disputes and explains different burdens of proof (beyond a reasonable doubt vs. preponderance of evidence).",
+        "Describes how jury summonses, voir dire, juror impartiality, and deliberation work.",
+        "Explains when small claims court, mediation, or licensed legal aid is appropriate vs. hiring an attorney."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Responds accurately to a sample jury summons scenario (employer notice, deferral/hardship rules, courtroom conduct, social-media prohibition).",
+        "Organizes a complete mock small-claims evidence packet (chronology, receipts, written communications, damages calculation) and presents the claim in under 5 minutes.",
+        "Evaluates a realistic mock trial fact pattern strictly against jury instructions and admissible evidence without outside assumptions."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Observes a real public court session (municipal, small claims, or district court) and writes an accurate procedural breakdown.",
+        "Serves as lead juror, foreperson, or mock-trial advocate in a structured civic simulation, keeping deliberation grounded in the legal standard."
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "safety-home-basics.workspace-ergonomics",
+  "domain_id": "safety-home-basics",
+  "name": "Safe Lifting, Ladders & PPE",
+  "summary": "Protect your back, eyes, ears, and balance when lifting heavy objects, climbing ladders, or working with tools.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-home-basics.basic-knots-tools", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "safety-home-basics.cleaning-laundry", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains proper lifting mechanics (wide stance, load close to core, neutral spine, lift with legs, pivot feet instead of twisting).",
+        "States key ladder safety rules (level firm footing, 3 points of contact, never stand on top two rungs, belt-buckle inside side rails, 4:1 extension angle).",
+        "Matches Personal Protective Equipment (safety glasses, ear protection, N95/dust mask, work gloves, closed-toe shoes) to common tasks."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Tests load weight before lifting, asks for a two-person carry or dolly for awkward/heavy items, and uses leg-driven posture consistently.",
+        "Sets up step stools and ladders on solid level ground with 3-point contact and without overreaching.",
+        "Puts on appropriate eye, ear, glove, and dust protection automatically before mowing, sanding, sawing, or hauling."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a safe group work day (yard cleanup, moving furniture, trail work), spotting unsafe lifts or missing PPE before injuries occur.",
+        "Sets up an ergonomic desk/study posture and safe tool-station layout for long work sessions."
+      ]
+    }
+  }
+}

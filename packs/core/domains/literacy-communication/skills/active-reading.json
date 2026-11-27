@@ -1,0 +1,33 @@
+{
+  "id": "literacy-communication.active-reading",
+  "domain_id": "literacy-communication",
+  "name": "Active Reading & Comprehension",
+  "summary": "Preview structure, annotate thoughtfully, and accurately summarize complex nonfiction or literature.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how to preview a text using titles, headings, summaries, and visual cues before deep reading.",
+        "Distinguishes a text's central thesis or main idea from supporting examples and side details.",
+        "Describes simple annotation habits (margin questions, key terms, brief section summaries)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads an unfamiliar 1,000+ word article or chapter independently and summarizes its main points accurately in own words.",
+        "Identifies the author's claims, supporting evidence, and any stated assumptions or gaps.",
+        "Maintains steady independent reading habits across both practical nonfiction and full-length books."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Synthesizes and compares two challenging texts with differing viewpoints in a coherent written or verbal analysis.",
+        "Leads a book or article discussion by crafting thoughtful comprehension and inference questions for others."
+      ]
+    }
+  }
+}

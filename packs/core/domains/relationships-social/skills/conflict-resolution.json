@@ -1,0 +1,46 @@
+{
+  "id": "relationships-social.conflict-resolution",
+  "domain_id": "relationships-social",
+  "name": "Conflict Resolution & Repair",
+  "summary": "De-escalate heated disagreements, offer sincere non-defensive apologies, repair trust, and mediate fair solutions.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.difficult-conversations",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.teamwork-feedback",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies escalation traps (defensiveness, contempt, bringing up unrelated past grievances, absolute 'always/never' labels).",
+        "Lists the core elements of a complete apology: naming the specific harm, owning impact without 'but/if you hadn't', making concrete repair, and changing future behavior.",
+        "Explains the role of a neutral mediator vs. taking sides."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "De-escalates a live or roleplayed disagreement by lowering voice volume, summarizing the other person's viewpoint accurately, and finding shared ground.",
+        "Delivers a sincere, complete apology without excuses after making a mistake and follows through on the stated repair.",
+        "Guides two disagreeing peers through a structured repair conversation so each is heard and both agree on concrete next steps."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Repairs a strained, long-standing relationship or team rift with patience, accountability, and sustained behavioral follow-through.",
+        "Serves as a trusted peer mediator in a school, camp, club, or community group, resolving conflicts before they fracture the team."
+      ]
+    }
+  }
+}

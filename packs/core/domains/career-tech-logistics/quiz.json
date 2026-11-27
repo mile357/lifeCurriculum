@@ -1,0 +1,117 @@
+{
+  "domain_id": "career-tech-logistics",
+  "title": "Career, Tech & Life Logistics — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "career-tech-logistics.digital-file-hygiene",
+      "prompt": "How organized are your digital files and backups?",
+      "options": [
+        { "label": "My files are scattered across Desktop/Downloads with no backups", "estimated_level": 0.0 },
+        { "label": "I use some folders but still lose files or skip backups", "estimated_level": 1.0 },
+        { "label": "I know the 3-2-1 backup rule and clean file-naming conventions", "estimated_level": 2.0 },
+        { "label": "I keep tidy folders and run verified automated backups for all important files", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "career-tech-logistics.cybersecurity-privacy",
+      "prompt": "How strong are your password, MFA, and scam-defense habits?",
+      "options": [
+        { "label": "I reuse passwords or don't have two-factor authentication set up", "estimated_level": 0.0 },
+        { "label": "I use some different passwords but haven't adopted a password manager or MFA consistently", "estimated_level": 1.0 },
+        { "label": "I understand password managers, MFA/passkeys, and common phishing red flags", "estimated_level": 2.0 },
+        { "label": "I use unique passwords + MFA everywhere and consistently spot phishing/scam attempts", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "career-tech-logistics.workplace-professionalism",
+      "prompt": "How confident are you with professional emails, reliability, and workplace norms?",
+      "options": [
+        { "label": "I haven't practiced formal workplace communication yet", "estimated_level": 0.0 },
+        { "label": "I can send basic messages when someone reviews them for me", "estimated_level": 1.0 },
+        { "label": "I know clear email structure, punctuality norms, and how to escalate mistakes early", "estimated_level": 2.0 },
+        { "label": "I write crisp updates independently, show up reliably, and own mistakes promptly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "career-tech-logistics.spreadsheets-productivity",
+      "prompt": "What is your current level with spreadsheets and formulas?",
+      "options": [
+        { "label": "I haven't really used spreadsheets yet", "estimated_level": 0.0 },
+        { "label": "I can type data into cells and do simple sums with help", "estimated_level": 1.0 },
+        { "label": "I know tidy-table structure, SUM/AVERAGE/IF formulas, and absolute references", "estimated_level": 2.0 },
+        { "label": "I build clean formula-driven trackers with filters, lookups/summaries, and readable charts", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "career-tech-logistics.tech-troubleshooting",
+      "prompt": "What happens when Wi-Fi, a printer, or an app breaks?",
+      "options": [
+        { "label": "I immediately hand the device to someone else", "estimated_level": 0.0 },
+        { "label": "I try rebooting once and ask for help if that doesn't work", "estimated_level": 1.0 },
+        { "label": "I know a step-by-step isolation loop and avoid sketchy quick-fix downloads", "estimated_level": 2.0 },
+        { "label": "I systematically isolate and solve common tech issues or file clear bug reports", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "career-tech-logistics.resumes-interviews",
+      "prompt": "How ready are you with resumes, job applications, and interviews?",
+      "options": [
+        { "label": "I haven't written a resume or practiced interviewing yet", "estimated_level": 0.0 },
+        { "label": "I have a rough list of activities but need help formatting and interviewing", "estimated_level": 1.0 },
+        { "label": "I know outcome-based resume bullets, STAR interview stories, and job-scam signs", "estimated_level": 2.0 },
+        { "label": "I have an error-free tailored resume, prepared STAR stories, and follow-up habits", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "career-tech-logistics.driving-travel-logistics",
+      "prompt": "How capable are you managing DMV/licensing rules and planning travel?",
+      "options": [
+        { "label": "Someone else always handles my travel plans and documents", "estimated_level": 0.0 },
+        { "label": "I pack my own bag but rely on others for routes, bookings, and paperwork", "estimated_level": 1.0 },
+        { "label": "I know required driver/travel documents, defensive driving rules, and buffer planning", "estimated_level": 2.0 },
+        { "label": "I independently prepare DMV folders, plan full itineraries, and handle disruptions calmly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "career-tech-logistics.project-planning",
+      "prompt": "How well do you scope and deliver multi-week projects?",
+      "options": [
+        { "label": "I tend to wing projects and scramble near the deadline", "estimated_level": 0.0 },
+        { "label": "I can follow a project checklist if someone breaks the work down for me", "estimated_level": 1.0 },
+        { "label": "I understand milestones, dependencies, scope trade-offs, and buffers", "estimated_level": 2.0 },
+        { "label": "I write clear project plans, track blockers visibly, ship on time, and run retrospectives", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "career-tech-logistics.adult-paperwork",
+      "prompt": "How prepared are you to manage vital records, insurance/medical forms, and moving?",
+      "options": [
+        { "label": "I don't know where my vital records are or how adult forms work", "estimated_level": 0.0 },
+        { "label": "I can fill out basic personal info with someone walking me through the form", "estimated_level": 1.0 },
+        { "label": "I know core vital records, moving/utility steps, and basic health-insurance terms", "estimated_level": 2.0 },
+        { "label": "I maintain a secure vital-records binder and complete official forms and moving checklists accurately", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q10",
+      "skill_id": "career-tech-logistics.lifelong-learning",
+      "prompt": "How deliberately do you teach yourself new skills outside of school?",
+      "options": [
+        { "label": "I mostly wait for classes or tutorials to tell me what to do next", "estimated_level": 0.0 },
+        { "label": "I watch videos on topics I like but rarely finish a structured practice plan", "estimated_level": 1.0 },
+        { "label": "I understand deliberate practice vs. passive watching and how to deconstruct a skill", "estimated_level": 2.0 },
+        { "label": "I design multi-week practice plans with feedback loops and ship real learning projects", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

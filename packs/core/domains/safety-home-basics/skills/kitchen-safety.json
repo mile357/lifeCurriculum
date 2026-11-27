@@ -1,0 +1,33 @@
+{
+  "id": "safety-home-basics.kitchen-safety",
+  "domain_id": "safety-home-basics",
+  "name": "Kitchen Safety & Fire Prevention",
+  "summary": "Operate stoves, ovens, and appliances safely, prevent cross-contamination, and respond properly to kitchen fires.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why you NEVER pour water on a grease fire and demonstrates the right response (turn off heat, smother with metal lid or baking soda).",
+        "Identifies essential stove/oven safety rules (handles turned inward, dry oven mitts only, no loose sleeves/towels near burners, never leave active frying unattended).",
+        "Explains raw meat vs. produce cross-contamination hazards and safe food temperature basics."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Uses stovetop burners, oven, toaster/air fryer, and kettle independently without leaving active heat unattended.",
+        "Handles hot pots, boiling water, and steam safely using dry mitts and inward-turned handles.",
+        "Separates raw proteins from ready-to-eat foods, washes hands/boards promptly, and shuts off all burners/appliances after cooking."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Manages a busy multi-burner meal safely while supervising or orienting a beginner cook in the same kitchen.",
+        "Conducts a kitchen safety audit (smoke detector, ABC/Class K extinguisher access, clear stove perimeter, cord placement) and fixes gaps."
+      ]
+    }
+  }
+}

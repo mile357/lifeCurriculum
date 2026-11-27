@@ -1,0 +1,38 @@
+{
+  "id": "outdoors-wilderness.shelter-campcraft",
+  "domain_id": "outdoors-wilderness",
+  "name": "Shelter Rigging & Campcraft",
+  "summary": "Select safe campsites, pitch tents and taut tarps, manage food storage, and keep a clean, dry camp.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.leave-no-trace", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.scout-knots-lashings", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists campsite hazard checks (widowmakers/dead limbs, dry wash/flash-flood channels, slope drainage, prevailing wind, bear triangle).",
+        "Explains sleeping pad R-value, sleeping bag temperature ratings, and condensation ventilation inside a tent.",
+        "Describes proper backcountry food storage (bear canister, bear hang, or locker) and camp hygiene standards."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Selects a safe, durable campsite and pitches a tent or taut tarp shelter (using ridgeline and taut-line/trucker's hitches) that sheds wind and rain cleanly.",
+        "Organizes camp zones (sleeping, cooking/bear triangle, water, latrine) and secures all scented items properly overnight.",
+        "Sleeps comfortably outdoors in variable weather, keeping sleeping gear bone dry from setup through pack-out."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Constructs an effective emergency tarp or natural debris shelter in poor weather without tent poles.",
+        "Sets up and leads a clean, well-organized multi-tent patrol camp including kitchen fly and bear-hang rigging."
+      ]
+    }
+  }
+}

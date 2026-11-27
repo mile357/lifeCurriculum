@@ -1,0 +1,37 @@
+{
+  "id": "safety-home-basics.emergency-response",
+  "domain_id": "safety-home-basics",
+  "name": "Emergency Response & Calling for Help",
+  "summary": "Call 911 clearly, operate smoke/CO alarms and fire extinguishers, and locate main home utility shutoffs.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-home-basics.situational-awareness", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Recites full home street address, cross streets, and at least two In-Case-of-Emergency (ICE) phone numbers from memory.",
+        "Explains the 911 call sequence (location first, nature of emergency, stay on the line until dispatcher hangs up) and when to evacuate versus shelter.",
+        "Describes the PASS fire extinguisher steps (Pull, Aim, Squeeze, Sweep) and distinguishes smoke alarm vs. carbon monoxide (CO) alarm urgency."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Locates and demonstrates how to shut off the home's main water valve, main electrical breaker, and gas shutoff (if applicable) safely.",
+        "Tests smoke/CO detectors, replaces batteries cleanly, and verifies fire extinguisher pressure gauge is in the green zone.",
+        "Executes a calm mock 911 call and family fire/meeting-spot drill without panic or hesitation."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a household or group emergency drill (fire exit check, shutoff tour, posted ICE sheet) and updates missing preparedness items.",
+        "Stays composed and coordinates clear communication during a real urgent incident (injury, burst pipe, alarm activation, lost child)."
+      ]
+    }
+  }
+}

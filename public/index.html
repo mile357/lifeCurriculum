@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-theme-id="metro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>LifeCurriculum</title>
+  <script src="/theme-boot.js?v=4"></script>
+  <link rel="stylesheet" href="/styles.css?v=4">
+  <link rel="stylesheet" href="/tree.css?v=4">
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <header id="appHeader" class="panorama-header">
+      <div class="panorama-brand">
+        <h1 id="appTitle" class="panorama-title">lifecurriculum</h1>
+        <span id="headerContext" class="panorama-subtitle" hidden></span>
+      </div>
+      <div class="header-actions">
+        <nav id="headerNav" class="header-nav" aria-label="Primary navigation" hidden></nav>
+        <button
+          id="settingsToggleBtn"
+          class="metro-ellipsis-btn global-ellipsis"
+          type="button"
+          aria-label="Settings and appearance"
+          aria-expanded="false"
+          title="Settings &amp; Appearance"
+        >•••</button>
+      </div>
+    </header>
+
+    <main id="appMain" class="app-main">
+      <section id="loadingView" class="center-stage" aria-live="polite">
+        <div class="metro-slot loading-card">
+          <div class="slot-body">
+            <p class="muted-copy">Loading LifeCurriculum…</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="setupView" class="center-stage" hidden></section>
+      <section id="loginView" class="center-stage" hidden></section>
+      <section id="homeView" class="workspace-view" hidden></section>
+
+      <section id="treeView" class="tree-view-shell" hidden>
+        <div id="inspectBanner" class="inspect-banner" hidden></div>
+        <div id="skillTreeMount" class="skill-tree-mount"></div>
+      </section>
+
+      <section id="adminView" class="workspace-view" hidden></section>
+    </main>
+  </div>
+
+  <!-- Skill Detail Modal / Drawer -->
+  <div id="skillModalBackdrop" class="modal-backdrop" hidden>
+    <div id="skillModal" class="modal-panel modal-wide metro-slot" role="dialog" aria-modal="true" aria-labelledby="skillModalTitle">
+      <div class="slot-header modal-header">
+        <div class="slot-title-group">
+          <span id="skillModalBreadcrumb" class="modal-eyebrow"></span>
+          <h2 id="skillModalTitle" class="slot-title"></h2>
+        </div>
+        <button id="skillModalClose" class="metro-btn subtle icon-close-btn" type="button" aria-label="Close skill details">✕</button>
+      </div>
+      <div id="skillModalBody" class="slot-body modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Inline Approver Sign-Off Modal -->
+  <div id="signoffModalBackdrop" class="modal-backdrop" hidden>
+    <div id="signoffModal" class="modal-panel modal-medium metro-slot" role="dialog" aria-modal="true" aria-labelledby="signoffModalTitle">
+      <div class="slot-header modal-header">
+        <div class="slot-title-group">
+          <span class="modal-eyebrow">In-Person Sign-Off</span>
+          <h2 id="signoffModalTitle" class="slot-title">Endorse Skill</h2>
+        </div>
+        <button id="signoffModalClose" class="metro-btn subtle icon-close-btn" type="button" aria-label="Close sign-off dialog">✕</button>
+      </div>
+      <div id="signoffModalBody" class="slot-body modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Domain Placement Quiz Modal -->
+  <div id="quizModalBackdrop" class="modal-backdrop" hidden>
+    <div id="quizModal" class="modal-panel modal-wide metro-slot" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+      <div class="slot-header modal-header">
+        <div class="slot-title-group">
+          <span class="modal-eyebrow">Placement Check</span>
+          <h2 id="quizModalTitle" class="slot-title">Where are you at?</h2>
+        </div>
+        <button id="quizModalClose" class="metro-btn subtle icon-close-btn" type="button" aria-label="Close placement quiz">✕</button>
+      </div>
+      <div id="quizModalBody" class="slot-body modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Generic Admin / Action Modal -->
+  <div id="dialogModalBackdrop" class="modal-backdrop" hidden>
+    <div id="dialogModal" class="modal-panel modal-wide metro-slot" role="dialog" aria-modal="true" aria-labelledby="dialogModalTitle">
+      <div class="slot-header modal-header">
+        <div class="slot-title-group">
+          <span id="dialogModalEyebrow" class="modal-eyebrow"></span>
+          <h2 id="dialogModalTitle" class="slot-title"></h2>
+        </div>
+        <button id="dialogModalClose" class="metro-btn subtle icon-close-btn" type="button" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="dialogModalBody" class="slot-body modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Appearance Flyout -->
+  <div id="settingsBackdrop" class="flyout-backdrop" hidden></div>
+  <aside id="settingsFlyout" class="metro-flyout" aria-label="Settings and appearance" aria-hidden="true">
+    <div class="flyout-header">
+      <h2 class="flyout-title">Settings</h2>
+      <button id="settingsCloseBtn" class="metro-btn subtle icon-close-btn" type="button" aria-label="Close settings">✕</button>
+    </div>
+    <div id="settingsFlyoutBody" class="flyout-body"></div>
+  </aside>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div id="printFallbackRoot" class="print-fallback-root" aria-hidden="true"></div>
+
+  <script type="module" src="/app.js?v=4"></script>
+</body>
+</html>

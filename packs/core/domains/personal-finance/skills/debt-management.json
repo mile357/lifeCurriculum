@@ -1,0 +1,37 @@
+{
+  "id": "personal-finance.debt-management",
+  "domain_id": "personal-finance",
+  "name": "Debt, APR & Interest Traps",
+  "summary": "Calculate true borrowing costs, avoid predatory debt, and execute structured payoff strategies.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.banking-credit", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how compounding interest works against a borrower on revolving credit balances and deferred-interest promotions.",
+        "Identifies predatory debt traps including payday loans, title loans, rent-to-own markups, and Buy-Now-Pay-Later stacking.",
+        "Compares the debt avalanche (highest APR first) and debt snowball (smallest balance first) payoff methods."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Calculates total interest paid and payoff timeline across different monthly payment amounts using an amortization formula or spreadsheet.",
+        "Evaluates a loan or financing offer by comparing total repayment cost—not just the advertised monthly payment.",
+        "Constructs a realistic debt-free payoff schedule (or evaluates existing obligations) showing exact monthly allocations and interest saved."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Models refinancing, balance-transfer fee break-even points, or student loan repayment options across multiple interest-rate scenarios.",
+        "Helps a peer audit their loan terms and build a concrete payoff plan that lowers total interest cost."
+      ]
+    }
+  }
+}

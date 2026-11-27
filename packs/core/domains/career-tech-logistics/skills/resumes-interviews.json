@@ -1,0 +1,41 @@
+{
+  "id": "career-tech-logistics.resumes-interviews",
+  "domain_id": "career-tech-logistics",
+  "name": "Resumes, Interviews & Job Search",
+  "summary": "Craft outcome-driven resumes, prepare STAR interview stories, conduct informational interviews, and follow up cleanly.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.workplace-professionalism",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how clean one-page resume formatting, action-verb + measurable-outcome bullets, and tailoring to a posting work.",
+        "Describes the STAR method (Situation, Task, Action, Result) for behavioral interview answers.",
+        "Identifies realistic job-search channels (direct referrals, local employers, informational interviews, verified job boards) and job-scam red flags."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Produces an error-free, ATS-clean one-page resume and tailored cover note/email for a real job, apprenticeship, or scholarship posting.",
+        "Delivers four concise STAR stories in a mock or real interview with calm eye contact, clear examples, and thoughtful questions for the interviewer.",
+        "Prepares references properly in advance and sends a specific thank-you note within 24 hours of an interview."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Runs an end-to-end job or internship search (outreach, applications, interviews, reference checks, offer evaluation) resulting in an offer or strong finalist feedback.",
+        "Reviews and upgrades a peer's resume and runs a constructive mock interview with actionable feedback."
+      ]
+    }
+  }
+}

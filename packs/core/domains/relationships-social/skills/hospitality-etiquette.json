@@ -1,0 +1,33 @@
+{
+  "id": "relationships-social.hospitality-etiquette",
+  "domain_id": "relationships-social",
+  "name": "Hospitality & Social Etiquette",
+  "summary": "Welcome guests warmly, make confident introductions, practice table/host manners, and read social rooms gracefully.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains core host responsibilities (dietary checks, clear arrival info, welcoming newcomers, safety/comfort) and guest responsibilities (punctuality, RSVP, offering help, timely departure).",
+        "Demonstrates standard introduction etiquette (eye contact, firm handshake or greeting, sharing names and a conversational bridge).",
+        "Describes table manners, phone-away norms, and written thank-you etiquette."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Welcomes guests or newcomers into a room, introduces them to at least two people with a shared detail, and ensures everyone is included in conversation.",
+        "Hosts or co-hosts a meal or gathering cleanly from invitation and dietary check through cleanup without last-minute chaos.",
+        "Sends prompt, specific thank-you notes or messages after meals, gifts, mentorship, or overnight stays."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Navigates formal or high-stakes social settings (professional dinners, community receptions, multi-generational events) smoothly while putting nervous guests at ease.",
+        "Notices subtle social awkwardness or exclusion in a group and deftly redirects conversation to include others."
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "personal-finance.values-aligned-giving",
+  "domain_id": "personal-finance",
+  "name": "Charitable & Values-Aligned Giving",
+  "summary": "Budget intentional generosity, vet charitable organizations for real impact, and align money with values.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "domain_count", "domain_id": "personal-finance", "min_level": 3.0, "count": 4 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why planned generosity works best as an intentional budget line item rather than reactive impulse giving.",
+        "Identifies key markers of legitimate nonprofits (501(c)(3) status, Form 990 transparency, measurable outcomes vs. vague overhead ratios).",
+        "Distinguishes direct aid, local mutual support, and high-leverage evidence-backed charities."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Sets an annual or monthly giving allocation within a balanced budget and tracks contributions cleanly.",
+        "Vets at least two charitable organizations using public Form 990 filings or independent evaluators, summarizing their impact and governance.",
+        "Audits personal spending from the past 60 days against stated top three life values and makes at least one concrete realignment."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Organizes a group giving project, fundraiser, or family giving council with transparent budgeting and post-grant follow-up.",
+        "Articulates a personal financial philosophy balancing security, freedom, generosity, and stewardship."
+      ]
+    }
+  }
+}

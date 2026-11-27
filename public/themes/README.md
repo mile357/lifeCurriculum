@@ -2,8 +2,8 @@
 
 Drop any theme folder into `public/themes/<theme-id>/` and it is automatically discovered by the server (`GET /api/themes`) and appears in **Settings (`•••`) → Appearance**.
 
-Ships with **10 curated, distinct themes** (100% token-compatible with HeyJournal / FamilyCoordination):
-`metro`, `apple`, `skyrim`, `starfield`, `wabisabi`, `eink`, `artdeco`, `hardware`, `lcars`, `gameboy`.
+Ships with **8 curated, distinct themes** (100% token-compatible with HeyJournal / FamilyCoordination):
+`metro`, `apple`, `bladerunner`, `skyrim`, `gameboy`, `apollo`, `midcentury`, `beos`.
 
 ## Folder Structure
 

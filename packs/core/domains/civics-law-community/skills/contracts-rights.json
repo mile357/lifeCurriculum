@@ -1,0 +1,41 @@
+{
+  "id": "civics-law-community.contracts-rights",
+  "domain_id": "civics-law-community",
+  "name": "Contracts, Leases & Consumer Law",
+  "summary": "Read binding agreements critically, spot hidden obligations, and assert tenant and consumer protections in writing.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.constitutional-rights",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the elements of an enforceable contract (offer, acceptance, consideration, capacity) and why verbal promises rarely override written terms.",
+        "Identifies red-flag clauses in leases, gym/software subscriptions, and service contracts (auto-renewal, arbitration, early termination fees, joint-and-several liability).",
+        "Describes basic consumer and tenant protections including security deposit itemization, cooling-off/chargeback paths, and written notice rules."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Audits a sample apartment lease or service agreement, highlighting every payment obligation, renewal deadline, deposit condition, and termination notice requirement.",
+        "Conducts a complete move-in/move-out condition inspection using timestamped photos and a written checklist.",
+        "Writes a clear, professional, evidence-backed dispute or repair-request letter citing dates, invoice/lease clauses, and a specific resolution deadline."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Negotiates a written contract or lease modification (e.g., fee waiver, maintenance addendum, sublease clause) cleanly before signing.",
+        "Guides a peer through auditing a real lease, car purchase order, or disputed billing statement and drafting a formal consumer complaint."
+      ]
+    }
+  }
+}

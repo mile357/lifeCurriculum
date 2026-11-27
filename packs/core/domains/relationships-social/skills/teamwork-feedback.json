@@ -1,0 +1,41 @@
+{
+  "id": "relationships-social.teamwork-feedback",
+  "domain_id": "relationships-social",
+  "name": "Teamwork & Giving/Receiving Feedback",
+  "summary": "Pull your weight on teams, deliver specific behavior-focused feedback, and absorb critique without defensiveness.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.healthy-boundaries",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the Situation-Behavior-Impact (SBI) framework for giving concrete, non-personal feedback.",
+        "Distinguishes actionable critique from vague praise, character attacks, or unsolicited lecturing.",
+        "Lists healthy responses to receiving tough feedback (listening fully, asking clarifying questions, thanking the giver, deciding what to adjust)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Delivers constructive feedback privately to a teammate using specific observed behaviors and measurable impact without sarcasm or blame.",
+        "Receives critical feedback on their own work calmly without interrupting, making excuses, or retaliating, and implements a concrete improvement.",
+        "Shares credit visibly in team settings and flags personal blockers early before missing a group handoff."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Runs a candid, psychologically safe team retrospective after a tough project where everyone surfaces lessons without finger-pointing.",
+        "Coaches peers on giving honest, kind feedback that strengthens both performance and trust."
+      ]
+    }
+  }
+}

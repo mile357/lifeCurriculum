@@ -1,0 +1,106 @@
+{
+  "domain_id": "safety-home-basics",
+  "title": "Safety & Home Basics — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "safety-home-basics.situational-awareness",
+      "prompt": "When entering a building, parking lot, or trail, how aware are you of exits and hazards?",
+      "options": [
+        { "label": "I rarely notice exits or hazards unless someone points them out", "estimated_level": 0.0 },
+        { "label": "I follow buddy-system and safety checks when reminded", "estimated_level": 1.0 },
+        { "label": "I know what environmental hazards, exit checks, and buddy rules look like", "estimated_level": 2.0 },
+        { "label": "I routinely spot exits, check surroundings, and stay reachable without prompting", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "safety-home-basics.kitchen-safety",
+      "prompt": "How safely do you handle stoves, hot pans, grease fires, and raw food prep?",
+      "options": [
+        { "label": "I haven't been cleared to use the stove or oven on my own", "estimated_level": 0.0 },
+        { "label": "I can cook safely when an adult supervises", "estimated_level": 1.0 },
+        { "label": "I know grease-fire rules (never water!), pot-handle angles, and cross-contamination", "estimated_level": 2.0 },
+        { "label": "I operate stove/oven/appliances safely and keep surfaces sanitary on my own", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "safety-home-basics.cleaning-laundry",
+      "prompt": "How independently can you clean a bathroom/kitchen and run a full load of laundry?",
+      "options": [
+        { "label": "I haven't managed cleaning or laundry on my own yet", "estimated_level": 0.0 },
+        { "label": "I can sort and run laundry or wipe counters with step-by-step guidance", "estimated_level": 1.0 },
+        { "label": "I know fabric sorting, care symbols, and chemical safety (never mix bleach/ammonia)", "estimated_level": 2.0 },
+        { "label": "I wash, dry, fold laundry properly and sanitize home surfaces independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "safety-home-basics.emergency-response",
+      "prompt": "If there's a sudden fire, leak, or medical crisis at home, how ready are you to act?",
+      "options": [
+        { "label": "I wouldn't know where shutoffs are or what to say on 911", "estimated_level": 0.0 },
+        { "label": "I know 911 and our address, and could get an adult", "estimated_level": 1.0 },
+        { "label": "I know PASS extinguisher steps, alarm meanings, and where shutoff valves live", "estimated_level": 2.0 },
+        { "label": "I can call 911 clearly, locate/shut off main utilities, and use an extinguisher safely", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "safety-home-basics.basic-knots-tools",
+      "prompt": "How confident are you tying core knots and safely using basic hand tools?",
+      "options": [
+        { "label": "I haven't learned practical knots or hand tool safety yet", "estimated_level": 0.0 },
+        { "label": "I can tie a knot or drive a screw with someone coaching me", "estimated_level": 1.0 },
+        { "label": "I can name square, bowline, clove, and taut-line uses and tool safety rules", "estimated_level": 2.0 },
+        { "label": "I tie all four core knots by heart and use screwdriver, hammer, pliers, and knife safely", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "safety-home-basics.fire-electrical-hazards",
+      "prompt": "How well do you spot and prevent electrical, space-heater, and chemical hazards at home?",
+      "options": [
+        { "label": "I haven't learned electrical or chemical storage safety rules yet", "estimated_level": 0.0 },
+        { "label": "I follow outlet and heater rules when reminded", "estimated_level": 1.0 },
+        { "label": "I know daisy-chain risks, GFCI outlets, heater clearances, and chemical storage", "estimated_level": 2.0 },
+        { "label": "I keep outlets/heaters safe, test GFCIs/alarms, and store flammables properly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "safety-home-basics.clothing-care-mending",
+      "prompt": "Can you treat a stain, press a shirt safely, and sew on a missing button?",
+      "options": [
+        { "label": "I haven't tried stain treatment, ironing, or hand sewing yet", "estimated_level": 0.0 },
+        { "label": "I can do basic mending or ironing if someone supervises", "estimated_level": 1.0 },
+        { "label": "I know stain pretreatment rules, iron heat settings, and basic stitch types", "estimated_level": 2.0 },
+        { "label": "I remove common stains, iron without scorching, and sew buttons/seams cleanly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "safety-home-basics.pedestrian-bike-traffic",
+      "prompt": "How safely do you navigate streets, crosswalks, and bike rides?",
+      "options": [
+        { "label": "I haven't practiced traffic, helmet, and bike-check rules independently", "estimated_level": 0.0 },
+        { "label": "I follow traffic rules when riding or walking with a group", "estimated_level": 1.0 },
+        { "label": "I know proper helmet fit, hand signals, blind spots, and the bike ABC check", "estimated_level": 2.0 },
+        { "label": "I perform pre-ride bike checks and ride/walk predictably and visibly in traffic", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "safety-home-basics.weather-power-outage",
+      "prompt": "If the power goes out for 24 hours or severe weather hits, how prepared are you?",
+      "options": [
+        { "label": "I wouldn't know what to gather or check during an outage or storm", "estimated_level": 0.0 },
+        { "label": "I know where flashlights are and follow household instructions", "estimated_level": 1.0 },
+        { "label": "I know what belongs in a 72-hour kit, fridge-safety limits, and shelter rules", "estimated_level": 2.0 },
+        { "label": "I maintain a working go-bag/emergency kit and execute outage/storm steps calmly", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

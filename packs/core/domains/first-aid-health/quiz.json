@@ -1,0 +1,106 @@
+{
+  "domain_id": "first-aid-health",
+  "title": "First Aid & Personal Health — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "first-aid-health.scene-assessment",
+      "prompt": "How confident are you sizing up an emergency scene, calling 911, and checking a patient?",
+      "options": [
+        { "label": "I haven't practiced emergency assessment yet", "estimated_level": 0.0 },
+        { "label": "I know to call 911 and look for danger with reminders", "estimated_level": 1.0 },
+        { "label": "I know scene safety, ABCDE survey, SAMPLE history, and recovery position steps", "estimated_level": 2.0 },
+        { "label": "I run calm scene size-ups, ABCDE checks, and 911 handoffs in realistic drills", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "first-aid-health.wound-care",
+      "prompt": "How capable are you with bleeding control, wound cleaning, and treating burns?",
+      "options": [
+        { "label": "I only put on small adhesive bandages", "estimated_level": 0.0 },
+        { "label": "I can rinse a minor scrape and apply gauze with guidance", "estimated_level": 1.0 },
+        { "label": "I know direct pressure, tourniquet rules, clean water irrigation, and burn care", "estimated_level": 2.0 },
+        { "label": "I control heavy simulated bleeding, dress wounds cleanly, and care for burns properly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "first-aid-health.fitness-fundamentals",
+      "prompt": "How solid are your foundational exercise form and weekly cardio/strength habits?",
+      "options": [
+        { "label": "I don't currently do structured exercise or know proper form", "estimated_level": 0.0 },
+        { "label": "I stay active occasionally but haven't learned squat/hinge/push form", "estimated_level": 1.0 },
+        { "label": "I understand warm-ups, neutral-spine mechanics, and cardio effort zones", "estimated_level": 2.0 },
+        { "label": "I exercise consistently with clean movement mechanics and proper warm-ups", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "first-aid-health.cpr-choking",
+      "prompt": "What is your training level with CPR, AED use, and choking relief?",
+      "options": [
+        { "label": "I haven't practiced CPR, AED, or choking relief yet", "estimated_level": 0.0 },
+        { "label": "I have seen videos or watched a demonstration once", "estimated_level": 1.0 },
+        { "label": "I know compression rate/depth, AED pad safety, and adult/infant choking steps", "estimated_level": 2.0 },
+        { "label": "I have practiced CPR cycles, AED operation, and choking relief accurately on manikins", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "first-aid-health.sprains-splinting",
+      "prompt": "Can you assess sprains/fractures, check CSM, and apply an improvised splint or sling?",
+      "options": [
+        { "label": "I haven't learned splinting or sling techniques", "estimated_level": 0.0 },
+        { "label": "I know to keep an injured limb still and ask for help", "estimated_level": 1.0 },
+        { "label": "I know CSM checks and joint-above/joint-below immobilization rules", "estimated_level": 2.0 },
+        { "label": "I check CSM before and after applying padded splints and slings cleanly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "first-aid-health.environmental-emergencies",
+      "prompt": "How prepared are you to handle hypothermia, heatstroke, anaphylaxis, or tick/snake bites?",
+      "options": [
+        { "label": "I wouldn't know how to treat heat, cold, or allergic emergencies", "estimated_level": 0.0 },
+        { "label": "I know basic warning signs like shivering or dizziness", "estimated_level": 1.0 },
+        { "label": "I know heatstroke vs. heat exhaustion, hypothermia wraps, EpiPen, and tick rules", "estimated_level": 2.0 },
+        { "label": "I can demonstrate hypothermia wraps, rapid cooling, trainer EpiPen, and tick removal", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "first-aid-health.sleep-recovery-hygiene",
+      "prompt": "How consistent are your sleep schedule, preventive hygiene, and first-aid kit readiness?",
+      "options": [
+        { "label": "My sleep is irregular and I don't manage my own health/kit habits", "estimated_level": 0.0 },
+        { "label": "I follow basic hygiene and sleep rules when reminded", "estimated_level": 1.0 },
+        { "label": "I understand circadian habits, ergonomic lifting, and what belongs in a first-aid kit", "estimated_level": 2.0 },
+        { "label": "I keep steady sleep/hygiene habits and maintain a stocked, unexpired first-aid kit", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "first-aid-health.medical-emergencies",
+      "prompt": "Can you recognize stroke (FAST), heart attack, seizure, asthma, and diabetic emergencies?",
+      "options": [
+        { "label": "I haven't learned how to spot sudden medical illnesses", "estimated_level": 0.0 },
+        { "label": "I know to call 911 if someone collapses or has chest pain", "estimated_level": 1.0 },
+        { "label": "I know FAST stroke signs, seizure safety, inhaler/glucose rules, and Poison Control", "estimated_level": 2.0 },
+        { "label": "I perform FAST checks, seizure protection, and medical emergency drills calmly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "first-aid-health.wilderness-first-aid",
+      "prompt": "Have you practiced delayed-evacuation / wilderness first aid and SOAP notes?",
+      "options": [
+        { "label": "I haven't practiced backcountry or delayed-evacuation first aid", "estimated_level": 0.0 },
+        { "label": "I understand that backcountry help takes longer to arrive", "estimated_level": 1.0 },
+        { "label": "I know evacuation red flags, SOAP note format, and spine stabilization basics", "estimated_level": 2.0 },
+        { "label": "I track serial vitals, write SOAP notes, and manage realistic backcountry scenarios", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

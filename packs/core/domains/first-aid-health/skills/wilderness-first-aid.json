@@ -1,0 +1,40 @@
+{
+  "id": "first-aid-health.wilderness-first-aid",
+  "domain_id": "first-aid-health",
+  "name": "Backcountry & Delayed-Evacuation First Aid",
+  "summary": "Manage injuries and monitor patients when EMS is hours away, make evacuate-vs-stay calls, and improvise safe carries.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.wound-care", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "first-aid-health.sprains-splinting", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "first-aid-health.environmental-emergencies", "min_level": 2.5 },
+      { "type": "domain_count", "domain_id": "first-aid-health", "min_level": 3.0, "count": 5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how wilderness first aid differs from urban first aid (delayed transport, environmental exposure, limited gear, ongoing vital-signs trending).",
+        "Lists clear red-flag evacuation criteria (altered mental status, head/spine injury signs, open/unstable fractures, uncontrolled bleeding, worsening infection, severe hypothermia/heatstroke).",
+        "Describes SOAP note documentation (Subjective, Objective/vitals, Assessment, Plan) and spine-clearing principles."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Tracks and records serial vital signs (level of consciousness/AVPU, pulse, respirations, skin temp/color) over simulated hours and writes a clear SOAP note for rescue teams.",
+        "Performs a coordinated group log-roll / head-hold spine stabilization and determines whether a patient should walk out, shelter in place, or await litter evacuation.",
+        "Assembles and carries a compact backcountry first-aid kit tailored to trip length and group size."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Completes a formal Wilderness First Aid (WFA) or Wilderness First Responder (WFR) course.",
+        "Directs a multi-person improvised litter or shelter-in-place rescue simulation calmly from assessment through extraction."
+      ]
+    }
+  }
+}

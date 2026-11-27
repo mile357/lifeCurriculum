@@ -1,0 +1,1 @@
+"""LifeCurriculum test suite."""

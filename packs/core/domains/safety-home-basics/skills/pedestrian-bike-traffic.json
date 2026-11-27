@@ -1,0 +1,37 @@
+{
+  "id": "safety-home-basics.pedestrian-bike-traffic",
+  "domain_id": "safety-home-basics",
+  "name": "Street, Bike & Transit Safety",
+  "summary": "Navigate streets, crosswalks, bikes, and public transit visibly, predictably, and defensively.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-home-basics.situational-awareness", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains proper bicycle helmet fit (level, two-finger rule above eyebrows, snug Y-straps and chin buckle) and night visibility gear.",
+        "Demonstrates standard bike hand signals (left, right, stop) and explains why riding with traffic (never against it) matters.",
+        "Describes vehicle blind spots, right-hook turning hazards, and eye-contact checks before stepping into crosswalks."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Performs the ABC Quick Check (Air, Brakes, Chain/cranks/quick-releases) before riding and pumps tires to spec.",
+        "Rides or walks predictably in neighborhood streets and crosswalks—scanning intersections, signaling turns, and staying off phones.",
+        "Locks a bicycle securely through frame and wheel and plans safe, well-lit routes home."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Fixes a flat bicycle tire (remove wheel, patch or swap tube, seat bead, inflate) and adjusts simple brake/seat alignment independently.",
+        "Leads a safe group bike ride or coaches younger siblings on street-crossing and helmet habits."
+      ]
+    }
+  }
+}

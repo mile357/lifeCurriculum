@@ -1,0 +1,25 @@
+{
+  "id": "civics-law-community",
+  "name": "Civics, Law & Community",
+  "short_name": "Civics & Law",
+  "ring": 3,
+  "order": 12,
+  "icon": "landmark",
+  "accent_hint": "#1BA1E2",
+  "description": "Constitutional rights, voting, contracts and consumer law, local government, community organizing, and civic leadership.",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "literacy-communication.active-reading",
+        "min_level": 3.0
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "self-management",
+        "min_level": 3.0,
+        "count": 2
+      }
+    ]
+  }
+}

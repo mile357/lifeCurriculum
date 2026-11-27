@@ -1,0 +1,38 @@
+{
+  "id": "personal-finance.insurance-risk",
+  "domain_id": "personal-finance",
+  "name": "Insurance & Risk Protection",
+  "summary": "Evaluate deductibles, coverage limits, and exclusions across essential policies to transfer catastrophic risk.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.budgeting", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "personal-finance.banking-credit", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Defines premium, deductible, copay, coinsurance, out-of-pocket maximum, and coverage limit.",
+        "Explains the role of core adult policies: health, auto liability/collision/comprehensive, renters/homeowners, and term life or disability.",
+        "Explains why self-insuring small predictable losses (e.g., extended warranties on electronics) differs from insuring catastrophic losses."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads a real or sample insurance declarations page and summary of benefits, identifying coverage caps, exclusions, and deductible trade-offs.",
+        "Compares at least two quotes (health, renters, or auto) using apples-to-apples liability limits and annual total-cost math.",
+        "Maintains an up-to-date home/property inventory (photos and serial numbers) and emergency insurance contact packet."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Audits household risk exposure—identifying underinsured liability gaps (such as low auto bodily-injury limits) vs. redundant add-ons.",
+        "Walks clearly through the exact steps of filing a claim, documenting damages, and appealing a denied charge."
+      ]
+    }
+  }
+}

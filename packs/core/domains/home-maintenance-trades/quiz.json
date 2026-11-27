@@ -1,0 +1,106 @@
+{
+  "domain_id": "home-maintenance-trades",
+  "title": "Home Maintenance & Trades — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "home-maintenance-trades.hand-power-tools",
+      "prompt": "How comfortable are you measuring, clamping, and using hand tools and a cordless drill?",
+      "options": [
+        { "label": "I haven't really used hand tools or drills yet", "estimated_level": 0.0 },
+        { "label": "I can turn a screwdriver or hold a tape measure with guidance", "estimated_level": 1.0 },
+        { "label": "I know tool names, PPE rules, drill clutch settings, and clamping safety", "estimated_level": 2.0 },
+        { "label": "I safely drill pilot holes, drive screws flush, and use hand/power saws cleanly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "home-maintenance-trades.fasteners-wall-mounting",
+      "prompt": "Can you find wall studs, choose wall anchors, and mount shelves or hardware level?",
+      "options": [
+        { "label": "I haven't hung anything heavier than tape or pushpins", "estimated_level": 0.0 },
+        { "label": "I can drive a picture nail when someone marks the spot", "estimated_level": 1.0 },
+        { "label": "I know screw vs. bolt types, drywall anchors, and how stud spacing works", "estimated_level": 2.0 },
+        { "label": "I find studs, pick rated anchors, and mount shelves or rods level and solid", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "home-maintenance-trades.sewing-gear-repair",
+      "prompt": "How well can you sew on a button or mend torn clothes and gear by hand?",
+      "options": [
+        { "label": "I haven't threaded a needle or sewn yet", "estimated_level": 0.0 },
+        { "label": "I can thread a needle and make rough stitches with help", "estimated_level": 1.0 },
+        { "label": "I know starting/ending knots, backstitch, whip stitch, and button shanks", "estimated_level": 2.0 },
+        { "label": "I cleanly sew buttons, fix split seams, and mend gear so repairs hold", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "home-maintenance-trades.plumbing-electrical-safety",
+      "prompt": "How confident are you with water shutoffs, clearing P-traps, breakers, and voltage testing?",
+      "options": [
+        { "label": "I wouldn't know how to shut off water or reset a breaker", "estimated_level": 0.0 },
+        { "label": "I know where the breaker box is or how to use a plunger", "estimated_level": 1.0 },
+        { "label": "I know shutoff valves, P-trap function, GFCI rules, and non-contact voltage testing", "estimated_level": 2.0 },
+        { "label": "I shut off valves, clear P-traps/fix toilet flappers, and test circuits dead safely", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "home-maintenance-trades.woodworking-joinery",
+      "prompt": "Have you measured to 1/16 inch and built functional wooden projects square and sturdy?",
+      "options": [
+        { "label": "I haven't built anything out of wood yet", "estimated_level": 0.0 },
+        { "label": "I have helped assemble a pre-cut kit or hold boards", "estimated_level": 1.0 },
+        { "label": "I read a tape to 1/16\", understand blade kerf, squaring, and pilot holes", "estimated_level": 2.0 },
+        { "label": "I cut, join, sand, and finish sturdy square wood projects independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "home-maintenance-trades.surface-repair-painting",
+      "prompt": "How experienced are you with patching drywall holes, caulking, and interior painting?",
+      "options": [
+        { "label": "I haven't patched walls, caulked, or painted yet", "estimated_level": 0.0 },
+        { "label": "I have rolled paint on a wall someone else prepped", "estimated_level": 1.0 },
+        { "label": "I know spackle vs. joint compound, latex vs. silicone caulk, and room prep steps", "estimated_level": 2.0 },
+        { "label": "I patch holes smoothly, lay neat caulk beads, and cut in/roll clean paint coats", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "home-maintenance-trades.bicycle-small-machines",
+      "prompt": "Can you fix a flat bike tire, tune brakes, and maintain basic yard tools?",
+      "options": [
+        { "label": "I haven't worked on a bike or yard tools yet", "estimated_level": 0.0 },
+        { "label": "I can pump up tires and oil a chain when shown", "estimated_level": 1.0 },
+        { "label": "I know the ABC Quick Check, flat-repair inspection, and lubrication rules", "estimated_level": 2.0 },
+        { "label": "I remove wheels, patch/replace tubes, adjust brakes, and sharpen yard tools", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "home-maintenance-trades.vehicle-basics",
+      "prompt": "How capable are you with car tire pressure, changing a flat, fluid checks, and jump-starts?",
+      "options": [
+        { "label": "I haven't done basic car checks or tire/battery tasks yet", "estimated_level": 0.0 },
+        { "label": "I can add windshield washer fluid or check air with help", "estimated_level": 1.0 },
+        { "label": "I know door-jamb PSI, jack pinch-weld safety, jumper cable order, and warning lights", "estimated_level": 2.0 },
+        { "label": "I check fluids/tread, change a flat tire safely, and jump-start a car properly", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "home-maintenance-trades.hvac-seasonal-upkeep",
+      "prompt": "Do you handle seasonal home checks like HVAC filters, dryer vents, and smoke/CO alarms?",
+      "options": [
+        { "label": "I haven't done home appliance or seasonal upkeep tasks", "estimated_level": 0.0 },
+        { "label": "I have pressed the test button on a smoke alarm before", "estimated_level": 1.0 },
+        { "label": "I know why filter/vent cleaning matters, alarm lifespans, and frost winterizing", "estimated_level": 2.0 },
+        { "label": "I change HVAC filters, clean vents/coils, test alarms, and check outdoor spigots", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

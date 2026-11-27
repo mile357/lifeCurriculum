@@ -1,0 +1,33 @@
+{
+  "id": "first-aid-health.scene-assessment",
+  "domain_id": "first-aid-health",
+  "name": "Scene Size-Up, Triage & Patient Assessment",
+  "summary": "Secure scene safety, call EMS effectively, and run a calm primary and secondary patient assessment.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why scene safety and body-substance isolation (gloves/barrier) come before touching any patient.",
+        "Lists the ABCDE primary survey steps (Airway, Breathing, Circulation/severe bleeding, Disability, Exposure/environment) and SAMPLE history.",
+        "States the exact details a 911 dispatcher needs (location/cross-streets, callback number, patient status, hazards, stay on the line)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Performs a complete scene size-up, dons gloves cleanly, checks responsiveness, and directs a bystander to call 911 and fetch an AED.",
+        "Executes an accurate primary ABCDE check, controls immediate threats, and places a breathing unresponsive patient into the recovery position.",
+        "Conducts a calm secondary check and SAMPLE history while keeping the patient warm and reassured."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Triages a multi-patient simulated scenario calmly, prioritizing life threats and delegating bystanders clearly.",
+        "Delivers a crisp, structured handoff report to arriving EMS or leads realistic first-aid drills for peers."
+      ]
+    }
+  }
+}

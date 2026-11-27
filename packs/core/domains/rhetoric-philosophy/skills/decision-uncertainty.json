@@ -1,0 +1,39 @@
+{
+  "id": "rhetoric-philosophy.decision-uncertainty",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Decision-Making Under Uncertainty",
+  "summary": "Reason probabilistically with expected value, base rates, reversible bets, and pre-mortems when facts are incomplete.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.cognitive-biases", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.reading-data", "min_level": 2.0 },
+      { "type": "domain_count", "domain_id": "rhetoric-philosophy", "min_level": 3.0, "count": 3 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains expected value (probability x payoff), base-rate neglect, and why good decisions can still have bad outcomes ('resulting').",
+        "Distinguishes reversible 'two-way door' decisions (act fast, learn) from irreversible 'one-way door' decisions (slow down, stress-test).",
+        "Defines asymmetric payoff, tail risk, opportunity cost, and Bayesian updating (adjusting confidence proportionally to new evidence)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Runs a structured pre-mortem ('Imagine this failed a year from now—why?') on a major personal or team plan and adds safeguards.",
+        "Expresses forecasts as explicit probability ranges (e.g., 70% vs. 'maybe') and updates them cleanly when new evidence arrives.",
+        "Evaluates a real decision with incomplete data using base rates, expected value, downside protection, and clear revisit triggers."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Builds a calibration log of at least 15 real-world predictions with confidence percentages and audits accuracy after outcomes resolve.",
+        "Guides a group through a high-stakes ambiguous decision using decision matrices, pre-mortems, and explicit risk tolerances."
+      ]
+    }
+  }
+}

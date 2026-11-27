@@ -1,0 +1,525 @@
+"""Adversarial unit tests for auth, Marzano ledger, two-peer quorum, rollbacks, and RPG XP."""
+
+from __future__ import annotations
+
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from lc_engine import auth, db, ledger
+
+
+def _make_scale():
+    return {
+        "2.0": {"label": "Foundational", "criteria": ["Knows basics."]},
+        "3.0": {"label": "Target", "criteria": ["Does it independently."]},
+        "4.0": {"label": "Advanced", "criteria": ["Teaches others."]},
+    }
+
+
+def _make_test_catalog():
+    return {
+        "packs": {"core": {"id": "core", "name": "Core", "version": "1.0.0"}},
+        "domains": {
+            "d1": {"id": "d1", "name": "Roots", "short_name": "Roots", "ring": 1, "order": 1, "unlock_rules": None},
+            "d2": {
+                "id": "d2",
+                "name": "Practical",
+                "short_name": "Practical",
+                "ring": 2,
+                "order": 2,
+                "unlock_rules": {
+                    "all_of": [{"type": "skill_min", "skill_id": "d1.prereq", "min_level": 3.0}]
+                },
+            },
+        },
+        "skills": {
+            "d1.prereq": {
+                "id": "d1.prereq",
+                "domain_id": "d1",
+                "pack_id": "core",
+                "name": "Prereq Skill",
+                "summary": "Foundation skill",
+                "order": 1,
+                "unlock_rules": None,
+                "scale": _make_scale(),
+            },
+            "d1.extra": {
+                "id": "d1.extra",
+                "domain_id": "d1",
+                "pack_id": "core",
+                "name": "Extra Skill",
+                "summary": "Extra root skill",
+                "order": 2,
+                "unlock_rules": None,
+                "scale": _make_scale(),
+            },
+            "d1.third": {
+                "id": "d1.third",
+                "domain_id": "d1",
+                "pack_id": "core",
+                "name": "Third Skill",
+                "summary": "Third root skill",
+                "order": 3,
+                "unlock_rules": None,
+                "scale": _make_scale(),
+            },
+            "d2.downstream": {
+                "id": "d2.downstream",
+                "domain_id": "d2",
+                "pack_id": "core",
+                "name": "Downstream Skill",
+                "summary": "Depends on d1.prereq >= 3.0",
+                "order": 1,
+                "unlock_rules": {
+                    "all_of": [{"type": "skill_min", "skill_id": "d1.prereq", "min_level": 3.0}]
+                },
+                "scale": _make_scale(),
+            },
+        },
+        "quizzes": {},
+        "disabled_domain_ids": [],
+        "disabled_skill_ids": [],
+    }
+
+
+class TestAuthAndUsers(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.tmpdir.name) / "test.db"
+        self.conn = db.init_db(db.get_connection(self.db_path))
+
+    def tearDown(self) -> None:
+        self.conn.close()
+        self.tmpdir.cleanup()
+
+    def test_bootstrap_and_pin_validation(self) -> None:
+        status = auth.get_bootstrap_status(self.conn)
+        self.assertTrue(status["needs_setup"])
+        self.assertEqual(status["profiles"], [])
+
+        # Reject invalid PINs during bootstrap
+        for bad_pin in ("123", "12345", "abcd", "12 4", "", None, 1234):
+            with self.assertRaises(auth.ValidationError):
+                auth.bootstrap_admin(self.conn, "Admin", bad_pin)  # type: ignore[arg-type]
+
+        # Reject empty/bad names
+        with self.assertRaises(auth.ValidationError):
+            auth.bootstrap_admin(self.conn, "   ", "1234")
+        with self.assertRaises(auth.ValidationError):
+            auth.bootstrap_admin(self.conn, "A" * 65, "1234")
+
+        admin, token = auth.bootstrap_admin(self.conn, "  Parent   One ", "0420")
+        self.assertEqual(admin["name"], "Parent One")
+        self.assertEqual(admin["role"], "admin")
+        self.assertTrue(token)
+
+        # Second bootstrap must fail with ConflictError (409)
+        with self.assertRaises(auth.ConflictError):
+            auth.bootstrap_admin(self.conn, "Second", "9999")
+
+        status2 = auth.get_bootstrap_status(self.conn)
+        self.assertFalse(status2["needs_setup"])
+        self.assertEqual(len(status2["profiles"]), 1)
+
+        # Session lookup works, logout invalidates, expired token returns None
+        session_user = auth.get_session_user(self.conn, token)
+        self.assertIsNotNone(session_user)
+        self.assertEqual(session_user["id"], admin["id"])
+
+        auth.logout_session(self.conn, token)
+        self.assertIsNone(auth.get_session_user(self.conn, token))
+
+    def test_expired_session_is_rejected_and_cleaned(self) -> None:
+        admin, token = auth.bootstrap_admin(self.conn, "Admin", "1111")
+        token_hash = auth._hash_token(token)
+        with self.conn:
+            self.conn.execute(
+                "UPDATE sessions SET expires_at = '2000-01-01T00:00:00Z' WHERE token_hash = ?",
+                (token_hash,),
+            )
+        self.assertIsNone(auth.get_session_user(self.conn, token))
+        remaining = self.conn.execute(
+            "SELECT COUNT(*) FROM sessions WHERE token_hash = ?", (token_hash,)
+        ).fetchone()[0]
+        self.assertEqual(remaining, 0)
+
+    def test_duplicate_names_case_insensitive_and_login(self) -> None:
+        admin, _ = auth.bootstrap_admin(self.conn, "Josh", "1234")
+        sam = auth.create_user(self.conn, "Sam", "learner", "2222")
+
+        # Duplicate name case-insensitively & with extra whitespace
+        for dup in ("sam", "SAM", "  sAm  ", "josh"):
+            with self.assertRaises(auth.ConflictError):
+                auth.create_user(self.conn, dup, "learner", "3333")
+
+        # Non-4-digit PIN on create_user
+        for bad_pin in ("12", "12345", "a234", ""):
+            with self.assertRaises(auth.ValidationError):
+                auth.create_user(self.conn, "Unique", "learner", bad_pin)
+
+        # Login by name case-insensitively
+        logged_user, tok = auth.login_user(self.conn, name="  sAm ", pin="2222")
+        self.assertEqual(logged_user["id"], sam["id"])
+        self.assertIsNotNone(auth.get_session_user(self.conn, tok))
+
+        # Wrong PIN rejected
+        with self.assertRaises(auth.AuthError):
+            auth.login_user(self.conn, user_id=sam["id"], pin="9999")
+        with self.assertRaises(auth.AuthError):
+            auth.login_user(self.conn, user_id=sam["id"], pin="abcd")
+        with self.assertRaises(auth.AuthError):
+            auth.login_user(self.conn, user_id=99999, pin="2222")
+
+        # verify_user_pin works for inline sign-off without creating session
+        before_cnt = self.conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        verified = auth.verify_user_pin(self.conn, admin["id"], "1234")
+        self.assertEqual(verified["id"], admin["id"])
+        after_cnt = self.conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        self.assertEqual(before_cnt, after_cnt)
+        with self.assertRaises(auth.AuthError):
+            auth.verify_user_pin(self.conn, admin["id"], "0000")
+
+    def test_last_admin_and_self_delete_protection(self) -> None:
+        admin1, _ = auth.bootstrap_admin(self.conn, "Admin1", "1111")
+        learner = auth.create_user(self.conn, "Learner1", "learner", "2222")
+
+        # Cannot demote last admin
+        with self.assertRaises(auth.ConflictError):
+            auth.update_user(self.conn, admin1["id"], role="learner")
+
+        # Cannot self-delete admin
+        with self.assertRaises(auth.ConflictError):
+            auth.delete_user(self.conn, admin1["id"], acting_admin_id=admin1["id"])
+
+        # Add second admin; still cannot self-delete, CAN demote/delete the other admin
+        admin2 = auth.create_user(self.conn, "Admin2", "admin", "3333")
+        with self.assertRaises(auth.ConflictError):
+            auth.delete_user(self.conn, admin2["id"], acting_admin_id=admin2["id"])
+
+        # Now admin1 can be demoted because admin2 remains
+        demoted = auth.update_user(self.conn, admin1["id"], role="learner")
+        self.assertEqual(demoted["role"], "learner")
+
+        # Now admin2 is the last admin -> cannot be demoted or deleted
+        with self.assertRaises(auth.ConflictError):
+            auth.update_user(self.conn, admin2["id"], role="learner")
+        with self.assertRaises(auth.ConflictError):
+            auth.delete_user(self.conn, admin2["id"], acting_admin_id=learner["id"])
+
+        # Deleting a user with no endorsement audit records succeeds
+        auth.delete_user(self.conn, learner["id"], acting_admin_id=admin2["id"])
+        with self.assertRaises(auth.NotFoundError):
+            auth.get_user_by_id(self.conn, learner["id"])
+
+
+class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.tmpdir.name) / "ledger.db"
+        self.conn = db.init_db(db.get_connection(self.db_path))
+        self.catalog = _make_test_catalog()
+        self.admin, _ = auth.bootstrap_admin(self.conn, "Admin", "1000")
+        self.sam = auth.create_user(self.conn, "Sam", "learner", "2000")
+        self.peer_a = auth.create_user(self.conn, "PeerA", "learner", "3001")
+        self.peer_b = auth.create_user(self.conn, "PeerB", "learner", "3002")
+        self.peer_c = auth.create_user(self.conn, "PeerC", "learner", "3003")
+        self.peer_l35 = auth.create_user(self.conn, "PeerL35", "learner", "3004")
+
+    def tearDown(self) -> None:
+        self.conn.close()
+        self.tmpdir.cleanup()
+
+    def test_marzano_half_step_validation_and_level_x2_storage(self) -> None:
+        for valid in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0):
+            x2 = ledger.level_to_x2(valid, allow_zero=False)
+            self.assertEqual(x2, int(round(valid * 2)))
+            self.assertEqual(ledger.x2_to_level(x2), valid)
+
+        for invalid in (0.0, 2.3, 4.5, -0.5, 1.25, True, False, None, "abc", float("nan")):
+            with self.assertRaises(auth.ValidationError):
+                ledger.level_to_x2(invalid, allow_zero=False)
+
+        # Grant endorsement and verify integer level_x2 in SQLite
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.5, self.admin["id"], self.catalog)
+        row = self.conn.execute(
+            "SELECT level_x2 FROM endorsements WHERE learner_id = ? AND skill_id = ?",
+            (self.sam["id"], "d1.prereq"),
+        ).fetchone()
+        self.assertEqual(row["level_x2"], 7)
+
+    def test_authority_and_two_peer_quorum_and_partial_overlap(self) -> None:
+        # Give PeerA, PeerB, PeerC active unlocked L4 on d1.prereq; PeerL35 gets 3.5
+        for p in (self.peer_a, self.peer_b, self.peer_c):
+            ledger.grant_endorsement(self.conn, p["id"], "d1.prereq", 4.0, self.admin["id"], self.catalog)
+        ledger.grant_endorsement(self.conn, self.peer_l35["id"], "d1.prereq", 3.5, self.admin["id"], self.catalog)
+
+        # Reject L3.5 peer
+        with self.assertRaises(auth.ForbiddenError):
+            ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 2.0, self.peer_l35["id"], self.catalog)
+
+        # Reject self-endorsement even by L4 peer
+        with self.assertRaises(auth.ForbiddenError):
+            ledger.grant_endorsement(self.conn, self.peer_a["id"], "d1.prereq", 2.0, self.peer_a["id"], self.catalog)
+
+        # Reject L4 peer trying >3.0 (3.5 or 4.0)
+        for too_high in (3.5, 4.0):
+            with self.assertRaises(auth.ForbiddenError):
+                ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", too_high, self.peer_a["id"], self.catalog)
+
+        # 1 L4 peer (PeerA=3.0) -> achieved 0.0, pending 1/2 toward 3.0
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.0, self.peer_a["id"], self.catalog)
+        standing = ledger.get_learner_standings(self.conn, self.sam["id"])["d1.prereq"]
+        self.assertEqual(standing["achieved_level"], 0.0)
+        self.assertIsNotNone(standing["pending_peer_endorsement"])
+        self.assertEqual(standing["pending_peer_endorsement"]["target_level"], 3.0)
+        self.assertEqual(standing["pending_peer_endorsement"]["count"], 1)
+        self.assertEqual(standing["pending_peer_endorsement"]["required"], 2)
+
+        # Same peer endorsing again does NOT satisfy quorum
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 2.5, self.peer_a["id"], self.catalog)
+        standing = ledger.get_learner_standings(self.conn, self.sam["id"])["d1.prereq"]
+        self.assertEqual(standing["achieved_level"], 0.0)
+
+        # Partial overlap: PeerB=2.5 -> achieved 2.5 + 1/2 pending toward 3.0!
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 2.5, self.peer_b["id"], self.catalog)
+        standing = ledger.get_learner_standings(self.conn, self.sam["id"])["d1.prereq"]
+        self.assertEqual(standing["achieved_level"], 2.5)
+        self.assertIsNotNone(standing["pending_peer_endorsement"])
+        self.assertEqual(standing["pending_peer_endorsement"]["target_level"], 3.0)
+        self.assertEqual(standing["pending_peer_endorsement"]["count"], 1)
+        self.assertEqual(standing["pending_peer_endorsement"]["approvers"][0]["id"], self.peer_a["id"])
+
+        # PeerC=3.0 -> now PeerA + PeerC both >= 3.0 -> achieved 3.0, no pending!
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.0, self.peer_c["id"], self.catalog)
+        standing = ledger.get_learner_standings(self.conn, self.sam["id"])["d1.prereq"]
+        self.assertEqual(standing["achieved_level"], 3.0)
+        self.assertIsNone(standing["pending_peer_endorsement"])
+
+    def test_revoking_peer_who_loses_l4_status_and_locked_suspended_l4(self) -> None:
+        # Give PeerA L4 on d1.prereq AND L4 on d2.downstream
+        ledger.grant_endorsement(self.conn, self.peer_a["id"], "d1.prereq", 4.0, self.admin["id"], self.catalog)
+        ledger.grant_endorsement(self.conn, self.peer_a["id"], "d2.downstream", 4.0, self.admin["id"], self.catalog)
+
+        # Verify PeerA is eligible on both skills for Sam
+        elig = ledger.get_eligible_approvers_by_skill(self.conn, self.sam["id"], self.catalog)
+        self.assertIn(self.peer_a["id"], [a["id"] for a in elig["d1.prereq"]])
+        self.assertIn(self.peer_a["id"], [a["id"] for a in elig["d2.downstream"]])
+
+        # Roll back PeerA's d1.prereq endorsement (single mode, skill filter) ->
+        # PeerA loses L4 on d1.prereq AND d2.downstream becomes locked_suspended!
+        ledger.commit_rollback(
+            self.conn,
+            admin_id=self.admin["id"],
+            mode="single",
+            target_approver_a=self.admin["id"],
+            skill_id="d1.prereq",
+            reason="Revoke prereq",
+        )
+        # Wait: rolling back admin on d1.prereq revoked PeerA's L4 on d1.prereq
+        elig_after = ledger.get_eligible_approvers_by_skill(self.conn, self.sam["id"], self.catalog)
+        self.assertNotIn(self.peer_a["id"], [a["id"] for a in elig_after["d1.prereq"]])
+        # Crucially: d2.downstream is locked_suspended for PeerA, so PeerA CANNOT peer-endorse d2.downstream either!
+        self.assertNotIn(self.peer_a["id"], [a["id"] for a in elig_after["d2.downstream"]])
+        with self.assertRaises(auth.ForbiddenError):
+            ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 2.0, self.peer_a["id"], self.catalog)
+        with self.assertRaises(auth.ForbiddenError):
+            ledger.grant_endorsement(self.conn, self.sam["id"], "d2.downstream", 2.0, self.peer_a["id"], self.catalog)
+
+    def test_rollback_single_pair_filters_preview_and_undo(self) -> None:
+        # Give PeerA, PeerB, PeerC L4 on d1.prereq and d1.extra
+        for sid in ("d1.prereq", "d1.extra"):
+            for p in (self.peer_a, self.peer_b, self.peer_c):
+                ledger.grant_endorsement(self.conn, p["id"], sid, 4.0, self.admin["id"], self.catalog)
+
+        # Sam gets PeerA + PeerB on d1.prereq (colluding pair A+B)
+        e_ab_1 = ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.0, self.peer_a["id"], self.catalog)
+        e_ab_2 = ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.0, self.peer_b["id"], self.catalog)
+        # Sam gets PeerA + PeerC on d1.extra (A+C, MUST remain untouched by A+B pair rollback!)
+        e_ac_1 = ledger.grant_endorsement(self.conn, self.sam["id"], "d1.extra", 2.0, self.peer_a["id"], self.catalog)
+        e_ac_2 = ledger.grant_endorsement(self.conn, self.sam["id"], "d1.extra", 2.0, self.peer_c["id"], self.catalog)
+        # Sam gets Admin L3.5 on d2.downstream (unlocked because d1.prereq == 3.0)
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d2.downstream", 3.5, self.admin["id"], self.catalog)
+
+        # Backdate e_ab_1/e_ab_2 vs e_ac_1/e_ac_2 for date filter test later
+        with self.conn:
+            self.conn.execute("UPDATE endorsements SET created_at = '2026-01-10T12:00:00Z' WHERE id IN (?, ?)", (e_ab_1["id"], e_ab_2["id"]))
+            self.conn.execute("UPDATE endorsements SET created_at = '2026-02-10T12:00:00Z' WHERE id IN (?, ?)", (e_ac_1["id"], e_ac_2["id"]))
+
+        # Dry-run preview of colluding pair A + B
+        preview = ledger.preview_rollback(
+            self.conn,
+            mode="pair",
+            target_approver_a=self.peer_a["id"],
+            target_approver_b=self.peer_b["id"],
+            catalog=self.catalog,
+        )
+        self.assertEqual(preview["affected_endorsement_count"], 2)
+        self.assertEqual(set(preview["affected_endorsement_ids"]), {e_ab_1["id"], e_ab_2["id"]})
+        self.assertEqual(preview["affected_learner_count"], 1)
+        self.assertEqual(preview["total_newly_suspended"], 1)
+        learner_impact = preview["affected_learners"][0]
+        self.assertEqual(learner_impact["learner_id"], self.sam["id"])
+        self.assertEqual(
+            [s["skill_id"] for s in learner_impact["newly_suspended_skills"]],
+            ["d2.downstream"],
+        )
+        # Ensure preview did NOT mutate SQLite
+        state_before = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        self.assertEqual(state_before["rpg"]["total_xp"], 150 + 75 + 200)  # 425 XP
+
+        # Commit colluding-pair rollback
+        committed = ledger.commit_rollback(
+            self.conn,
+            admin_id=self.admin["id"],
+            mode="pair",
+            target_approver_a=self.peer_a["id"],
+            target_approver_b=self.peer_b["id"],
+            reason="Collusion audit",
+        )
+        self.assertEqual(committed["revoked_count"], 2)
+        batch_id = committed["batch"]["id"]
+
+        # Verify A+C on d1.extra is UNTOUCHED, d1.prereq dropped to 0.0, d2.downstream became locked_suspended!
+        state_after = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        by_sid = {s["id"]: s for s in state_after["skills"]}
+        self.assertEqual(by_sid["d1.prereq"]["effective_level"], 0.0)
+        self.assertEqual(by_sid["d1.extra"]["effective_level"], 2.0)  # A+C untouched!
+        self.assertEqual(by_sid["d2.downstream"]["status"], "locked_suspended")
+        self.assertEqual(by_sid["d2.downstream"]["achieved_level"], 3.5)
+        self.assertEqual(by_sid["d2.downstream"]["effective_level"], 0.0)
+        self.assertEqual(by_sid["d2.downstream"]["xp_earned"], 0)
+        self.assertEqual(state_after["rpg"]["total_xp"], 75)  # only d1.extra remains active
+
+        # Undo rollback -> restores exact state
+        undone = ledger.undo_rollback(self.conn, batch_id, self.admin["id"])
+        self.assertEqual(undone["restored_count"], 2)
+        self.assertIsNotNone(undone["batch"]["undone_at"])
+        state_restored = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        self.assertEqual(state_restored["rpg"]["total_xp"], 425)
+        by_sid_rest = {s["id"]: s for s in state_restored["skills"]}
+        self.assertEqual(by_sid_rest["d2.downstream"]["status"], "unlocked")
+        self.assertEqual(by_sid_rest["d2.downstream"]["effective_level"], 3.5)
+
+        # Double-undo raises ConflictError
+        with self.assertRaises(auth.ConflictError):
+            ledger.undo_rollback(self.conn, batch_id, self.admin["id"])
+
+        # Single-approver rollback with date filter: revoke PeerA only since 2026-02-01 (hits e_ac_1 only, not e_ab_1)
+        single_res = ledger.commit_rollback(
+            self.conn,
+            admin_id=self.admin["id"],
+            mode="single",
+            target_approver_a=self.peer_a["id"],
+            since_ts="2026-02-01T00:00:00Z",
+            until_ts="2026-02-28T23:59:59Z",
+            reason="Feb window",
+        )
+        self.assertEqual(single_res["revoked_count"], 1)
+        by_sid_feb = {
+            s["id"]: s for s in ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["skills"]
+        }
+        self.assertEqual(by_sid_feb["d1.prereq"]["effective_level"], 3.0)
+        self.assertEqual(by_sid_feb["d1.extra"]["effective_level"], 0.0)  # only PeerC left
+
+    def test_rpg_xp_formula_ranks_and_no_double_counting(self) -> None:
+        # Exact formula check from docs/CONTRACTS.md Section 2.2: 485 XP -> Level 4 Apprentice
+        rpg_485 = ledger.compute_rpg_summary(485)
+        self.assertEqual(
+            rpg_485,
+            {
+                "total_xp": 485,
+                "level": 4,
+                "rank_title": "Apprentice",
+                "current_level_xp": 420,
+                "next_level_xp": 640,
+                "xp_into_level": 65,
+                "xp_for_next_level": 220,
+                "progress_pct": 29.5,
+            },
+        )
+
+        # Verify rank bands
+        self.assertEqual(ledger.rank_title_for_level(1), "Initiate")
+        self.assertEqual(ledger.rank_title_for_level(3), "Initiate")
+        self.assertEqual(ledger.rank_title_for_level(4), "Apprentice")
+        self.assertEqual(ledger.rank_title_for_level(8), "Pathfinder")
+        self.assertEqual(ledger.rank_title_for_level(13), "Wayfarer")
+        self.assertEqual(ledger.rank_title_for_level(19), "Artisan")
+        self.assertEqual(ledger.rank_title_for_level(26), "Steward")
+        self.assertEqual(ledger.rank_title_for_level(34), "Master")
+        self.assertEqual(ledger.rank_title_for_level(42), "Polymath")
+
+        # Uniform XP table check + zero double-counting on re-earn
+        # Grant Sam 3.0 on d1.prereq (150 XP), then upgrade to 3.0 again + 4.0 (275 XP) -> total 275, not 150+275
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.0, self.admin["id"], self.catalog)
+        self.assertEqual(ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["rpg"]["total_xp"], 150)
+
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d2.downstream", 3.0, self.admin["id"], self.catalog)
+        self.assertEqual(ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["rpg"]["total_xp"], 300)
+
+        # Upgrade d1.prereq to 4.0 -> 275 + 150 = 425 (not 150+275+150)
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 4.0, self.admin["id"], self.catalog)
+        self.assertEqual(ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["rpg"]["total_xp"], 425)
+
+        # Revoke d1.prereq -> d2.downstream pauses (XP drops to 0), re-earn d1.prereq at 3.0 -> total 150 + 150 = 300
+        ledger.commit_rollback(
+            self.conn,
+            admin_id=self.admin["id"],
+            mode="single",
+            target_approver_a=self.admin["id"],
+            skill_id="d1.prereq",
+        )
+        self.assertEqual(ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["rpg"]["total_xp"], 0)
+        ledger.grant_endorsement(self.conn, self.sam["id"], "d1.prereq", 3.0, self.admin["id"], self.catalog)
+        self.assertEqual(ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)["rpg"]["total_xp"], 300)
+
+    def test_placement_quiz_replaces_pending_and_returns_latest(self) -> None:
+        # Initially no latest submission
+        self.assertIsNone(ledger.get_latest_placement_submission(self.conn, self.sam["id"], "d1"))
+
+        # First submission for Sam on d1
+        sub1 = ledger.submit_placement_quiz(
+            self.conn,
+            self.sam["id"],
+            "d1",
+            [{"skill_id": "d1.prereq", "proposed_level": 1.0}],
+            self.catalog,
+        )
+        # Second submission by Sam on d1 must delete sub1 and leave only sub2 pending
+        sub2 = ledger.submit_placement_quiz(
+            self.conn,
+            self.sam["id"],
+            "d1",
+            [{"skill_id": "d1.prereq", "proposed_level": 2.5}, {"skill_id": "d1.extra", "proposed_level": 3.0}],
+            self.catalog,
+        )
+        self.assertNotEqual(sub1["id"], sub2["id"])
+
+        # Another learner's pending submission on the same domain stays separate
+        sub_peer = ledger.submit_placement_quiz(
+            self.conn,
+            self.peer_a["id"],
+            "d1",
+            [{"skill_id": "d1.prereq", "proposed_level": 2.0}],
+            self.catalog,
+        )
+
+        pending = ledger.list_pending_placements(self.conn, self.catalog)
+        sam_pending = [p for p in pending if p["learner_id"] == self.sam["id"] and p["domain_id"] == "d1"]
+        self.assertEqual(len(sam_pending), 1)
+        self.assertEqual(sam_pending[0]["id"], sub2["id"])
+        self.assertEqual(len(sam_pending[0]["proposals"]), 2)
+        self.assertEqual(len(pending), 2)
+        self.assertIn(sub_peer["id"], {p["id"] for p in pending})
+
+        latest = ledger.get_latest_placement_submission(self.conn, self.sam["id"], "d1")
+        self.assertIsNotNone(latest)
+        self.assertEqual(latest["id"], sub2["id"])
+        self.assertEqual(latest["status"], "pending")
+        self.assertEqual(latest["proposals"][0]["proposed_level"], 2.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

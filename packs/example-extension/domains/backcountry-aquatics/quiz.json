@@ -1,0 +1,40 @@
+{
+  "domain_id": "backcountry-aquatics",
+  "title": "Backcountry Aquatics — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "backcountry-aquatics.swimming-water-safety",
+      "prompt": "How comfortable are you swimming and staying safe in open, cold, or deep water?",
+      "options": [
+        { "label": "I am not yet comfortable swimming 100 yards or treading water", "estimated_level": 0.0 },
+        { "label": "I can swim short distances in a pool with someone supervising closely", "estimated_level": 1.0 },
+        { "label": "I know proper PFD fitting, cold-water 1-10-1 basics, and open-water buddy rules", "estimated_level": 2.0 },
+        { "label": "I swim 100 yards continuously, tread/float for 2 minutes, and follow buddy checks reliably", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "backcountry-aquatics.paddling-canoe-craft",
+      "prompt": "What is your experience trimming, paddling, and recovering a canoe?",
+      "options": [
+        { "label": "I haven't paddled or practiced canoe safety yet", "estimated_level": 0.0 },
+        { "label": "I have ridden in a canoe while someone else steered and handled gear", "estimated_level": 1.0 },
+        { "label": "I know canoe trim, dry-bag packing, and basic forward, J, draw, and pry strokes", "estimated_level": 2.0 },
+        { "label": "I paddle straight using J-strokes, pivot/dock cleanly, and have practiced a wet-exit recovery", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "backcountry-aquatics.river-cold-water-rescue",
+      "prompt": "How prepared are you for shore-based river rescue and cold-water hypothermia response?",
+      "options": [
+        { "label": "I haven't learned river hazards or throw-bag rescue yet", "estimated_level": 0.0 },
+        { "label": "I know basic water caution but haven't practiced throw bags or river posture", "estimated_level": 1.0 },
+        { "label": "I know Reach-Throw-Row-Go, strainers/low-head dams, and field rewarming principles", "estimated_level": 2.0 },
+        { "label": "I throw a rescue bag accurately from shore, demonstrate defensive river swim, and build hypothermia wraps", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

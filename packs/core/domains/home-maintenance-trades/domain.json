@@ -1,0 +1,16 @@
+{
+  "id": "home-maintenance-trades",
+  "name": "Home Maintenance & Trades",
+  "short_name": "Trades & Home",
+  "ring": 2,
+  "order": 8,
+  "icon": "wrench",
+  "accent_hint": "#647687",
+  "description": "Hand and power tools, plumbing & electrical safety, home repair, sewing, and vehicle care.",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-home-basics.basic-knots-tools", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.measurement-estimation", "min_level": 2.0 }
+    ]
+  }
+}

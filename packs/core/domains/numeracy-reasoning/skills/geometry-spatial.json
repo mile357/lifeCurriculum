@@ -1,0 +1,37 @@
+{
+  "id": "numeracy-reasoning.geometry-spatial",
+  "domain_id": "numeracy-reasoning",
+  "name": "Practical Geometry & Spatial Reasoning",
+  "summary": "Compute perimeter, area, volume, angles, and scaled layouts for home, garden, and packing tasks.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.measurement-estimation", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "States formulas and proper units (ft vs. sq ft vs. cu ft) for perimeter, area of rectangles/triangles/circles, and volume of rectangular prisms.",
+        "Explains how a 3-4-5 right triangle verifies a square 90-degree corner.",
+        "Reads a basic scale key (e.g., 1/4 inch = 1 foot) on a floor plan or map."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Measures an irregular room, garden bed, or wall and calculates exact material quantities (paint, mulch, trim, flooring) plus a sensible 10% waste margin.",
+        "Checks whether furniture or cargo will physically clear doorways, stair turns, and trunk dimensions before moving.",
+        "Draws a clean, scaled sketch of a room layout or woodworking cut list with accurate dimensions."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Plans an efficient cut-sheet or packing layout that minimizes material waste across multiple boards, fabric widths, or storage bins.",
+        "Applies trigonometry or Pythagorean checks cleanly in real outdoor or construction layout tasks."
+      ]
+    }
+  }
+}

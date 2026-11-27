@@ -1,0 +1,701 @@
+/*
+ * Authentic Historical BeOS R5 Theme (1999–2000)
+ * Signature left-aligned golden-yellow window tabs (#FFCB00) with square close/zoom boxes,
+ * 3D chiseled silver-gray window frames, recessed Tracker data wells, tactile beveled buttons
+ * with double-framed default actions, BeOS steel-blue StatusBar progress fill, and classic
+ * petrol-blue (#336699) desktop canvas (Light) or deep Haiku Slate Night (Dark).
+ */
+
+[data-theme-id="beos"] {
+  --font-display: "Swis721 BT", "Helvetica Neue", "Noto Sans", "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --font-body: "Swis721 BT", "Noto Sans", "DejaVu Sans", "Segoe UI", -apple-system, Arial, sans-serif;
+  --font-mono: "DejaVu Sans Mono", "Courier New", ui-monospace, monospace;
+
+  --title-size: 22px;
+  --title-weight: 700;
+  --title-letter-spacing: -0.01em;
+  --title-tracking: -0.01em;
+  --slot-title-size: 15px;
+  --slot-title-weight: 700;
+  --card-title-weight: 700;
+  --body-weight: 400;
+  --letter-spacing-body: 0;
+
+  --clock-size: 20px;
+  --clock-weight: 700;
+  --date-size: 13px;
+  --date-weight: 600;
+  --header-height: 58px;
+
+  --title-transform: none;
+  --slot-title-transform: none;
+  --section-transform: none;
+  --label-transform: none;
+  --btn-transform: none;
+  --badge-transform: uppercase;
+  --clock-transform: none;
+  --date-transform: none;
+  --agenda-day-transform: capitalize;
+
+  /* Iconic BeOS R5 Golden-Yellow Window Tab */
+  --beos-tab-bg: #ffcb00;
+  --beos-tab-grad: linear-gradient(180deg, #ffe35c 0%, #ffcb00 58%, #e6b300 100%);
+  --beos-tab-hi: #fff4ad;
+  --beos-tab-lo: #b08300;
+  --beos-tab-fg: #111111;
+
+  /* Classic BeOS R5 Steel-Blue StatusBar */
+  --beos-statusbar-grad: linear-gradient(180deg, #6ab2f7 0%, #3388dd 48%, #246bb5 100%);
+
+  --radius-slot: 0px;
+  --radius-card: 0px;
+  --radius-btn: 3px;
+  --radius-input: 0px;
+  --radius-badge: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+  --radius-checkbox: 0px;
+  --radius-toggle: 2px;
+  --radius-toggle-thumb: 1px;
+  --radius-flyout: 0px;
+  --radius-toast: 0px;
+}
+
+/* ==========================================================================
+   Light Mode — Authentic 1999 BeOS R5 Petrol-Blue Desktop & Silver Chrome
+   ========================================================================== */
+
+[data-theme-id="beos"][data-theme="light"],
+[data-theme-id="beos"] {
+  --bg-canvas: #336699;
+  --bg-canvas-image: linear-gradient(180deg, #3b71a8 0%, #2c5987 100%);
+  --bg-header: #d8d8d8;
+  --bg-surface: #d8d8d8;
+  --bg-surface-elevated: #e4e4e4;
+  --bg-tile: #f4f4f4;
+  --bg-tile-hover: #ffffff;
+  --bg-tile-subtle: #e3e3e3;
+  --bg-appbar: #cecece;
+  --bg-input: #ffffff;
+  --bg-flyout: #d8d8d8;
+  --bg-backdrop: rgba(16, 30, 46, 0.52);
+  --bg-wireframe-overlay: rgba(216, 216, 216, 0.92);
+
+  --text-primary: #111111;
+  --text-secondary: #333333;
+  --text-muted: #525252;
+
+  --border-color: #969696;
+  --border-strong: #1f1f1f;
+
+  --danger-color: #c92a2a;
+  --danger-text: #a51d1d;
+  --success-color: #2b8a3e;
+  --warning-color: #c27803;
+  --info-color: #2a62b6;
+
+  --beos-chrome: #d8d8d8;
+  --beos-chrome-grad: linear-gradient(180deg, #ececec 0%, #d8d8d8 52%, #c9c9c9 100%);
+  --beos-chrome-active: #c4c4c4;
+  --beos-hi: #ffffff;
+  --beos-hi-soft: #efefef;
+  --beos-lo: #8a8a8a;
+  --beos-lo-deep: #5c5c5c;
+  --beos-outline: #1e1e1e;
+  --beos-well-bg: #ffffff;
+  --beos-canvas-text: #ffffff;
+  --beos-canvas-muted: #dce9f7;
+
+  --slot-border: 1px solid #1e1e1e;
+  --slot-border-top: 1px solid #1e1e1e;
+  --card-border: 1px solid #8a8a8a;
+  --header-border-bottom: 1px solid #1e1e1e;
+  --shadow-slot: 3px 3px 0 rgba(0, 0, 0, 0.34);
+  --shadow-card: 2px 2px 0 rgba(0, 0, 0, 0.24);
+  --shadow-flyout: -3px 0 0 #1e1e1e;
+  --shadow-toast: 3px 3px 0 rgba(0, 0, 0, 0.42);
+
+  --scrollbar-track: #c4c4c4;
+  --scrollbar-thumb: #9b9b9b;
+  --scrollbar-thumb-hover: #7d7d7d;
+}
+
+/* ==========================================================================
+   Dark Mode — Haiku / BeOS Slate Night with Chiseled Gunmetal & Yellow Tabs
+   ========================================================================== */
+
+[data-theme-id="beos"][data-theme="dark"] {
+  --bg-canvas: #152130;
+  --bg-canvas-image: linear-gradient(180deg, #1a293b 0%, #101924 100%);
+  --bg-header: #2d333d;
+  --bg-surface: #282e37;
+  --bg-surface-elevated: #333a45;
+  --bg-tile: #1e232b;
+  --bg-tile-hover: #272d38;
+  --bg-tile-subtle: #252b34;
+  --bg-appbar: #222730;
+  --bg-input: #14181e;
+  --bg-flyout: #282e37;
+  --bg-backdrop: rgba(8, 12, 18, 0.68);
+  --bg-wireframe-overlay: rgba(30, 35, 43, 0.92);
+
+  --text-primary: #f1f4f8;
+  --text-secondary: #c4ccd6;
+  --text-muted: #8f9aa8;
+
+  --border-color: #495262;
+  --border-strong: #0d1014;
+
+  --danger-color: #e03131;
+  --danger-text: #ff7b7b;
+  --success-color: #37b24d;
+  --warning-color: #f59f00;
+  --info-color: #4dabf7;
+
+  --beos-chrome: #2c323c;
+  --beos-chrome-grad: linear-gradient(180deg, #3a424f 0%, #2c323c 55%, #232830 100%);
+  --beos-chrome-active: #1f242c;
+  --beos-hi: #4b5566;
+  --beos-hi-soft: #3a424f;
+  --beos-lo: #14181e;
+  --beos-lo-deep: #0b0d10;
+  --beos-outline: #0a0c10;
+  --beos-well-bg: #171b22;
+  --beos-canvas-text: #f1f4f8;
+  --beos-canvas-muted: #b4c3d6;
+
+  --slot-border: 1px solid #0a0c10;
+  --slot-border-top: 1px solid #0a0c10;
+  --card-border: 1px solid #444d5c;
+  --header-border-bottom: 1px solid #0a0c10;
+  --shadow-slot: 3px 3px 0 rgba(0, 0, 0, 0.58);
+  --shadow-card: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-flyout: -3px 0 0 #0a0c10;
+  --shadow-toast: 3px 3px 0 rgba(0, 0, 0, 0.65);
+
+  --scrollbar-track: #1f242c;
+  --scrollbar-thumb: #4b5463;
+  --scrollbar-thumb-hover: #647082;
+}
+
+/* ==========================================================================
+   BeOS R5 Deskbar Top Strip
+   ========================================================================== */
+
+[data-theme-id="beos"] .panorama-header {
+  height: 58px;
+  padding: 6px 18px;
+  background: var(--beos-chrome-grad);
+  border-bottom: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 0 1px 0 var(--beos-hi),
+    inset 0 -1px 0 var(--beos-lo),
+    0 2px 0 rgba(0, 0, 0, 0.22);
+}
+
+[data-theme-id="beos"] .panorama-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  padding: 4px 12px 4px 9px;
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Iconic BeOS R5 mini square close-widget emblem on the Deskbar title tab */
+[data-theme-id="beos"] .panorama-title::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: var(--beos-tab-bg);
+  border: 1px solid #1e1e1e;
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+  flex-shrink: 0;
+}
+
+[data-theme-id="beos"] .panorama-subtitle {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Bare headings & subtitles directly on the petrol-blue BeOS desktop stay razor-sharp */
+[data-theme-id="beos"] .workspace-view > .section-header .section-title,
+[data-theme-id="beos"] .workspace-view > .section-header .eyebrow {
+  color: var(--beos-canvas-text);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+[data-theme-id="beos"] .workspace-view > .section-header .muted-copy,
+[data-theme-id="beos"] .workspace-view > .muted-copy {
+  color: var(--beos-canvas-muted);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   BeOS R5 Floating Windows: Compact Left-Aligned Yellow Tab + Chiseled Frame
+   ========================================================================== */
+
+[data-theme-id="beos"] .metro-slot {
+  background: var(--beos-chrome);
+  border: 1px solid var(--beos-outline);
+  padding: 0 5px 5px 5px;
+  gap: 0;
+  box-shadow:
+    inset 1px 1px 0 var(--beos-hi),
+    inset -1px -1px 0 var(--beos-lo),
+    inset 2px 2px 0 var(--beos-hi-soft),
+    inset -2px -2px 0 var(--beos-chrome),
+    var(--shadow-slot);
+  position: relative;
+}
+
+/* Real BeOS signature: compact left-aligned yellow tab rather than full-width bar */
+[data-theme-id="beos"] .slot-header {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% + 12px);
+  margin: -1px auto 5px -6px;
+  padding: 5px 12px 5px 8px;
+  min-height: 32px;
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border: 1px solid var(--beos-outline);
+  border-bottom: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+}
+
+[data-theme-id="beos"] .slot-title {
+  color: var(--beos-tab-fg);
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Authentic BeOS R5 square Close Box inside every window tab */
+[data-theme-id="beos"] .slot-title::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, #fff19c 0%, #ffcb00 55%, #c99600 100%);
+  border: 1px solid #1e1e1e;
+  box-shadow:
+    inset 1px 1px 0 #fff7c2,
+    inset -1px -1px 0 #9f7500;
+  flex-shrink: 0;
+}
+
+/* Authentic BeOS R5 double-square Zoom Box at the right end of the yellow tab */
+[data-theme-id="beos"] .slot-header::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  margin-left: 10px;
+  background:
+    linear-gradient(135deg, #1e1e1e 0 100%) 0 0 / 6px 6px no-repeat,
+    linear-gradient(135deg, #ffe566 0 100%) 1px 1px / 4px 4px no-repeat,
+    var(--beos-tab-bg);
+  border: 1px solid #1e1e1e;
+  box-shadow: inset 1px 1px 0 var(--beos-tab-hi), inset -1px -1px 0 var(--beos-tab-lo);
+  flex-shrink: 0;
+}
+
+[data-theme-id="beos"] .slot-body {
+  background: var(--beos-well-bg);
+  border: 1px solid var(--beos-lo);
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 0, 0, 0.16),
+    inset -1px -1px 0 var(--beos-hi);
+  padding: 12px;
+}
+
+/* ==========================================================================
+   LifeCurriculum Windows: Auth Card, RPG Hero, Skill/Domain Cards, Modals & Flyout
+   ========================================================================== */
+
+[data-theme-id="beos"] .auth-card,
+[data-theme-id="beos"] .rpg-hero {
+  background: var(--beos-chrome);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-hi),
+    inset -1px -1px 0 var(--beos-lo),
+    var(--shadow-slot);
+}
+
+[data-theme-id="beos"] .rpg-hero {
+  padding: 16px 18px;
+  border-top: 4px solid var(--beos-tab-bg);
+}
+
+[data-theme-id="beos"] .rpg-level-badge {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+  font-weight: 700;
+}
+
+/* Iconic BeOS R5 Tracker Copy-Dialog Steel-Blue StatusBar */
+[data-theme-id="beos"] .xp-bar-track {
+  height: 14px;
+  background: var(--beos-well-bg);
+  border: 1px solid var(--beos-lo-deep);
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 0, 0, 0.28),
+    inset -1px -1px 0 var(--beos-hi);
+  padding: 1px;
+}
+
+[data-theme-id="beos"] .xp-bar-fill {
+  background: var(--beos-statusbar-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Skill Cards, Domain Cards & Quiz Cards — Crisp BeOS Tracker Frames */
+[data-theme-id="beos"] .skill-card,
+[data-theme-id="beos"] .domain-card,
+[data-theme-id="beos"] .quiz-question-card,
+[data-theme-id="beos"] .scale-tier,
+[data-theme-id="beos"] .conflict-pane,
+[data-theme-id="beos"] .profile-tile {
+  background: var(--beos-chrome);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-hi),
+    inset -1px -1px 0 var(--beos-lo),
+    var(--shadow-card);
+  color: var(--text-primary);
+}
+
+[data-theme-id="beos"] .skill-card,
+[data-theme-id="beos"] .domain-card {
+  border-top: 3px solid var(--beos-tab-bg);
+}
+
+[data-theme-id="beos"] .profile-tile:hover,
+[data-theme-id="beos"] .theme-card-btn:hover {
+  background: var(--bg-surface-elevated);
+}
+
+[data-theme-id="beos"] .profile-tile.selected,
+[data-theme-id="beos"] .theme-card-btn.selected {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border-color: var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo),
+    var(--shadow-card);
+}
+
+[data-theme-id="beos"] .profile-tile.selected .muted-copy,
+[data-theme-id="beos"] .profile-tile.selected .profile-name,
+[data-theme-id="beos"] .theme-card-btn.selected .muted-copy,
+[data-theme-id="beos"] .theme-card-btn.selected strong {
+  color: var(--beos-tab-fg);
+}
+
+[data-theme-id="beos"] .scale-tier.current {
+  background: var(--beos-well-bg);
+  border: 2px solid var(--beos-tab-bg);
+  box-shadow: inset 1px 1px 0 var(--beos-lo), 0 0 0 1px var(--beos-outline);
+}
+
+/* Modals & Settings Flyout — Classic BeOS Dialog Windows with Yellow Header Tab */
+[data-theme-id="beos"] .modal-panel,
+[data-theme-id="beos"] .metro-flyout {
+  background: var(--beos-chrome);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-hi),
+    inset -1px -1px 0 var(--beos-lo),
+    var(--shadow-slot);
+}
+
+[data-theme-id="beos"] .modal-header,
+[data-theme-id="beos"] .flyout-header {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border-bottom: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+  padding: 10px 14px;
+}
+
+[data-theme-id="beos"] .modal-header h2,
+[data-theme-id="beos"] .modal-header .modal-eyebrow,
+[data-theme-id="beos"] .flyout-header .flyout-title {
+  color: var(--beos-tab-fg);
+}
+
+[data-theme-id="beos"] .modal-header .icon-close-btn,
+[data-theme-id="beos"] .flyout-header .icon-close-btn {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+  font-weight: 700;
+}
+
+[data-theme-id="beos"] .modal-scroll-body,
+[data-theme-id="beos"] .flyout-body {
+  background: var(--beos-chrome);
+}
+
+/* ==========================================================================
+   Authentic BeOS R5 Pushbuttons, Default Double-Frame, PIN Keys & Inputs
+   ========================================================================== */
+
+[data-theme-id="beos"] .metro-btn,
+[data-theme-id="beos"] .pin-key,
+[data-theme-id="beos"] .quiz-option-btn,
+[data-theme-id="beos"] .chip-btn,
+[data-theme-id="beos"] .level-btn,
+[data-theme-id="beos"] .metro-ellipsis-btn,
+[data-theme-id="beos"] .global-ellipsis {
+  background: var(--beos-chrome-grad);
+  color: var(--text-primary);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-hi),
+    inset -1px -1px 0 var(--beos-lo);
+  font-weight: 600;
+  transition: none;
+}
+
+[data-theme-id="beos"] .metro-btn:hover:not(:disabled),
+[data-theme-id="beos"] .pin-key:hover:not(:disabled),
+[data-theme-id="beos"] .quiz-option-btn:hover {
+  background: var(--bg-surface-elevated);
+  border-color: var(--beos-outline);
+}
+
+/* Tactile physical depression on click/tap */
+[data-theme-id="beos"] .metro-btn:active:not(:disabled),
+[data-theme-id="beos"] .pin-key:active:not(:disabled),
+[data-theme-id="beos"] .lc-tree-pill-btn:active,
+[data-theme-id="beos"] .lc-tree-icon-btn:active {
+  background: var(--beos-chrome-active);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-lo-deep),
+    inset -1px -1px 0 var(--beos-hi);
+  transform: translate(1px, 1px);
+}
+
+/* Signature BeOS R5 Default Action Button: Double Outer Frame */
+[data-theme-id="beos"] .metro-btn.accent {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    0 0 0 2px var(--beos-chrome),
+    0 0 0 3px var(--beos-outline),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.45),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+  font-weight: 700;
+}
+
+[data-theme-id="beos"] .metro-btn.active,
+[data-theme-id="beos"] .quiz-option-btn.selected {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border-color: var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo);
+}
+
+/* Recessed Sunken White Data Inputs & Tables */
+[data-theme-id="beos"] .metro-input,
+[data-theme-id="beos"] .metro-select,
+[data-theme-id="beos"] .metro-textarea,
+[data-theme-id="beos"] .data-table-wrap {
+  background: var(--beos-well-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--beos-lo-deep);
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 0, 0, 0.22),
+    inset -1px -1px 0 var(--beos-hi);
+}
+
+[data-theme-id="beos"] .metro-input:focus,
+[data-theme-id="beos"] .metro-select:focus,
+[data-theme-id="beos"] .metro-textarea:focus {
+  outline: 2px solid #2a62b6;
+  outline-offset: -2px;
+}
+
+[data-theme-id="beos"] .data-table th {
+  background: var(--beos-chrome-grad);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--beos-outline);
+  box-shadow: inset 1px 1px 0 var(--beos-hi), inset -1px -1px 0 var(--beos-lo);
+}
+
+[data-theme-id="beos"] .pin-dot {
+  background: var(--beos-well-bg);
+  border: 1px solid var(--beos-outline);
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.28);
+}
+
+[data-theme-id="beos"] .pin-dot.filled {
+  background: var(--beos-tab-bg);
+  border-color: var(--beos-outline);
+}
+
+/* ==========================================================================
+   BeOS R5 Folder-Style Tab Strip (Admin Hub & Settings Pivots)
+   ========================================================================== */
+
+[data-theme-id="beos"] .sub-pivots {
+  box-shadow: none;
+  gap: 3px;
+  padding: 0;
+  border-bottom: 1px solid var(--beos-outline);
+}
+
+[data-theme-id="beos"] .pivot-tab {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 14px;
+  background: var(--beos-chrome-grad);
+  color: var(--text-primary);
+  border: 1px solid var(--beos-outline);
+  border-bottom: none;
+  box-shadow: inset 1px 1px 0 var(--beos-hi), inset -1px 0 0 var(--beos-lo);
+}
+
+[data-theme-id="beos"] .pivot-tab.active {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border-color: var(--beos-outline);
+  box-shadow: inset 1px 1px 0 var(--beos-tab-hi), inset -1px 0 0 var(--beos-tab-lo);
+}
+
+[data-theme-id="beos"] .banner-info,
+[data-theme-id="beos"] .callout-banner {
+  background: var(--beos-well-bg);
+  border: 1px solid var(--beos-outline);
+  border-left: 5px solid var(--beos-tab-bg);
+  box-shadow: inset 1px 1px 0 var(--beos-hi), var(--shadow-card);
+}
+
+[data-theme-id="beos"] .toast-banner {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-tab-hi),
+    inset -1px -1px 0 var(--beos-tab-lo),
+    var(--shadow-toast);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Skill Tree Canvas & Tracker HUD — High-Contrast BeOS Desktop Aesthetic
+   ========================================================================== */
+
+[data-theme-id="beos"] .lc-tree-ring-bar,
+[data-theme-id="beos"] .lc-tree-domain-bar,
+[data-theme-id="beos"] .lc-tree-zoom-group,
+[data-theme-id="beos"] .lc-tree-tooltip,
+[data-theme-id="beos"] .lc-tree-legend {
+  background: var(--beos-chrome);
+  border: 1px solid var(--beos-outline);
+  box-shadow:
+    inset 1px 1px 0 var(--beos-hi),
+    inset -1px -1px 0 var(--beos-lo),
+    var(--shadow-slot);
+  border-radius: 0;
+}
+
+[data-theme-id="beos"] .lc-tree-pill-btn,
+[data-theme-id="beos"] .lc-tree-icon-btn {
+  background: var(--beos-chrome-grad);
+  color: var(--text-primary);
+  border: 1px solid var(--beos-lo-deep);
+  box-shadow: inset 1px 1px 0 var(--beos-hi), inset -1px -1px 0 var(--beos-lo);
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+[data-theme-id="beos"] .lc-tree-pill-btn.is-active,
+[data-theme-id="beos"] .lc-tree-icon-btn.is-active {
+  background: var(--beos-tab-grad);
+  color: var(--beos-tab-fg);
+  border-color: var(--beos-outline);
+  box-shadow: inset 1px 1px 0 var(--beos-tab-hi), inset -1px -1px 0 var(--beos-tab-lo);
+}
+
+/* Crisp legibility for SVG labels floating over BeOS petrol-blue (#336699) desktop */
+[data-theme-id="beos"][data-theme="light"] .lc-tree-ring-label {
+  fill: #e8f1fb;
+  opacity: 0.9;
+}
+
+[data-theme-id="beos"][data-theme="light"] .lc-node-label {
+  fill: #ffffff;
+  paint-order: stroke;
+  stroke: rgba(15, 34, 56, 0.85);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+[data-theme-id="beos"][data-theme="light"] .lc-node--locked .lc-node-label {
+  fill: #c6d9ee;
+}
+
+[data-theme-id="beos"][data-theme="light"] .lc-tree-orbit {
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme-id="beos"][data-theme="light"] .lc-edge {
+  stroke: rgba(220, 236, 252, 0.55);
+}
+
+[data-theme-id="beos"] .lc-domain-bg {
+  fill: var(--beos-chrome);
+  stroke: var(--beos-outline);
+  stroke-width: 1.8;
+}
+
+[data-theme-id="beos"] .lc-domain-medallion--unlocked .lc-domain-bg {
+  fill: var(--beos-tab-bg);
+  stroke: var(--beos-outline);
+}
+
+[data-theme-id="beos"] .lc-domain-medallion--unlocked .lc-domain-title,
+[data-theme-id="beos"] .lc-domain-medallion--unlocked .lc-domain-meta,
+[data-theme-id="beos"] .lc-domain-medallion--unlocked .lc-domain-icon {
+  fill: #111111;
+  color: #111111;
+}
+
+[data-theme-id="beos"] .lc-domain-medallion--unlocked .lc-domain-quiz-pill {
+  fill: #ffffff;
+  stroke: #1e1e1e;
+}
+
+[data-theme-id="beos"] .lc-domain-medallion--unlocked .lc-domain-quiz-text {
+  fill: #111111;
+}

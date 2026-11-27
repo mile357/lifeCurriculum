@@ -1,0 +1,33 @@
+{
+  "id": "science-world.scientific-method",
+  "domain_id": "science-world",
+  "name": "Scientific Method & Controlled Experiments",
+  "summary": "Formulate falsifiable hypotheses, control variables cleanly, and revise conclusions from repeatable evidence.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains what makes a hypothesis testable and falsifiable versus vague or untestable.",
+        "Distinguishes independent, dependent, and controlled variables, plus the purpose of a control group and blinding.",
+        "Explains why repeatability, sample size, and negative results matter in scientific inquiry."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Designs and executes a real controlled experiment (cooking, gardening, workshop, or household test) varying one factor at a time.",
+        "Records measurements systematically with units, uncertainties, and environmental notes so another person can repeat the test.",
+        "Writes a clear conclusion separating observed results from interpretation, identifying confounding variables and next tests."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Executes a multi-variable or blinded household/field trial (e.g., A/B testing soil mixes, insulation, or ferment temperatures) with quantitative analysis.",
+        "Mentors a younger learner through designing, running, and critically reviewing their first fair-test experiment."
+      ]
+    }
+  }
+}

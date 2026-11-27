@@ -1,0 +1,33 @@
+{
+  "id": "home-maintenance-trades.hand-power-tools",
+  "domain_id": "home-maintenance-trades",
+  "name": "Hand Tools, Drills & Power Tool Safety",
+  "summary": "Measure accurately, choose the right hand or power tool, and drill, drive, and cut cleanly with proper PPE.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies core hand tools (Phillips/flat/Torx drivers, adjustable/socket/Allen wrenches, slip-joint/needle-nose pliers, claw hammer, utility knife, tape measure, torpedo/spirit level) and matches each to its job.",
+        "Lists required PPE (eye protection, ear protection, dust mask, closed-toe shoes) and hazards (loose clothing/hair, jewelry, cutting toward body, un-clamped workpieces).",
+        "Explains drill bits versus driver bits, clutch torque settings on a cordless drill/driver, and safe clamping before sawing or drilling."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Wears appropriate PPE, secures workpieces firmly with clamps or a vise, and measures/marks accurately using a tape measure and square.",
+        "Drills straight pilot holes and drives screws flush using a cordless drill/driver without stripping screw heads or splitting wood.",
+        "Makes clean, controlled cuts with a hand saw or guided power saw (jigsaw/circular saw) and cleans, inspects, and returns tools properly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains a household or shop tool kit (changing blades/bits safely, lubricating joints, organizing hardware) and safely operates advanced tools like a miter saw or router.",
+        "Teaches safe tool setup, clamping, and drill operation to a beginner on a real starter project."
+      ]
+    }
+  }
+}

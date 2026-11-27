@@ -1,0 +1,38 @@
+{
+  "id": "cooking-nutrition.protein-cooking",
+  "domain_id": "cooking-nutrition",
+  "name": "Cooking Proteins & Main Dishes",
+  "summary": "Season, cook, and rest animal and plant proteins safely for juicy, flavorful main dishes.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "cooking-nutrition.food-safety", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "cooking-nutrition.heat-methods", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why patting proteins dry, salting ahead, and resting cooked meat improve browning and juiciness.",
+        "Identifies safe target temperatures and carryover cooking for chicken, pork, beef, fish, and proper preparation for tofu or dried beans.",
+        "Describes how to prevent tough, rubbery, or dry textures when cooking lean cuts versus fatty cuts."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Cooks at least two distinct proteins (e.g., chicken breast/thighs, fish fillet, beef, or crispy seasoned tofu/legumes) to safe temperature without drying out.",
+        "Uses an instant-read thermometer in the thickest portion, rests meat before slicing, and slices against the grain where appropriate.",
+        "Builds a simple pan sauce or glaze using fond and aromatics after searing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Breaks down a whole chicken or trims/portions a large cut economically, using bones or trimmings for stock.",
+        "Cooks multiple portions of protein consistently to exact target doneness for a family dinner."
+      ]
+    }
+  }
+}

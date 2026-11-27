@@ -1,0 +1,117 @@
+{
+  "domain_id": "relationships-social",
+  "title": "Relationships & Social Craft — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "relationships-social.healthy-boundaries",
+      "prompt": "How well do you set personal boundaries and respect others' limits?",
+      "options": [
+        { "label": "I struggle to say no or often take others' boundaries personally", "estimated_level": 0.0 },
+        { "label": "I understand boundaries in theory but need help enforcing them calmly", "estimated_level": 1.0 },
+        { "label": "I can distinguish healthy boundaries from controlling rules and spot discomfort cues", "estimated_level": 2.0 },
+        { "label": "I state my limits clearly without hostility and accept others' 'no' gracefully on the first ask", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "relationships-social.hospitality-etiquette",
+      "prompt": "How comfortable are you hosting guests, making introductions, and practicing social etiquette?",
+      "options": [
+        { "label": "I tend to avoid hosting or introducing people in social settings", "estimated_level": 0.0 },
+        { "label": "I am polite when prompted but unsure about host/guest expectations", "estimated_level": 1.0 },
+        { "label": "I know core host/guest etiquette, table manners, and introduction basics", "estimated_level": 2.0 },
+        { "label": "I welcome newcomers naturally, co-host gatherings smoothly, and send timely thank-yous", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "relationships-social.friendships-community",
+      "prompt": "How proactive and consistent are you in building friendships and community?",
+      "options": [
+        { "label": "I rarely initiate plans or participate in recurring real-world groups", "estimated_level": 0.0 },
+        { "label": "I join in when invited but rarely initiate or follow up myself", "estimated_level": 1.0 },
+        { "label": "I recognize healthy mutual friendships and know how shared routines build connection", "estimated_level": 2.0 },
+        { "label": "I initiate plans reliably, show up consistently, and invest in a real-world community group", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "relationships-social.teamwork-feedback",
+      "prompt": "How effectively do you give constructive feedback and receive critique on a team?",
+      "options": [
+        { "label": "I avoid giving feedback or get defensive when my work is critiqued", "estimated_level": 0.0 },
+        { "label": "I can collaborate with guidance but struggle with candid feedback", "estimated_level": 1.0 },
+        { "label": "I understand behavior-based feedback (SBI) and how to receive critique calmly", "estimated_level": 2.0 },
+        { "label": "I give specific, kind feedback privately and implement critique on my own work without excuses", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "relationships-social.cross-cultural-respect",
+      "prompt": "How thoughtfully do you navigate cultural, linguistic, and background differences?",
+      "options": [
+        { "label": "I haven't had much practice navigating unfamiliar cultural norms", "estimated_level": 0.0 },
+        { "label": "I mean well but sometimes feel awkward or unsure how to ask respectfully", "estimated_level": 1.0 },
+        { "label": "I understand how communication and hospitality norms differ across cultures", "estimated_level": 2.0 },
+        { "label": "I honor preferred names/customs, adapt clarity gracefully, and handle missteps with humility", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "relationships-social.empathy-crisis-support",
+      "prompt": "How well do you support a friend or family member going through grief or crisis?",
+      "options": [
+        { "label": "I freeze up or jump straight into giving clichés or trying to fix everything", "estimated_level": 0.0 },
+        { "label": "I care deeply but need guidance on what to say or do in hard moments", "estimated_level": 1.0 },
+        { "label": "I know how empathy differs from clichés and when to involve crisis professionals", "estimated_level": 2.0 },
+        { "label": "I listen calmly without rushing to fix and offer specific, practical help reliably", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "relationships-social.difficult-conversations",
+      "prompt": "How do you handle high-stakes or uncomfortable conversations?",
+      "options": [
+        { "label": "I usually avoid them until things blow up or go silent", "estimated_level": 0.0 },
+        { "label": "I bring up issues sometimes but get flustered or overly blunt", "estimated_level": 1.0 },
+        { "label": "I know how to separate observable facts from assumptions and prepare an opening", "estimated_level": 2.0 },
+        { "label": "I prepare calmly and navigate tense talks using 'I' statements, curiosity, and timeouts if needed", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "relationships-social.family-partnership",
+      "prompt": "How reliably do you share household responsibilities and living agreements?",
+      "options": [
+        { "label": "I mostly wait to be asked before handling shared chores", "estimated_level": 0.0 },
+        { "label": "I do my chores when reminded by family or roommates", "estimated_level": 1.0 },
+        { "label": "I understand invisible mental load and essential shared-living agreements", "estimated_level": 2.0 },
+        { "label": "I own recurring household duties end-to-end without reminders and participate in check-ins", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "relationships-social.conflict-resolution",
+      "prompt": "How skilled are you at de-escalating conflict, apologizing sincerely, and repairing trust?",
+      "options": [
+        { "label": "Conflicts usually leave lingering resentment or half-apologies", "estimated_level": 0.0 },
+        { "label": "I apologize when nudged, though I still feel defensive", "estimated_level": 1.0 },
+        { "label": "I recognize escalation traps and the parts of a complete, non-defensive apology", "estimated_level": 2.0 },
+        { "label": "I de-escalate heated moments, give full apologies without excuses, and help peers repair rifts", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q10",
+      "skill_id": "relationships-social.negotiation-compromise",
+      "prompt": "How well do you negotiate fair compromises without caving or bulldozing?",
+      "options": [
+        { "label": "I either give in completely or dig into a rigid stance", "estimated_level": 0.0 },
+        { "label": "I can compromise when someone else proposes the options", "estimated_level": 1.0 },
+        { "label": "I understand interests vs. positions and what a walk-away alternative (BATNA) is", "estimated_level": 2.0 },
+        { "label": "I prepare priorities in advance, explore creative trades, and confirm clear written terms", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

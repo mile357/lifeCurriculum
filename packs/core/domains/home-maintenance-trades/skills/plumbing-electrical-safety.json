@@ -1,0 +1,37 @@
+{
+  "id": "home-maintenance-trades.plumbing-electrical-safety",
+  "domain_id": "home-maintenance-trades",
+  "name": "Plumbing Shutoffs & Electrical Breaker Safety",
+  "summary": "Stop leaks fast at shutoff valves, clear simple drains, reset breakers/GFCIs, and verify circuits are dead safely.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "home-maintenance-trades.hand-power-tools", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the home's main water shutoff valve, fixture angle stops, gas shutoff (if applicable), and main electrical breaker panel.",
+        "Explains how a sink P-trap prevents sewer gas and catches debris, how a toilet flapper/fill valve works, and the difference between a sink plunger and a flange toilet plunger.",
+        "Explains circuit breakers, GFCI/AFCI protection, why wet hands/standing water are lethal around electricity, and how to test for dead circuits with a non-contact voltage tester (live-dead-live check)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Locates, labels, and tests turning off individual fixture water valves and the main water shutoff cleanly.",
+        "Clears a slow or clogged drain safely (plunger or removing/cleaning a P-trap with a bucket underneath, zero caustic chemicals) and replaces a worn toilet flapper or adjusts a fill valve.",
+        "Maps unlabeled breakers cleanly, tests/resets tripped GFCI outlets, and verifies power is off with a voltage tester before replacing a simple switch cover or checking an outlet."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Replaces a faucet cartridge/aerator, showerhead (with proper PTFE tape), or bathroom GFCI outlet safely after lock-out verification.",
+        "Creates a clear emergency shutoff and breaker map posted inside the utility area for the entire household."
+      ]
+    }
+  }
+}

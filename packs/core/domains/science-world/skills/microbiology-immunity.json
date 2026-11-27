@@ -1,0 +1,38 @@
+{
+  "id": "science-world.microbiology-immunity",
+  "domain_id": "science-world",
+  "name": "Microbiology, Sanitation & Immune Science",
+  "summary": "Distinguish microbes, explain how soap, heat, fermentation, vaccines, and antibiotics work, and prevent resistance.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "science-world.human-biology", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "science-world.everyday-chemistry", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes bacteria, viruses, fungi, and parasites—explaining why antibiotics treat bacterial infections and have zero effect on viruses.",
+        "Explains how soap disrupts viral/bacterial lipid membranes, how pasteurization/heat denatures pathogens, and how alcohol concentration affects disinfection.",
+        "Describes innate vs. adaptive immunity, how vaccines train immune memory, and how antibiotic resistance evolves via natural selection."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Applies targeted sanitation correctly—choosing soap-and-water vs. alcohol sanitizer vs. EPA-approved disinfectants with proper wet contact time.",
+        "Manages food fermentation or preservation safely (controlling salt percentage, pH, temperature, and anaerobic exclusion to prevent spoilage).",
+        "Follows evidence-based infection control (air ventilation, handwashing, completing prescribed antibiotic courses, accurate fever/symptom triage)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Successfully executes and documents a controlled lacto-fermentation, sourdough, or yogurt culture batch tracking pH/time/temperature safety.",
+        "Explains herd immunity thresholds, R0 transmission dynamics, and antimicrobial stewardship clearly to peers or family."
+      ]
+    }
+  }
+}

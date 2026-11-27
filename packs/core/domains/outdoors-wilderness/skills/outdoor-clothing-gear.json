@@ -1,0 +1,33 @@
+{
+  "id": "outdoors-wilderness.outdoor-clothing-gear",
+  "domain_id": "outdoors-wilderness",
+  "name": "Layering, Footwear & Ten Essentials",
+  "summary": "Dress for shifting weather and pack the Ten Essentials for safe day hikes and outings.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the three-layer clothing system (moisture-wicking base, insulating mid-layer, wind/rain shell) and why cotton is hazardous when wet.",
+        "Lists all Ten Essentials systems (navigation, headlamp, sun protection, first aid, knife/repair, fire, shelter, extra food, extra water, extra clothes).",
+        "Describes proper hiking boot/shoe fit, moisture-wicking socks, and pack waterproofing with dry bags or pack liners."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Inspects a weather forecast and packs a complete, organized daypack with all Ten Essentials and zero cotton base layers.",
+        "Adjusts clothing layers proactively on the trail before sweating through or getting chilled.",
+        "Checks gear before and after trips—drying, cleaning, replacing dead batteries, and restocking consumables."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Audits and trims pack weight systematically for four-season or foul-weather conditions without sacrificing safety margins.",
+        "Conducts pre-hike shakedowns for beginners, catching missing essentials or unsafe footwear before leaving the trailhead."
+      ]
+    }
+  }
+}

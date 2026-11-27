@@ -1,0 +1,51 @@
+{
+  "id": "career-tech-logistics.adult-paperwork",
+  "domain_id": "career-tech-logistics",
+  "name": "Navigating Adult Paperwork & Moving",
+  "summary": "Secure vital records, handle leases, utilities, insurance, and medical forms, and execute moves cleanly.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.digital-file-hygiene",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.cybersecurity-privacy",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.driving-travel-logistics",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists core vital records (birth certificate, Social Security card, passport/ID, immunization & school transcripts) and safe physical/encrypted storage rules.",
+        "Explains standard moving and household setup steps: lease signing, renter's insurance, utilities/internet transfer, USPS mail forwarding, and address updates.",
+        "Identifies key insurance and medical paperwork terms (deductible, copay, out-of-pocket max, in-network, Explanation of Benefits, HIPAA consent)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Assembles a secure personal 'Life Binder' (physical fire-safe folder + encrypted digital scans) containing vital records, emergency contacts, and account recovery notes.",
+        "Completes real or realistic practice forms accurately (passport/vital record application, voter/address change, I-9/W-4 onboarding, or medical intake + insurance claim check).",
+        "Builds a week-by-week moving or transition checklist covering deposits, utility cutovers, move-in inspection, and billing address updates."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Executes an actual apartment/dorm move or major administrative transition (e.g., passport + college/job onboarding + utilities) independently with zero missed deadlines.",
+        "Helps a sibling, peer, or elder organize vital records, audit an Explanation of Benefits/medical bill, or resolve an administrative error."
+      ]
+    }
+  }
+}

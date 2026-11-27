@@ -1,0 +1,38 @@
+{
+  "id": "first-aid-health.personal-training-plan",
+  "domain_id": "first-aid-health",
+  "name": "Designing & Sustaining a Personal Fitness Plan",
+  "summary": "Build, log, and adapt a realistic multi-week strength and conditioning plan around your schedule and goals.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.fitness-fundamentals", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "first-aid-health.sleep-recovery-hygiene", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains training volume, intensity, frequency, progressive overload, and scheduled deload/rest days.",
+        "Balances weekly push, pull, legs/hinge, core, and Zone 2 / interval cardio sessions without neglecting recovery.",
+        "Describes how to scale workouts safely when traveling, short on time, or returning after illness."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Designs and executes a written 6-to-8-week training plan combining strength, cardio, and mobility with logged workouts.",
+        "Measures before-and-after fitness baselines objectively (e.g., timed mile/5K, push-ups, plank, pull-ups, or resting heart rate).",
+        "Adapts sessions constructively when tired or busy rather than quitting all-or-nothing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Sustains structured fitness tracking across an entire season (12+ weeks) with measurable progression and zero preventable overuse injuries.",
+        "Helps a friend or family member build a realistic beginner workout routine matched to their schedule and equipment."
+      ]
+    }
+  }
+}

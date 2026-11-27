@@ -1,0 +1,33 @@
+{
+  "id": "science-world.ecology-systems",
+  "domain_id": "science-world",
+  "name": "Ecology, Ecosystems & Stewardship",
+  "summary": "Trace food webs, nutrient and water cycles, biodiversity, and watershed stewardship in local habitats.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains trophic levels (producers, consumers, decomposers), energy loss up food chains, and keystone species.",
+        "Describes the carbon, nitrogen, and water cycles—including why healthy topsoil and wetlands filter runoff and store water.",
+        "Distinguishes native, non-native, and invasive species and explains how monocultures reduce ecological resilience."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Identifies at least 10 common native plants, trees, birds, or pollinators in your local bioregion and 2–3 local invasive species.",
+        "Traces your home's watershed (stormwater drain -> creek -> river -> basin) and identifies everyday actions that protect water quality.",
+        "Demonstrates practical ecological stewardship such as building balanced compost (carbon-to-nitrogen ratio), planting natives, or removing invasives."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a local habitat restoration, native planting, watershed cleanup, or biodiversity survey (e.g., iNaturalist transect) with logged species data.",
+        "Designs a regenerative backyard or community garden plan integrating pollinators, soil-building cover crops, and water retention."
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "home-maintenance-trades.surface-repair-painting",
+  "domain_id": "home-maintenance-trades",
+  "name": "Drywall Patching, Caulking & Interior Painting",
+  "summary": "Patch wall holes seamlessly, lay crisp caulk beads, and prep and paint interior surfaces without drips or mess.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "home-maintenance-trades.fasteners-wall-mounting", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes spackle (pinholes/nail holes), joint compound + mesh/paper tape (larger drywall patches), and primer vs. finish coat.",
+        "Explains the difference between paintable acrylic-latex caulk (trim/baseboards) and 100% silicone caulk (wet tubs/sinks/showers).",
+        "Describes proper room prep (drop cloths, removing outlet plates, cleaning grease, taping edges, cutting in before rolling)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Patches nail holes and small-to-medium drywall dents smoothly, feathering edges and sanding flush so patches disappear under paint.",
+        "Applies a smooth, consistent, void-free bead of caulk along a tub seam, sink backsplash, or baseboard trim.",
+        "Cuts in clean edges with an angled sash brush, rolls an even wall coat without lap marks or splatters, and cleans/stores brushes and rollers properly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Completes a 'California patch' or backed drywall repair on a doorknob-sized hole and matches surrounding wall texture cleanly.",
+        "Refreshes an entire room (prep, patch, prime, two coats, trim) independently to rental-inspection or move-in standard."
+      ]
+    }
+  }
+}

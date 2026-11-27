@@ -1,0 +1,117 @@
+{
+  "domain_id": "civics-law-community",
+  "title": "Civics, Law & Community — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "civics-law-community.government-voting",
+      "prompt": "How confident are you researching ballots and navigating federal, state, and local government roles?",
+      "options": [
+        { "label": "I haven't practiced this yet", "estimated_level": 0.0 },
+        { "label": "I know basic branches of government with some guidance", "estimated_level": 1.0 },
+        { "label": "I can explain election types, registration rules, and credible ballot sources", "estimated_level": 2.0 },
+        { "label": "I independently audit full sample ballots and match issues to the right officials", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "civics-law-community.constitutional-rights",
+      "prompt": "How well do you understand constitutional rights, due process, and civic duties?",
+      "options": [
+        { "label": "I haven't studied constitutional rights in detail yet", "estimated_level": 0.0 },
+        { "label": "I recognize a few core amendments with help", "estimated_level": 1.0 },
+        { "label": "I can explain key First, Fourth, Fifth, Sixth, and Fourteenth Amendment protections", "estimated_level": 2.0 },
+        { "label": "I can apply constitutional limits accurately to real-world scenarios and know lawful rights scripts", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "civics-law-community.community-service",
+      "prompt": "What is your experience volunteering and organizing community service?",
+      "options": [
+        { "label": "I haven't volunteered or organized service yet", "estimated_level": 0.0 },
+        { "label": "I have helped out when someone else planned and supervised everything", "estimated_level": 1.0 },
+        { "label": "I know local service needs and volunteer safety/reliability standards", "estimated_level": 2.0 },
+        { "label": "I have completed sustained volunteer work and independently coordinated a small service project", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "civics-law-community.local-government",
+      "prompt": "How comfortable are you following local government meetings and giving public input?",
+      "options": [
+        { "label": "I have never looked up local council or board meetings", "estimated_level": 0.0 },
+        { "label": "I know local boards exist but need help finding agendas or contacts", "estimated_level": 1.0 },
+        { "label": "I can find agendas, identify local boards, and explain public-comment rules", "estimated_level": 2.0 },
+        { "label": "I have followed a full local meeting and written or delivered a structured public comment", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "civics-law-community.contracts-rights",
+      "prompt": "How prepared are you to review leases, contracts, and consumer disputes?",
+      "options": [
+        { "label": "I usually skip the fine print or haven't read a contract yet", "estimated_level": 0.0 },
+        { "label": "I look at price and duration but need help spotting legal traps", "estimated_level": 1.0 },
+        { "label": "I know contract essentials, auto-renewal/fee red flags, and basic tenant rights", "estimated_level": 2.0 },
+        { "label": "I independently audit leases/contracts, document move-in inspections, and write dispute letters", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "civics-law-community.taxes-public-services",
+      "prompt": "How well can you read a public budget and understand taxes and civic services?",
+      "options": [
+        { "label": "I haven't looked at tax types or municipal budgets yet", "estimated_level": 0.0 },
+        { "label": "I know taxes fund public services but get lost in budget numbers", "estimated_level": 1.0 },
+        { "label": "I can distinguish major tax types and list which government level funds key services", "estimated_level": 2.0 },
+        { "label": "I independently read real local budget summaries and evaluate ballot tax/bond measures", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "civics-law-community.media-policy-analysis",
+      "prompt": "How systematically do you verify civic news claims and analyze public policy?",
+      "options": [
+        { "label": "I mostly take headlines or social posts at face value", "estimated_level": 0.0 },
+        { "label": "I try to question biased posts but don't have a reliable verification process", "estimated_level": 1.0 },
+        { "label": "I can tell reporting from opinion and spot common misinformation tactics", "estimated_level": 2.0 },
+        { "label": "I trace claims to primary texts/data and write balanced trade-off summaries across sources", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "civics-law-community.community-leadership",
+      "prompt": "How experienced are you facilitating group meetings and leading teams?",
+      "options": [
+        { "label": "I haven't led a group meeting yet", "estimated_level": 0.0 },
+        { "label": "I have helped run part of a meeting with an adult or mentor guiding me", "estimated_level": 1.0 },
+        { "label": "I know how to structure agendas, assign roles, and handle group dynamics", "estimated_level": 2.0 },
+        { "label": "I independently run timed meetings, build consensus, and follow up on action items", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "civics-law-community.jury-legal-process",
+      "prompt": "How well do you understand jury duty, court procedures, and small claims?",
+      "options": [
+        { "label": "I don't really know how courts or jury duty work", "estimated_level": 0.0 },
+        { "label": "I know the difference between a judge and jury in general terms", "estimated_level": 1.0 },
+        { "label": "I can explain criminal vs. civil burdens of proof and jury selection", "estimated_level": 2.0 },
+        { "label": "I can navigate jury summons rules and assemble a clean small-claims evidence packet", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q10",
+      "skill_id": "civics-law-community.mentoring-youth",
+      "prompt": "How comfortable are you teaching and mentoring younger learners?",
+      "options": [
+        { "label": "I haven't mentored or taught younger learners yet", "estimated_level": 0.0 },
+        { "label": "I have assisted a leader with younger kids when told what to do", "estimated_level": 1.0 },
+        { "label": "I understand scaffolding (I-Do/We-Do/You-Do), safety norms, and specific feedback", "estimated_level": 2.0 },
+        { "label": "I independently plan and coach hands-on skill sessions for beginners with patience", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

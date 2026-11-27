@@ -1,0 +1,39 @@
+{
+  "id": "cooking-nutrition.camp-group-cooking",
+  "domain_id": "cooking-nutrition",
+  "name": "Feeding a Group & Camp Cooking",
+  "summary": "Scale recipes, coordinate multi-dish timing, and cook complete meals safely for 6–12 people at home or in camp.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "cooking-nutrition.meal-planning", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "cooking-nutrition.protein-cooking", "min_level": 2.5 },
+      { "type": "domain_count", "domain_id": "cooking-nutrition", "min_level": 3.0, "count": 5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Scales ingredient quantities, cook times, and pan capacities accurately for 6–12 servings.",
+        "Explains Dutch oven charcoal/temperature math, camp-stove fuel planning, and backcountry dishwashing (three-bucket sanitize) protocols.",
+        "Creates a backward-planned prep and cooking timeline working backward from serving time."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Plans, shops, and cooks a multi-dish meal for 6 or more people (or a full patrol camp meal on camp stove/Dutch oven) on schedule.",
+        "Delegates prep or cleanup roles clearly while keeping sanitation, allergen safety, and hot-holding temperatures intact.",
+        "Leaves the kitchen or camp kitchen spotless, organized, and properly packed away."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads menu planning, food packing, and meal execution for an entire multi-day campout or family event.",
+        "Executes a multi-course Dutch oven or open-fire meal cleanly in challenging weather and mentors younger cooks."
+      ]
+    }
+  }
+}

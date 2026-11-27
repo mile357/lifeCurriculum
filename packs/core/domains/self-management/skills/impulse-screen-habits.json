@@ -1,0 +1,38 @@
+{
+  "id": "self-management.impulse-screen-habits",
+  "domain_id": "self-management",
+  "name": "Impulse Control & Digital Balance",
+  "summary": "Resist short-term dopamine loops, respect screen boundaries, and choose long-term priorities first.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "self-management.emotional-regulation", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "self-management.attention-focus", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how variable rewards, infinite scroll, and autoplay are engineered to capture attention.",
+        "Lists practical friction tools (grayscale mode, app limits, charging devices outside the bedroom, 10-minute pause rule).",
+        "Distinguishes intentional tool use from mindless scrolling or impulse spending."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Stops recreational screens cleanly at agreed cutoffs without arguing or bargaining.",
+        "Completes required responsibilities before leisure screens on typical weekdays.",
+        "Uses built-in friction (timers, device-free meals/sleep) and replaces boredom scrolling with offline activities."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Audits personal weekly screen time and impulse habits voluntarily, making targeted environmental tweaks that stick.",
+        "Leads a tech-free outing or helps peers build healthier digital norms."
+      ]
+    }
+  }
+}

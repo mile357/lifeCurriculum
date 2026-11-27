@@ -1,0 +1,37 @@
+{
+  "id": "rhetoric-philosophy.socratic-questioning",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Socratic Questioning & Clarifying Dialogue",
+  "summary": "Ask targeted, open-ended questions that uncover hidden assumptions and guide conversations toward clarity.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.argument-structure", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes genuine Socratic inquiry from leading 'gotcha' questions or disguised statements.",
+        "Categorizes core Socratic question types: clarifying terms, probing assumptions, checking evidence, exploring implications, and testing alternatives.",
+        "Explains why defining key terms early prevents people from talking past each other."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Asks calm, curious clarifying questions during a real discussion that help a speaker surface an unstated premise or sharpen a vague term.",
+        "Uses 'What would change your mind?' and 'What does that look like in practice?' without triggering defensiveness.",
+        "Maintains genuine listening posture—summarizing answers before asking the next follow-up question."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Facilitates a group seminar or family discussion on a complex topic strictly through well-sequenced Socratic questions.",
+        "Demonstrates the ability to turn a stalled or polarized conversation into productive joint inquiry."
+      ]
+    }
+  }
+}

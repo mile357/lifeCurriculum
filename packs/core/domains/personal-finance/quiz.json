@@ -1,0 +1,106 @@
+{
+  "domain_id": "personal-finance",
+  "title": "Personal Finance — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "personal-finance.budgeting",
+      "prompt": "How consistently do you plan and track your monthly money?",
+      "options": [
+        { "label": "I haven't built or tracked a budget yet", "estimated_level": 0.0 },
+        { "label": "I've sketched a budget with help, though I don't track it regularly", "estimated_level": 1.0 },
+        { "label": "I understand gross vs. net pay, fixed/variable costs, and sinking funds", "estimated_level": 2.0 },
+        { "label": "I run and reconcile a monthly zero-based budget across multiple months", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "personal-finance.banking-credit",
+      "prompt": "How comfortable are you managing bank accounts and credit cards?",
+      "options": [
+        { "label": "I haven't managed a checking account or credit concepts yet", "estimated_level": 0.0 },
+        { "label": "I use an account with adult guidance to check balances", "estimated_level": 1.0 },
+        { "label": "I can explain credit score factors, utilization, grace periods, and FDIC coverage", "estimated_level": 2.0 },
+        { "label": "I reconcile statements, keep utilization low, and review my credit report independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "personal-finance.fraud-consumer-defense",
+      "prompt": "How well can you spot financial scams and protect your accounts?",
+      "options": [
+        { "label": "I haven't learned how financial scams or credit freezes work", "estimated_level": 0.0 },
+        { "label": "I know basic scam warnings and check with someone before clicking links", "estimated_level": 1.0 },
+        { "label": "I recognize phishing/scam patterns and know credit vs. debit protections", "estimated_level": 2.0 },
+        { "label": "I verify alerts independently, manage credit freezes, and dispute bad charges", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "personal-finance.debt-management",
+      "prompt": "How well can you evaluate loans, APR, and debt payoff strategies?",
+      "options": [
+        { "label": "I haven't studied APR, amortization, or loan terms yet", "estimated_level": 0.0 },
+        { "label": "I know high interest is costly and can compare simple rates with help", "estimated_level": 1.0 },
+        { "label": "I can explain revolving APR traps and avalanche vs. snowball payoff", "estimated_level": 2.0 },
+        { "label": "I calculate total repayment cost and build full payoff schedules independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "personal-finance.taxes-basics",
+      "prompt": "How familiar are you with paystubs, tax brackets, and filing Form 1040?",
+      "options": [
+        { "label": "I haven't read a paystub or tax return yet", "estimated_level": 0.0 },
+        { "label": "I recognize basic withholding lines when someone walks me through them", "estimated_level": 1.0 },
+        { "label": "I can explain marginal vs. effective rates, W-2/1099 forms, and deductions vs. credits", "estimated_level": 2.0 },
+        { "label": "I audit my paystub and prepare or verify a complete tax return independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "personal-finance.insurance-risk",
+      "prompt": "How well do you understand insurance policies and deductibles?",
+      "options": [
+        { "label": "I haven't reviewed insurance terms or policies yet", "estimated_level": 0.0 },
+        { "label": "I know why insurance exists and recognize terms like deductible with guidance", "estimated_level": 1.0 },
+        { "label": "I can define premiums, deductibles, coinsurance, out-of-pocket max, and core coverages", "estimated_level": 2.0 },
+        { "label": "I read declarations pages and compare real policy quotes accurately", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "personal-finance.investing-compound",
+      "prompt": "What is your experience with compound interest and index investing?",
+      "options": [
+        { "label": "I haven't learned how investing or index funds work yet", "estimated_level": 0.0 },
+        { "label": "I know compound growth helps savings over time with basic examples", "estimated_level": 1.0 },
+        { "label": "I understand Rule of 72, stocks vs. bonds, index ETFs, inflation, and expense ratios", "estimated_level": 2.0 },
+        { "label": "I read fund fact sheets and follow a written, diversified long-term investing plan", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "personal-finance.major-purchases",
+      "prompt": "How prepared are you to evaluate a car purchase, apartment lease, or major contract?",
+      "options": [
+        { "label": "I haven't evaluated major contracts or ownership costs yet", "estimated_level": 0.0 },
+        { "label": "I know sticker price isn't the whole cost and review contracts with help", "estimated_level": 1.0 },
+        { "label": "I can list hidden ownership costs and compare leasing vs. buying trade-offs", "estimated_level": 2.0 },
+        { "label": "I build 5-year Total Cost of Ownership comparisons and audit contracts clause-by-clause", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "personal-finance.retirement-planning",
+      "prompt": "How familiar are you with 401(k)s, IRAs, and long-term retirement math?",
+      "options": [
+        { "label": "I haven't studied retirement accounts yet", "estimated_level": 0.0 },
+        { "label": "I know employer matches exist and starting early matters", "estimated_level": 1.0 },
+        { "label": "I can explain Traditional vs. Roth accounts, HSAs, and safe withdrawal rates", "estimated_level": 2.0 },
+        { "label": "I map a full savings waterfall and calculate personal retirement targets independently", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

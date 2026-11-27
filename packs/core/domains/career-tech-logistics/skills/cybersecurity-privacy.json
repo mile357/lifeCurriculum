@@ -1,0 +1,33 @@
+{
+  "id": "career-tech-logistics.cybersecurity-privacy",
+  "domain_id": "career-tech-logistics",
+  "name": "Cybersecurity, Passwords & Scam Defense",
+  "summary": "Use a password manager and MFA, spot phishing and social-engineering scams, and protect accounts and privacy.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why unique random passwords in a password manager plus phishing-resistant MFA/passkeys stop credential stuffing.",
+        "Identifies common scam red flags (artificial urgency, mismatched sender domains, unexpected MFA prompts, gift-card/crypto payment demands, caller-ID spoofing).",
+        "Describes basic device hygiene: OS/browser updates, full-disk encryption, cautious app permissions, and credit-freeze basics."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Uses a dedicated password manager with unique passwords and two-factor authentication (authenticator app or passkey over SMS where supported) on all primary accounts.",
+        "Correctly diagnoses phishing emails, lookalike URLs, and pretext phone/SMS scams in a realistic audit without clicking unsafe links.",
+        "Executes a clean breach-response checklist (password rotation, session revocation, MFA check, and fraud alert/credit freeze steps) independently."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Audits and hardens a family member's or small group's core accounts (email, banking, router Wi-Fi, recovery codes) with written emergency-access instructions.",
+        "Teaches a practical scam-defense briefing using real recent fraud patterns so younger learners or elders spot manipulation quickly."
+      ]
+    }
+  }
+}

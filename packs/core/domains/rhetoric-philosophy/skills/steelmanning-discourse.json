@@ -1,0 +1,38 @@
+{
+  "id": "rhetoric-philosophy.steelmanning-discourse",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Steelmanning & Civil Discourse",
+  "summary": "Articulate the strongest, fairest version of an opposing view and engage across disagreement constructively.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.argument-structure", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.socratic-questioning", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the Principle of Charity and contrasts steelmanning against strawmanning or nutpicking (attacking the weakest fringe example).",
+        "Identifies how motive attribution ('they only believe that because they're selfish/ignorant') shuts down productive dialogue.",
+        "Describes Rapoport's Rules for composing a fair critique (restate clearly, list points of agreement, mention what you learned, then rebut)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Restates a genuine opponent's position so accurately and charitably that the opponent confirms, 'Yes, that's what I mean.'",
+        "Holds a substantive disagreement on a contentious issue while separating shared goals from empirical or value disagreements.",
+        "Revises a personal opinion publicly or in writing when presented with stronger evidence or a decisive counterargument."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Moderates a tense disagreement between two peers, helping each side articulate the other's strongest point before responding.",
+        "Writes a balanced essay arguing both sides of a controversial issue at full strength before explaining a reasoned synthesis."
+      ]
+    }
+  }
+}

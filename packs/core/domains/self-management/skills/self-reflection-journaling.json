@@ -1,0 +1,38 @@
+{
+  "id": "self-management.self-reflection-journaling",
+  "domain_id": "self-management",
+  "name": "Reflection & Habit Iteration",
+  "summary": "Review your weeks honestly, spot recurring friction patterns, and run small experiments to improve.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "domain_count", "domain_id": "self-management", "min_level": 2.0, "count": 4 },
+      { "type": "skill_min", "skill_id": "self-management.goal-setting", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains a structured reflection loop (What worked? What stalled? What single tweak will I test next?).",
+        "Distinguishes useful self-observation from harsh self-criticism or vague guilt.",
+        "Describes how environmental design shapes habits more reliably than willpower alone."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Completes brief weekly written or spoken reviews consistently for at least a month.",
+        "Identifies at least one recurring personal friction point and designs a concrete environment or routine tweak that resolves it.",
+        "Documents lessons learned after major wins or setbacks without prompting."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains a multi-month personal growth log showing measurable shifts across habits, focus, or emotional steadiness.",
+        "Facilitates a structured post-mortem or retrospective for a family project, club, or scout patrol."
+      ]
+    }
+  }
+}

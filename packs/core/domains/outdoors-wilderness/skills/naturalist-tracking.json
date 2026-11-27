@@ -1,0 +1,38 @@
+{
+  "id": "outdoors-wilderness.naturalist-tracking",
+  "domain_id": "outdoors-wilderness",
+  "name": "Local Ecology, Wildlife & Night Sky",
+  "summary": "Identify native plants, poisonous species, animal tracks, and key stars/constellations in your local bioregion.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.leave-no-trace", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.map-compass", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies local hazardous plants and wildlife (e.g., poison ivy/oak/sumac, stinging nettle, venomous snakes, ticks, bears/cougars) and proper avoidance.",
+        "Explains key identification traits for trees/plants (leaf arrangement, bark, needles) and track patterns (toe count, claw marks, gait).",
+        "Locates Polaris using the Big Dipper/Cassiopeia (or Southern Cross/Orion) and explains how star motion indicates compass directions."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Correctly identifies at least 10 native trees, shrubs, or wildflowers and 5 bird or mammal tracks/signs in the field without apps.",
+        "Demonstrates safe wildlife encounters and bear/mountain-lion response protocols accurately.",
+        "Identifies cardinal directions at night using stars and names 5+ constellations visible in the current season."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Keeps a field naturalist journal with sketches, seasonal phenology notes, and habitat observations across multiple outings.",
+        "Leads a nature walk or night-sky session helping younger learners identify local flora, tracks, and constellations."
+      ]
+    }
+  }
+}

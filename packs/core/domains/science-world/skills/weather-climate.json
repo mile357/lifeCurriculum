@@ -1,0 +1,38 @@
+{
+  "id": "science-world.weather-climate",
+  "domain_id": "science-world",
+  "name": "Weather, Atmosphere & Climate Systems",
+  "summary": "Read synoptic weather maps, pressure systems, and cloud signals, and distinguish weather from climate.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "science-world.everyday-physics", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "science-world.ecology-systems", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains high vs. low pressure systems, cold/warm fronts, dew point vs. relative humidity, and orographic rain shadows.",
+        "Identifies key cloud types (cumulus, cumulonimbus, stratus, cirrus, lenticular) and what incoming weather shifts they signal.",
+        "Distinguishes short-term weather variability from long-term climate averages and explains the greenhouse energy-balance mechanism."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads a synoptic surface weather map (isobars, fronts, wind barbs, radar loops) and forecasts 24–48 hour local conditions accurately.",
+        "Assesses outdoor weather hazards—lightning distance (flash-to-bang), flash-flood topography, heat index, wind chill, and fire weather—before trips.",
+        "Interprets local historical climate data (frost dates, precipitation trends, degree days) to plan gardening, travel, or home prep."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains a 30-day local weather log comparing barometric/cloud observations against official forecast models and tracks forecast error.",
+        "Explains regional climate patterns (ENSO El Nino/La Nina, jet stream shifts, ocean heat capacity) using primary NOAA/NASA datasets."
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "home-maintenance-trades.sewing-gear-repair",
+  "domain_id": "home-maintenance-trades",
+  "name": "Hand Sewing, Mending & Gear Repair",
+  "summary": "Repair clothing, buttons, seams, and outdoor gear by hand so items last years instead of hitting the landfill.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Threads a hand needle, ties a clean starting knot and finishing knot, and chooses suitable thread weight for cotton, denim, or nylon webbing.",
+        "Explains running stitch, backstitch (for seam strength), whip/overcast stitch, and blind hem stitch.",
+        "Describes how to sew on a two-hole or four-hole button with a thread shank and how to patch fabric or repair a stuck zipper slider."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Sews on a replacement button with a tidy thread shank that withstands firm pulling without loose knots showing.",
+        "Repairs a split seam or small tear using even backstitches or a reinforced patch that holds securely through washing.",
+        "Fixes a piece of functional gear (hemming pants, reinforcing a backpack strap, patching a jacket/tent sleeve, or replacing a drawstring/zipper pull)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Operates a sewing machine safely to hem, patch, or sew a simple practical item (stuff sack, tote bag, apron, or cushion cover).",
+        "Maintains a compact field/home mending kit and helps others salvage torn clothes or camp gear."
+      ]
+    }
+  }
+}

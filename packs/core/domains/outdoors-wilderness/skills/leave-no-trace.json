@@ -1,0 +1,33 @@
+{
+  "id": "outdoors-wilderness.leave-no-trace",
+  "domain_id": "outdoors-wilderness",
+  "name": "Leave No Trace & Wilderness Stewardship",
+  "summary": "Travel and camp cleanly in wild places by practicing all seven Leave No Trace principles.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Recites and explains all seven Leave No Trace principles in plain language.",
+        "Identifies durable surfaces (rock, gravel, dry grass, snow) and fragile surfaces (alpine tundra, cryptobiotic crust, muddy trails).",
+        "States proper setbacks (200 feet / ~70 adult paces from water, trails, and camp) for human waste catholes, dishwater disposal, and camping."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Packs out every scrap of trash, micro-trash, and food scraps (including fruit peels and wrappers) across an entire outing.",
+        "Disposes of greywater and human waste strictly according to local backcountry regulations and 200-foot setbacks.",
+        "Stores food and scented items securely away from wildlife and leaves campsites cleaner than found."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Organizes or leads a trail maintenance, campsite restoration, or watershed cleanup project.",
+        "Coaches a patrol or younger group through Leave No Trace ethics and camp breakdown inspection."
+      ]
+    }
+  }
+}

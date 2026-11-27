@@ -1,0 +1,35 @@
+{
+  "id": "cooking-nutrition.food-safety",
+  "domain_id": "cooking-nutrition",
+  "name": "Food Safety, Sanitation & Storage",
+  "summary": "Prevent foodborne illness through proper temperature control, cross-contamination barriers, and safe storage.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "States the temperature danger zone (40°F–140°F / 4°C–60°C) and the two-hour rule for perishable foods.",
+        "Identifies safe minimum internal cooking temperatures for poultry (165°F), ground meat (160°F), and whole cuts/fish (145°F).",
+        "Explains how cross-contamination occurs and lists color-coded or separate board practices for raw meat versus ready-to-eat produce.",
+        "Describes proper refrigerator shelf order, FIFO (first-in, first-out) rotation, and safe thawing methods."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Washes hands, sanitizes prep surfaces, and separates raw proteins from produce consistently throughout a full meal prep.",
+        "Verifies protein doneness accurately using a calibrated instant-read food thermometer.",
+        "Cools, labels, dates, and stores leftovers in shallow containers promptly within safe time limits.",
+        "Inspects pantry and refrigerator items for spoilage cues and discards unsafe food without guessing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Calibrates a food thermometer using an ice-water bath and maintains a clean, organized refrigerator layout for a household.",
+        "Coordinates safe food handling and holding temperatures for a multi-dish family gathering or potluck, or teaches food safety to a younger learner."
+      ]
+    }
+  }
+}

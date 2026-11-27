@@ -1,0 +1,33 @@
+{
+  "id": "personal-finance.budgeting",
+  "domain_id": "personal-finance",
+  "name": "Zero-Based Budgeting & Cash Flow",
+  "summary": "Track income and expenses accurately, plan sinking funds, and run a monthly zero-based budget.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes net (take-home) income from gross pay and fixed expenses from variable or irregular expenses.",
+        "Explains how a zero-based budget assigns every dollar a job (needs, wants, savings, debt) before the month begins.",
+        "Describes the purpose of an emergency fund and sinking funds for predictable non-monthly costs (car repairs, gifts, annual fees)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Builds and balances a realistic monthly budget from actual paystubs and transaction history without negative cash flow.",
+        "Tracks real spending across at least two consecutive months, categorizes transactions accurately, and reconciles discrepancies.",
+        "Adjusts categories mid-month when unexpected expenses occur and funds at least two recurring sinking-fund categories."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Designs and maintains a 12-month cash-flow forecast incorporating irregular income, seasonal spikes, and savings milestones.",
+        "Coaches a peer or younger learner through building and reconciling their first complete monthly budget."
+      ]
+    }
+  }
+}

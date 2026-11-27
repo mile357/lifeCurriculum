@@ -1,0 +1,37 @@
+{
+  "id": "first-aid-health.sleep-recovery-hygiene",
+  "domain_id": "first-aid-health",
+  "name": "Sleep, Stress Recovery & Preventive Health",
+  "summary": "Protect long-term energy and resilience with consistent sleep habits, daily hygiene, and home first-aid kit readiness.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.fitness-fundamentals", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how sleep duration, consistent wake times, morning daylight, and evening screen/caffeine cutoffs affect circadian rhythm and recovery.",
+        "Identifies core preventive hygiene habits (dental flossing/brushing, handwashing, ear/eye/sun protection, ergonomic desk/lifting posture).",
+        "Lists essential contents of a home and car first-aid kit and explains how to check medication expiration dates."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Maintains a consistent sleep and wind-down schedule across two or more weeks, tracking energy and mood honestly.",
+        "Audits and restocks a household or vehicle first-aid kit, replacing expired items and organizing supplies for fast emergency access.",
+        "Uses proper bent-knee, braced-core lifting technique and proactive sun/hearing protection in daily life."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Recognizes early signs of overtraining, chronic stress, or illness in self and adjusts training/sleep/nutrition proactively.",
+        "Builds custom compact personal or family first-aid kits tailored for home, car, and trail."
+      ]
+    }
+  }
+}

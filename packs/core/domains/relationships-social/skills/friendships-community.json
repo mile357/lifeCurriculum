@@ -1,0 +1,33 @@
+{
+  "id": "relationships-social.friendships-community",
+  "domain_id": "relationships-social",
+  "name": "Building Friendships & Community",
+  "summary": "Initiate healthy friendships, show up reliably over time, practice reciprocity, and invest in local community.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies qualities of healthy, mutual friendships vs. one-sided or gossip-driven dynamics.",
+        "Explains the role of repeated low-stakes shared activity, follow-through, and curiosity in turning acquaintances into friends.",
+        "Describes healthy rhythms for staying in touch across busy seasons or distance."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Initiates plans and follows through reliably (confirming logistics, arriving on time, and checking in afterward) rather than waiting passively.",
+        "Balances listening and sharing in conversations, remembering key milestones or stressors in friends' lives and following up.",
+        "Participates consistently in at least one recurring real-world group (club, team, hobby, faith/civic group) outside passive screen feeds."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Organizes recurring gatherings or shared traditions that connect people who wouldn't otherwise meet.",
+        "Maintains long-term friendships intentionally through major life transitions while also welcoming new people into the circle."
+      ]
+    }
+  }
+}

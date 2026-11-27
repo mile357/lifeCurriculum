@@ -1,0 +1,37 @@
+{
+  "id": "literacy-communication.research-basics",
+  "domain_id": "literacy-communication",
+  "name": "Research & Source Evaluation",
+  "summary": "Search effectively, trace claims to primary sources, spot bias, and verify facts before trusting them.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "literacy-communication.active-reading", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes primary sources (original data, official documents, firsthand accounts) from secondary summaries, opinion, and sponsored ads.",
+        "Explains lateral reading (checking who runs a site and what independent sources say about it).",
+        "Identifies red flags of unreliable claims (missing citations, emotional clickbait, outdated dates, conflict of interest)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Crafts targeted search queries and consults at least two independent, credible sources before treating a factual claim as settled.",
+        "Traces quoted statistics or headlines back to the original study or official document.",
+        "Cites sources clearly with title, author/organization, and date when presenting findings."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Produces a balanced, well-cited research brief on a contested real-world question comparing the strongest evidence on multiple sides.",
+        "Evaluates product reviews, health advice, or viral claims systematically and exposes flawed methodology or hidden sponsorship."
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "rhetoric-philosophy.argument-structure",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Argument Structure & Sound Logic",
+  "summary": "Break arguments into premises and conclusions, test validity vs. soundness, and construct clear reasoning.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes an argument (premises supporting a conclusion) from an assertion, anecdote, or emotional appeal.",
+        "Explains the difference between deductive validity, soundness, and inductive strength.",
+        "Identifies unstated assumptions (enthymemes) required for an argument's conclusion to follow."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Maps complex articles or speeches into standard premise-conclusion outlines, surfacing implicit assumptions accurately.",
+        "Constructs well-structured written arguments with explicit claims, verifiable evidence, and addressed counterpremises.",
+        "Diagnoses whether a flawed argument fails because a premise is false or because the inference itself is invalid."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Analyzes multi-layered policy or philosophical essays using formal argument diagrams and evaluates competing chains of inference.",
+        "Coaches a peer through revising a weak or scattered essay into a tight, logically valid argument."
+      ]
+    }
+  }
+}

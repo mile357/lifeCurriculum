@@ -1,0 +1,38 @@
+{
+  "id": "outdoors-wilderness.water-purification",
+  "domain_id": "outdoors-wilderness",
+  "name": "Backcountry Water Sourcing & Purification",
+  "summary": "Find, pre-filter, and safely purify natural water sources against protozoa, bacteria, and viruses.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.leave-no-trace", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.fire-craft", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies common waterborne pathogens (protozoa like Giardia, bacteria, viruses) and which purification method neutralizes each.",
+        "Explains how to read a map and landscape to locate likely water sources and assess contamination risks upstream.",
+        "States proper rolling-boil duration (1 minute; 3 minutes above 6,500 ft) and chemical treatment contact times."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Pre-filters turbid water cleanly through cloth or settling before running a backcountry filter or chemical treatment.",
+        "Purifies field water using at least two distinct methods (hollow-fiber filter, boiling, and/or chlorine dioxide/UV) while avoiding cross-contamination of bottle threads.",
+        "Calculates daily hydration needs for exertion and temperature and carries sufficient capacity between known sources."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains, backflushes, and protects a filter from freezing in cold-weather conditions.",
+        "Builds an improvised solar still or multi-stage sediment filter and explains its limitations relative to boiling/chemical treatment."
+      ]
+    }
+  }
+}

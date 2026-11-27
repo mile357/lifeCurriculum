@@ -1,0 +1,106 @@
+{
+  "domain_id": "rhetoric-philosophy",
+  "title": "Rhetoric, Logic & Philosophy — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "rhetoric-philosophy.argument-structure",
+      "prompt": "How clearly can you break down and build logical arguments?",
+      "options": [
+        { "label": "I haven't practiced breaking arguments into premises and conclusions", "estimated_level": 0.0 },
+        { "label": "I can spot a main point with guidance", "estimated_level": 1.0 },
+        { "label": "I know premises vs. conclusions, validity vs. soundness, and unstated assumptions", "estimated_level": 2.0 },
+        { "label": "I outline complex arguments accurately and write tightly reasoned cases independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "rhetoric-philosophy.logical-fallacies",
+      "prompt": "How consistently do you recognize logical fallacies in everyday arguments?",
+      "options": [
+        { "label": "I haven't learned formal or informal fallacies yet", "estimated_level": 0.0 },
+        { "label": "I recognize obvious insults or exaggerations when pointed out", "estimated_level": 1.0 },
+        { "label": "I can define and give examples of strawman, ad hominem, false dilemma, and slippery slope", "estimated_level": 2.0 },
+        { "label": "I spot fallacies in real media and fix weak reasoning in my own writing", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "rhetoric-philosophy.cognitive-biases",
+      "prompt": "How well do you catch cognitive biases in your own thinking?",
+      "options": [
+        { "label": "I haven't studied cognitive biases yet", "estimated_level": 0.0 },
+        { "label": "I've heard of bias in general and notice it occasionally afterward", "estimated_level": 1.0 },
+        { "label": "I can explain confirmation bias, sunk cost, anchoring, and availability heuristics", "estimated_level": 2.0 },
+        { "label": "I actively use debiasing habits like seeking disconfirming evidence before deciding", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "rhetoric-philosophy.media-evaluation",
+      "prompt": "How do you verify claims, quotes, or charts you see online?",
+      "options": [
+        { "label": "I haven't practiced verifying news or viral claims yet", "estimated_level": 0.0 },
+        { "label": "I check if a headline sounds believable or ask someone else", "estimated_level": 1.0 },
+        { "label": "I know primary vs. opinion sources and what lateral reading means", "estimated_level": 2.0 },
+        { "label": "I trace claims back to primary sources and check incentives across outlets before sharing", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "rhetoric-philosophy.socratic-questioning",
+      "prompt": "How skilled are you at asking clarifying questions in tricky conversations?",
+      "options": [
+        { "label": "I haven't practiced Socratic questioning yet", "estimated_level": 0.0 },
+        { "label": "I ask basic follow-ups when prompted", "estimated_level": 1.0 },
+        { "label": "I know how to probe definitions, assumptions, and evidence without 'gotcha' traps", "estimated_level": 2.0 },
+        { "label": "I routinely ask calm clarifying questions that help discussions move past confusion", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "rhetoric-philosophy.steelmanning-discourse",
+      "prompt": "How well can you summarize and engage with views you strongly disagree with?",
+      "options": [
+        { "label": "I haven't practiced steelmanning or structured disagreement yet", "estimated_level": 0.0 },
+        { "label": "I try to stay polite, though I struggle to summarize opposing views fairly", "estimated_level": 1.0 },
+        { "label": "I understand steelmanning vs. strawmanning and Rapoport's Rules", "estimated_level": 2.0 },
+        { "label": "I can state an opponent's best case so fairly they agree with my summary", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "rhetoric-philosophy.ethics-reasoning",
+      "prompt": "How comfortable are you analyzing moral dilemmas systematically?",
+      "options": [
+        { "label": "I haven't studied ethical frameworks yet", "estimated_level": 0.0 },
+        { "label": "I rely on gut instinct and basic fairness rules", "estimated_level": 1.0 },
+        { "label": "I can explain consequentialist, duty-based, and virtue-ethics lenses", "estimated_level": 2.0 },
+        { "label": "I analyze tough ethical trade-offs across all three lenses and defend clear principles", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "rhetoric-philosophy.persuasive-speaking",
+      "prompt": "What is your experience delivering structured spoken arguments and handling Q&A?",
+      "options": [
+        { "label": "I haven't prepared or delivered a persuasive talk yet", "estimated_level": 0.0 },
+        { "label": "I've spoken briefly in small groups with help organizing my points", "estimated_level": 1.0 },
+        { "label": "I know ethos, pathos, logos, speech signposting, and pre-empting objections", "estimated_level": 2.0 },
+        { "label": "I deliver 4–6 minute persuasive talks cleanly and handle tough Q&A without bluffing", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "rhetoric-philosophy.philosophical-texts",
+      "prompt": "How comfortable are you reading original philosophical essays or dialogues?",
+      "options": [
+        { "label": "I haven't read primary philosophical works yet", "estimated_level": 0.0 },
+        { "label": "I've read short quotes or modern summaries with guidance", "estimated_level": 1.0 },
+        { "label": "I understand why historical context and author-specific definitions matter", "estimated_level": 2.0 },
+        { "label": "I read primary texts closely, map their arguments, and apply them critically", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "numeracy-reasoning.reading-data",
+  "domain_id": "numeracy-reasoning",
+  "name": "Reading Tables, Charts & Data",
+  "summary": "Interpret tables, graphs, and summary statistics accurately and spot misleading visual tricks.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.fractions-ratios", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes mean (average), median, and range, and explains when outliers skew the mean.",
+        "Identifies the parts of a graph (x/y axes, scale intervals, units, legend, sample size) and reads data points accurately.",
+        "Lists common chart distortions (truncated y-axis starting above zero, cherry-picked date ranges, dual-axis manipulation, 3D pie distortion)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Extracts accurate trends, rates of change, and comparisons from real-world bar, line, scatter, and tabular reports.",
+        "Checks axis baselines, units, and denominators before accepting a headline claim based on a chart.",
+        "Creates a clean, honest summary table or chart from personal or project measurements with clear labels."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Critiques a real news article, nutrition/health claim, or financial report by identifying missing denominators, confounding variables, or visual distortion.",
+        "Analyzes a multi-variable dataset to support a family or team decision clearly."
+      ]
+    }
+  }
+}

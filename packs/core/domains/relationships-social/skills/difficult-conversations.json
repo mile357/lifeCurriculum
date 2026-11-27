@@ -1,0 +1,41 @@
+{
+  "id": "relationships-social.difficult-conversations",
+  "domain_id": "relationships-social",
+  "name": "Navigating Difficult Conversations",
+  "summary": "Prepare calmly for high-stakes talks, separate observable facts from assumptions, and stay focused on shared solutions.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.healthy-boundaries",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes observable facts from inferred motives or stories we tell ourselves.",
+        "Identifies the three dimensions of a difficult conversation (what happened, feelings/impact, and identity/trust).",
+        "Explains why choosing the right time, privacy, and non-accusatory opening ('I noticed... and I want to understand...') shapes the outcome."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares written notes before a tough conversation separating facts, personal impact, desired outcome, and genuine questions to ask.",
+        "Conducts a tense conversation (roommate issue, missed commitment, boundary reset) using calm tone, 'I' statements, and active listening without stonewalling or yelling.",
+        "Pauses and resets constructively if emotions spike ('Let's take 15 minutes and come back to this at 4:00') rather than walking away permanently or escalating."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Initiates and lands a high-stakes conversation with an authority figure, employer, or close family member that preserves mutual respect and produces clear agreements.",
+        "Helps a peer rehearse and reframe an upcoming difficult conversation from blame to curiosity."
+      ]
+    }
+  }
+}

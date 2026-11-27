@@ -1,0 +1,117 @@
+{
+  "domain_id": "outdoors-wilderness",
+  "title": "Outdoors & Wilderness — Quick Placement Check",
+  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
+  "questions": [
+    {
+      "id": "q1",
+      "skill_id": "outdoors-wilderness.leave-no-trace",
+      "prompt": "How well do you know and practice Leave No Trace backcountry ethics?",
+      "options": [
+        { "label": "I haven't learned Leave No Trace yet", "estimated_level": 0.0 },
+        { "label": "I know not to litter and stay on trails when reminded", "estimated_level": 1.0 },
+        { "label": "I can explain all 7 principles, durable surfaces, and 200-foot setbacks", "estimated_level": 2.0 },
+        { "label": "I consistently pack out micro-trash, follow setbacks, and protect wildlife on trips", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q2",
+      "skill_id": "outdoors-wilderness.outdoor-clothing-gear",
+      "prompt": "How prepared are you with outdoor layering and packing the Ten Essentials?",
+      "options": [
+        { "label": "I usually just wear regular everyday clothes and bring water", "estimated_level": 0.0 },
+        { "label": "I pack a jacket and snacks when someone tells me what to bring", "estimated_level": 1.0 },
+        { "label": "I know the 3-layer system, why cotton is risky, and all Ten Essentials", "estimated_level": 2.0 },
+        { "label": "I pack my own Ten Essentials, layer properly, and maintain my gear independently", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q3",
+      "skill_id": "outdoors-wilderness.scout-knots-lashings",
+      "prompt": "How confident are you tying field knots, hitches, and camp lashings?",
+      "options": [
+        { "label": "I only know basic shoelace/overhand knots", "estimated_level": 0.0 },
+        { "label": "I can tie 1–2 knots slowly when shown a diagram", "estimated_level": 1.0 },
+        { "label": "I know what bowline, taut-line, clove hitch, sheet bend, and lashings are for", "estimated_level": 2.0 },
+        { "label": "I tie core knots from memory quickly and build sturdy lashed camp projects", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "skill_id": "outdoors-wilderness.map-compass",
+      "prompt": "Can you navigate with a paper topographic map and baseplate compass?",
+      "options": [
+        { "label": "I only use phone maps or follow trail signs", "estimated_level": 0.0 },
+        { "label": "I can spot trails and peaks on a map with guidance", "estimated_level": 1.0 },
+        { "label": "I can read contour features and explain bearings and declination", "estimated_level": 2.0 },
+        { "label": "I orient a topo map, set declination, and navigate multi-leg bearings alone", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q5",
+      "skill_id": "outdoors-wilderness.fire-craft",
+      "prompt": "What is your skill level with campfires, camp stoves, and woods tools?",
+      "options": [
+        { "label": "I haven't built a campfire or used a camp stove yet", "estimated_level": 0.0 },
+        { "label": "I have helped gather sticks or light a stove under close supervision", "estimated_level": 1.0 },
+        { "label": "I know tinder/kindling/fuel, fire lays, dead-out rules, and knife/saw safety", "estimated_level": 2.0 },
+        { "label": "I build, light, manage, and cold-extinguish fires and run camp stoves safely", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q6",
+      "skill_id": "outdoors-wilderness.shelter-campcraft",
+      "prompt": "How comfortable are you picking campsites, pitching tents/tarps, and managing camp?",
+      "options": [
+        { "label": "I haven't pitched a tent or set up a camp myself", "estimated_level": 0.0 },
+        { "label": "I can help hold poles or stake corners with someone directing", "estimated_level": 1.0 },
+        { "label": "I know campsite hazard checks, sleeping pad R-values, and food storage rules", "estimated_level": 2.0 },
+        { "label": "I pick safe sites, pitch taut tents/tarps, and secure camp food on my own", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q7",
+      "skill_id": "outdoors-wilderness.water-purification",
+      "prompt": "How familiar are you with purifying water in the backcountry?",
+      "options": [
+        { "label": "I have only carried tap water from home", "estimated_level": 0.0 },
+        { "label": "I have pumped a water filter someone else set up", "estimated_level": 1.0 },
+        { "label": "I know pathogens, boil times, filter limits, and chemical contact times", "estimated_level": 2.0 },
+        { "label": "I source, pre-filter, and safely purify backcountry water with multiple methods", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q8",
+      "skill_id": "outdoors-wilderness.weather-hazards",
+      "prompt": "How well can you read field weather and respond to lightning or terrain hazards?",
+      "options": [
+        { "label": "I don't really watch weather cues once I'm outside", "estimated_level": 0.0 },
+        { "label": "I check the temperature forecast before heading out", "estimated_level": 1.0 },
+        { "label": "I know storm cloud cues, the 30-30 lightning rule, and flash-flood hazards", "estimated_level": 2.0 },
+        { "label": "I monitor changing conditions and make proactive turnaround/shelter calls", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "skill_id": "outdoors-wilderness.trail-hiking-planning",
+      "prompt": "Have you planned hikes, calculated pacing, and managed trip plans?",
+      "options": [
+        { "label": "Others always plan and lead the hikes I go on", "estimated_level": 0.0 },
+        { "label": "I can follow a trail and pace myself for short hikes", "estimated_level": 1.0 },
+        { "label": "I know how to estimate hike time with elevation, prevent blisters, and write a trip plan", "estimated_level": 2.0 },
+        { "label": "I file complete trip plans, pace hikes steadily, and honor turnaround times", "estimated_level": 3.0 }
+      ]
+    },
+    {
+      "id": "q10",
+      "skill_id": "outdoors-wilderness.backpacking-expedition",
+      "prompt": "Have you completed overnight backpacking trips and practiced lost-person protocols?",
+      "options": [
+        { "label": "I haven't backpacked overnight yet", "estimated_level": 0.0 },
+        { "label": "I have done a short overnight campout carrying part of my gear", "estimated_level": 1.0 },
+        { "label": "I know pack weight distribution, rationing, and the STOP lost-person protocol", "estimated_level": 2.0 },
+        { "label": "I pack and complete self-sufficient overnight backpacking trips safely", "estimated_level": 3.0 }
+      ]
+    }
+  ]
+}

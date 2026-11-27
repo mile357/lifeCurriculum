@@ -1,0 +1,25 @@
+{
+  "id": "career-tech-logistics",
+  "name": "Career, Tech & Life Logistics",
+  "short_name": "Career & Tech",
+  "ring": 3,
+  "order": 14,
+  "icon": "briefcase",
+  "accent_hint": "#60A917",
+  "description": "Job search and interviews, workplace professionalism, cybersecurity, project planning, travel logistics, digital hygiene, and adult paperwork.",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "domain_count",
+        "domain_id": "self-management",
+        "min_level": 3.0,
+        "count": 3
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "literacy-communication.clear-writing",
+        "min_level": 3.0
+      }
+    ]
+  }
+}

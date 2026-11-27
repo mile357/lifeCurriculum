@@ -1,0 +1,33 @@
+{
+  "id": "career-tech-logistics.workplace-professionalism",
+  "domain_id": "career-tech-logistics",
+  "name": "Workplace Communication & Professionalism",
+  "summary": "Write crisp professional messages, show up prepared and reliable, handle mistakes early, and navigate team norms.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies key components of clear workplace messages (informative subject line, bottom-line-up-front, specific ask/deadline, polite closing).",
+        "Explains professional norms around punctuality, advance notice for absences, dress/safety standards, and confidentiality.",
+        "Describes how to escalate a mistake or missed deadline early with facts and proposed recovery options instead of hiding it."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Writes concise, error-free status updates, scheduling emails, and handoff notes that require zero follow-up clarification.",
+        "Demonstrates consistent reliability in a job, internship, volunteer shift, or long-term team project (on-time arrival, prepared materials, timely responses).",
+        "Owns a real or simulated mistake promptly in writing or in person, stating what happened, the impact, and the concrete fix."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Earns strong supervisor or client commendation for proactive communication, calm under pressure, and dependable follow-through.",
+        "Writes clear onboarding notes or standard operating procedures (SOPs) that help new teammates ramp up smoothly."
+      ]
+    }
+  }
+}

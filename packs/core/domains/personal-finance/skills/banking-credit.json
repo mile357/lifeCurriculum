@@ -1,0 +1,33 @@
+{
+  "id": "personal-finance.banking-credit",
+  "domain_id": "personal-finance",
+  "name": "Banking, Debit & Credit Fundamentals",
+  "summary": "Operate checking and savings accounts cleanly, interpret credit reports, and use credit responsibly.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the functional differences between checking accounts, high-yield savings accounts (HYSA), debit cards, and credit cards.",
+        "Identifies the five primary factors that drive a credit score (payment history, utilization, credit age, mix, inquiries).",
+        "Defines statement balance, minimum payment, grace period, overdraft fee, and FDIC/NCUA deposit insurance."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reconciles a monthly bank or card statement line-by-line, spotting pending holds, subscriptions, or billing errors.",
+        "Uses a credit or debit card while keeping credit utilization under 10% and paying the full statement balance on time every month.",
+        "Pulls and inspects an official credit report (e.g., AnnualCreditReport.com), verifying accounts and disputing inaccuracies if present."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Optimizes a multi-account banking system (checking buffer, HYSA buckets, automated transfers, zero monthly fees) and documents it clearly.",
+        "Audits bank and card fee schedules across providers to eliminate hidden fees or earn meaningfully higher APY safely."
+      ]
+    }
+  }
+}

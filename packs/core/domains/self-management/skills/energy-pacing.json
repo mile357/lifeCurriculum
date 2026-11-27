@@ -1,0 +1,38 @@
+{
+  "id": "self-management.energy-pacing",
+  "domain_id": "self-management",
+  "name": "Energy Management & Burnout Prevention",
+  "summary": "Pace effort, movement, nutrition, and real rest so high output stays sustainable over months.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "self-management.time-planning", "min_level": 2.5 },
+      { "type": "skill_min", "skill_id": "self-management.emotional-regulation", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why energy (sleep, hydration, movement, mental recovery) matters as much as raw clock hours.",
+        "Distinguishes active restoration (walk, hobby, offline rest) from numbing exhaustion (late-night scrolling).",
+        "Identifies early signs of chronic overload or burnout (irritability, brain fog, dreading basic tasks)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Matches demanding cognitive or physical work to peak personal energy hours when possible.",
+        "Takes genuine offline recovery breaks and says 'not this week' before overbooking.",
+        "Adjusts workload proactively during heavy weeks without crashing afterward."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Navigates an intense multi-week sprint (exams, expedition prep, major project) while preserving sleep, mood, and health.",
+        "Spots overload in teammates or family members and helps redistribute tasks constructively."
+      ]
+    }
+  }
+}

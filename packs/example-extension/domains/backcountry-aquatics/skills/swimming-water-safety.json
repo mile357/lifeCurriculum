@@ -1,0 +1,33 @@
+{
+  "id": "backcountry-aquatics.swimming-water-safety",
+  "domain_id": "backcountry-aquatics",
+  "name": "Swimming & Open-Water Safety",
+  "summary": "Fit a PFD properly, swim 100 yards with controlled breathing, tread/float calmly, and manage cold-water shock.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies US Coast Guard-approved PFD types, checks strap fit/buoyancy, and explains why a properly buckled PFD is mandatory in open or cold water.",
+        "Describes the 1-10-1 principle of cold-water immersion (1 minute cold-shock gasp, 10 minutes meaningful movement, 1 hour before incapacitation) and drowning vs. movie-style splashing.",
+        "Explains open-water buddy-system rules, Safe Swim Defense/lookout zones, and weather/lightning suspension thresholds."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Enters water feet-first, swims 100 yards continuously using controlled strokes (front crawl, breaststroke, or sidestroke) and rests calmly on back for 1 minute without touching bottom.",
+        "Treads water or floats with controlled breathing for 2 minutes while clothed or wearing a properly fitted PFD, then dons/adjusts a PFD in deep water.",
+        "Maintains active visual buddy checks and enforces clear entry/exit counts on a swim outing without prompting."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Completes a 400-yard continuous open-water swim alongside a qualified safety boat/buddy while sighting landmarks accurately.",
+        "Demonstrates the HELP (Heat Escape Lessening Posture) and group huddle in cold water and teaches beginner water-safety checks to younger learners."
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "personal-finance.investing-compound",
+  "domain_id": "personal-finance",
+  "name": "Compound Interest & Index Investing",
+  "summary": "Harness compound growth, compare asset classes and expense ratios, and build a diversified investment plan.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.budgeting", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "personal-finance.debt-management", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Calculates compound growth scenarios and applies the Rule of 72 to estimate doubling time.",
+        "Distinguishes stocks (equities), bonds, cash equivalents, mutual funds, and broad-market index ETFs, along with risk vs. time horizon.",
+        "Explains why inflation erodes cash purchasing power and how high expense ratios (e.g., 1.0% vs. 0.05%) compound into large fee drag."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Inspects a real fund prospectus or fact sheet to verify ticker, holdings diversification, expense ratio, and historical volatility.",
+        "Drafts a simple, written Investment Policy Statement specifying asset allocation, contribution cadence, and rebalancing rules.",
+        "Demonstrates the discipline to automate contributions and avoid panic-selling or chasing speculative hype during simulated market drops."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Models multi-decade portfolio growth under nominal vs. inflation-adjusted returns and sequence-of-returns stress tests.",
+        "Explains index investing, fee drag, and diversification clearly enough that a beginner can read a fund fact sheet independently."
+      ]
+    }
+  }
+}

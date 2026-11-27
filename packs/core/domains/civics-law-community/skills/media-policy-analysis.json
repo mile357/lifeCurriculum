@@ -1,0 +1,46 @@
+{
+  "id": "civics-law-community.media-policy-analysis",
+  "domain_id": "civics-law-community",
+  "name": "Media Literacy & Public Policy Analysis",
+  "summary": "Verify civic claims against primary sources, separate spin from evidence, and weigh policy trade-offs fairly.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.government-voting",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "literacy-communication.research-basics",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes straight news reporting, opinion/editorial commentary, sponsored content, and primary legislative or statistical sources.",
+        "Identifies common civic misinformation tactics (out-of-context clips, cherry-picked baselines, false causation, anonymous viral claims).",
+        "Defines first-order vs. second-order effects and opportunity cost in public policy."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Traces a viral civic or policy claim back to its primary source (bill text, court filing, or official dataset) and writes an accurate verification note.",
+        "Writes a balanced one-page policy memo on a local or national issue detailing at least two competing perspectives, strongest evidence for each, and unintended trade-offs.",
+        "Cross-checks news coverage of the same event across at least three ideologically varied outlets to isolate verified facts from framing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Produces an annotated fact-check or policy explainer for peers or a community group with full primary citations.",
+        "Facilitates a structured civic discussion where participants steelman opposing policy positions using verified data."
+      ]
+    }
+  }
+}

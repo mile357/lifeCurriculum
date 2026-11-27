@@ -1,0 +1,37 @@
+{
+  "id": "cooking-nutrition.improvising-pantry",
+  "domain_id": "cooking-nutrition",
+  "name": "Improvising Without a Recipe",
+  "summary": "Cook adaptable, tasty meals directly from pantry staples and leftovers by balancing salt, fat, acid, and heat.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "domain_count", "domain_id": "cooking-nutrition", "min_level": 3.0, "count": 4 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how salt, fat, acid, and heat each change flavor and texture in a finished dish.",
+        "Identifies how to rescue common cooking mistakes (too salty, too flat, too thin, too thick, overly spicy).",
+        "Lists five versatile pantry/fridge formulas (stir-fry, grain bowl, frittata, sheet-pan roast, skillet pasta/soup)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Inspects available leftovers and pantry staples and cooks a cohesive, balanced meal without following a written recipe.",
+        "Tastes throughout cooking and adjusts salt, acid (lemon/vinegar), fat, and texture deliberately before plating.",
+        "Swaps missing ingredients cleanly using functional substitutes without derailing the dish."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Turns disparate odds and ends in a nearly bare fridge into a memorable meal for multiple people.",
+        "Teaches another household member a repeatable flavor-balancing framework using dishes cooked side by side."
+      ]
+    }
+  }
+}

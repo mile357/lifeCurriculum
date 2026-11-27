@@ -1,0 +1,37 @@
+{
+  "id": "safety-home-basics.basic-knots-tools",
+  "domain_id": "safety-home-basics",
+  "name": "Essential Knots & Basic Hand Tools",
+  "summary": "Tie four core utility knots reliably and use basic household hand tools safely and accurately.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "safety-home-basics.situational-awareness", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the proper use case for square/reef knot, bowline, clove hitch, and taut-line hitch.",
+        "Names essential hand tools (Phillips/flathead screwdrivers, claw hammer, slip-joint/needle-nose pliers, tape measure, utility knife) and matching fasteners.",
+        "States core hand-tool safety rules (cut away from body, eye protection when striking, proper bit fit to avoid stripping screws)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Ties a square knot, bowline, clove hitch, and taut-line hitch cleanly from memory and dresses/tightens them properly.",
+        "Uses screwdriver, hammer, pliers, tape measure, and utility knife safely to complete routine fixes (tightening hardware, hanging frames, opening/cutting boxes, securing loads).",
+        "Cleans and returns every tool to its proper storage spot immediately after finishing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Ties knots rapidly in low light or under load (e.g., pitching a taut tarp ridgeline or securing roof-rack/trailer cargo cleanly with truckers' hitch).",
+        "Teaches a beginner how to tie the four core knots and handle hand tools safely without hovering."
+      ]
+    }
+  }
+}

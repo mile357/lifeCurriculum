@@ -1,0 +1,46 @@
+{
+  "id": "civics-law-community.public-advocacy",
+  "domain_id": "civics-law-community",
+  "name": "Civic Advocacy & Issue Campaigns",
+  "summary": "Build broad coalitions, draft evidence-backed petitions or briefs, and advocate constructively with decision-makers.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.local-government",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.media-policy-analysis",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the difference between raising awareness and winning a specific, actionable decision from a named decision-maker.",
+        "Identifies key components of an effective issue campaign: clear ask, target official/body, affected stakeholders, evidence packet, and timeline.",
+        "Describes lawful lobbying disclosure, nonprofit advocacy limits, and respectful civic persuasion practices."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Drafts a concise, persuasive one-page advocacy brief or petition around a real local issue with cited facts, cost/feasibility awareness, and a concrete ask.",
+        "Maps relevant stakeholders (allies, undecided officials, likely objections) and prepares respectful responses to the strongest counterarguments.",
+        "Conducts an organized outreach action (constituent meeting, public comment campaign, or community letter drive) with documented follow-up."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a multi-person civic advocacy effort that achieves a verifiable response, hearing item, or policy improvement in a school, neighborhood, or municipality.",
+        "Mentors peers on framing constructive, evidence-first public proposals that bridge diverse community viewpoints."
+      ]
+    }
+  }
+}

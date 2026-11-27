@@ -5,7 +5,8 @@ Consult relevant notes before making cross-cutting changes, and add a new note w
 
 ## Index
 
-*(No solution notes yet — add entries here as non-obvious invariants and fixes are captured.)*
+- [`ledger-lockout-and-override-contracts.md`](ledger-lockout-and-override-contracts.md) — Fixed-point conditional lockout & derived XP, `override_data: null` vs omitted key clearing semantics, and strict CSP / `?v=1` / `DB_LOCK` invariants.
+- [`svg-viewport-flex-collapse.md`](svg-viewport-flex-collapse.md) — Preventing Chrome's 150px intrinsic `<svg>` height collapse inside flex layouts and keeping radial skill-tree spacing compact and readable on initial load.
 
 ---
 

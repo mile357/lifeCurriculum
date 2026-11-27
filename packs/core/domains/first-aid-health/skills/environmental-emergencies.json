@@ -1,0 +1,37 @@
+{
+  "id": "first-aid-health.environmental-emergencies",
+  "domain_id": "first-aid-health",
+  "name": "Heat, Cold, Altitude & Bites/Stings",
+  "summary": "Recognize and treat heatstroke, hypothermia, frostbite, dehydration, anaphylaxis, and insect or animal bites.",
+  "order": 6,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.scene-assessment", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Contrasts heat exhaustion (sweating, cramps, nausea) with life-threatening heatstroke (altered mental status, high core temp) and explains rapid cooling priorities.",
+        "Distinguishes mild hypothermia (shivering, mumbling/stumbling) from severe hypothermia (stopped shivering, lethargy) and explains gentle handling + insulation.",
+        "Describes signs of anaphylaxis, proper epinephrine auto-injector (EpiPen) site/hold time, tick removal, and snakebite myths to avoid (no cutting/sucking/tourniquets)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Demonstrates setting up a hypothermia wrap (vapor barrier + insulation off cold ground) and safe passive/active core rewarming.",
+        "Demonstrates rapid cooling strategies for heat illness (shade, wet cloths/evaporative misting, cold packs at neck/armpits/groin, oral fluids if alert).",
+        "Uses a trainer epinephrine auto-injector cleanly (outer mid-thigh, firm press, hold 3–10 seconds per device instructions, call 911) and demonstrates proper close-to-skin fine-tweezers tick removal."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads prevention planning for an outing in extreme heat, cold, or high altitude (hydration/electrolyte pacing, umbles monitoring, acclimatization).",
+        "Runs realistic environmental emergency role-play scenarios for a team or scout patrol."
+      ]
+    }
+  }
+}

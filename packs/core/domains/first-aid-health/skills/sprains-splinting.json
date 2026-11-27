@@ -1,0 +1,38 @@
+{
+  "id": "first-aid-health.sprains-splinting",
+  "domain_id": "first-aid-health",
+  "name": "Musculoskeletal Injuries & Improvised Splinting",
+  "summary": "Assess sprains, strains, and suspected fractures, check CSM, and immobilize limbs safely using commercial or improvised splints.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.scene-assessment", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "first-aid-health.wound-care", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how to check CSM (Circulation/pulse/capillary refill, Sensation, Motion) distal to an injury before and after splinting.",
+        "States the core splinting rule: immobilize the joint above and below a long-bone fracture, or the bones above and below an injured joint, in the position found.",
+        "Describes when a sprained ankle can safely bear weight (usable vs. unusable criteria) and proper rest/elevation/compression care."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Checks and records CSM before splinting, pads bony prominences and voids thoroughly, and applies a rigid or SAM/improvised splint without impairing circulation.",
+        "Re-checks CSM immediately after securing straps and loosens/adjusts if numbness, pallor, or coldness appears.",
+        "Applies a functional triangular-bandage sling and swathe for an arm/collarbone injury and a supportive figure-8 ankle wrap."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Builds comfortable, stable splints using only trail gear (trekking poles, sleeping pad, jacket, bandanas) under realistic field conditions.",
+        "Coaches peers through accurate CSM checks and sling/splint tying in a scenario drill."
+      ]
+    }
+  }
+}

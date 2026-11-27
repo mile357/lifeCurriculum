@@ -1,0 +1,33 @@
+{
+  "id": "relationships-social.healthy-boundaries",
+  "domain_id": "relationships-social",
+  "name": "Healthy Boundaries & Consent",
+  "summary": "Know your limits, state personal boundaries calmly without hostility, and respect others' boundaries immediately.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes healthy boundaries (governing one's own time, body, privacy, and energy) from controlling rules imposed on others.",
+        "Identifies verbal and nonverbal signals of discomfort, consent, and boundary fatigue.",
+        "Explains why saying 'no' clearly and early prevents resentment and passive-aggressive conflict."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "States personal limits (time, digital privacy, physical space, or commitments) clearly, kindly, and without over-apologizing or attacking.",
+        "Accepts another person's 'no' or boundary adjustment gracefully on the first ask without sulking, bargaining, or guilt-tripping.",
+        "Follows through consistently when a stated boundary is tested, adjusting access or participation calmly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Maintains firm, respectful boundaries with a persistent or manipulative peer/adult without escalating drama.",
+        "Models consent-first norms and coaches peers on setting clear expectations before group trips, projects, or shared housing."
+      ]
+    }
+  }
+}

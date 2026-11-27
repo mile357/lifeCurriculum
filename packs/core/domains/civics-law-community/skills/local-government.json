@@ -1,0 +1,41 @@
+{
+  "id": "civics-law-community.local-government",
+  "domain_id": "civics-law-community",
+  "name": "Local Government & Public Meetings",
+  "summary": "Read municipal agendas, attend public meetings, and deliver clear, constructive public comment.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.government-voting",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies local governing bodies (city/town council, county commission, school board, planning/zoning board) and what each decides.",
+        "Locates published meeting agendas, minutes, and open-meetings rules for their municipality.",
+        "Explains standard public-comment rules including time limits, sign-up procedures, and decorum."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Attends (in person or live stream) a full local government or school board meeting and writes an accurate summary of key votes and next steps.",
+        "Drafts and delivers a 2-to-3-minute public comment or formal constituent email citing a specific agenda item, observable facts, and a concrete request.",
+        "Identifies the right local department or representative to contact for a neighborhood issue (e.g., crosswalk safety, park maintenance, zoning notice)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Follows a local policy or zoning issue across multiple public hearings, submits a formal written record, and briefs neighbors accurately on outcomes.",
+        "Serves on a youth advisory council, neighborhood association committee, or civic task force and contributes documented deliverables."
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "cooking-nutrition.baking-bread",
+  "domain_id": "cooking-nutrition",
+  "name": "Baking & Yeast Bread Fundamentals",
+  "summary": "Measure accurately, understand leavening, and bake reliable quick breads and yeast loaves.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "cooking-nutrition.heat-methods", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.fractions-ratios", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the difference between chemical leaveners (baking powder, baking soda) and biological leavening (yeast).",
+        "Demonstrates accurate dry measuring (spoon-and-level or kitchen scale) versus liquid measuring.",
+        "Describes gluten development, kneading, proofing temperatures, and visual/internal cues that baked goods are done."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Bakes a consistent quick bread or batch of biscuits/muffins without tunneling or dry crumbs.",
+        "Mixes, kneads, proofs, shapes, and bakes a yeast dough (sandwich loaf, dinner rolls, or pizza dough) with good rise and crumb.",
+        "Tests doneness cleanly using color, hollow tap, toothpick, or internal temperature (~190°F–205°F for bread)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Calculates baker's percentages by weight on a kitchen scale and adjusts hydration confidently for flour or weather differences.",
+        "Maintains a sourdough starter or bakes artisan loaves/pastries reliably for family or community meals."
+      ]
+    }
+  }
+}

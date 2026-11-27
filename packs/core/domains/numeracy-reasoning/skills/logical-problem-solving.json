@@ -1,0 +1,37 @@
+{
+  "id": "numeracy-reasoning.logical-problem-solving",
+  "domain_id": "numeracy-reasoning",
+  "name": "Structured Problem Solving & Decomposition",
+  "summary": "Break unfamiliar, messy real-world problems into clear steps, constraints, and verifiable checks.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.mental-math", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Describes a systematic problem-solving sequence (clarify goal -> list knowns/unknowns/constraints -> model/draw -> solve -> verify units and reasonableness).",
+        "Explains backward chaining, working a simpler edge case first, and elimination strategies.",
+        "Identifies common reasoning traps (solving the wrong question, dropping units, ignoring hidden constraints)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Decomposes unfamiliar multi-step practical or math problems on paper without freezing when no single formula is obvious.",
+        "Carries units consistently through calculations and checks boundary cases to catch errors.",
+        "Explains the full step-by-step reasoning behind a solution clearly to another person."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Solves complex logic puzzles, scheduling conflicts, or optimization problems cleanly and proves why no better solution exists under the constraints.",
+        "Coaches a stuck peer through debugging their own approach using guiding questions rather than handing over the answer."
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "relationships-social.family-partnership",
+  "domain_id": "relationships-social",
+  "name": "Family & Household Partnership",
+  "summary": "Share household labor visibly, run fair roommate or family check-ins, and honor agreements in shared living spaces.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.teamwork-feedback",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.healthy-boundaries",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the difference between visible chores and invisible mental load (remembering supplies, scheduling, noticing what needs doing).",
+        "Identifies key shared-living agreements every household needs (quiet hours, guests, cleaning standards, shared costs, food/laundry norms).",
+        "Describes how brief weekly household check-ins prevent small annoyances from turning into resentment."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Owns assigned and recurring household responsibilities end-to-end (noticing, doing, restocking, and resetting) without needing reminders.",
+        "Drafts and agrees on a clear shared-living or chore charter with family members or roommates covering shared spaces, costs, and quiet hours.",
+        "Participates constructively in household check-ins, raising friction early and adjusting routines fairly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Takes over full household logistics (meals, errands, schedules, chores) smoothly for a week or during a family transition.",
+        "Mediates and refreshes a shared roommate or family agreement cleanly when schedules, seasons, or budgets change."
+      ]
+    }
+  }
+}

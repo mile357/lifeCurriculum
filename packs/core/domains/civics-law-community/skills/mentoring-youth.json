@@ -1,0 +1,47 @@
+{
+  "id": "civics-law-community.mentoring-youth",
+  "domain_id": "civics-law-community",
+  "name": "Mentoring Younger Learners",
+  "summary": "Teach and coach younger learners safely using demonstration, scaffolding, encouragement, and clear criteria.",
+  "order": 11,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.community-leadership",
+        "min_level": 3.0
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "civics-law-community",
+        "min_level": 2.5,
+        "count": 4
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the I-Do / We-Do / You-Do scaffolding model and why letting learners struggle safely beats taking over.",
+        "Describes age-appropriate safety boundaries, two-deep/transparent supervision norms, and mandatory care standards.",
+        "Distinguishes specific, observable praise and coaching cues from vague labels or criticism."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Plans and teaches a 20-to-30-minute hands-on skill session for a younger learner or beginner using clear criteria, live demonstration, and guided practice.",
+        "Adapts pacing and explanations calmly when a learner gets frustrated or stuck without doing the task for them.",
+        "Gives specific, encouraging feedback tied directly to observable proficiency criteria and verifies safe cleanup/wrap-up."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Mentors a younger learner across multiple sessions until they independently achieve proficiency (Level 3.0) on a real skill.",
+        "Designs a reusable beginner workshop guide or peer-coaching checklist adopted by a family, troop, or community group."
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "civics-law-community.community-service",
+  "domain_id": "civics-law-community",
+  "name": "Community Service & Organizing",
+  "summary": "Identify real local needs, volunteer reliably, and coordinate group service efforts with measurable results.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes one-time charity tasks from sustained mutual aid and structural community organizing.",
+        "Lists safety, liability, permission, and reliability standards expected when volunteering with an organization.",
+        "Identifies at least three active community nonprofits, civic clubs, or neighborhood needs in their area."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Completes a sustained volunteer commitment (at least 10 hours across multiple sessions), arriving on time and following host protocols without reminders.",
+        "Plans and executes a small neighborhood or group service project with a written supply list, volunteer roster, safety check, and cleanup plan.",
+        "Documents tangible outcomes and shares a brief post-project thank-you and reflection with participants."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Recruits, briefs, and coordinates a team of 6+ volunteers for a recurring community project with documented handoff notes so the effort outlasts a single event.",
+        "Partners with a local agency or nonprofit to close an identified resource gap and reports measurable impact."
+      ]
+    }
+  }
+}

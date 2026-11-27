@@ -1,0 +1,16 @@
+{
+  "id": "rhetoric-philosophy",
+  "name": "Rhetoric, Logic & Philosophy",
+  "short_name": "Rhetoric",
+  "ring": 3,
+  "order": 10,
+  "icon": "scale",
+  "accent_hint": "#6A00FF",
+  "description": "Argument structure, logical fallacies, cognitive biases, civil discourse, ethical frameworks, persuasive speaking, and clear thinking under uncertainty.",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "literacy-communication.active-reading", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "literacy-communication.clear-writing", "min_level": 3.0 }
+    ]
+  }
+}

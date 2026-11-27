@@ -1,0 +1,38 @@
+{
+  "id": "numeracy-reasoning.unit-rates-comparison",
+  "domain_id": "numeracy-reasoning",
+  "name": "Unit Rates & Smart Comparisons",
+  "summary": "Compare prices, speeds, fuel economy, and subscription costs fairly by reducing options to a common unit.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.mental-math", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.measurement-estimation", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Defines a unit rate (cost per ounce, dollars per hour, miles per gallon, kilowatt-hours per dollar) and shows how to compute it.",
+        "Explains why total package size, expiration/spoilage, and shipping fees affect true unit cost.",
+        "Distinguishes upfront sticker price from total cost of ownership or recurring monthly cost."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Compares competing grocery, supply, or service options by calculating exact or estimated unit prices on the spot.",
+        "Spots deceptive packaging ('shrinkflation' or oversized boxes) and picks the genuine better value.",
+        "Calculates travel time, fuel cost, or hourly earnings accurately using distance-rate-time relationships."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Builds a multi-option comparison sheet (evaluating subscriptions, phone plans, trip routes, or equipment purchases) factoring in break-even points and waste.",
+        "Coaches a younger shopper on spotting unit-price labels and avoiding misleading 'bulk' traps."
+      ]
+    }
+  }
+}

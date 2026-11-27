@@ -1,0 +1,33 @@
+{
+  "id": "outdoors-wilderness.scout-knots-lashings",
+  "domain_id": "outdoors-wilderness",
+  "name": "Field Knots, Hitches & Pioneer Lashings",
+  "summary": "Tie reliable field knots, tensioned hitches, and structural camp lashings under load and in cold weather.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies rope parts (working end, standing part, bight, loop) and compares kernmantle, paracord, and natural cordage.",
+        "Explains the intended purpose of bowline, taut-line hitch, clove hitch, two half-hitches, sheet bend, and square/diagonal/shear lashings.",
+        "Describes rope care: coiling without kinks, whipping/fusing ends, and avoiding knots that jam permanently under heavy load."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Ties bowline, taut-line hitch, clove hitch, sheet bend, and two half-hitches smoothly from memory in under 20 seconds each—including with cold hands or in low light.",
+        "Constructs tight, non-slipping square, diagonal, and shear lashings (with proper frapping turns) to build a functional camp tripod, table, or rack.",
+        "Selects the right knot for tensioning guylines, joining unequal ropes, or securing loads without slipping."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Rigs mechanical advantage (trucker's hitch / 3:1 pulley system) or builds a load-bearing pioneering structure safely.",
+        "Splices rope or teaches a group of learners practical camp knots through hands-on games and scenarios."
+      ]
+    }
+  }
+}

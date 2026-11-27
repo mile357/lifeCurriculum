@@ -1,0 +1,33 @@
+{
+  "id": "civics-law-community.constitutional-rights",
+  "domain_id": "civics-law-community",
+  "name": "Constitutional Rights & Civic Duties",
+  "summary": "Know core constitutional protections, due process rights, and civic responsibilities in everyday life.",
+  "order": 2,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains core First, Fourth, Fifth, Sixth, and Fourteenth Amendment protections in plain language.",
+        "Distinguishes lawful time-place-manner rules for peaceful assembly from protected speech and unlawful conduct.",
+        "Lists essential civic duties including obeying laws, paying taxes, selective/public service obligations, and jury participation."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Demonstrates calm, lawful verbal scripts for invoking Fourth and Fifth Amendment rights during an official inquiry or traffic stop.",
+        "Analyzes three realistic scenarios (e.g., school/workplace speech, locker/phone search, peaceful protest permit) and correctly states which constitutional protections apply and where limits exist.",
+        "Verifies local permit or notice rules before organizing or attending a public gathering."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Reads a landmark Supreme Court majority and dissenting opinion and clearly teaches the legal reasoning and real-world precedent to a group.",
+        "Leads a practical 'Know Your Rights' workshop for peers using accurate jurisdiction-specific guidance."
+      ]
+    }
+  }
+}

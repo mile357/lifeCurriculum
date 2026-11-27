@@ -1,0 +1,41 @@
+{
+  "id": "civics-law-community.community-leadership",
+  "domain_id": "civics-law-community",
+  "name": "Group Leadership & Facilitation",
+  "summary": "Lead productive meetings, delegate clearly, build group consensus, and keep teams accountable.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.community-service",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the difference between facilitation (guiding process) and autocratic directing.",
+        "Describes essential meeting structure: clear purpose, timed agenda, facilitator/notetaker roles, decision rule, and action-item owners.",
+        "Identifies common group dynamics challenges (dominant voices, quiet contributors, scope creep, unclear ownership) and practical remedies."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares and circulates a timed agenda ahead of time and facilitates a 30-to-60-minute group meeting that starts and ends on time.",
+        "Draws out quieter participants respectfully, summarizes agreements aloud, and resolves a disagreement using a clear decision method (consensus, consent, or vote).",
+        "Publishes concise meeting notes within 24 hours listing decisions made, owners, and due dates, and follows up cleanly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a multi-week club, patrol, crew, or community committee through a full planning-to-delivery cycle with positive peer feedback.",
+        "Trains another group member to step into the facilitator or organizer role using clear checklists."
+      ]
+    }
+  }
+}

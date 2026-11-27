@@ -1,0 +1,38 @@
+{
+  "id": "outdoors-wilderness.trail-hiking-planning",
+  "domain_id": "outdoors-wilderness",
+  "name": "Trail Hiking, Pacing & Trip Planning",
+  "summary": "Plan realistic routes, pace groups smoothly, prevent blisters, and file clear trip plans with bailout options.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.map-compass", "min_level": 2.5 },
+      { "type": "skill_min", "skill_id": "outdoors-wilderness.outdoor-clothing-gear", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Estimates hiking time using distance plus elevation gain (e.g., Naismith's rule / ~2–3 mph plus 1 hr per 1,500–2,000 ft gain).",
+        "Explains the components of a complete trip plan left with a trusted contact (route, trailhead, vehicle, headcount, turnaround time, overdue escalation time).",
+        "Describes trail etiquette (uphill right-of-way, horses/bikes, staying on tread) and early hotspot/blister prevention."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Writes and shares a complete trip plan with clear turnaround and bailout criteria before departing on an outing.",
+        "Sets a steady, sustainable conversational pace, manages rest/hydration breaks, and stops immediately to tape hotspots before blisters form.",
+        "Tracks progress on the map throughout the hike and enforces turnaround times firmly without summit fever."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a group hike of 8+ miles or significant elevation gain safely, keeping the slowest hiker supported and morale high.",
+        "Executes a planned bailout or route modification calmly when group pace, weather, or trail conditions require it."
+      ]
+    }
+  }
+}

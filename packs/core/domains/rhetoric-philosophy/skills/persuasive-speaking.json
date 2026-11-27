@@ -1,0 +1,38 @@
+{
+  "id": "rhetoric-philosophy.persuasive-speaking",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Persuasive Speaking & Debate",
+  "summary": "Craft and deliver clear spoken arguments using ethos, pathos, and logos, and handle Q&A calmly.",
+  "order": 8,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.argument-structure", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.logical-fallacies", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Defines Aristotle's rhetorical appeals—ethos (credibility), logos (evidence/reasoning), and pathos (values/emotion)—and when each misfires.",
+        "Explains classic speech structure (hook/exigence, thesis, signposted main points, pre-emption of objections, clear call to action).",
+        "Identifies vocal pacing, eye contact, pause control, and filler-word habits that affect audience comprehension."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Delivers a prepared 4–6 minute persuasive talk with clear signposting, concrete evidence, and minimal reliance on verbatim notes.",
+        "Directly addresses the strongest likely counterargument during the talk rather than ignoring opposing concerns.",
+        "Answers unexpected audience Q&A calmly, acknowledging limits ('I don't have that figure, here is what I do know') without bluffing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Participates in a timed formal or town-hall style debate, adapting rebuttals live to the opponent's actual claims.",
+        "Coaches another speaker through structuring, timing, and sharpening a talk with measurable improvement."
+      ]
+    }
+  }
+}

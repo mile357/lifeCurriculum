@@ -1,0 +1,46 @@
+{
+  "id": "career-tech-logistics.driving-travel-logistics",
+  "domain_id": "career-tech-logistics",
+  "name": "Driving, DMV & Travel Logistics",
+  "summary": "Manage licensing, registration, and insurance compliance, plan trips smoothly, and handle travel disruptions calmly.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-management.time-planning",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.digital-file-hygiene",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists required vehicle/driver documents (valid license/REAL ID, registration, proof of insurance, emergency roadside contacts) and DMV renewal rules.",
+        "Explains core defensive-driving habits (following distance, blind-spot checks, weather adjustments, zero phone distraction) and accident-scene steps.",
+        "Identifies key travel logistics checks (ID/passport validity, baggage/transit buffers, confirmation numbers, emergency contact sharing)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares a complete DMV appointment or renewal folder (identifying documents, proof of residency, fee schedule, forms) without missing items.",
+        "Plans a multi-day road trip or transit/flight itinerary end-to-end with realistic timing buffers, budget, lodging confirmations, and offline maps/boarding passes.",
+        "Executes a calm disruption plan (missed connection, flat tire, fender-bender exchange checklist) without panicking."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Plans and leads logistics for a group trip (routes, drivers/transit, bookings, gear manifest, emergency contingency) smoothly from departure to return.",
+        "Navigates an international or complex multi-leg travel plan including customs/entry rules, currency/connectivity prep, and travel insurance evaluation."
+      ]
+    }
+  }
+}

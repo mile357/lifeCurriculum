@@ -1,0 +1,38 @@
+{
+  "id": "personal-finance.retirement-planning",
+  "domain_id": "personal-finance",
+  "name": "Retirement & Long-Term Wealth Planning",
+  "summary": "Navigate tax-advantaged retirement accounts, savings rates, and long-term financial independence milestones.",
+  "order": 10,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.investing-compound", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "personal-finance.taxes-basics", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the tax rules and contribution priorities for 401(k)/403(b) plans, Traditional vs. Roth IRAs, and HSAs.",
+        "Describes how savings rate affects years to financial independence more strongly than raw income alone.",
+        "Explains the 4% rule / safe withdrawal rate concept and why early withdrawal penalties exist."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Maps a prioritized annual savings waterfall (emergency buffer -> employer match -> high-APR debt -> Roth/HSA -> extra retirement).",
+        "Calculates personal retirement nest-egg targets from projected annual expenses and models starting at age 22 vs. 32.",
+        "Verifies beneficiary designations, contribution limits, and low-cost target-date or index fund selections inside an actual or mock plan."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Builds an integrated 10–30 year financial roadmap covering emergency reserves, career transitions, housing, and retirement tax diversification.",
+        "Explains Traditional vs. Roth trade-offs across current vs. projected future tax brackets using clear numerical examples."
+      ]
+    }
+  }
+}

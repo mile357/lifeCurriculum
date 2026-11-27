@@ -1,0 +1,38 @@
+{
+  "id": "personal-finance.income-benefits",
+  "domain_id": "personal-finance",
+  "name": "Paychecks, Benefits & Compensation",
+  "summary": "Compare total compensation offers (salary, health plans, retirement matches, HSA/FSA) and negotiate effectively.",
+  "order": 7,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "personal-finance.taxes-basics", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "personal-finance.budgeting", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why total compensation includes employer retirement match, health insurance premiums, HSA contributions, and paid leave.",
+        "Distinguishes an HSA (Health Savings Account) from an FSA (Flexible Spending Account), including rollover and eligibility rules.",
+        "Describes vesting schedules for employer 401(k) matches or equity grants."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Builds a side-by-side total-compensation comparison worksheet between two real or realistic job offers.",
+        "Calculates net hourly/annual take-home pay for W-2 employment vs. 1099 contracting (accounting for self-employment tax and benefits).",
+        "Prepares an evidence-backed compensation pitch citing market benchmarks and documented contributions."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Role-plays a full salary and benefits negotiation (handling counteroffers and non-salary perks like schedule or training budget) calmly.",
+        "Optimizes open-enrollment selections (HDHP + HSA vs. PPO, match capture) with clear annual break-even math."
+      ]
+    }
+  }
+}

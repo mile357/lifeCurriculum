@@ -1,0 +1,33 @@
+{
+  "id": "numeracy-reasoning.mental-math",
+  "domain_id": "numeracy-reasoning",
+  "name": "Mental Math & Number Sense",
+  "summary": "Calculate everyday sums, differences, products, and quick sanity checks reliably in your head.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Recalls single-digit multiplication/division facts up to 12x12 reliably.",
+        "Explains practical mental shortcuts (breaking numbers by place value, rounding and adjusting, doubling/halving, multiplying by 10/100).",
+        "Describes how quick order-of-magnitude rounding catches calculator or register errors."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Adds and subtracts two- and three-digit money totals and computes exact change mentally during real purchases.",
+        "Estimates grocery basket totals, split bills, or travel durations within ~10% without pulling out a phone.",
+        "Runs an automatic mental sanity check on calculator or spreadsheet answers to catch obvious decimal or sign mistakes."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Performs rapid multi-step mental arithmetic (mixed operations, multi-item discounts, multi-way bill splits) smoothly under time pressure.",
+        "Teaches mental number-sense strategies (such as friendly numbers and estimation checks) to a younger learner."
+      ]
+    }
+  }
+}

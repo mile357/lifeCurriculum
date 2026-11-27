@@ -1,0 +1,33 @@
+{
+  "id": "safety-home-basics.situational-awareness",
+  "domain_id": "safety-home-basics",
+  "name": "Situational Awareness & Hazard Spotting",
+  "summary": "Notice exits, hazards, and environmental changes early and practice reliable buddy-system habits.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the 'know two exits' rule upon entering unfamiliar buildings, venues, or public transit.",
+        "Identifies everyday household and outdoor hazards (trip cords, wet floors, blind driveways, unstable branches, sudden weather shifts).",
+        "States core buddy-system and check-in rules (telling a trusted person where you are going, with whom, and return time)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Keeps head up (not buried in headphones/phone) while crossing parking lots, streets, or unfamiliar spaces.",
+        "Spots and corrects common home/camp hazards proactively (coiled hoses, blocked exits, spilled liquid, sharp objects left out).",
+        "Checks in reliably when plans or return times change and stays with a buddy in unfamiliar settings."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Performs a calm, thorough hazard sweep of a campsite, rental house, or event venue before a group settles in.",
+        "Coaches younger kids on exit awareness, stranger/boundary safety, and staying together without inducing fear."
+      ]
+    }
+  }
+}

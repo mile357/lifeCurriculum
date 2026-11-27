@@ -1,0 +1,37 @@
+{
+  "id": "first-aid-health.cpr-choking",
+  "domain_id": "first-aid-health",
+  "name": "CPR, AED & Choking Response",
+  "summary": "Deliver high-quality CPR compressions, operate an AED safely, and clear airway obstructions for adults, children, and infants.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "first-aid-health.scene-assessment", "min_level": 2.5 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "States current compression rate (100–120 bpm), depth (~2 inches for adults, ~1/3 chest depth for children/infants), and full chest recoil.",
+        "Explains AED safety rules (dry chest, shave/avoid medication patches, clear everyone before analyzing and shocking).",
+        "Describes signs of severe choking (universal choking sign, inability to cough/speak) and differences between adult/child abdominal thrusts and infant back blows + chest thrusts."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Performs high-quality CPR cycles on a training manikin (correct hand placement, 100–120 bpm cadence, full recoil, minimal pauses).",
+        "Powers on a training AED, places pads accurately, clears bystanders verbally, delivers simulated shock, and resumes compressions immediately.",
+        "Demonstrates effective choking relief positioning for adult/child abdominal thrusts, infant back blows/chest thrusts, and self-choking rescue."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Holds a current Red Cross / AHA CPR & AED certification (and maintains two-rescuer switch coordination smoothly).",
+        "Leads a CPR/AED or choking refresher walkthrough for family members or a scout/youth group."
+      ]
+    }
+  }
+}

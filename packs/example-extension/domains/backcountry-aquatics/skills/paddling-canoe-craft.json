@@ -1,0 +1,41 @@
+{
+  "id": "backcountry-aquatics.paddling-canoe-craft",
+  "domain_id": "backcountry-aquatics",
+  "name": "Paddling & Canoe Craft",
+  "summary": "Trim and waterproof canoe gear, execute core flatwater and turning strokes, and perform a deep-water recovery.",
+  "order": 2,
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "backcountry-aquatics.swimming-water-safety",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Names canoe parts (bow, stern, gunwale, thwart, yoke, keel), paddle sizing rules, and proper weight trim/low-center-of-gravity loading.",
+        "Describes waterproof dry-bag packing, painter-line stowage (no loose entanglement loops), and portage carry technique.",
+        "Explains the mechanics of forward, back, J-stroke, sweep, draw, and pry strokes plus basic wind/fetch hazards on open lakes."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Loads, trims, launches, and lands a tandem or solo canoe cleanly without dragging the hull or stepping on dry land while pushing off.",
+        "Paddles a straight course using clean J-strokes/stern control, executes crisp 90-degree pivots, and docks softly parallel to shore or a pier.",
+        "Performs a calm wet-exit in chest-deep or deep water with a partner, completes a canoe-over-canoe rescue or controlled swim-to-shore, and bails the hull dry."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Plans and paddles a multi-mile lake or Class I river day route factoring wind shifts, portage carries, weather windows, and boat-spacing discipline.",
+        "Coaches a beginner bow paddler through synchronized strokes, eddy turns, or a smooth deep-water T-rescue."
+      ]
+    }
+  }
+}

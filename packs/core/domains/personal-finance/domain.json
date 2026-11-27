@@ -1,0 +1,16 @@
+{
+  "id": "personal-finance",
+  "name": "Personal Finance",
+  "short_name": "Finance",
+  "ring": 3,
+  "order": 9,
+  "icon": "wallet",
+  "accent_hint": "#60A917",
+  "description": "Budgeting, banking, taxes, debt defense, insurance, investing, major purchases, and values-aligned financial stewardship.",
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "numeracy-reasoning.fractions-ratios", "min_level": 3.0 },
+      { "type": "domain_count", "domain_id": "self-management", "min_level": 2.0, "count": 3 }
+    ]
+  }
+}

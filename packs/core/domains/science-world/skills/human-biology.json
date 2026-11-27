@@ -1,0 +1,37 @@
+{
+  "id": "science-world.human-biology",
+  "domain_id": "science-world",
+  "name": "Human Biology & Nutrition Science",
+  "summary": "Understand metabolism, macronutrients/micronutrients, circadian sleep biology, and cardiovascular physiology from evidence.",
+  "order": 5,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "science-world.scientific-method", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how carbohydrates, proteins, fats, fiber, and key micronutrients function in digestion, tissue repair, and cellular ATP energy.",
+        "Describes blood glucose/insulin regulation, hydration/electrolyte balance, and aerobic vs. anaerobic exercise physiology.",
+        "Explains circadian rhythm biology (light exposure, melatonin, adenosine/caffeine half-life, and REM/deep sleep roles)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Interprets nutrition labels, ingredient lists, and serving-size math accurately without falling for marketing front-of-pack buzzwords.",
+        "Uses evidence-based biological principles to sustain energy, sleep quality, and recovery across a typical week.",
+        "Distinguishes essential physiological mechanisms from supplement hype (e.g., understanding when blood-test-confirmed deficiencies actually warrant supplementation)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Reads and summarizes a peer-reviewed human nutrition or sleep physiology paper accurately, noting sample limits and practical takeaways.",
+        "Designs a sustainable, evidence-aligned daily sleep, movement, and nutrition routine tailored to a specific physical goal or schedule."
+      ]
+    }
+  }
+}

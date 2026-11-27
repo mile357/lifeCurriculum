@@ -1,0 +1,38 @@
+{
+  "id": "rhetoric-philosophy.philosophical-texts",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Reading Classic & Philosophical Texts",
+  "summary": "Read primary philosophical works closely, track specialized terms, and apply enduring ideas to modern life.",
+  "order": 9,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.argument-structure", "min_level": 3.0 },
+      { "type": "skill_min", "skill_id": "rhetoric-philosophy.ethics-reasoning", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes primary philosophical texts from modern summaries, podcasts, or textbook paraphrases.",
+        "Explains why historical context and author-specific definitions (e.g., Aristotle's 'eudaimonia', Stoic 'indifferents', Mill's 'harm') matter.",
+        "Identifies major philosophical traditions (Stoicism, Aristotelian virtue, Enlightenment empiricism/rationalism, existentialism, pragmatism)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads a primary philosophical essay, dialogue, or chapter (e.g., Plato, Marcus Aurelius, Mill, Hume, Arendt) with structured margin notes.",
+        "Writes a concise, accurate summary reconstructing the author's core thesis, key definitions, and main chain of reasoning.",
+        "Connects an insight from the text to a concrete modern habit, dilemma, or institutional question—noting where the author still holds up or falls short."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Leads a slow-reading seminar on a primary philosophical text, guiding peers through difficult passages and competing interpretations.",
+        "Compares two primary thinkers in writing across a shared question (e.g., justice, freedom, or the good life) using direct textual evidence."
+      ]
+    }
+  }
+}

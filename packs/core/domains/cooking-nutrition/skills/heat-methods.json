@@ -1,0 +1,38 @@
+{
+  "id": "cooking-nutrition.heat-methods",
+  "domain_id": "cooking-nutrition",
+  "name": "Dry & Moist Heat Cooking Methods",
+  "summary": "Control pan temperature, cooking fats, and dry or moist heat methods for predictable texture and flavor.",
+  "order": 4,
+  "unlock_rules": {
+    "all_of": [
+      { "type": "skill_min", "skill_id": "cooking-nutrition.food-safety", "min_level": 2.0 },
+      { "type": "skill_min", "skill_id": "cooking-nutrition.knife-skills", "min_level": 2.0 }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Defines dry-heat methods (sautéing, searing, roasting, broiling) versus moist-heat methods (simmering, boiling, steaming, braising).",
+        "Explains oil smoke points, why overcrowding a pan causes steaming instead of browning, and the visual difference between a simmer and a rolling boil.",
+        "Describes which cookware (cast iron, stainless steel, nonstick, sheet pan, Dutch oven) fits each method."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Preheats cookware appropriately, chooses a suitable oil, and achieves golden-brown sear or roast without burning or steaming.",
+        "Maintains a steady gentle simmer without boiling over when cooking soups, sauces, or grains.",
+        "Adjusts burner or oven heat proactively based on sound, aroma, and visual browning cues."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Combines searing and braising cleanly in one pot to build fond, deglaze, and tenderize a tough cut or hearty vegetable dish.",
+        "Cooks confidently on unfamiliar stoves or cookware (cast iron, induction, gas) and explains heat control to another learner."
+      ]
+    }
+  }
+}

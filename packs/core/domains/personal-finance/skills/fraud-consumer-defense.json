@@ -1,0 +1,33 @@
+{
+  "id": "personal-finance.fraud-consumer-defense",
+  "domain_id": "personal-finance",
+  "name": "Consumer Rights & Fraud Defense",
+  "summary": "Spot financial scams, dark patterns, and predatory terms, and use consumer protections effectively.",
+  "order": 3,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies common fraud tactics including phishing, spoofed bank calls, fake check scams, advance-fee schemes, and urgency manipulation.",
+        "Explains why credit cards provide stronger federal fraud liability limits than debit cards, wire transfers, or peer-to-peer payment apps.",
+        "Describes how a credit freeze differs from a fraud alert or paid credit-monitoring service."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Verifies unsolicited payment or account-alert messages strictly through independent, known phone numbers or official portals.",
+        "Places or manages security freezes with the three major credit bureaus and enables transaction alerts on active accounts.",
+        "Reads cancellation and recurring-billing terms before signing up, and successfully executes a dispute, chargeback, or subscription cancellation."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Drafts a crisp written dispute or consumer protection complaint (citing receipts, dates, and statutory protections) that resolves a billing issue.",
+        "Runs a practical scam-spotting drill with family members or peers using real-world phishing and dark-pattern examples."
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "civics-law-community.government-voting",
+  "domain_id": "civics-law-community",
+  "name": "Government Systems & Voting",
+  "summary": "Understand federal, state, and local branches of government, verify registration, and cast an informed ballot.",
+  "order": 1,
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the separation of powers across legislative, executive, and judicial branches at federal, state, and local levels.",
+        "Describes voter registration requirements, election types (primary, general, municipal, ballot measures), and polling/mail-in rules in their jurisdiction.",
+        "Identifies credible, non-partisan sources for reading ballot measures and candidate records."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Audits a full sample ballot before an election, summarizing the pros, cons, and fiscal impact of each measure and office in plain language.",
+        "Verifies voter registration status, polling place or ballot deadline, and completes a practice or real ballot plan independently.",
+        "Correctly assigns three real-world civic issues (e.g., pothole repair, state licensing, federal treaties) to the responsible level and branch of government."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond",
+      "criteria": [
+        "Creates an accurate, neutral local voter guide or hosts a non-partisan ballot-walkthrough session for peers or family members.",
+        "Tracks a live bill or ballot initiative from introduction through committee and vote, explaining how amendments changed its practical impact."
+      ]
+    }
+  }
+}
