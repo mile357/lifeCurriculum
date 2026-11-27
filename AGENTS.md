@@ -1,0 +1,53 @@
+# AGENTS.md — LifeCurriculum
+
+Project instructions for AI coding assistants working in `/Users/josh/Documents/LifeCurriculum`.
+Derived from [`WORKING_WITH_JOSH.md`](WORKING_WITH_JOSH.md) and adapted with lightweight **Compound Engineering** practices (`docs/solutions/`).
+
+---
+
+## 1. Compound Engineering Loop (How We Work)
+
+Before non-trivial changes:
+1. **Check Institutional Memory**: Scan [`docs/solutions/`](docs/solutions/README.md) for relevant prior gotchas, invariants, and contracts before designing or editing.
+2. **Co-Architect First, Implement Second**:
+   - When Josh asks a design or architectural question, **do not jump straight into writing code**. Provide a concise, structured trade-off analysis with a concrete recommendation and wait for approval.
+   - Once a direction is approved, execute the full change cleanly without half-measures.
+3. **Map Edge Cases Up Front**: Before coding state transitions, scales, persistence, or cross-cutting logic, explicitly map boundary and failure states.
+4. **Review Before Finishing**: Check edits against the **4 Blind Spots** below, verify syntax/runtime behavior and tests, and keep explanations concise and high-signal.
+5. **Compound After Non-Obvious Fixes**: When solving a tricky bug, concurrency race, caching trap, or cross-cutting invariant, add a short note in [`docs/solutions/`](docs/solutions/) using the template in [`docs/solutions/README.md`](docs/solutions/README.md).
+
+### Version Control Discipline
+- Do **not** `git commit` or `git push` automatically after edits. Wait until a feature or fix is verified and Josh explicitly asks to commit/push.
+
+---
+
+## 2. UI/UX Design Philosophy
+
+- **"Content, Not Chrome"**: Eliminate visual clutter, redundant labels, borders, drop shadows, and permanent admin controls. Everyday views show daily-use content; settings, management, and destructive actions belong inside contextual drawers (`•••`) or explicit edit modes.
+- **Subtle Visual Encoding Over Verbose Labels**: Encode information via typography, scale, proximity, and meaningful thresholds rather than cluttered captions.
+- **Strict Visual & Typographic Alignment**: Match optical sizing, baselines, and grid alignment across headers, cards, columns, and panes.
+- **Physical Form Factor First**: Design for the target device context (phone, tablet, desktop, or touchscreen) — generous tap targets, accidental-tap prevention, and low-friction input flows.
+
+---
+
+## 3. Software Architecture Philosophy
+
+- **Uniform Abstractions ("No Special Cases")**: Generalize capabilities in the core engine rather than hard-coding special-case features into host files.
+- **Zero-Ceremony Modularity**: Keep features and content self-contained and drop-in where practical, with clean documented contracts that don't require editing core host files or wrestling complex build chains.
+- **Strict Decoupling via Events/Intents**: Modules should never reach into another module's internal state; communicate across boundaries through clean contracts or events.
+- **Zero-Dependency Resilience**: Favor standard platform and browser primitives (e.g., Python 3 stdlib + SQLite, native ES modules, vanilla CSS/HTML) that run reliably across macOS development and Linux deployment without fragile build chains.
+
+---
+
+## 4. Blind Spots to Proactively Catch
+
+Proactively flag and handle these four areas during planning, implementation, and review:
+
+1. **State-Transition & Edge-Case Matrices**:
+   - Explicitly map boundary states before coding (empty/partial states, min/max bounds, collisions, edits/deletions, failure paths) and handle them on the first pass.
+2. **Discoverability for First-Time Users**:
+   - When stripping chrome or labels, flag interactions or visual encodings that could become invisible or ambiguous to a new user, and propose subtle, zero-clutter cues.
+3. **Ergonomics of Data Entry**:
+   - Watch for typing-heavy or awkward input flows on the target hardware and favor tap-first / low-friction controls and clean keyboard navigation.
+4. **Data Lifecycle, Concurrency & Caching**:
+   - Account for multi-device sync/concurrency without clobbering state, long-term data growth/archiving/resets, and consistent cache-busting (`?v=N` / `Cache-Control: no-store`) across client and server boundaries.

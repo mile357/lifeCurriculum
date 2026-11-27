@@ -1,0 +1,16 @@
+# Runtime data & SQLite
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.swp
