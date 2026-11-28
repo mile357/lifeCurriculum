@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import sqlite3
@@ -367,15 +368,34 @@ def create_user(conn: sqlite3.Connection, name: str, role: str, pin: str) -> Dic
     pin_hash, pin_salt = hash_pin(clean_pin)
     now = utc_now_iso()
 
+    initial_celebrations = (
+        json.dumps(
+            {
+                "initialized": True,
+                "fresh_learner": True,
+                "home_seen_level": 1,
+                "home_seen_rank_title": "Initiate",
+                "home_seen_badge_keys": [],
+                "home_seen_mentor": False,
+                "map_seen_badge_keys": [],
+                "map_seen_unlocked_skills": None,
+                "map_seen_unlocked_domains": None,
+                "last_celebration": None,
+            }
+        )
+        if clean_role == "learner"
+        else None
+    )
+
     with DB_LOCK:
         try:
             with conn:
                 cur = conn.execute(
                     """
-                    INSERT INTO users (name, role, pin_hash, pin_salt, created_at)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO users (name, role, pin_hash, pin_salt, celebrations_json, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
                     """,
-                    (clean_name, clean_role, pin_hash, pin_salt, now),
+                    (clean_name, clean_role, pin_hash, pin_salt, initial_celebrations, now),
                 )
                 uid = cur.lastrowid
         except sqlite3.IntegrityError as exc:

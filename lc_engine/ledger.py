@@ -6,7 +6,7 @@ import json
 import math
 import sqlite3
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple
 
 from lc_engine.auth import (
@@ -402,6 +402,361 @@ def compute_earned_badges(
     }
 
 
+CELEBRATION_REPLAY_WINDOW_HOURS = 24
+
+
+def _parse_iso_utc(ts: Any) -> Optional[datetime]:
+    raw = str(ts or "").strip()
+    if not raw:
+        return None
+    try:
+        if raw.endswith("Z"):
+            raw = raw[:-1] + "+00:00"
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _badge_key(badge: Mapping[str, Any]) -> str:
+    return f"{badge.get('kind', 'skill')}:{badge.get('id', '')}:{badge.get('tier', 'solid')}"
+
+
+def _load_user_celebrations(conn: sqlite3.Connection, user_id: int) -> Optional[Dict[str, Any]]:
+    with DB_LOCK:
+        row = conn.execute(
+            "SELECT celebrations_json FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+    if row is None or not row["celebrations_json"]:
+        return None
+    try:
+        parsed = json.loads(row["celebrations_json"])
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        return None
+
+
+def _save_user_celebrations(
+    conn: sqlite3.Connection, user_id: int, data: Dict[str, Any]
+) -> None:
+    encoded = json.dumps(data, separators=(",", ":"))
+    with DB_LOCK:
+        with conn:
+            conn.execute(
+                "UPDATE users SET celebrations_json = ? WHERE id = ?",
+                (encoded, user_id),
+            )
+
+
+def _zero_progress_unlocks(catalog: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    base_eval = _evaluate_graph(catalog, {})
+    base_domains = sorted(
+        did for did, d_eval in base_eval.get("domains", {}).items() if d_eval.get("unlocked")
+    )
+    base_skills = sorted(
+        sid
+        for sid, s_eval in base_eval.get("skills", {}).items()
+        if s_eval.get("status") in ("unlocked", "mastered")
+    )
+    return base_skills, base_domains
+
+
+def _empty_celebrations_payload() -> Dict[str, Any]:
+    return {
+        "pending_home": {
+            "has_any": False,
+            "from_level": 1,
+            "to_level": 1,
+            "from_rank_title": "Initiate",
+            "to_rank_title": "Initiate",
+            "rank_title_changed": False,
+            "new_badge_keys": [],
+            "new_domain_badge_ids": [],
+            "first_mentor_skill_name": None,
+        },
+        "pending_map": {
+            "has_any": False,
+            "source_skill_ids": [],
+            "new_badge_keys": [],
+            "new_preview_skill_ids": [],
+            "newly_unlocked_skill_ids": [],
+            "newly_unlocked_domain_ids": [],
+        },
+        "replay_available": False,
+        "replay_expires_at": None,
+        "last_celebration": None,
+    }
+
+
+def _evaluate_celebrations_for_state(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    catalog: Dict[str, Any],
+    rpg_summary: Mapping[str, Any],
+    badge_data: Mapping[str, Any],
+    domains_out: List[Dict[str, Any]],
+    skills_out: List[Dict[str, Any]],
+    viewer_is_self: bool,
+) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """Compute pending Home/Map celebrations and 24h replay availability for the learner."""
+    if not viewer_is_self:
+        return _empty_celebrations_payload(), None
+
+    cur_level = int(rpg_summary.get("level", 1))
+    cur_rank_title = str(rpg_summary.get("rank_title") or "Initiate")
+    earned_badges = list(badge_data.get("badges") or [])
+    earned_badge_keys = [_badge_key(b) for b in earned_badges]
+    earned_skill_ids_solid_or_gold = {
+        b["id"] for b in earned_badges if b.get("kind") == "skill"
+    }
+    preview_skill_ids = [
+        s["id"]
+        for s in skills_out
+        if s.get("badge_tier") == "preview" and s["id"] not in earned_skill_ids_solid_or_gold
+    ]
+    unlocked_skill_ids = sorted(
+        s["id"] for s in skills_out if s.get("status") in ("unlocked", "mastered")
+    )
+    unlocked_domain_ids = sorted(
+        d["id"] for d in domains_out if d.get("unlocked")
+    )
+    gold_skills = [
+        b for b in earned_badges if b.get("kind") == "skill" and b.get("tier") == "gold"
+    ]
+    has_mentor = len(gold_skills) > 0
+    first_mentor_skill_name = gold_skills[0]["name"] if gold_skills else None
+
+    stored = _load_user_celebrations(conn, learner_id)
+    if stored is None:
+        # Existing pre-upgrade learner: seed silently to current state so no stale backlog fires
+        seeded = {
+            "initialized": True,
+            "home_seen_level": cur_level,
+            "home_seen_rank_title": cur_rank_title,
+            "home_seen_badge_keys": sorted(set(earned_badge_keys)),
+            "home_seen_mentor": has_mentor,
+            "map_seen_badge_keys": sorted(
+                set(earned_badge_keys)
+                | {f"skill:{sid}:preview" for sid in preview_skill_ids}
+            ),
+            "map_seen_unlocked_skills": unlocked_skill_ids,
+            "map_seen_unlocked_domains": unlocked_domain_ids,
+            "last_celebration": None,
+        }
+        _save_user_celebrations(conn, learner_id, seeded)
+        return _empty_celebrations_payload(), seeded
+
+    # Resolve zero-progress baseline for fresh learners who have not opened the map yet
+    map_seen_skills_raw = stored.get("map_seen_unlocked_skills")
+    map_seen_domains_raw = stored.get("map_seen_unlocked_domains")
+    if map_seen_skills_raw is None or map_seen_domains_raw is None:
+        base_skills, base_domains = _zero_progress_unlocks(catalog)
+        if map_seen_skills_raw is None:
+            map_seen_skills_raw = base_skills
+        if map_seen_domains_raw is None:
+            map_seen_domains_raw = base_domains
+
+    home_seen_level = int(stored.get("home_seen_level") or 1)
+    home_seen_rank_title = str(
+        stored.get("home_seen_rank_title") or rank_title_for_level(home_seen_level)
+    )
+    home_seen_badges = set(stored.get("home_seen_badge_keys") or [])
+    home_seen_mentor = bool(stored.get("home_seen_mentor", False))
+
+    map_seen_badges = set(stored.get("map_seen_badge_keys") or [])
+    map_seen_skills = set(map_seen_skills_raw)
+    map_seen_domains = set(map_seen_domains_raw)
+
+    # Pending Home celebrations
+    leveled_up = cur_level > home_seen_level
+    rank_title_changed = leveled_up and cur_rank_title != home_seen_rank_title
+    home_new_badge_keys = [k for k in earned_badge_keys if k not in home_seen_badges]
+    home_new_domain_ids = [
+        b["id"]
+        for b in earned_badges
+        if b.get("kind") == "domain" and _badge_key(b) not in home_seen_badges
+    ]
+    mentor_unlock_name = first_mentor_skill_name if (has_mentor and not home_seen_mentor) else None
+    pending_home_has_any = bool(
+        leveled_up or home_new_badge_keys or mentor_unlock_name
+    )
+
+    pending_home = {
+        "has_any": pending_home_has_any,
+        "from_level": home_seen_level if leveled_up else cur_level,
+        "to_level": cur_level,
+        "from_rank_title": home_seen_rank_title if leveled_up else cur_rank_title,
+        "to_rank_title": cur_rank_title,
+        "rank_title_changed": rank_title_changed,
+        "new_badge_keys": home_new_badge_keys,
+        "new_domain_badge_ids": home_new_domain_ids,
+        "first_mentor_skill_name": mentor_unlock_name,
+    }
+
+    # Pending Map celebrations
+    map_new_badge_keys = [k for k in earned_badge_keys if k not in map_seen_badges]
+    map_new_preview_ids = [
+        sid
+        for sid in preview_skill_ids
+        if f"skill:{sid}:preview" not in map_seen_badges
+        and f"skill:{sid}:solid" not in map_seen_badges
+        and f"skill:{sid}:gold" not in map_seen_badges
+    ]
+    newly_unlocked_skills = [sid for sid in unlocked_skill_ids if sid not in map_seen_skills]
+    newly_unlocked_domains = [did for did in unlocked_domain_ids if did not in map_seen_domains]
+    map_source_skill_ids = [
+        b["id"]
+        for b in earned_badges
+        if b.get("kind") == "skill" and _badge_key(b) in map_new_badge_keys
+    ] + map_new_preview_ids
+    pending_map_has_any = bool(
+        map_new_badge_keys
+        or map_new_preview_ids
+        or newly_unlocked_skills
+        or newly_unlocked_domains
+    )
+
+    pending_map = {
+        "has_any": pending_map_has_any,
+        "source_skill_ids": list(dict.fromkeys(map_source_skill_ids)),
+        "new_badge_keys": map_new_badge_keys,
+        "new_preview_skill_ids": map_new_preview_ids,
+        "newly_unlocked_skill_ids": newly_unlocked_skills,
+        "newly_unlocked_domain_ids": newly_unlocked_domains,
+    }
+
+    # 24-hour replay availability for the system menu "Celebrate" button
+    last_cel = stored.get("last_celebration")
+    replay_available = False
+    replay_expires_at = None
+    active_last_cel = None
+    if isinstance(last_cel, dict):
+        seen_dt = _parse_iso_utc(last_cel.get("seen_at"))
+        if seen_dt is not None:
+            expires_dt = seen_dt + timedelta(hours=CELEBRATION_REPLAY_WINDOW_HOURS)
+            now_dt = datetime.now(timezone.utc)
+            if now_dt <= expires_dt and (
+                (isinstance(last_cel.get("home"), dict) and last_cel["home"].get("has_any"))
+                or (isinstance(last_cel.get("map"), dict) and last_cel["map"].get("has_any"))
+            ):
+                replay_available = True
+                replay_expires_at = expires_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                active_last_cel = last_cel
+
+    return (
+        {
+            "pending_home": pending_home,
+            "pending_map": pending_map,
+            "replay_available": replay_available,
+            "replay_expires_at": replay_expires_at,
+            "last_celebration": active_last_cel,
+        },
+        stored,
+    )
+
+
+def acknowledge_celebrations(
+    conn: sqlite3.Connection,
+    user_id: int,
+    catalog: Dict[str, Any],
+    scope: str = "both",
+    source_skill_ids: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Acknowledge pending home and/or map celebrations for user_id and persist 24h replay."""
+    clean_scope = str(scope or "both").strip().lower()
+    if clean_scope not in ("home", "map", "both"):
+        raise ValidationError("scope must be 'home', 'map', or 'both'.")
+
+    state = build_learner_state(
+        conn, user_id, catalog, include_approvers=False, viewer_is_self=True
+    )
+    stored = _load_user_celebrations(conn, user_id) or {}
+    cels = state["celebrations"]
+    pending_home = cels["pending_home"]
+    pending_map = cels["pending_map"]
+
+    rpg = state["rpg"]
+    cur_level = int(rpg.get("level", 1))
+    cur_rank_title = str(rpg.get("rank_title") or "Initiate")
+    earned_badges = list(state.get("badges") or [])
+    earned_badge_keys = [_badge_key(b) for b in earned_badges]
+    earned_skill_ids = {b["id"] for b in earned_badges if b.get("kind") == "skill"}
+    preview_skill_ids = [
+        s["id"]
+        for s in state["skills"]
+        if s.get("badge_tier") == "preview" and s["id"] not in earned_skill_ids
+    ]
+    unlocked_skill_ids = sorted(
+        s["id"] for s in state["skills"] if s.get("status") in ("unlocked", "mastered")
+    )
+    unlocked_domain_ids = sorted(
+        d["id"] for d in state["domains"] if d.get("unlocked")
+    )
+    has_mentor = any(
+        b.get("kind") == "skill" and b.get("tier") == "gold" for b in earned_badges
+    )
+
+    now_iso = utc_now_iso()
+    now_dt = datetime.now(timezone.utc)
+
+    # Preserve existing active last_celebration if still within 24h so home+map merge cleanly
+    prev_last = stored.get("last_celebration")
+    merged_last: Optional[Dict[str, Any]] = None
+    if isinstance(prev_last, dict):
+        prev_dt = _parse_iso_utc(prev_last.get("seen_at"))
+        if prev_dt is not None and now_dt <= prev_dt + timedelta(hours=CELEBRATION_REPLAY_WINDOW_HOURS):
+            merged_last = {
+                "seen_at": prev_last.get("seen_at"),
+                "home": prev_last.get("home"),
+                "map": prev_last.get("map"),
+            }
+
+    if clean_scope in ("home", "both"):
+        if pending_home.get("has_any"):
+            if merged_last is None:
+                merged_last = {"seen_at": now_iso, "home": None, "map": None}
+            merged_last["seen_at"] = now_iso
+            merged_last["home"] = dict(pending_home)
+        stored["home_seen_level"] = max(int(stored.get("home_seen_level") or 1), cur_level)
+        if stored["home_seen_level"] == cur_level:
+            stored["home_seen_rank_title"] = cur_rank_title
+        else:
+            stored["home_seen_rank_title"] = rank_title_for_level(stored["home_seen_level"])
+        # Keep currently earned keys recorded (allowing re-celebration only if an unseen tier is earned)
+        stored["home_seen_badge_keys"] = sorted(set(earned_badge_keys))
+        stored["home_seen_mentor"] = bool(stored.get("home_seen_mentor", False) or has_mentor)
+
+    if clean_scope in ("map", "both"):
+        if pending_map.get("has_any"):
+            map_record = dict(pending_map)
+            if isinstance(source_skill_ids, list):
+                valid_sources = [str(s).strip() for s in source_skill_ids if str(s).strip()]
+                if valid_sources:
+                    map_record["source_skill_ids"] = list(
+                        dict.fromkeys(valid_sources + list(map_record.get("source_skill_ids") or []))
+                    )
+            if merged_last is None:
+                merged_last = {"seen_at": now_iso, "home": None, "map": None}
+            merged_last["seen_at"] = now_iso
+            merged_last["map"] = map_record
+        stored["map_seen_badge_keys"] = sorted(
+            set(earned_badge_keys) | {f"skill:{sid}:preview" for sid in preview_skill_ids}
+        )
+        stored["map_seen_unlocked_skills"] = unlocked_skill_ids
+        stored["map_seen_unlocked_domains"] = unlocked_domain_ids
+
+    stored["initialized"] = True
+    stored["last_celebration"] = merged_last
+    _save_user_celebrations(conn, user_id, stored)
+
+    updated = build_learner_state(
+        conn, user_id, catalog, include_approvers=False, viewer_is_self=True
+    )
+    return updated["celebrations"]
+
+
 def get_learner_recent_badges(
     conn: sqlite3.Connection,
     learner_id: int,
@@ -633,6 +988,7 @@ def build_learner_state(
     learner_id: int,
     catalog: Dict[str, Any],
     include_approvers: bool = True,
+    viewer_is_self: bool = False,
 ) -> Dict[str, Any]:
     learner = get_user_by_id(conn, learner_id)
     standings = get_learner_standings(conn, learner_id)
@@ -794,12 +1150,23 @@ def build_learner_state(
     )
 
     rpg_summary = compute_rpg_summary(total_xp)
+    celebrations_payload, _ = _evaluate_celebrations_for_state(
+        conn,
+        learner_id,
+        catalog,
+        rpg_summary,
+        badge_data,
+        domains_out,
+        skills_out,
+        viewer_is_self=viewer_is_self,
+    )
     return {
         "learner": {"id": learner["id"], "name": learner["name"], "role": learner["role"]},
         "rpg": rpg_summary,
         "rank_ladder": build_rank_ladder(rpg_summary["level"]),
         "xp_history": xp_history,
         "badges": badge_data["badges"],
+        "celebrations": celebrations_payload,
         "ring_breadth": eval_res.get("ring_breadth", {}),
         "active_skill_ids": [sid for sid in active_ids if sid in valid_skill_ids],
         "domains": domains_out,

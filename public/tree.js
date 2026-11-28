@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=13";
+} from "./badges.js?v=16";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -1062,6 +1062,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
   let bloomDomainIds = new Set();
   let bloomSkillIds = new Set();
   let bloomClearTimer = null;
+  let celebrationTimers = [];
 
   // Camera state
   let cam = { tx: 0, ty: 0, scale: 0.5 };
@@ -1090,7 +1091,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
   const edgesLayer = svgEl("g", { class: "lc-layer-edges" });
   const domainsLayer = svgEl("g", { class: "lc-layer-domains" });
   const nodesLayer = svgEl("g", { class: "lc-layer-nodes" });
-  worldG.append(guidesLayer, edgesLayer, domainsLayer, nodesLayer);
+  const celebrationLayer = svgEl("g", { class: "lc-layer-celebration" });
+  worldG.append(guidesLayer, edgesLayer, domainsLayer, nodesLayer, celebrationLayer);
   svg.append(defsEl, worldG);
 
   // Top HUD: Progressive Ring Pills (top-left) + Expanding Search (top-right)
@@ -1242,7 +1244,15 @@ export function createSkillTree(containerEl, callbacks = {}) {
     el("div", {}, "Domains and skills will appear here once curriculum packs are available.")
   );
 
-  root.append(svg, hudTop, hudZoom, tooltipEl, legendEl, emptyEl);
+  // Non-blocking floating unlock / celebration cue pill at bottom of map
+  const unlockCueEl = el("div", {
+    class: "lc-tree-unlock-cue",
+    role: "status",
+    "aria-live": "polite",
+    hidden: "hidden",
+  });
+
+  root.append(svg, hudTop, hudZoom, tooltipEl, legendEl, unlockCueEl, emptyEl);
   containerEl.appendChild(root);
 
   // Rendered element registries for fast highlight updates
@@ -3708,9 +3718,303 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
   }
 
+  function clearCelebration() {
+    for (const t of celebrationTimers) clearTimeout(t);
+    celebrationTimers = [];
+    celebrationLayer.innerHTML = "";
+    unlockCueEl.hidden = true;
+    unlockCueEl.classList.remove("is-visible");
+    unlockCueEl.innerHTML = "";
+    for (const item of renderedNodes.values()) {
+      item.el.classList.remove(
+        "lc-node--shine-solid",
+        "lc-node--shine-gold",
+        "lc-node--shine-preview",
+        "lc-node--unlock-shine"
+      );
+    }
+    for (const item of renderedDomains.values()) {
+      item.el.classList.remove("lc-domain--shine-badge", "lc-domain--portal-shine");
+    }
+  }
+
+  /**
+   * Plays tactile Map "Shine" animations:
+   *  - Badge stamp-in (3.0 solid) / metallic gold sheen (4.0) / dotted sketch-in (2.0 preview)
+   *  - Domain Badge compass-rose ripple on completed domains
+   *  - Directional prerequisite edge light-trace into newly unlocked follow-up skills & Domain Portals
+   */
+  function triggerCelebration(payload) {
+    if (destroyed || !payload || !layout) return;
+    clearCelebration();
+
+    const reduced = prefersReducedMotion();
+    const newBadgeKeys = Array.isArray(payload.new_badge_keys) ? payload.new_badge_keys : [];
+    const newPreviewIds = Array.isArray(payload.new_preview_skill_ids)
+      ? payload.new_preview_skill_ids
+      : [];
+    const newlyUnlockedSkills = Array.isArray(payload.newly_unlocked_skill_ids)
+      ? payload.newly_unlocked_skill_ids
+      : [];
+    const newlyUnlockedDomains = Array.isArray(payload.newly_unlocked_domain_ids)
+      ? payload.newly_unlocked_domain_ids
+      : [];
+    const sourceSkillIds = new Set(
+      Array.isArray(payload.source_skill_ids) ? payload.source_skill_ids : []
+    );
+
+    const framePoints = [];
+    const addPoint = (x, y, pad = 64) => {
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        framePoints.push({ x, y, pad });
+      }
+    };
+
+    // 1. Newly earned Skill & Domain Badges
+    for (const key of newBadgeKeys) {
+      const parts = String(key || "").split(":");
+      if (parts.length < 3) continue;
+      const [kind, id, tier] = parts;
+      if (kind === "skill") {
+        sourceSkillIds.add(id);
+        const item = renderedNodes.get(id);
+        if (!item) continue;
+        const { x, y } = item.layout;
+        addPoint(x, y, 76);
+        const cls = tier === "gold" ? "lc-node--shine-gold" : "lc-node--shine-solid";
+        item.el.classList.add(cls);
+        if (!reduced) {
+          celebrationLayer.appendChild(
+            svgEl("circle", {
+              class:
+                tier === "gold"
+                  ? "lc-shine-ripple lc-shine-ripple--gold"
+                  : "lc-shine-ripple lc-shine-ripple--solid",
+              cx: x.toFixed(1),
+              cy: y.toFixed(1),
+              r: NODE_R + 2,
+            })
+          );
+          if (tier === "gold") {
+            celebrationLayer.appendChild(
+              svgEl("circle", {
+                class: "lc-shine-ripple lc-shine-ripple--gold-outer",
+                cx: x.toFixed(1),
+                cy: y.toFixed(1),
+                r: NODE_R + 6,
+              })
+            );
+          }
+        }
+      } else if (kind === "domain") {
+        const dItem = renderedDomains.get(id);
+        if (!dItem) continue;
+        const { x, y } = dItem.layout;
+        addPoint(x, y, 120);
+        dItem.el.classList.add("lc-domain--shine-badge");
+        if (!reduced) {
+          const crestX = x - MEDALLION_W / 2 + 23;
+          const crestY = y - 1;
+          celebrationLayer.appendChild(
+            svgEl("circle", {
+              class: "lc-shine-ripple lc-shine-ripple--domain",
+              cx: crestX.toFixed(1),
+              cy: crestY.toFixed(1),
+              r: 17,
+            })
+          );
+        }
+      }
+    }
+
+    // 2. Newly formed 2.0 Foundational Dotted Previews
+    for (const sid of newPreviewIds) {
+      sourceSkillIds.add(sid);
+      const item = renderedNodes.get(sid);
+      if (!item) continue;
+      const { x, y } = item.layout;
+      addPoint(x, y, 72);
+      item.el.classList.add("lc-node--shine-preview");
+      if (!reduced) {
+        celebrationLayer.appendChild(
+          svgEl("circle", {
+            class: "lc-shine-ripple lc-shine-ripple--preview",
+            cx: x.toFixed(1),
+            cy: y.toFixed(1),
+            r: NODE_R + 2,
+          })
+        );
+      }
+    }
+
+    // 3. Directional Prerequisite Edge Trace -> Newly Unlocked Follow-Up Skills & Domain Portals
+    const unlockTargetKeys = new Set([
+      ...newlyUnlockedSkills.map((id) => `skill:${id}`),
+      ...newlyUnlockedDomains.map((id) => `domain:${id}`),
+    ]);
+
+    if (unlockTargetKeys.size > 0) {
+      const sourceKeys = new Set(Array.from(sourceSkillIds).map((id) => `skill:${id}`));
+      const primaryEdges = [];
+      const fallbackEdges = [];
+      for (const re of renderedEdges) {
+        if (!unlockTargetKeys.has(re.edge.toKey)) continue;
+        if (sourceKeys.size > 0 && sourceKeys.has(re.edge.fromKey)) {
+          primaryEdges.push(re);
+        } else if (re.edge.satisfied) {
+          fallbackEdges.push(re);
+        }
+      }
+      const traceEdges = primaryEdges.length > 0 ? primaryEdges : fallbackEdges;
+
+      for (const re of traceEdges) {
+        const dStr = re.el.getAttribute("d");
+        if (!dStr) continue;
+        const traceEl = svgEl("path", {
+          class: `lc-edge-unlock-trace${reduced ? " lc-edge-unlock-trace--static" : ""}`,
+          d: dStr,
+        });
+        celebrationLayer.appendChild(traceEl);
+        if (!reduced && typeof traceEl.getTotalLength === "function") {
+          try {
+            const len = Math.max(20, traceEl.getTotalLength());
+            traceEl.style.strokeDasharray = `${len.toFixed(1)}`;
+            traceEl.style.strokeDashoffset = `${len.toFixed(1)}`;
+            void traceEl.getBoundingClientRect();
+            traceEl.classList.add("is-tracing");
+            traceEl.style.strokeDashoffset = "0";
+          } catch {
+            // ignore SVG geometry measurement errors in detached DOM
+          }
+        }
+      }
+
+      const highlightTargets = () => {
+        if (destroyed) return;
+        for (const sid of newlyUnlockedSkills) {
+          const item = renderedNodes.get(sid);
+          if (!item) continue;
+          item.el.classList.add("lc-node--unlock-shine");
+          if (!reduced) {
+            celebrationLayer.appendChild(
+              svgEl("circle", {
+                class: "lc-shine-ripple lc-shine-ripple--unlock",
+                cx: item.layout.x.toFixed(1),
+                cy: item.layout.y.toFixed(1),
+                r: NODE_R + 3,
+              })
+            );
+          }
+        }
+        for (const did of newlyUnlockedDomains) {
+          const dItem = renderedDomains.get(did);
+          if (!dItem) continue;
+          dItem.el.classList.add("lc-domain--portal-shine");
+          if (!reduced) {
+            celebrationLayer.appendChild(
+              svgEl("circle", {
+                class: "lc-shine-ripple lc-shine-ripple--domain",
+                cx: dItem.layout.x.toFixed(1),
+                cy: dItem.layout.y.toFixed(1),
+                r: 30,
+              })
+            );
+          }
+        }
+      };
+
+      for (const sid of newlyUnlockedSkills) {
+        const item = renderedNodes.get(sid);
+        if (item) addPoint(item.layout.x, item.layout.y, 76);
+      }
+      for (const did of newlyUnlockedDomains) {
+        const dItem = renderedDomains.get(did);
+        if (dItem) addPoint(dItem.layout.x, dItem.layout.y, 120);
+      }
+
+      if (reduced) {
+        highlightTargets();
+      } else {
+        celebrationTimers.push(setTimeout(highlightTargets, 360));
+      }
+
+      // Quiet actionable floating cue pill ("Unlocked next: ...")
+      const firstSkillId = newlyUnlockedSkills.find((sid) => layout.skillsById.has(sid));
+      const firstDomainId = newlyUnlockedDomains.find((did) => layout.domainsById.has(did));
+      const totalUnlocked = newlyUnlockedSkills.length + newlyUnlockedDomains.length;
+      if (firstSkillId || firstDomainId) {
+        unlockCueEl.innerHTML = "";
+        const label = firstDomainId
+          ? `New Domain Unlocked: ${layout.domainsById.get(firstDomainId).name}${
+              totalUnlocked > 1 ? ` +${totalUnlocked - 1} more` : ""
+            }`
+          : `Unlocked Next: ${layout.skillsById.get(firstSkillId).name}${
+              totalUnlocked > 1 ? ` +${totalUnlocked - 1} more` : ""
+            }`;
+        const cueBtn = el(
+          "button",
+          {
+            type: "button",
+            class: "lc-tree-unlock-cue-btn",
+          },
+          label
+        );
+        cueBtn.addEventListener("click", () => {
+          clearCelebration();
+          if (firstDomainId) {
+            focusDomain(firstDomainId);
+            cb.onSelectDomain?.(firstDomainId);
+          } else if (firstSkillId) {
+            focusSkill(firstSkillId);
+            cb.onSelectSkill?.(firstSkillId);
+          }
+        });
+        unlockCueEl.appendChild(cueBtn);
+        unlockCueEl.hidden = false;
+        requestAnimationFrame(() => {
+          if (!destroyed) unlockCueEl.classList.add("is-visible");
+        });
+      }
+    }
+
+    // Gently frame the celebration area if any highlighted node is outside the current viewport
+    if (framePoints.length > 0) {
+      const rect = svg.getBoundingClientRect();
+      const vw = rect.width || 900;
+      const vh = rect.height || 620;
+      let anyOffscreen = false;
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const p of framePoints) {
+        const sx = p.x * cam.scale + cam.tx;
+        const sy = p.y * cam.scale + cam.ty;
+        if (sx < 56 || sx > vw - 56 || sy < 72 || sy > vh - 72) {
+          anyOffscreen = true;
+        }
+        minX = Math.min(minX, p.x - p.pad);
+        maxX = Math.max(maxX, p.x + p.pad);
+        minY = Math.min(minY, p.y - p.pad);
+        maxY = Math.max(maxY, p.y + p.pad);
+      }
+      if (anyOffscreen && maxX - minX < 1800 && maxY - minY < 1400) {
+        fitBounds({ minX, maxX, minY, maxY }, !reduced, 64);
+      }
+    }
+
+    // Auto-settle cleanly after 4.8s
+    celebrationTimers.push(
+      setTimeout(() => {
+        if (!destroyed) clearCelebration();
+      }, 4800)
+    );
+  }
+
   function destroy() {
     if (destroyed) return;
     destroyed = true;
+    clearCelebration();
     cancelAnim();
     if (hoverShowTimer) clearTimeout(hoverShowTimer);
     if (hoverHideTimer) clearTimeout(hoverHideTimer);
@@ -3747,6 +4051,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     update,
     focusDomain,
     focusSkill,
+    triggerCelebration,
     resetView,
     destroy,
   };

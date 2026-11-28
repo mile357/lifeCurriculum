@@ -1092,6 +1092,382 @@ a {
 }
 
 /* ==========================================================================
+   Celebrations ("Shine") — Home Level-Up, Badge Stamp-In & Shine Toasts
+   ========================================================================== */
+
+.rpg-hero-card {
+  transition: border-color 0.35s ease, box-shadow 0.45s ease;
+}
+
+.rpg-hero-card--celebrating {
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--border-strong));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent),
+    0 12px 30px color-mix(in srgb, var(--accent) 18%, rgba(0, 0, 0, 0.24));
+}
+
+.rpg-hero-card--celebrating-domain {
+  border-color: color-mix(in srgb, var(--success-color) 72%, var(--border-strong));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--success-color) 38%, transparent),
+    0 12px 32px color-mix(in srgb, var(--success-color) 20%, rgba(0, 0, 0, 0.24));
+}
+
+.rpg-hero-card--celebrating-gold {
+  border-color: color-mix(in srgb, var(--master-gold) 78%, var(--border-strong));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--master-gold) 42%, transparent),
+    0 12px 34px color-mix(in srgb, var(--master-gold) 22%, rgba(0, 0, 0, 0.24));
+}
+
+.rpg-level-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: 8px;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1.3, 0.36, 1),
+    color 0.28s ease,
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.rpg-level-badge--rolling {
+  color: var(--master-gold);
+  background: color-mix(in srgb, var(--master-gold) 14%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--master-gold) 32%, transparent);
+}
+
+.rpg-level-badge--tick {
+  animation: lc-level-tick 0.36s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.rpg-level-badge--landed {
+  color: var(--master-gold);
+  background: color-mix(in srgb, var(--master-gold) 18%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--master-gold) 45%, transparent),
+    0 0 20px color-mix(in srgb, var(--master-gold) 38%, transparent);
+  animation: lc-level-landed 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+[data-theme="light"] .rpg-level-badge--rolling,
+[data-theme="light"] .rpg-level-badge--landed {
+  color: #9e6f0c;
+  background: color-mix(in srgb, var(--master-gold) 22%, transparent);
+}
+
+@keyframes lc-level-tick {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.2);
+    color: var(--master-gold);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lc-level-landed {
+  0% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.22);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--master-gold) 65%, transparent),
+      0 0 26px color-mix(in srgb, var(--master-gold) 52%, transparent);
+  }
+  32% {
+    transform: scale(1.06);
+  }
+  58% {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--master-gold) 52%, transparent),
+      0 0 22px color-mix(in srgb, var(--master-gold) 42%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--master-gold) 32%, transparent),
+      0 0 12px color-mix(in srgb, var(--master-gold) 22%, transparent);
+  }
+}
+
+.rpg-rank-title--spotlight {
+  color: var(--master-gold);
+  transition: color 0.35s ease;
+}
+
+.xp-bar-fill--sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.xp-bar-fill--sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: lc-xp-sweep 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes lc-xp-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Self-Collapsing Inline Rank Title / Milestone Spotlight Ribbon */
+.rpg-shine-ribbon {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  cursor: pointer;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    margin-top 0.34s ease;
+}
+
+.rpg-shine-ribbon.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+
+.rpg-shine-ribbon-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-tile));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border-color));
+  transition: padding 0.34s ease;
+}
+
+.rpg-shine-ribbon.is-open .rpg-shine-ribbon-inner {
+  padding: 12px 14px;
+}
+
+.rpg-hero-card--celebrating-gold .rpg-shine-ribbon-inner {
+  background: color-mix(in srgb, var(--master-gold) 12%, var(--bg-tile));
+  border-color: color-mix(in srgb, var(--master-gold) 48%, var(--border-color));
+}
+
+.rpg-hero-card--celebrating-domain .rpg-shine-ribbon-inner {
+  background: color-mix(in srgb, var(--success-color) 11%, var(--bg-tile));
+  border-color: color-mix(in srgb, var(--success-color) 46%, var(--border-color));
+}
+
+.rpg-shine-headline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.rpg-shine-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.rpg-hero-card--celebrating-gold .rpg-shine-eyebrow {
+  color: var(--master-gold);
+}
+
+.rpg-shine-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rpg-shine-sub {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.rpg-shine-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.rpg-shine-note--domain strong {
+  color: var(--success-color);
+}
+
+.rpg-shine-note--mentor strong {
+  color: var(--master-gold);
+}
+
+/* Home Badge Rail Stamp-In Animations */
+.home-badge-btn {
+  position: relative;
+}
+
+.home-badge-btn--shine-solid {
+  animation: lc-home-stamp 0.62s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.home-badge-btn--shine-solid::after,
+.home-badge-btn--shine-domain::after,
+.home-badge-btn--shine-gold::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  border: 2px solid var(--success-color);
+  opacity: 0;
+  animation: lc-home-ring-burst 1s cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.home-badge-btn--shine-domain {
+  animation: lc-home-stamp 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.home-badge-btn--shine-gold {
+  animation: lc-home-gold-stamp 0.78s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.home-badge-btn--shine-gold::after {
+  border-color: var(--master-gold);
+}
+
+@keyframes lc-home-stamp {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.24);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lc-home-gold-stamp {
+  0% {
+    transform: scale(0.7);
+    filter: brightness(1.45) drop-shadow(0 0 12px var(--master-gold-glow));
+  }
+  50% {
+    transform: scale(1.26);
+    filter: brightness(1.25) drop-shadow(0 0 16px var(--master-gold-glow));
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+@keyframes lc-home-ring-burst {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* Immediate Sign-Off Shine Toast */
+.toast-banner--shine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-color: color-mix(in srgb, var(--success-color) 52%, var(--border-color));
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.toast-banner--shine-gold {
+  border-color: color-mix(in srgb, var(--master-gold) 65%, var(--border-color));
+}
+
+.toast-banner--shine-preview {
+  border-style: dashed;
+}
+
+.toast-banner--shine.is-fading {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.toast-shine-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  animation: lc-home-stamp 0.56s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.toast-shine-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toast-shine-copy strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.toast-shine-copy .muted-copy {
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-hero-card,
+  .rpg-shine-ribbon,
+  .rpg-shine-ribbon-inner,
+  .toast-banner--shine {
+    transition: none;
+  }
+
+  .rpg-level-badge--tick,
+  .rpg-level-badge--landed,
+  .xp-bar-fill--sweep::after,
+  .home-badge-btn--shine-solid,
+  .home-badge-btn--shine-domain,
+  .home-badge-btn--shine-gold,
+  .home-badge-btn--shine-solid::after,
+  .home-badge-btn--shine-domain::after,
+  .home-badge-btn--shine-gold::after,
+  .toast-shine-badge {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
    Learner Home & RPG Progress Banner
    ========================================================================== */
 

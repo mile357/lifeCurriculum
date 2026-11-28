@@ -35,6 +35,7 @@ from lc_engine.auth import (
 from lc_engine.db import get_connection, init_db
 from lc_engine.graph import get_quiz_schema_version
 from lc_engine.ledger import (
+    acknowledge_celebrations,
     build_learner_state,
     commit_rollback,
     get_active_skill_ids,
@@ -451,8 +452,32 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             else:
                 target_id = user["id"]
             catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=False)
-            state = build_learner_state(conn, target_id, catalog, include_approvers=True)
+            state = build_learner_state(
+                conn,
+                target_id,
+                catalog,
+                include_approvers=True,
+                viewer_is_self=(target_id == user["id"]),
+            )
             self._send_json(200, state)
+            return
+
+        if method == "POST" and path == "/api/me/celebrations/ack":
+            user = self._require_auth()
+            body = self._read_json_body()
+            scope = str(body.get("scope") or "both").strip().lower()
+            source_ids = body.get("source_skill_ids")
+            if source_ids is not None and not isinstance(source_ids, list):
+                raise ValidationError("source_skill_ids must be a list of skill IDs.")
+            catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=False)
+            celebrations = acknowledge_celebrations(
+                conn,
+                user["id"],
+                catalog,
+                scope=scope,
+                source_skill_ids=source_ids,
+            )
+            self._send_json(200, {"celebrations": celebrations})
             return
 
         if method == "POST" and path == "/api/active-skills/toggle":

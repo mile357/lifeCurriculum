@@ -774,6 +774,97 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
             [("skill", "d1.third"), ("skill", "d1.extra")],
         )
 
+    def test_celebrations_watermark_admin_guard_preupgrade_seed_and_24h_replay(self):
+        # 1. Endorse fresh learner Sam on d1.prereq at 3.0 (unlocks d2 + d2.downstream + levels up)
+        ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.prereq", 3.0, self.admin["id"], self.catalog
+        )
+
+        # 2. Admin inspecting Sam (viewer_is_self=False) MUST NOT see or consume Sam's celebrations
+        st_admin_view = ledger.build_learner_state(
+            self.conn, self.sam["id"], self.catalog, viewer_is_self=False
+        )
+        self.assertFalse(st_admin_view["celebrations"]["pending_home"]["has_any"])
+        self.assertFalse(st_admin_view["celebrations"]["pending_map"]["has_any"])
+        self.assertFalse(st_admin_view["celebrations"]["replay_available"])
+
+        # 3. Sam views own state -> gets both pending_home (level-up + solid badge) and pending_map (badge + unlocked d2/d2.downstream)
+        st_self = ledger.build_learner_state(
+            self.conn, self.sam["id"], self.catalog, viewer_is_self=True
+        )
+        ph = st_self["celebrations"]["pending_home"]
+        pm = st_self["celebrations"]["pending_map"]
+        self.assertTrue(ph["has_any"])
+        self.assertEqual(ph["from_level"], 1)
+        self.assertGreater(ph["to_level"], 1)
+        self.assertIn("skill:d1.prereq:solid", ph["new_badge_keys"])
+        self.assertIsNone(ph["first_mentor_skill_name"])
+
+        self.assertTrue(pm["has_any"])
+        self.assertIn("skill:d1.prereq:solid", pm["new_badge_keys"])
+        self.assertIn("d2.downstream", pm["newly_unlocked_skill_ids"])
+        self.assertIn("d2", pm["newly_unlocked_domain_ids"])
+        self.assertFalse(st_self["celebrations"]["replay_available"])
+
+        # 4. Ack Home only -> clears pending_home, enables 24h replay, preserves pending_map
+        after_home = ledger.acknowledge_celebrations(
+            self.conn, self.sam["id"], self.catalog, scope="home"
+        )
+        self.assertFalse(after_home["pending_home"]["has_any"])
+        self.assertTrue(after_home["pending_map"]["has_any"])
+        self.assertTrue(after_home["replay_available"])
+        self.assertIsNotNone(after_home["last_celebration"]["home"])
+        self.assertIsNone(after_home["last_celebration"]["map"])
+
+        # 5. Ack Map -> clears pending_map and merges map payload into last_celebration alongside home
+        after_map = ledger.acknowledge_celebrations(
+            self.conn,
+            self.sam["id"],
+            self.catalog,
+            scope="map",
+            source_skill_ids=["d1.prereq"],
+        )
+        self.assertFalse(after_map["pending_map"]["has_any"])
+        self.assertTrue(after_map["replay_available"])
+        self.assertIsNotNone(after_map["last_celebration"]["home"])
+        self.assertIsNotNone(after_map["last_celebration"]["map"])
+        self.assertIn("d1.prereq", after_map["last_celebration"]["map"]["source_skill_ids"])
+
+        # 6. Upgrade d1.prereq to 4.0 -> triggers gold badge + first Peer Mentor unlock!
+        ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.prereq", 4.0, self.admin["id"], self.catalog
+        )
+        st_gold = ledger.build_learner_state(
+            self.conn, self.sam["id"], self.catalog, viewer_is_self=True
+        )
+        self.assertTrue(st_gold["celebrations"]["pending_home"]["has_any"])
+        self.assertIn("skill:d1.prereq:gold", st_gold["celebrations"]["pending_home"]["new_badge_keys"])
+        self.assertEqual(
+            st_gold["celebrations"]["pending_home"]["first_mentor_skill_name"],
+            "Prereq Skill",
+        )
+
+        # 7. Replay expires cleanly after 24 hours
+        stored = ledger._load_user_celebrations(self.conn, self.sam["id"])
+        stored["last_celebration"]["seen_at"] = "2020-01-01T00:00:00Z"
+        ledger._save_user_celebrations(self.conn, self.sam["id"], stored)
+        st_expired = ledger.build_learner_state(
+            self.conn, self.sam["id"], self.catalog, viewer_is_self=True
+        )
+        self.assertFalse(st_expired["celebrations"]["replay_available"])
+        self.assertIsNone(st_expired["celebrations"]["last_celebration"])
+
+        # 8. Pre-upgrade legacy learner (celebrations_json IS NULL) silently seeds without firing stale backlog
+        self.conn.execute(
+            "UPDATE users SET celebrations_json = NULL WHERE id = ?", (self.sam["id"],)
+        )
+        self.conn.commit()
+        st_legacy = ledger.build_learner_state(
+            self.conn, self.sam["id"], self.catalog, viewer_is_self=True
+        )
+        self.assertFalse(st_legacy["celebrations"]["pending_home"]["has_any"])
+        self.assertFalse(st_legacy["celebrations"]["pending_map"]["has_any"])
+
 
 if __name__ == "__main__":
     unittest.main()

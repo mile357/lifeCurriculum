@@ -8,10 +8,10 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=13";
-import { createSkillTree } from "./tree.js?v=13";
-import { printProficiencyScale } from "./print.js?v=13";
-import { createBadgeSvg, formatBadgeTitle } from "./badges.js?v=13";
+} from "./theme-engine.js?v=16";
+import { createSkillTree } from "./tree.js?v=16";
+import { printProficiencyScale } from "./print.js?v=16";
+import { createBadgeSvg, formatBadgeTitle } from "./badges.js?v=16";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
 const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
@@ -295,6 +295,351 @@ function showToast(message, type = "info") {
   setTimeout(() => {
     banner.remove();
   }, 4200);
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function isViewingOwnLearnerState() {
+  return Boolean(
+    appState.user &&
+      appState.learnerState &&
+      appState.learnerState.learner &&
+      Number(appState.user.id) === Number(appState.learnerState.learner.id)
+  );
+}
+
+function badgeKeyFor(b) {
+  if (!b) return "";
+  return `${b.kind || "skill"}:${b.id || ""}:${b.tier || "solid"}`;
+}
+
+async function acknowledgeCelebrations(scope, sourceSkillIds = null) {
+  if (!isViewingOwnLearnerState()) return;
+  const body = { scope };
+  if (Array.isArray(sourceSkillIds) && sourceSkillIds.length > 0) {
+    body.source_skill_ids = sourceSkillIds;
+  }
+  try {
+    const res = await apiFetch("/api/me/celebrations/ack", {
+      method: "POST",
+      body,
+    });
+    if (res && res.celebrations && appState.learnerState) {
+      appState.learnerState.celebrations = res.celebrations;
+    }
+  } catch {
+    // Non-fatal if offline or transient
+  }
+}
+
+function showShineToast(badgeObj, headline, subline = "") {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+  const tier = badgeObj?.kind === "domain" ? "domain" : badgeObj?.tier || "solid";
+  const banner = el(
+    "div",
+    {
+      class: `toast-banner toast-banner--shine toast-banner--shine-${tier}`,
+    },
+    [
+      badgeObj
+        ? el("span", { class: "toast-shine-badge" }, [
+            createBadgeSvg(badgeObj, { size: badgeObj.kind === "domain" ? 40 : 36 }),
+          ])
+        : null,
+      el("div", { class: "toast-shine-copy" }, [
+        el("strong", { text: headline }),
+        subline ? el("span", { class: "muted-copy", text: subline }) : null,
+      ]),
+    ]
+  );
+  container.appendChild(banner);
+  setTimeout(() => {
+    banner.classList.add("is-fading");
+    setTimeout(() => banner.remove(), 260);
+  }, 4400);
+}
+
+function maybePlayMapCelebration(sourceSkillIds = null, replayMap = null) {
+  if (!appState.treeController || !appState.learnerState) return;
+  const state = appState.learnerState;
+  const payload =
+    replayMap ||
+    (isViewingOwnLearnerState() && state.celebrations?.pending_map?.has_any
+      ? state.celebrations.pending_map
+      : null);
+  if (!payload || !payload.has_any) return;
+
+  const mergedPayload = {
+    ...payload,
+    source_skill_ids: Array.isArray(sourceSkillIds) && sourceSkillIds.length > 0
+      ? Array.from(new Set([...sourceSkillIds, ...(payload.source_skill_ids || [])]))
+      : payload.source_skill_ids || [],
+  };
+
+  if (!replayMap && state.celebrations?.pending_map) {
+    state.celebrations.pending_map.has_any = false;
+    acknowledgeCelebrations("map", mergedPayload.source_skill_ids);
+  }
+
+  requestAnimationFrame(() => {
+    if (appState.treeController && appState.view === "tree") {
+      appState.treeController.triggerCelebration(mergedPayload);
+    }
+  });
+}
+
+let homeCelebrationTimers = [];
+let homeCelebrationRaf = null;
+
+function clearHomeCelebrationTimers() {
+  for (const t of homeCelebrationTimers) clearTimeout(t);
+  homeCelebrationTimers = [];
+  if (homeCelebrationRaf !== null) {
+    cancelAnimationFrame(homeCelebrationRaf);
+    homeCelebrationRaf = null;
+  }
+}
+
+function playHomeCelebration(shine, refs) {
+  if (!shine || !refs || !refs.heroSlot) return;
+  clearHomeCelebrationTimers();
+
+  const reduced = prefersReducedMotion();
+  const fromLevel = Number(shine.from_level || 1);
+  const toLevel = Number(shine.to_level || fromLevel);
+  const leveledUp = toLevel > fromLevel;
+  const rankChanged = Boolean(shine.rank_title_changed);
+  const newBadgeKeys = Array.isArray(shine.new_badge_keys) ? shine.new_badge_keys : [];
+  const newDomainIds = Array.isArray(shine.new_domain_badge_ids) ? shine.new_domain_badge_ids : [];
+  const firstMentorSkill = shine.first_mentor_skill_name || null;
+  const hasGold = newBadgeKeys.some((k) => k.endsWith(":gold")) || Boolean(firstMentorSkill);
+  const hasDomain = newDomainIds.length > 0;
+
+  const matchedBadgeItems = [];
+  if (newBadgeKeys.length > 0 && refs.badgeScrollTrack) {
+    for (const key of newBadgeKeys) {
+      const btn = refs.badgeBtnByKey.get(key);
+      if (btn) matchedBadgeItems.push({ key, btn });
+    }
+  }
+  const hasVisibleBadges = matchedBadgeItems.length > 0;
+
+  // Hold prior level/rank while earned badges animate first so the level-up roll-up lands cleanly after
+  if (leveledUp && !reduced) {
+    if (refs.levelBadgeEl) refs.levelBadgeEl.textContent = `Lv. ${fromLevel}`;
+    if (rankChanged && refs.rankTitleEl && shine.from_rank_title) {
+      refs.rankTitleEl.textContent = shine.from_rank_title;
+    }
+  }
+
+  // Phase 1: Stamp-in animations for newly earned badges FIRST on the Home scrolling rail
+  let phase2Delay = 0;
+  if (hasVisibleBadges) {
+    try {
+      refs.badgeScrollTrack.scrollTo({ left: 0, behavior: reduced ? "auto" : "smooth" });
+    } catch {
+      refs.badgeScrollTrack.scrollLeft = 0;
+    }
+    const badgeStart = reduced ? 0 : 120;
+    let lastBadgeDelay = badgeStart;
+    matchedBadgeItems.forEach(({ key, btn }, idx) => {
+      const cls = key.startsWith("domain:")
+        ? "home-badge-btn--shine-domain"
+        : key.endsWith(":gold")
+          ? "home-badge-btn--shine-gold"
+          : "home-badge-btn--shine-solid";
+      const delay = reduced ? 0 : badgeStart + Math.min(idx * 110, 550);
+      lastBadgeDelay = delay;
+      homeCelebrationTimers.push(
+        setTimeout(() => {
+          btn.classList.add(cls);
+        }, delay)
+      );
+    });
+    // Wait for earned badges to finish stamping in before starting the level-up celebration
+    if (leveledUp && !reduced) {
+      phase2Delay = lastBadgeDelay + 880;
+    }
+  }
+
+  const startPhase2 = () => {
+    // 1. Highlight the Character Progress frame
+    refs.heroSlot.classList.add("rpg-hero-card--celebrating");
+    if (hasGold || rankChanged) {
+      refs.heroSlot.classList.add("rpg-hero-card--celebrating-gold");
+    } else if (hasDomain) {
+      refs.heroSlot.classList.add("rpg-hero-card--celebrating-domain");
+    }
+
+    // 2. Smooth level roll-up, XP bar sweep, and sustained Lv. # highlight
+    const steps = Math.max(1, toLevel - fromLevel);
+    const rollupDurationMs = Math.min(2300, Math.max(1200, steps * 600));
+    if (leveledUp && refs.levelBadgeEl) {
+      if (refs.xpFillEl && !reduced) {
+        refs.xpFillEl.classList.add("xp-bar-fill--sweep");
+      }
+      if (!reduced) {
+        const startTime = performance.now();
+        let lastShown = fromLevel;
+        refs.levelBadgeEl.textContent = `Lv. ${fromLevel}`;
+        refs.levelBadgeEl.classList.add("rpg-level-badge--rolling");
+
+        const tick = (now) => {
+          const progress = Math.min(1, (now - startTime) / rollupDurationMs);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.min(toLevel, Math.round(fromLevel + steps * eased));
+          if (current !== lastShown) {
+            lastShown = current;
+            refs.levelBadgeEl.textContent = `Lv. ${current}`;
+            refs.levelBadgeEl.classList.remove("rpg-level-badge--tick");
+            void refs.levelBadgeEl.offsetWidth;
+            refs.levelBadgeEl.classList.add("rpg-level-badge--tick");
+          }
+          if (progress < 1) {
+            homeCelebrationRaf = requestAnimationFrame(tick);
+          } else {
+            homeCelebrationRaf = null;
+            refs.levelBadgeEl.textContent = `Lv. ${toLevel}`;
+            refs.levelBadgeEl.classList.remove("rpg-level-badge--rolling", "rpg-level-badge--tick");
+            void refs.levelBadgeEl.offsetWidth;
+            refs.levelBadgeEl.classList.add("rpg-level-badge--landed");
+            if (rankChanged && refs.rankTitleEl) {
+              refs.rankTitleEl.textContent = shine.to_rank_title || refs.rankTitleEl.textContent;
+              refs.rankTitleEl.classList.add("rpg-rank-title--spotlight");
+            }
+          }
+        };
+        homeCelebrationRaf = requestAnimationFrame(tick);
+      } else {
+        refs.levelBadgeEl.classList.add("rpg-level-badge--landed");
+        if (rankChanged && refs.rankTitleEl) {
+          refs.rankTitleEl.classList.add("rpg-rank-title--spotlight");
+        }
+      }
+    }
+
+    // 3. Inline self-collapsing Rank Title / Domain Badge / Peer Mentor Spotlight Ribbon
+    const showRibbon = Boolean(rankChanged || leveledUp || firstMentorSkill || hasDomain);
+    if (showRibbon && refs.shineRibbonWrap) {
+      const ribbonItems = [];
+      if (rankChanged) {
+        ribbonItems.push(
+          el("div", { class: "rpg-shine-headline" }, [
+            el("span", { class: "rpg-shine-eyebrow", text: "New Rank Earned" }),
+            el("strong", { class: "rpg-shine-title", text: shine.to_rank_title || "" }),
+            el("span", {
+              class: "rpg-shine-sub tabular",
+              text: `Lv. ${fromLevel} → Lv. ${toLevel}`,
+            }),
+          ])
+        );
+      } else if (leveledUp) {
+        ribbonItems.push(
+          el("div", { class: "rpg-shine-headline" }, [
+            el("span", { class: "rpg-shine-eyebrow", text: "Level Up" }),
+            el("strong", {
+              class: "rpg-shine-title tabular",
+              text: `Lv. ${fromLevel} → Lv. ${toLevel}`,
+            }),
+            el("span", { class: "rpg-shine-sub", text: shine.to_rank_title || "" }),
+          ])
+        );
+      }
+
+      if (hasDomain) {
+        const domNames = newDomainIds
+          .map((did) => getDomainById(did)?.name || did)
+          .slice(0, 2)
+          .join(", ");
+        ribbonItems.push(
+          el("div", { class: "rpg-shine-note rpg-shine-note--domain" }, [
+            el("strong", { text: "Domain Badge Earned" }),
+            el("span", { text: domNames }),
+          ])
+        );
+      }
+
+      if (firstMentorSkill) {
+        ribbonItems.push(
+          el("div", { class: "rpg-shine-note rpg-shine-note--mentor" }, [
+            el("strong", { text: "Peer Mentor Unlocked" }),
+            el("span", {
+              text: `You can now sign off peers up to 3.0 in ${firstMentorSkill}.`,
+            }),
+          ])
+        );
+      }
+
+      const inner = el("div", { class: "rpg-shine-ribbon-inner" }, ribbonItems);
+      clear(refs.shineRibbonWrap);
+      refs.shineRibbonWrap.appendChild(inner);
+      refs.shineRibbonWrap.hidden = false;
+
+      const collapseRibbon = () => {
+        if (!refs.shineRibbonWrap || refs.shineRibbonWrap.hidden) return;
+        refs.shineRibbonWrap.classList.remove("is-open");
+        homeCelebrationTimers.push(
+          setTimeout(() => {
+            refs.shineRibbonWrap.hidden = true;
+            clear(refs.shineRibbonWrap);
+          }, reduced ? 10 : 420)
+        );
+      };
+
+      refs.shineRibbonWrap.onclick = collapseRibbon;
+
+      const expandDelay = leveledUp && !reduced ? 300 : 80;
+      homeCelebrationTimers.push(
+        setTimeout(() => {
+          refs.shineRibbonWrap.classList.add("is-open");
+        }, expandDelay)
+      );
+
+      const holdMs = firstMentorSkill || (rankChanged && hasDomain) ? 3800 : 3200;
+      homeCelebrationTimers.push(setTimeout(collapseRibbon, expandDelay + holdMs));
+    }
+
+    // 4. Settle hero celebration frame & sustained Lv. # highlight cleanly
+    const settleMs = leveledUp ? Math.max(4600, rollupDurationMs + 3200) : 3600;
+    homeCelebrationTimers.push(
+      setTimeout(() => {
+        refs.heroSlot.classList.remove(
+          "rpg-hero-card--celebrating",
+          "rpg-hero-card--celebrating-gold",
+          "rpg-hero-card--celebrating-domain"
+        );
+        if (refs.levelBadgeEl) {
+          refs.levelBadgeEl.classList.remove(
+            "rpg-level-badge--rolling",
+            "rpg-level-badge--tick",
+            "rpg-level-badge--landed"
+          );
+        }
+        if (refs.xpFillEl) refs.xpFillEl.classList.remove("xp-bar-fill--sweep");
+        if (refs.rankTitleEl) refs.rankTitleEl.classList.remove("rpg-rank-title--spotlight");
+        for (const btn of refs.badgeBtnByKey.values()) {
+          btn.classList.remove(
+            "home-badge-btn--shine-solid",
+            "home-badge-btn--shine-gold",
+            "home-badge-btn--shine-domain"
+          );
+        }
+      }, settleMs)
+    );
+  };
+
+  if (phase2Delay > 0) {
+    homeCelebrationTimers.push(setTimeout(startPhase2, phase2Delay));
+  } else {
+    startPhase2();
+  }
 }
 
 async function apiFetch(url, options = {}) {
@@ -1416,7 +1761,8 @@ function getNextTargetInfo(skill) {
   };
 }
 
-function renderHomeView() {
+function renderHomeView(opts = {}) {
+  clearHomeCelebrationTimers();
   const container = document.getElementById("homeView");
   clear(container);
   const state = appState.learnerState;
@@ -1438,6 +1784,8 @@ function renderHomeView() {
   const unlockedDomains = domains.filter((d) => d.unlocked).length;
 
   // 1. Character Progress Hero (clickable Rank Ladder + unlabeled decorative XP sparkline)
+  const levelBadgeEl = el("span", { class: "rpg-level-badge", text: `Lv. ${rpg.level}` });
+  const rankTitleEl = el("span", { class: "rpg-rank-title", text: rpg.rank_title });
   const rankTriggerBtn = el(
     "button",
     {
@@ -1448,16 +1796,23 @@ function renderHomeView() {
       onClick: () => openRankLadderModal(rpg, state.rank_ladder || []),
     },
     [
-      el("span", { class: "rpg-level-badge", text: `Lv. ${rpg.level}` }),
-      el("span", { class: "rpg-rank-title", text: rpg.rank_title }),
+      levelBadgeEl,
+      rankTitleEl,
       el("span", { class: "rpg-rank-chevron", "aria-hidden": "true", text: "▾" }),
     ]
   );
 
+  const xpFillEl = el("div", {
+    class: "xp-bar-fill",
+    style: { width: `${Math.max(2, Math.min(100, Number(rpg.progress_pct || 0)))}%` },
+  });
+
   const earnedBadges = Array.isArray(state.badges) ? state.badges : [];
   let badgeRail = null;
+  let badgeScrollTrack = null;
+  const badgeBtnByKey = new Map();
   if (earnedBadges.length > 0) {
-    const scrollTrack = el("div", {
+    badgeScrollTrack = el("div", {
       class: "home-badge-scroll",
       role: "list",
       "aria-label": `${earnedBadges.length} earned badge${earnedBadges.length === 1 ? "" : "s"}, most recent first`,
@@ -1479,12 +1834,20 @@ function renderHomeView() {
         },
       });
       btn.appendChild(createBadgeSvg(b, { size: b.kind === "domain" ? 44 : 40 }));
-      scrollTrack.appendChild(btn);
+      badgeBtnByKey.set(badgeKeyFor(b), btn);
+      badgeScrollTrack.appendChild(btn);
     }
-    badgeRail = el("div", { class: "home-badge-rail" }, [scrollTrack]);
+    badgeRail = el("div", { class: "home-badge-rail" }, [badgeScrollTrack]);
   }
 
-  const hero = el("div", { class: "metro-slot" }, [
+  const shineRibbonWrap = el("div", {
+    class: "rpg-shine-ribbon",
+    role: "status",
+    "aria-live": "polite",
+    hidden: true,
+  });
+
+  const hero = el("div", { class: "metro-slot rpg-hero-card" }, [
     el("div", { class: "rpg-hero" }, [
       el("div", { class: "rpg-identity" }, [
         el("span", { class: "eyebrow", text: `${state.learner.name} · Character Progress` }),
@@ -1501,12 +1864,7 @@ function renderHomeView() {
             "aria-valuemin": "0",
             "aria-valuemax": "100",
           },
-          [
-            el("div", {
-              class: "xp-bar-fill",
-              style: { width: `${Math.max(2, Math.min(100, Number(rpg.progress_pct || 0)))}%` },
-            }),
-          ]
+          [xpFillEl]
         ),
         el("div", { class: "rpg-meta-row tabular" }, [
           el("span", {
@@ -1521,10 +1879,37 @@ function renderHomeView() {
         buildDecorativeXpSparkline(state.xp_history || [], rpg.total_xp),
       ]),
     ]),
+    shineRibbonWrap,
     badgeRail,
   ]);
 
   container.appendChild(hero);
+
+  // Trigger first-visit Home Shine (or explicit 24h Celebrate replay)
+  const replayHome = opts && opts.replayHome ? opts.replayHome : null;
+  const pendingHome =
+    !replayHome && isViewingOwnLearnerState() && state.celebrations?.pending_home?.has_any
+      ? state.celebrations.pending_home
+      : null;
+  const activeShine = replayHome || pendingHome;
+  if (activeShine) {
+    const shineCopy = { ...activeShine };
+    if (pendingHome && state.celebrations?.pending_home) {
+      state.celebrations.pending_home.has_any = false;
+      acknowledgeCelebrations("home");
+    }
+    requestAnimationFrame(() => {
+      playHomeCelebration(shineCopy, {
+        heroSlot: hero,
+        levelBadgeEl,
+        rankTitleEl,
+        xpFillEl,
+        shineRibbonWrap,
+        badgeScrollTrack,
+        badgeBtnByKey,
+      });
+    });
+  }
 
   // 2. Current Focus (Strict WIP: max 2 domains, max 2 skills per domain, expanded next steps)
   const focusGroups = selectHomeFocusGroups(state);
@@ -1830,7 +2215,7 @@ function renderHomeView() {
 // Skill Tree View
 // ============================================================================
 
-function renderTreeView() {
+function renderTreeView(opts = {}) {
   const banner = document.getElementById("inspectBanner");
   const mount = document.getElementById("skillTreeMount");
   const state = appState.learnerState;
@@ -1886,6 +2271,7 @@ function renderTreeView() {
   }
   if (state) {
     appState.treeController.update(state);
+    maybePlayMapCelebration(opts.sourceSkillIds || null, opts.replayMap || null);
   }
 }
 
@@ -2511,6 +2897,14 @@ function openSignoffModal(skillId) {
   });
 
   async function submitEndorsement(learnerId, targetSkillId, level, approverId, approverPin) {
+    const prevSkill = getSkillById(targetSkillId);
+    const prevLevel = Number(prevSkill?.effective_level || 0);
+    const prevDomain = prevSkill ? getDomainById(prevSkill.domain_id) : null;
+    const prevDomainEarned = Boolean(prevDomain?.badge_earned);
+    const prevHadGold = (appState.learnerState?.badges || []).some(
+      (b) => b.kind === "skill" && b.tier === "gold"
+    );
+
     const payload = {
       learner_id: learnerId,
       skill_id: targetSkillId,
@@ -2525,19 +2919,96 @@ function openSignoffModal(skillId) {
     if (activePinPad) activePinPad.deactivate();
     closeModal("signoffModalBackdrop");
     await refreshLearnerState();
-    if (appState.view === "home") renderHomeView();
+
+    const updatedSkill = getSkillById(targetSkillId) || res.skill;
+    const newLevel = Number(updatedSkill ? updatedSkill.effective_level : level);
+    const updatedDomain = updatedSkill ? getDomainById(updatedSkill.domain_id) : prevDomain;
+    const newlyEarnedDomain = Boolean(updatedDomain?.badge_earned && !prevDomainEarned);
+    const newlyGold = newLevel >= 4.0 && prevLevel < 4.0;
+    const newlySolid = newLevel >= 3.0 && prevLevel < 3.0 && !newlyGold;
+    const newlyPreview = newLevel >= 2.0 && prevLevel < 2.0 && !newlySolid && !newlyGold;
+    const firstPeerMentor = newlyGold && !prevHadGold;
+
+    if (appState.view === "home") {
+      renderHomeView();
+    }
     if (appState.view === "tree" && appState.treeController) {
       appState.treeController.update(appState.learnerState);
+      if (
+        isViewingOwnLearnerState() &&
+        (newlyGold || newlySolid || newlyPreview || newlyEarnedDomain || appState.learnerState?.celebrations?.pending_map?.has_any)
+      ) {
+        if (!document.getElementById("skillModalBackdrop").hidden) {
+          closeModal("skillModalBackdrop");
+        }
+        maybePlayMapCelebration([targetSkillId]);
+      }
     }
     if (!document.getElementById("skillModalBackdrop").hidden) {
       openSkillModal(targetSkillId);
     }
-    const updatedSkill = res.skill || getSkillById(targetSkillId);
+
     if (updatedSkill && updatedSkill.pending_peer_endorsement && updatedSkill.effective_level < level) {
       const p = updatedSkill.pending_peer_endorsement;
       showToast(`Recorded ${p.count}/${p.required} L4 peer sign-off for ${formatLevel(p.target_level)}.`);
+    } else if (newlyEarnedDomain && updatedDomain) {
+      showShineToast(
+        {
+          id: updatedDomain.id,
+          kind: "domain",
+          tier: "solid",
+          name: updatedDomain.name,
+          domain_icon: updatedDomain.icon,
+          badge_icon: updatedDomain.badge_icon,
+        },
+        `Domain Badge Earned: ${updatedDomain.name}!`,
+        firstPeerMentor
+          ? `${skill.name} reached 4.0 · Peer Mentor unlocked!`
+          : `All enabled skills in ${updatedDomain.name} reached 3.0+.`
+      );
+    } else if (newlyGold) {
+      showShineToast(
+        {
+          id: skill.id,
+          kind: "skill",
+          tier: "gold",
+          name: skill.name,
+          domain_icon: updatedDomain?.icon,
+          badge_icon: updatedSkill?.badge_icon,
+        },
+        `Mastered 4.0: ${skill.name}`,
+        firstPeerMentor
+          ? "Peer Mentor unlocked — you can now sign off peers up to 3.0!"
+          : "Gold badge earned!"
+      );
+    } else if (newlySolid) {
+      showShineToast(
+        {
+          id: skill.id,
+          kind: "skill",
+          tier: "solid",
+          name: skill.name,
+          domain_icon: updatedDomain?.icon,
+          badge_icon: updatedSkill?.badge_icon,
+        },
+        `Badge Earned: ${skill.name}`,
+        `Independent mastery reached at Level ${formatLevel(newLevel)}.`
+      );
+    } else if (newlyPreview) {
+      showShineToast(
+        {
+          id: skill.id,
+          kind: "skill",
+          tier: "preview",
+          name: skill.name,
+          domain_icon: updatedDomain?.icon,
+          badge_icon: updatedSkill?.badge_icon,
+        },
+        `Foundations Ready (2.0): ${skill.name}`,
+        "Badge outline unlocked — prove it independently at 3.0 to stamp it solid!"
+      );
     } else {
-      showToast(`${skill.name} updated to Level ${formatLevel(updatedSkill ? updatedSkill.effective_level : level)}!`);
+      showToast(`${skill.name} updated to Level ${formatLevel(newLevel)}!`);
     }
   }
 
@@ -2716,13 +3187,19 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
       ? quiz.latest_submission
       : null;
 
-  async function refreshAfterQuizAction(toastMsg) {
+  async function refreshAfterQuizAction(toastMsg, { confirmed = false, sourceSkillIds = null } = {}) {
     deactivateQuizPinPad();
     closeModal("quizModalBackdrop");
     await refreshLearnerState();
     if (appState.view === "home") renderHomeView();
     if (appState.view === "tree" && appState.treeController) {
       appState.treeController.update(appState.learnerState);
+      if (confirmed && isViewingOwnLearnerState()) {
+        if (!document.getElementById("skillModalBackdrop").hidden) {
+          closeModal("skillModalBackdrop");
+        }
+        maybePlayMapCelebration(sourceSkillIds);
+      }
     }
     if (focusSkillId && !document.getElementById("skillModalBackdrop").hidden) {
       openSkillModal(focusSkillId);
@@ -2766,7 +3243,8 @@ async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     if (res && res.confirmed) {
       const count = res.endorsed_count || cleanProposals.length;
       await refreshAfterQuizAction(
-        `Confirmed! ${count} skill${count === 1 ? "" : "s"} updated — XP awarded!`
+        `Confirmed! ${count} skill${count === 1 ? "" : "s"} updated — XP awarded!`,
+        { confirmed: true, sourceSkillIds: cleanProposals.map((p) => p.skill_id) }
       );
     } else {
       await refreshAfterQuizAction(
@@ -5566,6 +6044,56 @@ function renderSettingsFlyout() {
       accentGrid,
     ])
   );
+
+  if (
+    isViewingOwnLearnerState() &&
+    appState.learnerState?.celebrations?.replay_available &&
+    appState.learnerState?.celebrations?.last_celebration
+  ) {
+    const lastCel = appState.learnerState.celebrations.last_celebration;
+    body.appendChild(
+      el("div", {}, [
+        el("h3", { class: "flyout-section-title", text: "Recent Win" }),
+        el("div", { class: "slot-body" }, [
+          el("button", {
+            type: "button",
+            class: "metro-btn accent",
+            text: "Celebrate",
+            title: "Replay your most recent celebration",
+            onClick: async () => {
+              closeSettingsFlyout();
+              const hasHome = Boolean(lastCel.home && lastCel.home.has_any);
+              const hasMap = Boolean(lastCel.map && lastCel.map.has_any);
+              if (appState.view === "tree" && hasMap) {
+                maybePlayMapCelebration(lastCel.map.source_skill_ids || null, lastCel.map);
+              } else if (hasHome) {
+                if (appState.view !== "home") {
+                  destroyTreeIfMounted();
+                  showSection("home");
+                }
+                renderHomeView({ replayHome: lastCel.home });
+              } else if (hasMap) {
+                if (appState.view !== "tree") {
+                  appState.inspectingLearnerId = null;
+                  showSection("tree");
+                  renderTreeView({
+                    sourceSkillIds: lastCel.map.source_skill_ids || null,
+                    replayMap: lastCel.map,
+                  });
+                } else {
+                  maybePlayMapCelebration(lastCel.map.source_skill_ids || null, lastCel.map);
+                }
+              }
+            },
+          }),
+          el("p", {
+            class: "muted-copy",
+            text: "Replay your latest celebration (available for 24 hours).",
+          }),
+        ]),
+      ])
+    );
+  }
 
   if (appState.user) {
     body.appendChild(

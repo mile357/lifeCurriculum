@@ -25,6 +25,7 @@ SCHEMA_STATEMENTS = [
       theme_id TEXT DEFAULT 'atlas',
       theme_mode TEXT DEFAULT 'dark',
       accent_color TEXT DEFAULT '#1F8A88',
+      celebrations_json TEXT DEFAULT NULL,
       created_at TEXT NOT NULL
     )
     """,
@@ -155,4 +156,10 @@ def init_db(
         with target:
             for stmt in SCHEMA_STATEMENTS:
                 target.execute(stmt)
+            cols = {
+                row["name"]
+                for row in target.execute("PRAGMA table_info(users)").fetchall()
+            }
+            if "celebrations_json" not in cols:
+                target.execute("ALTER TABLE users ADD COLUMN celebrations_json TEXT DEFAULT NULL")
     return target

@@ -1544,6 +1544,228 @@
   color: var(--text-primary);
 }
 
+/* ==========================================================================
+   Map Celebration ("Shine") Animations & Directional Unlock Trace
+   ========================================================================== */
+
+.lc-layer-celebration {
+  pointer-events: none;
+}
+
+.lc-node--shine-solid .lc-node-visual {
+  animation: lc-node-stamp-in 0.62s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.lc-node--shine-gold .lc-node-visual {
+  animation: lc-node-gold-stamp 0.8s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.lc-node--shine-preview .lc-node-visual {
+  animation: lc-node-preview-sketch 0.7s ease-out 1;
+}
+
+.lc-node--unlock-shine .lc-node-disc {
+  stroke: var(--accent-text, var(--accent));
+  stroke-width: 2.6;
+}
+
+.lc-node--unlock-shine .lc-node-visual {
+  animation: lc-node-unlock-pop 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.lc-domain--shine-badge .lc-domain-bg,
+.lc-domain--portal-shine .lc-domain-bg {
+  stroke: var(--success-color);
+  stroke-width: 2.5;
+}
+
+.lc-domain--portal-shine .lc-domain-bg {
+  stroke: var(--accent-text, var(--accent));
+  animation: lc-domain-portal-pulse 1.2s ease-out 2;
+}
+
+@keyframes lc-node-stamp-in {
+  0% {
+    transform: scale(0.76);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  75% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lc-node-gold-stamp {
+  0% {
+    transform: scale(0.78);
+    filter: brightness(1.45) drop-shadow(0 0 18px var(--master-gold-glow));
+  }
+  45% {
+    transform: scale(1.26);
+    filter: brightness(1.3) drop-shadow(0 0 22px var(--master-gold-glow));
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+@keyframes lc-node-preview-sketch {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.45;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lc-node-unlock-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lc-domain-portal-pulse {
+  0% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  45% {
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 55%, transparent));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+/* Expanding Stamp & Unlock Ripple Rings */
+.lc-shine-ripple {
+  fill: none;
+  stroke-width: 2.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: lc-ripple-expand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.lc-shine-ripple--solid,
+.lc-shine-ripple--domain {
+  stroke: var(--success-color);
+}
+
+.lc-shine-ripple--domain {
+  stroke-width: 3;
+  animation-duration: 1.4s;
+}
+
+.lc-shine-ripple--gold {
+  stroke: var(--master-gold);
+  stroke-width: 3;
+}
+
+.lc-shine-ripple--gold-outer {
+  stroke: var(--master-gold);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  animation-delay: 0.14s;
+  animation-duration: 1.45s;
+}
+
+.lc-shine-ripple--preview {
+  stroke: var(--success-color);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  animation-duration: 1s;
+}
+
+.lc-shine-ripple--unlock {
+  stroke: var(--accent-text, var(--accent));
+  stroke-width: 2.5;
+  animation-duration: 1.3s;
+}
+
+@keyframes lc-ripple-expand {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+/* Directional Prerequisite Edge Light-Trace */
+.lc-edge-unlock-trace {
+  fill: none;
+  stroke: var(--accent-text, var(--accent));
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+
+.lc-edge-unlock-trace.is-tracing {
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 2.8s;
+}
+
+.lc-edge-unlock-trace--static {
+  stroke-dasharray: none;
+  opacity: 0.82;
+}
+
+/* Quiet Actionable Bottom Unlock Cue Pill */
+.lc-tree-unlock-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  z-index: 16;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lc-tree-unlock-cue.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.lc-tree-unlock-cue-btn {
+  pointer-events: auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border-strong));
+  background: color-mix(in srgb, var(--bg-surface-elevated, var(--bg-surface)) 92%, var(--accent) 8%);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.lc-tree-unlock-cue-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-text, var(--accent));
+}
+
 @media (max-width: 720px) {
   .lc-tree-hud-top {
     top: 8px;
@@ -1559,6 +1781,11 @@
   .lc-tree-tooltip {
     width: 248px;
   }
+
+  .lc-tree-unlock-cue {
+    bottom: 62px;
+    max-width: calc(100% - 24px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1572,13 +1799,21 @@
   .lc-tree-tooltip,
   .lc-tree-ring-pill,
   .lc-tree-search-bar,
-  .lc-tree-search-results {
+  .lc-tree-search-results,
+  .lc-edge-unlock-trace,
+  .lc-tree-unlock-cue {
     transition: none;
   }
 
   .lc-domain-bloom-ring,
   .lc-node-bloom-ring,
-  .lc-node-welcome-halo {
+  .lc-node-welcome-halo,
+  .lc-node--shine-solid .lc-node-visual,
+  .lc-node--shine-gold .lc-node-visual,
+  .lc-node--shine-preview .lc-node-visual,
+  .lc-node--unlock-shine .lc-node-visual,
+  .lc-domain--portal-shine .lc-domain-bg,
+  .lc-shine-ripple {
     animation: none;
   }
 }
