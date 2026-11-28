@@ -9,16 +9,16 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "../theme-engine.js?v=19";
-import { apiFetch } from "./api.js?v=19";
-import { renderHomeView } from "./home-view.js?v=19";
+} from "../theme-engine.js?v=20";
+import { apiFetch } from "./api.js?v=20";
+import { renderHomeView } from "./home-view.js?v=20";
 import {
   appHooks,
   appState,
   isViewingOwnLearnerState,
   resetSessionState,
-} from "./state.js?v=19";
-import { clear, el, showToast } from "./ui-kit.js?v=19";
+} from "./state.js?v=20";
+import { clear, el, showToast } from "./ui-kit.js?v=20";
 
 async function persistThemeSettings(nextSettings) {
   const normalized = {

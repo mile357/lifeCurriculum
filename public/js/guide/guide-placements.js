@@ -2,15 +2,15 @@
  * LifeCurriculum — Guide Hub: Pending Level Checks (Placement Reviews)
  */
 
-import { apiFetch } from "../api.js?v=19";
+import { apiFetch } from "../api.js?v=20";
 import {
   LEVELS_ALL,
   QUIZ_LEVELS,
   clampQuizLevel,
   formatDate,
   formatLevel,
-} from "../constants.js?v=19";
-import { clear, el, showToast } from "../ui-kit.js?v=19";
+} from "../constants.js?v=20";
+import { clear, el, showToast } from "../ui-kit.js?v=20";
 
 export async function renderGuidePlacementsTab(container) {
   container.appendChild(el("p", { class: "muted-copy", text: "Loading pending Level Checks…" }));

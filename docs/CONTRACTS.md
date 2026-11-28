@@ -481,7 +481,7 @@ All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error
 ### Admin: Curriculum Customization & 3-Way GitHub Sync
 - `GET /api/admin/curriculum` → all packs, domains, and skills including disabled & local overrides
 - `PUT /api/admin/curriculum/override` `{entity_type, entity_id, pack_id, disabled?, override_data?}` → saves/clears local override or hide toggle
-- `POST /api/admin/curriculum/custom-skill` `{domain_id, name, summary, skill_type?, unlock_rules, scale, resources?}` → creates a local family skill inside `packs/local-custom/`
+- `POST /api/admin/curriculum/custom-skill` `{domain_id, name, summary, skill_type?, unlock_rules, scale, resources?}` → creates a local team skill inside `packs/local-custom/`
 - `GET /api/admin/sync/sources` → configured GitHub pack sources
 - `POST /api/admin/sync/sources` `{pack_id, repo_url, branch, subpath}` → saves/updates GitHub repo source
 - `POST /api/admin/sync/check` `{pack_id}` (or `{repo_url, branch, subpath}`) → fetches GitHub zipball/files into temp staging, runs 3-way hash diff against `pack_sources.file_hashes_json` + `curriculum_overrides`, returns structured conflict report:
@@ -530,4 +530,4 @@ Exported API:
 ```js
 export function printProficiencyScale(skill, domain, learnerName)
 ```
-- Opens a CSP-safe `blob:` HTML printable Marzano 0.0–4.0 proficiency scale worksheet with `2.0`, `3.0`, `4.0` checklists, tightened derived half-step guide (`0.5`–`3.5`), compact **"Recommended Study Resources"** footer box when `skill.resources` is non-empty, learner name/date header, and physical **Peer 1 / Peer 2 / Guide / Mentor (Admin)** sign-off lines so families can print and take it camping/hiking!
+- Opens a CSP-safe `blob:` HTML printable Marzano 0.0–4.0 proficiency scale worksheet with `2.0`, `3.0`, `4.0` checklists, tightened derived half-step guide (`0.5`–`3.5`), compact **"Recommended Study Resources"** footer box when `skill.resources` is non-empty, learner name/date header, and physical **Peer 1 / Peer 2 / Guide / Mentor (Admin)** sign-off lines so teams can print and take it camping/hiking!

@@ -2,7 +2,7 @@
 
 A self-hosted, zero-dependency life-skills & mastery curriculum tracker built on **Marzano 0.0–4.0 proficiency scales**, an **interactive 3-ring RPG Skill Tree**, **two-peer L4 mentoring + Admin sign-off**, **reversible audit rollbacks**, and **3-way GitHub curriculum sync**.
 
-Designed for desktop browsers, tablets, and shared family/community touchscreens using Python 3 standard library + SQLite on the backend and vanilla ES modules + CSS/SVG on the frontend.
+Designed for desktop browsers, tablets, and shared team/community touchscreens using Python 3 standard library + SQLite on the backend and vanilla ES modules + CSS/SVG on the frontend.
 
 ---
 

@@ -1,13 +1,13 @@
 /**
- * LifeCurriculum — Guide Hub: Family Overview
+ * LifeCurriculum — Guide Hub: Team Overview
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=19";
-import { apiFetch } from "../api.js?v=19";
-import { formatLevel } from "../constants.js?v=19";
-import { openSignoffModal, openSkillModal } from "../modals.js?v=19";
-import { appHooks, appState } from "../state.js?v=19";
-import { clear, el } from "../ui-kit.js?v=19";
+import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=20";
+import { apiFetch } from "../api.js?v=20";
+import { formatLevel } from "../constants.js?v=20";
+import { openSignoffModal, openSkillModal } from "../modals.js?v=20";
+import { appHooks, appState } from "../state.js?v=20";
+import { clear, el } from "../ui-kit.js?v=20";
 
 let overviewLoadSeq = 0;
 
@@ -31,7 +31,7 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
       el("div", { class: "metro-slot" }, [
         el("div", { class: "slot-header" }, [
           el("div", { class: "slot-title-group" }, [
-            el("span", { class: "eyebrow", text: "Family Overview" }),
+            el("span", { class: "eyebrow", text: "Team Overview" }),
             el("h3", { class: "slot-title", text: "No learners added yet" }),
           ]),
         ]),
@@ -55,7 +55,7 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
   }
 
   container.appendChild(
-    el("p", { class: "muted-copy", text: "Loading family overview…" })
+    el("p", { class: "muted-copy", text: "Loading team overview…" })
   );
 
   const [placementsRes, ...learnerResults] = await Promise.all([

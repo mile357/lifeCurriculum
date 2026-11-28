@@ -1,21 +1,21 @@
 /**
- * LifeCurriculum — Guide Hub Orchestrator & Family Launch Card
+ * LifeCurriculum — Guide Hub Orchestrator & Team Launch Card
  */
 
-import { apiFetch } from "../api.js?v=19";
-import { appHooks, appState } from "../state.js?v=19";
-import { clear, el } from "../ui-kit.js?v=19";
-import { renderGuideAuditTab } from "./guide-audit.js?v=19";
-import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=19";
-import { renderGuideOverviewTab } from "./guide-overview.js?v=19";
-import { renderGuidePeopleTab } from "./guide-people.js?v=19";
-import { renderGuidePlacementsTab } from "./guide-placements.js?v=19";
-import { renderGuideSignoffTab } from "./guide-signoff.js?v=19";
+import { apiFetch } from "../api.js?v=20";
+import { appHooks, appState } from "../state.js?v=20";
+import { clear, el } from "../ui-kit.js?v=20";
+import { renderGuideAuditTab } from "./guide-audit.js?v=20";
+import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=20";
+import { renderGuideOverviewTab } from "./guide-overview.js?v=20";
+import { renderGuidePeopleTab } from "./guide-people.js?v=20";
+import { renderGuidePlacementsTab } from "./guide-placements.js?v=20";
+import { renderGuideSignoffTab } from "./guide-signoff.js?v=20";
 
 const LAUNCH_CARD_DISMISSED_KEY = "lc_launch_card_dismissed_v1";
 
 const GUIDE_TABS = [
-  ["overview", "Family Overview"],
+  ["overview", "Team Overview"],
   ["placements", "Level Checks"],
   ["signoff", "Quick Sign-Off"],
   ["audit", "Audit & Rollback"],
@@ -43,7 +43,7 @@ function dismissLaunchCard() {
   }
 }
 
-function buildFamilyLaunchCard(users, switchTab) {
+function buildTeamLaunchCard(users, switchTab) {
   if (isLaunchCardDismissed()) return null;
 
   const learners = users.filter((u) => u.role === "learner");
@@ -97,7 +97,7 @@ function buildFamilyLaunchCard(users, switchTab) {
     el("div", { class: "slot-header" }, [
       el("div", { class: "slot-title-group" }, [
         el("span", { class: "eyebrow", text: "Getting Started" }),
-        el("h3", { class: "slot-title", text: "3-Step Family Launch" }),
+        el("h3", { class: "slot-title", text: "3-Step Team Launch" }),
       ]),
       el("button", {
         type: "button",
@@ -217,7 +217,7 @@ export async function renderGuideHub() {
     }),
   ]);
 
-  const launchCard = buildFamilyLaunchCard(appState.adminUsers, switchTab);
+  const launchCard = buildTeamLaunchCard(appState.adminUsers, switchTab);
   const tabContent = el("div", { class: "slot-body" });
 
   container.appendChild(toolbar);

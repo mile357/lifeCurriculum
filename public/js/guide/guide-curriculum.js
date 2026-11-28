@@ -2,9 +2,9 @@
  * LifeCurriculum — Guide Hub: Curriculum Customization & 3-Way GitHub Sync
  */
 
-import { apiFetch } from "../api.js?v=19";
-import { appState } from "../state.js?v=19";
-import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=19";
+import { apiFetch } from "../api.js?v=20";
+import { appState } from "../state.js?v=20";
+import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=20";
 
 export async function renderGuideCurriculumTab(container) {
   const [curr, srcData] = await Promise.all([
@@ -437,7 +437,7 @@ export async function renderGuideCurriculumTab(container) {
   container.appendChild(
     el("div", { class: "metro-slot" }, [
       el("div", { class: "slot-header" }, [
-        el("h3", { class: "slot-title", text: "Customize Curriculum & Family Skills" }),
+        el("h3", { class: "slot-title", text: "Customize Curriculum & Team Skills" }),
         el("div", { class: "card-actions-row" }, [
           domainFilterSelect,
           el("button", {
@@ -579,7 +579,7 @@ function openCreateCustomSkillDialog(domainsList, defaultDomainId, onCreated) {
       return opt;
     })
   );
-  const nameInput = el("input", { type: "text", class: "metro-input", placeholder: "e.g., Family Bike Maintenance" });
+  const nameInput = el("input", { type: "text", class: "metro-input", placeholder: "e.g., Team Bike Maintenance" });
   const summaryInput = el("input", { type: "text", class: "metro-input", placeholder: "Inspect, clean, and tune a bicycle safely." });
   const c20 = el("textarea", { class: "metro-textarea", placeholder: "One foundational criterion per line" });
   const c30 = el("textarea", { class: "metro-textarea", placeholder: "One target mastery criterion per line" });
@@ -593,7 +593,7 @@ function openCreateCustomSkillDialog(domainsList, defaultDomainId, onCreated) {
 
   openDialogModal({
     eyebrow: "packs/local-custom/",
-    title: "Create Custom Family Skill",
+    title: "Create Custom Team Skill",
     renderBody: (body, close) => {
       body.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "Domain" }), domainSelect]));
       body.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "Skill Name" }), nameInput]));

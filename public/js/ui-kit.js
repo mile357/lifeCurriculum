@@ -2,7 +2,7 @@
  * LifeCurriculum — DOM Primitives, Modals, Confirmation Dialogs & PIN Pad
  */
 
-import { appState, registerSessionResetHook } from "./state.js?v=19";
+import { appState, registerSessionResetHook } from "./state.js?v=20";
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);

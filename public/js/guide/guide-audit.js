@@ -2,10 +2,10 @@
  * LifeCurriculum — Guide Hub: Audit Ledger & Rollback Builder
  */
 
-import { apiFetch } from "../api.js?v=19";
-import { formatDate, formatLevel } from "../constants.js?v=19";
-import { appState } from "../state.js?v=19";
-import { clear, confirmActionDialog, el, showToast } from "../ui-kit.js?v=19";
+import { apiFetch } from "../api.js?v=20";
+import { formatDate, formatLevel } from "../constants.js?v=20";
+import { appState } from "../state.js?v=20";
+import { clear, confirmActionDialog, el, showToast } from "../ui-kit.js?v=20";
 
 export async function renderGuideAuditTab(container) {
   const users = appState.adminUsers || [];

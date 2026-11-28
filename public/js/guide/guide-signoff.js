@@ -2,11 +2,11 @@
  * LifeCurriculum — Guide Hub: Quick Sign-Off
  */
 
-import { apiFetch } from "../api.js?v=19";
-import { LEVELS_ALL, formatLevel } from "../constants.js?v=19";
-import { openSkillModal } from "../modals.js?v=19";
-import { appState } from "../state.js?v=19";
-import { buildCalmCheckTip, clear, el, showToast } from "../ui-kit.js?v=19";
+import { apiFetch } from "../api.js?v=20";
+import { LEVELS_ALL, formatLevel } from "../constants.js?v=20";
+import { openSkillModal } from "../modals.js?v=20";
+import { appState } from "../state.js?v=20";
+import { buildCalmCheckTip, clear, el, showToast } from "../ui-kit.js?v=20";
 
 export async function renderGuideSignoffTab(container) {
   const users = appState.adminUsers || [];

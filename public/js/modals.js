@@ -2,9 +2,9 @@
  * LifeCurriculum — Domain, Skill Detail & Sign-Off Modals
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=19";
-import { printProficiencyScale } from "../print.js?v=19";
-import { apiFetch } from "./api.js?v=19";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=20";
+import { printProficiencyScale } from "../print.js?v=20";
+import { apiFetch } from "./api.js?v=20";
 import {
   HALF_STEP_GUIDE_LEARNER,
   LEVELS_ALL,
@@ -14,9 +14,9 @@ import {
   formatLevel,
   formatModalityLabel,
   isSafeHttpsUrl,
-} from "./constants.js?v=19";
-import { renderHomeView, showShineToast, toggleActiveSkill } from "./home-view.js?v=19";
-import { openQuizModal } from "./quiz-modal.js?v=19";
+} from "./constants.js?v=20";
+import { renderHomeView, showShineToast, toggleActiveSkill } from "./home-view.js?v=20";
+import { openQuizModal } from "./quiz-modal.js?v=20";
 import {
   appHooks,
   appState,
@@ -24,7 +24,7 @@ import {
   getDownstreamUnlocks,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=19";
+} from "./state.js?v=20";
 import {
   buildCalmCheckTip,
   clear,
@@ -34,7 +34,7 @@ import {
   openDialogModal,
   openModal,
   showToast,
-} from "./ui-kit.js?v=19";
+} from "./ui-kit.js?v=20";
 
 export function openDomainModal(domainId) {
   const state = appState.learnerState;

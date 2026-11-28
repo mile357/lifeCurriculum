@@ -626,7 +626,7 @@ def create_custom_skill(
     skill_type: Optional[str] = None,
     resources: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
-    """Create a local family skill in packs/local-custom/domains/<domain_id>/skills/<slug>.json."""
+    """Create a local team skill in packs/local-custom/domains/<domain_id>/skills/<slug>.json."""
     domain_id_clean = str(domain_id or "").strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", domain_id_clean):
         raise ValueError("Invalid domain_id.")
@@ -681,10 +681,10 @@ def create_custom_skill(
     if not pack_manifest_path.is_file():
         pack_manifest = {
             "id": "local-custom",
-            "name": "Local Family Skills",
+            "name": "Local Team Skills",
             "version": "1.0.0",
-            "description": "Custom family and community skills created locally.",
-            "author": "Family",
+            "description": "Custom team and community skills created locally.",
+            "author": "Team",
             "source_repo": "",
             "source_branch": "main",
             "source_path": "",

@@ -19,7 +19,7 @@ packs/
 ```
 
 - Every `<skill-slug>.json` file uses `id: "<domain-id>.<skill-slug>"` (e.g., `cooking-nutrition.knife-skills` in `skills/knife-skills.json`).
-- **Custom family skills** created via the Admin UI are written automatically to `packs/local-custom/domains/<domain-id>/skills/<slug>.json`. That folder can add skills to an existing domain without duplicating `domain.json`.
+- **Custom team skills** created via the Admin UI are written automatically to `packs/local-custom/domains/<domain-id>/skills/<slug>.json`. That folder can add skills to an existing domain without duplicating `domain.json`.
 
 ---
 

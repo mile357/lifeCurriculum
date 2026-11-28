@@ -2,10 +2,10 @@
  * LifeCurriculum — First-Run Setup, Profile Login & Guide Profile Lookup
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=19";
-import { apiFetch } from "./api.js?v=19";
-import { appHooks, appState, syncThemeFromUser } from "./state.js?v=19";
-import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=19";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=20";
+import { apiFetch } from "./api.js?v=20";
+import { appHooks, appState, syncThemeFromUser } from "./state.js?v=20";
+import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=20";
 
 export async function getGuideProfiles() {
   const byId = new Map();
@@ -256,7 +256,7 @@ export function renderLoginView() {
     el("div", { class: "metro-slot auth-card" }, [
       el("div", { class: "slot-header" }, [
         el("div", { class: "slot-title-group" }, [
-          el("span", { class: "eyebrow", text: "Shared Family & Community Sign-In" }),
+          el("span", { class: "eyebrow", text: "Shared Team & Community Sign-In" }),
           el("h2", { class: "slot-title", text: "Who is learning today?" }),
         ]),
       ]),

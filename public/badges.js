@@ -19,7 +19,7 @@ function svgEl(tag, attrs = {}) {
 
 /**
  * General icon-name fallbacks (used by domain.icon, optional skill.badge_icon,
- * custom family skills, and community extension packs).
+ * custom team skills, and community extension packs).
  */
 export const ICON_NAME_PATHS = {
   flame: [
