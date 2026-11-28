@@ -4,6 +4,7 @@
   "name": "Constitutional Rights & Civic Duties",
   "summary": "Know core constitutional protections, due process rights, and civic responsibilities in everyday life.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -11,23 +12,58 @@
       "criteria": [
         "Explains core First, Fourth, Fifth, Sixth, and Fourteenth Amendment protections in plain language.",
         "Distinguishes lawful time-place-manner rules for peaceful assembly from protected speech and unlawful conduct.",
-        "Lists essential civic duties including obeying laws, paying taxes, selective/public service obligations, and jury participation."
+        "Lists essential civic duties including obeying laws, paying taxes, selective or public service obligations, and jury participation."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Demonstrates calm, lawful verbal scripts for invoking Fourth and Fifth Amendment rights during an official inquiry or traffic stop.",
-        "Analyzes three realistic scenarios (e.g., school/workplace speech, locker/phone search, peaceful protest permit) and correctly states which constitutional protections apply and where limits exist.",
-        "Verifies local permit or notice rules before organizing or attending a public gathering."
+        "Demonstrates calm, lawful verbal scripts in a realistic roleplay for invoking Fourth and Fifth Amendment rights during an official inquiry or traffic stop.",
+        "Analyzes three realistic scenarios (e.g., school or workplace speech, locker or phone search, peaceful protest permit) and correctly states which constitutional protections apply and where legal limits exist.",
+        "Verifies local permit or public-notice rules before organizing or attending a real or planned public gathering."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Reads a landmark Supreme Court majority and dissenting opinion and clearly teaches the legal reasoning and real-world precedent to a group.",
-        "Leads a practical 'Know Your Rights' workshop for peers using accurate jurisdiction-specific guidance."
+        "Reads a landmark Supreme Court majority and dissenting opinion and produces a clear written, audio, or oral breakdown of the legal reasoning and real-world precedent.",
+        "Leads a practical 'Know Your Rights' session for peers using accurate jurisdiction-specific guidance, Active Listening, and scenario practice."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Interactive Constitution",
+      "type": "interactive",
+      "author_or_source": "National Constitution Center",
+      "url": "https://constitutioncenter.org/the-constitution",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min per amendment",
+      "co_review_recommended": false,
+      "notes": "Clause-by-clause plain-language explanations and paired scholarly essays on every amendment, including the Bill of Rights and 14th Amendment."
+    },
+    {
+      "title": "The Bill of Rights: A Transcription",
+      "type": "guide",
+      "author_or_source": "National Archives",
+      "url": "https://www.archives.gov/founding-docs/bill-of-rights-transcript",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min primary-source read",
+      "co_review_recommended": false,
+      "notes": "Direct primary-source text of the first ten amendments so learners read the actual constitutional language."
+    },
+    {
+      "title": "iCivics Civic Education Games & Guides",
+      "type": "interactive",
+      "author_or_source": "iCivics",
+      "url": "https://www.icivics.org/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15–20 min interactive scenarios (e.g., Do I Have a Right?)",
+      "co_review_recommended": false,
+      "notes": "Hands-on constitutional scenario games founded by Justice Sandra Day O'Connor to practice matching real situations to amendments."
+    }
+  ]
 }

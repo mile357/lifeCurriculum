@@ -6,7 +6,7 @@
  *   - Curated per-learner explorer accents + invariant semantic status colors
  */
 
-export const ASSET_VERSION = "16";
+export const ASSET_VERSION = "18";
 export const THEME_CACHE_KEY = "lifecurriculum_active_theme_cache_v1";
 export const CANONICAL_THEME_ID = "atlas";
 export const DEFAULT_ACCENT_HEX = "#1F8A88";
@@ -206,7 +206,10 @@ export function updateAccentContrastTokens(settings) {
   document.documentElement.style.setProperty("--slot-accent-text", ensureReadableOnSurface(accentHex, surfaceHex));
 }
 
+let latestAppliedSettings = null;
+
 export function applyThemeAndAccent(settings) {
+  latestAppliedSettings = settings;
   const themeDef = getActiveThemeDef(settings);
   const mode = getEffectiveThemeMode(settings, themeDef);
   const accentHex = getEffectiveThemeAccent(settings, themeDef);
@@ -235,16 +238,18 @@ export function applyThemeAndAccent(settings) {
       document.head.appendChild(link);
     }
     if (link.getAttribute("href") !== targetHref) {
-      link.onload = () => updateAccentContrastTokens(settings);
+      link.onload = () => updateAccentContrastTokens(latestAppliedSettings);
       link.setAttribute("href", targetHref);
     }
   } else if (link) {
     link.remove();
   }
 
-  const metaColor =
-    (themeDef.metaThemeColor && themeDef.metaThemeColor[mode]) ||
-    (mode === "light" ? "#F4F0E6" : "#0B111A");
+  const fallbackMetaColor = mode === "light" ? "#F4F0E6" : "#0B111A";
+  const metaColor = sanitizeColor(
+    themeDef.metaThemeColor && themeDef.metaThemeColor[mode],
+    fallbackMetaColor
+  );
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", metaColor);
 

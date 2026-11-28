@@ -4,30 +4,55 @@
   "name": "Hand Sewing, Mending & Gear Repair",
   "summary": "Repair clothing, buttons, seams, and outdoor gear by hand so items last years instead of hitting the landfill.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Threads a hand needle, ties a clean starting knot and finishing knot, and chooses suitable thread weight for cotton, denim, or nylon webbing.",
-        "Explains running stitch, backstitch (for seam strength), whip/overcast stitch, and blind hem stitch.",
-        "Describes how to sew on a two-hole or four-hole button with a thread shank and how to patch fabric or repair a stuck zipper slider."
+        "Explains how to choose appropriate needle size and thread weight for cotton, denim, or heavy nylon webbing, plus how starting and finishing knots secure stitches.",
+        "Distinguishes running stitch, backstitch (for strong seams), whip/overcast stitch (for raw edges), and blind hem stitch.",
+        "Explains why a two-hole or four-hole button needs a small thread shank (gap) and how to reinforce a fabric tear or rescue a stuck zipper slider."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Sews on a replacement button with a tidy thread shank that withstands firm pulling without loose knots showing.",
-        "Repairs a split seam or small tear using even backstitches or a reinforced patch that holds securely through washing.",
-        "Fixes a piece of functional gear (hemming pants, reinforcing a backpack strap, patching a jacket/tent sleeve, or replacing a drawstring/zipper pull)."
+        "Sews on a replacement button with a tidy thread shank and secure hidden knot that withstands firm tugging.",
+        "Repairs a split seam or small tear using even backstitches or a reinforced patch that holds securely through normal washing.",
+        "Repairs a functional piece of clothing or gear (hemming pants, reinforcing a backpack strap, patching a jacket/tent sleeve, or fixing a drawstring or zipper pull)."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Operates a sewing machine safely to hem, patch, or sew a simple practical item (stuff sack, tote bag, apron, or cushion cover).",
-        "Maintains a compact field/home mending kit and helps others salvage torn clothes or camp gear."
+        "Operates a sewing machine safely to hem, patch, or sew a simple practical project (such as a stuff sack, tote bag, apron, or pillow cover).",
+        "Assembles a compact home or trail mending kit and coaches a beginner through sewing a button or backstitching a seam using descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Outdoor Gear Repair & Field Mending Basics",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/gear-repair.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min practical repair guide",
+      "co_review_recommended": false,
+      "notes": "Covers patching jackets and tents, repairing stuck zippers, and building a compact mending kit."
+    },
+    {
+      "title": "Mend It Better: Creative Patching, Darning, and Stitching",
+      "type": "book",
+      "author_or_source": "Kristin M. Roach",
+      "isbn": "978-1603425650",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–2: Hand Stitches, Buttons & Seam Mending (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Illustrated, practical handbook covering backstitch, button shanks, denim patches, and durable clothing repair."
+    }
+  ]
 }

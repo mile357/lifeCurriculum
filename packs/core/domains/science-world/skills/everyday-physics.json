@@ -4,6 +4,7 @@
   "name": "Everyday Physics: Force, Energy & Electricity",
   "summary": "Apply mechanics, leverage, heat transfer, pressure, and basic electrical relationships safely in daily life.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -17,17 +18,51 @@
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Calculates real electrical loads before plugging high-draw appliances (space heaters, microwaves, power tools) into a shared 15A/20A circuit.",
-        "Uses leverage, friction, center-of-gravity, and pulley/anchor geometry intentionally to move heavy loads or rig gear safely.",
-        "Diagnoses everyday thermal or pressure issues (condensation/dew point, drafty windows, tire pressure changes with temperature, siphon flow)."
+        "Calculates real electrical loads before plugging high-draw appliances (space heaters, microwaves, power tools) into a shared 15A/20A circuit with zero electrical-safety violations (calculator welcome).",
+        "Uses leverage, friction, center-of-gravity, and pulley or anchor geometry intentionally to move a load or rig gear safely.",
+        "Diagnoses at least two everyday thermal or pressure phenomena (such as window condensation/dew point, drafty seals, tire pressure drops in cold weather, or siphon flow) and explains the mechanism clearly."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Conducts a quantitative home energy or thermal-loss audit (measuring phantom loads with a power meter or diagnosing thermal bridging).",
-        "Builds or repairs a practical mechanical or low-voltage DC system (e.g., solar battery rig, pulley hoist) with documented load and safety math."
+        "Conducts a quantitative home energy or thermal-loss audit (measuring phantom loads with a power meter or diagnosing drafts and thermal bridging) with clear recommendations.",
+        "Builds or repairs a practical mechanical or low-voltage DC system (such as a solar battery rig or pulley hoist) with documented load and safety math."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "PhET Physics Simulations",
+      "type": "interactive",
+      "author_or_source": "University of Colorado Boulder (PhET)",
+      "url": "https://phet.colorado.edu/en/simulations/category/physics",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Try 'Circuit Construction Kit: DC' & 'Balancing Act' (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Hands-on visual simulations of torque, leverage, voltage, current, and circuit overloads with zero shock risk."
+    },
+    {
+      "title": "College Physics 2e",
+      "type": "guide",
+      "author_or_source": "OpenStax (Rice University)",
+      "url": "https://openstax.org/details/books/college-physics-2e",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Selected sections on torque, heat transfer & electric power (~20 min)",
+      "co_review_recommended": false,
+      "notes": "Free, clear reference with worked everyday examples of Watts = Volts × Amps, conduction/convection/radiation, and simple machines."
+    },
+    {
+      "title": "How Things Work: The Physics of Everyday Life",
+      "type": "book",
+      "author_or_source": "Louis A. Bloomfield",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Pick 2 everyday object chapters (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Explains real household physics—ramps, wrenches, heaters, circuits, and insulation—without heavy calculus."
+    }
+  ]
 }

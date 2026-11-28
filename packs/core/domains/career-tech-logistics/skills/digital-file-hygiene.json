@@ -4,6 +4,7 @@
   "name": "Digital File & Backup Hygiene",
   "summary": "Organize folders and filenames cleanly, maintain 3-2-1 backups, and keep devices clutter-free and recoverable.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -17,17 +18,41 @@
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Maintains an organized personal folder system with consistent filenames and an uncluttered Desktop/Downloads directory.",
-        "Configures automated encrypted backups for essential school, work, photo, and vital-document folders and verifies recovery by restoring a test file.",
-        "Exports, archives, or cleanly migrates files when retiring a device or wrapping up a multi-month project."
+        "Organizes a personal folder hierarchy with consistent ISO-dated filenames and clears Desktop and Downloads clutter cleanly.",
+        "Configures automated encrypted backups for essential school, project, photo, or vital-document folders and verifies recovery by restoring a test file.",
+        "Cleanly exports, archives, or migrates a multi-file project (or simulates a device handoff) with a clear README or index so files remain usable later."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Sets up and documents a reliable shared family or team file structure and backup routine.",
-        "Helps another person rescue, deduplicate, and organize a cluttered drive or photo archive into a sustainable system."
+        "Sets up and documents a reliable shared family or team file structure and 3-2-1 backup routine with a quarterly restore-test checklist.",
+        "Helps another person rescue, deduplicate, and organize a cluttered drive or photo archive into a sustainable system using patient, non-takeover coaching."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Back Up Your Data — 3-2-1 Backup Guidance",
+      "type": "guide",
+      "author_or_source": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "url": "https://www.cisa.gov/secure-our-world",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min cybersecurity & backup essentials",
+      "co_review_recommended": false,
+      "notes": "Official CISA hygiene guidance explaining why offline/off-site backups protect against ransomware, theft, and hardware failure."
+    },
+    {
+      "title": "Computer Basics — Working with Files & Folders",
+      "type": "guide",
+      "author_or_source": "GCFGlobal (GCFLearnFree.org)",
+      "url": "https://edu.gcfglobal.org/en/computerbasics/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15 min illustrated lessons",
+      "co_review_recommended": false,
+      "notes": "Clear visual walkthrough of folder hierarchies, cloud storage vs. local drives, and keeping devices organized."
+    }
+  ]
 }

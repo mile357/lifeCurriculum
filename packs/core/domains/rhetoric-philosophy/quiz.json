@@ -1,105 +1,448 @@
 {
+  "schema_version": 2,
   "domain_id": "rhetoric-philosophy",
-  "title": "Rhetoric, Logic & Philosophy — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Rhetoric, Logic & Philosophy — Fast-Forward Check",
+  "description": "See which Level 2.0 logic, media literacy, ethics, and clear-thinking foundations you already know so you can jump straight to hands-on 3.0 challenges!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "rhetoric-philosophy.argument-structure",
-      "prompt": "How clearly can you break down and build logical arguments?",
-      "options": [
-        { "label": "I haven't practiced breaking arguments into premises and conclusions", "estimated_level": 0.0 },
-        { "label": "I can spot a main point with guidance", "estimated_level": 1.0 },
-        { "label": "I know premises vs. conclusions, validity vs. soundness, and unstated assumptions", "estimated_level": 2.0 },
-        { "label": "I outline complex arguments accurately and write tightly reasoned cases independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "argument-structure-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which of the following is an actual argument rather than a bare assertion?",
+          "options": [
+            { "id": "a", "label": "Year-round school is clearly the worst idea anyone has ever had.", "correct": false },
+            { "id": "b", "label": "Shortening summer break reduces learning loss over the summer, so districts should test balanced calendars.", "correct": true },
+            { "id": "c", "label": "Nobody I know likes going to school in July.", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "An argument offers one or more premises (reasons/evidence) intended to support a conclusion, rather than just stating an opinion."
+        },
+        {
+          "id": "argument-structure-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Consider: 'All mammals can fly. Whales are mammals. Therefore, whales can fly.' How does logic classify this deductive argument?",
+          "options": [
+            { "id": "a", "label": "Valid AND sound, because the conclusion follows from the premises", "correct": false },
+            { "id": "b", "label": "Valid but UNSOUND, because the logical form works but the first premise is false", "correct": true },
+            { "id": "c", "label": "Invalid but sound, because whales are real mammals", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Validity checks whether the conclusion follows from the premises if they were true; soundness requires both valid form and true premises."
+        },
+        {
+          "id": "argument-structure-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Someone argues: 'That bridge was built in 1955, so we should replace it.' What is the unstated assumption (enthymeme)?",
+          "options": [
+            { "id": "a", "label": "Bridges built in 1955 are no longer safe or cost-effective to keep", "correct": true },
+            { "id": "b", "label": "All bridges are made of steel", "correct": false },
+            { "id": "c", "label": "The bridge carries trains instead of cars", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "An enthymeme is a hidden premise—here, linking a bridge's age directly to needing replacement—that must hold for the conclusion to follow."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "rhetoric-philosophy.logical-fallacies",
-      "prompt": "How consistently do you recognize logical fallacies in everyday arguments?",
-      "options": [
-        { "label": "I haven't learned formal or informal fallacies yet", "estimated_level": 0.0 },
-        { "label": "I recognize obvious insults or exaggerations when pointed out", "estimated_level": 1.0 },
-        { "label": "I can define and give examples of strawman, ad hominem, false dilemma, and slippery slope", "estimated_level": 2.0 },
-        { "label": "I spot fallacies in real media and fix weak reasoning in my own writing", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "logical-fallacies-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Alex says, 'We should spend less on stadium upgrades and more on library books.' Jordan replies, 'So you hate school sports and want to cancel every team!' Which fallacy did Jordan commit?",
+          "options": [
+            { "id": "a", "label": "Strawman, because Jordan distorted Alex's moderate claim into an extreme position that is easier to attack", "correct": true },
+            { "id": "b", "label": "Circular reasoning, because Jordan repeated the premise", "correct": false },
+            { "id": "c", "label": "Appeal to authority, because Jordan cited an expert", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A strawman replaces someone's actual view with an exaggerated caricature instead of engaging with what they really said."
+        },
+        {
+          "id": "logical-fallacies-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "During a debate about a town's recycling budget, a speaker abruptly changes the subject to complain about potholes on Main Street. What type of error is this?",
+          "options": [
+            { "id": "a", "label": "A formal syllogism error", "correct": false },
+            { "id": "b", "label": "A rhetorical distraction (red herring) that diverts attention away from the actual issue", "correct": true },
+            { "id": "c", "label": "A valid deductive inference", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A red herring introduces an unrelated topic to pull listeners away from the question actually under discussion."
+        },
+        {
+          "id": "logical-fallacies-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Someone gives a terrible, fallacious argument for why eating vegetables is healthy. What does the 'fallacy fallacy' warn you NOT to conclude?",
+          "options": [
+            { "id": "a", "label": "That their reasoning was weak", "correct": false },
+            { "id": "b", "label": "That their conclusion ('vegetables are healthy') must therefore be false", "correct": true },
+            { "id": "c", "label": "That better evidence is needed to support the claim", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Spotting a fallacy shows that a specific argument fails to prove the conclusion—it does not prove the conclusion itself is false."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "rhetoric-philosophy.cognitive-biases",
-      "prompt": "How well do you catch cognitive biases in your own thinking?",
-      "options": [
-        { "label": "I haven't studied cognitive biases yet", "estimated_level": 0.0 },
-        { "label": "I've heard of bias in general and notice it occasionally afterward", "estimated_level": 1.0 },
-        { "label": "I can explain confirmation bias, sunk cost, anchoring, and availability heuristics", "estimated_level": 2.0 },
-        { "label": "I actively use debiasing habits like seeking disconfirming evidence before deciding", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "cognitive-biases-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In Daniel Kahneman's dual-process model, how does System 1 differ from System 2?",
+          "options": [
+            { "id": "a", "label": "System 1 is fast, automatic, and intuitive; System 2 is slower, effortful, and analytical", "correct": true },
+            { "id": "b", "label": "System 1 is only used for math; System 2 is only used for emotions", "correct": false },
+            { "id": "c", "label": "System 1 is always right, while System 2 causes all cognitive biases", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "System 1 handles quick everyday pattern matching efficiently, but its shortcuts create predictable biases unless slow System 2 checks them."
+        },
+        {
+          "id": "cognitive-biases-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You paid $40 for a movie ticket and snacks, and 20 minutes in you are miserable—yet you stay until the end 'so I don't waste the $40.' Which bias is driving this?",
+          "options": [
+            { "id": "a", "label": "Sunk-cost fallacy", "correct": true },
+            { "id": "b", "label": "Survivorship bias", "correct": false },
+            { "id": "c", "label": "Availability heuristic", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The sunk-cost fallacy lets unrecoverable past spending trap you into spending even more time or money on a bad choice."
+        },
+        {
+          "id": "cognitive-biases-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What is the 'bias blind spot'?",
+          "options": [
+            { "id": "a", "label": "The tendency to spot cognitive biases easily in other people while assuming your own judgment is objective", "correct": true },
+            { "id": "b", "label": "Forgetting the names of logical fallacies during a quiz", "correct": false },
+            { "id": "c", "label": "The idea that learning about biases automatically eliminates them", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Knowing the names of biases doesn't make you immune; concrete external checks (like blind comparisons or counter-cases) are needed."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "rhetoric-philosophy.media-evaluation",
-      "prompt": "How do you verify claims, quotes, or charts you see online?",
-      "options": [
-        { "label": "I haven't practiced verifying news or viral claims yet", "estimated_level": 0.0 },
-        { "label": "I check if a headline sounds believable or ask someone else", "estimated_level": 1.0 },
-        { "label": "I know primary vs. opinion sources and what lateral reading means", "estimated_level": 2.0 },
-        { "label": "I trace claims back to primary sources and check incentives across outlets before sharing", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "media-evaluation-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which of the following is a primary source for a new city park budget?",
+          "options": [
+            { "id": "a", "label": "An angry viral video reacting to a headline about the park", "correct": false },
+            { "id": "b", "label": "The official city council budget document and meeting transcript", "correct": true },
+            { "id": "c", "label": "A sponsored blog post promoting an outdoor gear brand", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Primary sources are the original documents, datasets, or direct recordings—not secondhand commentary or sponsored spin."
+        },
+        {
+          "id": "media-evaluation-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You land on an unfamiliar research website with a sleek design and an impressive 'About Us' page. What does 'lateral reading' tell you to do first?",
+          "options": [
+            { "id": "a", "label": "Scroll carefully down the site's own About page and check if the design looks professional", "correct": false },
+            { "id": "b", "label": "Leave the site and open new tabs to see what independent, reliable sources say about who funds and runs it", "correct": true },
+            { "id": "c", "label": "Trust it automatically if the URL ends in .org", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Lateral reading checks external independent sources instead of trusting what an unfamiliar organization claims about itself."
+        },
+        {
+          "id": "media-evaluation-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do social media feeds frequently amplify shocking, one-sided clips or outrage headlines?",
+          "options": [
+            { "id": "a", "label": "Because algorithms rank content to maximize clicks, comments, and watch time, and outrage drives fast engagement", "correct": true },
+            { "id": "b", "label": "Because social platforms verify every viral post for full context before boosting it", "correct": false },
+            { "id": "c", "label": "Because calm, nuanced reporting is banned from online feeds", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Engagement-driven algorithms reward strong emotional reactions rather than accuracy or missing context."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "rhetoric-philosophy.socratic-questioning",
-      "prompt": "How skilled are you at asking clarifying questions in tricky conversations?",
-      "options": [
-        { "label": "I haven't practiced Socratic questioning yet", "estimated_level": 0.0 },
-        { "label": "I ask basic follow-ups when prompted", "estimated_level": 1.0 },
-        { "label": "I know how to probe definitions, assumptions, and evidence without 'gotcha' traps", "estimated_level": 2.0 },
-        { "label": "I routinely ask calm clarifying questions that help discussions move past confusion", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "socratic-questioning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which question is genuine Socratic inquiry rather than a disguised 'gotcha' statement?",
+          "options": [
+            { "id": "a", "label": "Don't you think it's obviously selfish to support that rule?", "correct": false },
+            { "id": "b", "label": "How are you defining 'fair' here, and what outcome would show the rule is working?", "correct": true },
+            { "id": "c", "label": "Why do you always ignore the facts on this topic?", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Genuine Socratic questions are open-ended and curious, inviting the speaker to clarify terms and examine reasoning without traps."
+        },
+        {
+          "id": "socratic-questioning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Asking 'What assumption would have to be true for that prediction to hold?' is an example of which Socratic question type?",
+          "options": [
+            { "id": "a", "label": "Probing underlying assumptions", "correct": true },
+            { "id": "b", "label": "Changing the subject", "correct": false },
+            { "id": "c", "label": "Appealing to emotion", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Probing assumptions surfaces the hidden beliefs that connect a person's starting point to their conclusion."
+        },
+        {
+          "id": "socratic-questioning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why does defining key terms early in a discussion save so much frustration?",
+          "options": [
+            { "id": "a", "label": "Because people often use the same word (like 'freedom' or 'success') to mean different things and end up arguing past each other", "correct": true },
+            { "id": "b", "label": "Because dictionary definitions settle every moral debate automatically", "correct": false },
+            { "id": "c", "label": "Because it prevents the other person from asking follow-up questions", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Shared definitions ensure both speakers are actually discussing the same concept instead of debating two different meanings."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "rhetoric-philosophy.steelmanning-discourse",
-      "prompt": "How well can you summarize and engage with views you strongly disagree with?",
-      "options": [
-        { "label": "I haven't practiced steelmanning or structured disagreement yet", "estimated_level": 0.0 },
-        { "label": "I try to stay polite, though I struggle to summarize opposing views fairly", "estimated_level": 1.0 },
-        { "label": "I understand steelmanning vs. strawmanning and Rapoport's Rules", "estimated_level": 2.0 },
-        { "label": "I can state an opponent's best case so fairly they agree with my summary", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "steelmanning-discourse-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What does it mean to 'steelman' an opposing viewpoint?",
+          "options": [
+            { "id": "a", "label": "Find the most extreme, fringe comment online from the other side and mock it", "correct": false },
+            { "id": "b", "label": "Reconstruct the strongest, fairest, most coherent version of the opposing argument before responding to it", "correct": true },
+            { "id": "c", "label": "Agree with everything the other person says to avoid conflict", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Steelmanning applies the Principle of Charity—testing your own view against the best version of the other side, not a weak caricature."
+        },
+        {
+          "id": "steelmanning-discourse-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why does motive attribution ('They only say that because they are greedy or lazy') shut down productive dialogue?",
+          "options": [
+            { "id": "a", "label": "It attacks guessed character flaws instead of testing evidence or shared goals, pushing both sides into defensiveness", "correct": true },
+            { "id": "b", "label": "Because people never have personal motivations", "correct": false },
+            { "id": "c", "label": "Because it makes the opposing argument stronger", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Guessing bad motives shifts focus from solving the issue to defending character, making genuine persuasion or learning nearly impossible."
+        },
+        {
+          "id": "steelmanning-discourse-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "According to Rapoport's Rules for a fair critique, what should you do BEFORE offering your rebuttal?",
+          "options": [
+            { "id": "a", "label": "Restate the other person's view clearly, list points of agreement, and mention anything you learned from them", "correct": true },
+            { "id": "b", "label": "List every logical fallacy you can spot in their opening sentence", "correct": false },
+            { "id": "c", "label": "Ask the audience to vote on who is winning the debate", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Rapoport's Rules prove you genuinely understood the other side and build shared ground before you critique where you disagree."
+        }
       ]
     },
     {
-      "id": "q7",
       "skill_id": "rhetoric-philosophy.ethics-reasoning",
-      "prompt": "How comfortable are you analyzing moral dilemmas systematically?",
-      "options": [
-        { "label": "I haven't studied ethical frameworks yet", "estimated_level": 0.0 },
-        { "label": "I rely on gut instinct and basic fairness rules", "estimated_level": 1.0 },
-        { "label": "I can explain consequentialist, duty-based, and virtue-ethics lenses", "estimated_level": 2.0 },
-        { "label": "I analyze tough ethical trade-offs across all three lenses and defend clear principles", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "ethics-reasoning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which ethical framework judges an action primarily by whether it respects moral duties and universal rules (such as keeping promises or never using people merely as tools), regardless of outcome?",
+          "options": [
+            { "id": "a", "label": "Consequentialism (utilitarianism)", "correct": false },
+            { "id": "b", "label": "Deontology (duty/rights-based ethics)", "correct": true },
+            { "id": "c", "label": "Virtue ethics", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Deontology focuses on duties and rights, consequentialism weighs net outcomes, and virtue ethics focuses on cultivating moral character."
+        },
+        {
+          "id": "ethics-reasoning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which of the following is a NORMATIVE claim rather than a purely descriptive claim?",
+          "options": [
+            { "id": "a", "label": "Sixty percent of drivers exceed the speed limit on this highway.", "correct": false },
+            { "id": "b", "label": "Drivers ought to obey speed limits in school zones to protect children.", "correct": true },
+            { "id": "c", "label": "The posted speed limit outside the school is 20 mph.", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Descriptive claims report what is happening, whereas normative claims make a value judgment about what people ought to do."
+        },
+        {
+          "id": "ethics-reasoning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why are real-world ethical dilemmas often genuinely hard rather than simple 'good vs. evil' choices?",
+          "options": [
+            { "id": "a", "label": "Because two genuine goods—such as honesty vs. kindness or privacy vs. public safety—can pull in opposite directions", "correct": true },
+            { "id": "b", "label": "Because ethical frameworks never apply to everyday life", "correct": false },
+            { "id": "c", "label": "Because whatever most people do is automatically right", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Hard moral dilemmas usually involve competing legitimate values, requiring careful trade-off analysis across frameworks."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "rhetoric-philosophy.persuasive-speaking",
-      "prompt": "What is your experience delivering structured spoken arguments and handling Q&A?",
-      "options": [
-        { "label": "I haven't prepared or delivered a persuasive talk yet", "estimated_level": 0.0 },
-        { "label": "I've spoken briefly in small groups with help organizing my points", "estimated_level": 1.0 },
-        { "label": "I know ethos, pathos, logos, speech signposting, and pre-empting objections", "estimated_level": 2.0 },
-        { "label": "I deliver 4–6 minute persuasive talks cleanly and handle tough Q&A without bluffing", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "persuasive-speaking-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In Aristotle's rhetoric, which appeal builds trust through the speaker's credibility, fairness, and preparation?",
+          "options": [
+            { "id": "a", "label": "Ethos", "correct": true },
+            { "id": "b", "label": "Pathos", "correct": false },
+            { "id": "c", "label": "Logos", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Ethos establishes credibility and character, logos supplies logic and evidence, and pathos connects with the audience's values and emotions."
+        },
+        {
+          "id": "persuasive-speaking-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why is it effective to pre-empt (address) the strongest counterargument inside your own persuasive speech?",
+          "options": [
+            { "id": "a", "label": "It makes the speech twice as long so it sounds more serious", "correct": false },
+            { "id": "b", "label": "It shows fairness, strengthens your ethos, and answers skeptical listeners' objections before they tune out", "correct": true },
+            { "id": "c", "label": "It guarantees no one will ask questions during Q&A", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Addressing the best objection honestly signals intellectual fairness and keeps skeptical audience members engaged."
+        },
+        {
+          "id": "persuasive-speaking-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How do strategic 1–2 second pauses help listeners during a persuasive talk?",
+          "options": [
+            { "id": "a", "label": "They give listeners a moment to absorb key points and replace rushed filler words", "correct": true },
+            { "id": "b", "label": "They make the audience think you forgot your speech", "correct": false },
+            { "id": "c", "label": "They eliminate the need for evidence or signposting", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Deliberate pauses let major points land clearly and help speakers pace their delivery without rushing."
+        }
       ]
     },
     {
-      "id": "q9",
       "skill_id": "rhetoric-philosophy.philosophical-texts",
-      "prompt": "How comfortable are you reading original philosophical essays or dialogues?",
-      "options": [
-        { "label": "I haven't read primary philosophical works yet", "estimated_level": 0.0 },
-        { "label": "I've read short quotes or modern summaries with guidance", "estimated_level": 1.0 },
-        { "label": "I understand why historical context and author-specific definitions matter", "estimated_level": 2.0 },
-        { "label": "I read primary texts closely, map their arguments, and apply them critically", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "philosophical-texts-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which of the following counts as a primary philosophical text?",
+          "options": [
+            { "id": "a", "label": "A 5-minute podcast summarizing Stoicism", "correct": false },
+            { "id": "b", "label": "A translation of Plato's 'Apology' or John Stuart Mill's 'On Liberty'", "correct": true },
+            { "id": "c", "label": "A textbook paragraph listing three facts about Aristotle", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Primary texts are the philosopher's own works (original or translated), allowing you to evaluate their exact reasoning rather than someone else's summary."
+        },
+        {
+          "id": "philosophical-texts-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why can reading an older philosophical word like Aristotle's 'eudaimonia' as simple modern 'happiness' distort his argument?",
+          "options": [
+            { "id": "a", "label": "Because Aristotle meant deep flourishing and living well over a whole life—not a temporary cheerful mood", "correct": true },
+            { "id": "b", "label": "Because Aristotle believed happiness is impossible for humans", "correct": false },
+            { "id": "c", "label": "Because ancient Greek had no words for emotions", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Tracking an author's specialized definitions and historical context prevents misreading classic arguments through modern slang."
+        },
+        {
+          "id": "philosophical-texts-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which philosophical tradition emphasizes focusing your energy strictly on what is within your control (your judgments and actions) while accepting external events with equanimity?",
+          "options": [
+            { "id": "a", "label": "Stoicism", "correct": true },
+            { "id": "b", "label": "Empiricism", "correct": false },
+            { "id": "c", "label": "Utilitarianism", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Stoic thinkers like Epictetus and Marcus Aurelius centered their philosophy on the dichotomy of control and rational virtue."
+        }
+      ]
+    },
+    {
+      "skill_id": "rhetoric-philosophy.decision-uncertainty",
+      "questions": [
+        {
+          "id": "decision-uncertainty-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You choose a smart, high-probability strategy, but a rare stroke of bad luck makes it fail. Concluding 'I made a terrible decision' purely from the unlucky outcome is an example of what error?",
+          "options": [
+            { "id": "a", "label": "Resulting (confusing decision quality with outcome luck)", "correct": true },
+            { "id": "b", "label": "Bayesian updating", "correct": false },
+            { "id": "c", "label": "Expected value optimization", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Because uncertainty involves luck, a sound decision can occasionally produce a bad outcome, and a reckless decision can occasionally get lucky."
+        },
+        {
+          "id": "decision-uncertainty-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "How should you approach a reversible 'two-way door' decision differently from an irreversible 'one-way door' decision?",
+          "options": [
+            { "id": "a", "label": "Spend months agonizing over two-way doors and decide one-way doors on impulse", "correct": false },
+            { "id": "b", "label": "Move quickly and learn from two-way doors, while slowing down to gather evidence and stress-test one-way doors", "correct": true },
+            { "id": "c", "label": "Treat every decision as irreversible so you never make a mistake", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Matching analysis speed to reversibility prevents analysis paralysis on easy-to-undo choices while protecting against permanent mistakes."
+        },
+        {
+          "id": "decision-uncertainty-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What does 'Bayesian updating' mean in everyday decision-making?",
+          "options": [
+            { "id": "a", "label": "Sticking to your original guess no matter what new data appears", "correct": false },
+            { "id": "b", "label": "Adjusting your confidence level up or down proportionally as new reliable evidence arrives", "correct": true },
+            { "id": "c", "label": "Flipping a coin whenever a probability is below 50%", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Bayesian updating starts with a reasonable prior probability (often a base rate) and shifts your confidence incrementally as new evidence comes in."
+        }
       ]
     }
   ]

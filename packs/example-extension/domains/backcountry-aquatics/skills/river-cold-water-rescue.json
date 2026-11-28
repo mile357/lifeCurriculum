@@ -2,8 +2,9 @@
   "id": "backcountry-aquatics.river-cold-water-rescue",
   "domain_id": "backcountry-aquatics",
   "name": "River & Cold-Water Rescue Awareness",
-  "summary": "Apply Reach-Throw-Row-Go safely, deploy a throw bag, recognize river hazards, and manage post-immersion hypothermia.",
+  "summary": "Apply Reach-Throw-Row-Go safely, deploy a throw bag from shore, recognize river hazards, and manage post-immersion hypothermia.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -14,33 +15,68 @@
       {
         "type": "skill_min",
         "skill_id": "backcountry-aquatics.paddling-canoe-craft",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Explains the Reach-Throw-Row-Go rescue priority order and why unequipped contact ('Go') rescues turn one victim into two.",
+        "Explains the Reach-Throw-Row-Go rescue priority order and why unequipped contact ('Go') rescues frequently turn one victim into two.",
         "Identifies lethal moving-water hazards: strainers/downed trees, low-head dams ('drowning machines'), foot-entrapment in shallow current, and undercut rocks.",
-        "Describes defensive vs. aggressive river swimming positions and the steps for field hypothermia rewarming (vapor barrier, dry layers, warm sweet drinks if alert, gentle handling)."
+        "Explains defensive vs. aggressive river swimming positions and field hypothermia rewarming steps (vapor barrier, dry insulating layers, warm sweet drinks if alert, gentle handling)."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Demonstrates low-stance shore anchoring and accurate underhand throw-bag deployment to a moving target within 30 feet, followed by a clean hasty recoil for a second throw.",
-        "Demonstrates defensive river swim posture (feet up downstream, knees bent, ferrying angle) and never standing up in swift water above knee depth.",
-        "Leads a structured cold-water immersion drill or scenario: removes wet clothes safely, insulates from ground, builds a hypothermia wrap, and sets up warm shelter."
+        "Demonstrates low-stance shore anchoring and accurate underhand throw-bag deployment to a target within 30 feet, followed by a clean hasty recoil for a second throw with zero line-entanglement hazards.",
+        "Demonstrates defensive river swim posture (feet up downstream, knees bent, ferrying angle) in supervised calm/moving water or a dry-land/pool simulation, and explains why you never stand up in swift water above knee depth.",
+        "Runs a structured cold-water immersion scenario: removes wet clothing safely, insulates from the ground, builds a hypothermia burrito wrap, and sets up warm shelter."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Completes a certified swiftwater or wilderness water-safety course and designs a trip-ready shore-safety and throw-bag briefing for a group.",
-        "Audits a river put-in or camp swim site accurately for downstream hazards, throw-bag staging, and evacuation access before anyone enters the water."
+        "Audits a river put-in or camp swim site thoroughly for downstream hazards, strainer/entrapment risks, throw-bag staging, and evacuation access before anyone enters the water.",
+        "Designs and leads a trip-ready shore-safety, throw-bag, and hypothermia-wrap briefing for a group (with a Guide/adult present) using Active Listening and descriptive feedback (or completes an accredited swiftwater/water-safety course)."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "River Safety & Swiftwater Rescue Basics",
+      "type": "guide",
+      "author_or_source": "American Whitewater",
+      "url": "https://www.americanwhitewater.org/content/Wiki/safety:start",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "15 min safety reference",
+      "co_review_recommended": true,
+      "notes": "Authoritative guide to strainers, foot entrapment, low-head dams, defensive swimming, and shore-based throw-bag safety."
+    },
+    {
+      "title": "Hypothermia & Cold-Water Immersion Field Care",
+      "type": "guide",
+      "author_or_source": "National Center for Cold Water Safety",
+      "url": "https://www.coldwatersafety.org/hypothermia",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min reference",
+      "co_review_recommended": true,
+      "notes": "Explains gentle handling, vapor-barrier hypothermia wraps, and post-rescue rewarming priorities."
+    },
+    {
+      "title": "River Rescue: A Manual for Whitewater Safety",
+      "type": "book",
+      "author_or_source": "Les Bechdel & Slim Ray",
+      "isbn": "978-0910146760",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–3: River Hazards & Throw Bags (~35 pages)",
+      "co_review_recommended": true,
+      "notes": "Standard reference on moving-water hazard recognition, Reach-Throw-Row-Go, and shore throw-bag mechanics; best co-reviewed with a Guide."
+    }
+  ]
 }

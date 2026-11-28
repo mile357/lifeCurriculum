@@ -135,7 +135,7 @@ def compute_xp_history(
         if sid not in valid_skill_ids:
             continue
         for e in st.get("endorsements", []):
-            lvl_x2 = int(round(float(e.get("level", 0.0)) * 2.0))
+            lvl_x2 = max(0, min(8, int(round(float(e.get("level", 0.0)) * 2.0))))
             if lvl_x2 <= 0:
                 continue
             events.append(
@@ -247,8 +247,7 @@ def compute_skill_standing(endorsement_rows: Iterable[Mapping[str, Any]]) -> Dic
     earned_4_at = _first_threshold_reached_at(rows, 8) if achieved_x2 >= 8 else None
 
     pending_peer: Optional[Dict[str, Any]] = None
-    max_peer_candidate = min(6, 6)
-    for lvl in range(max_peer_candidate, achieved_x2, -1):
+    for lvl in range(6, achieved_x2, -1):
         matching_peers: Dict[int, Mapping[str, Any]] = {}
         for r in rows:
             if r["approver_was_admin"] == 0 and r["level_x2"] >= lvl:
@@ -669,91 +668,92 @@ def acknowledge_celebrations(
     if clean_scope not in ("home", "map", "both"):
         raise ValidationError("scope must be 'home', 'map', or 'both'.")
 
-    state = build_learner_state(
-        conn, user_id, catalog, include_approvers=False, viewer_is_self=True
-    )
-    stored = _load_user_celebrations(conn, user_id) or {}
-    cels = state["celebrations"]
-    pending_home = cels["pending_home"]
-    pending_map = cels["pending_map"]
-
-    rpg = state["rpg"]
-    cur_level = int(rpg.get("level", 1))
-    cur_rank_title = str(rpg.get("rank_title") or "Initiate")
-    earned_badges = list(state.get("badges") or [])
-    earned_badge_keys = [_badge_key(b) for b in earned_badges]
-    earned_skill_ids = {b["id"] for b in earned_badges if b.get("kind") == "skill"}
-    preview_skill_ids = [
-        s["id"]
-        for s in state["skills"]
-        if s.get("badge_tier") == "preview" and s["id"] not in earned_skill_ids
-    ]
-    unlocked_skill_ids = sorted(
-        s["id"] for s in state["skills"] if s.get("status") in ("unlocked", "mastered")
-    )
-    unlocked_domain_ids = sorted(
-        d["id"] for d in state["domains"] if d.get("unlocked")
-    )
-    has_mentor = any(
-        b.get("kind") == "skill" and b.get("tier") == "gold" for b in earned_badges
-    )
-
-    now_iso = utc_now_iso()
-    now_dt = datetime.now(timezone.utc)
-
-    # Preserve existing active last_celebration if still within 24h so home+map merge cleanly
-    prev_last = stored.get("last_celebration")
-    merged_last: Optional[Dict[str, Any]] = None
-    if isinstance(prev_last, dict):
-        prev_dt = _parse_iso_utc(prev_last.get("seen_at"))
-        if prev_dt is not None and now_dt <= prev_dt + timedelta(hours=CELEBRATION_REPLAY_WINDOW_HOURS):
-            merged_last = {
-                "seen_at": prev_last.get("seen_at"),
-                "home": prev_last.get("home"),
-                "map": prev_last.get("map"),
-            }
-
-    if clean_scope in ("home", "both"):
-        if pending_home.get("has_any"):
-            if merged_last is None:
-                merged_last = {"seen_at": now_iso, "home": None, "map": None}
-            merged_last["seen_at"] = now_iso
-            merged_last["home"] = dict(pending_home)
-        stored["home_seen_level"] = max(int(stored.get("home_seen_level") or 1), cur_level)
-        if stored["home_seen_level"] == cur_level:
-            stored["home_seen_rank_title"] = cur_rank_title
-        else:
-            stored["home_seen_rank_title"] = rank_title_for_level(stored["home_seen_level"])
-        # Keep currently earned keys recorded (allowing re-celebration only if an unseen tier is earned)
-        stored["home_seen_badge_keys"] = sorted(set(earned_badge_keys))
-        stored["home_seen_mentor"] = bool(stored.get("home_seen_mentor", False) or has_mentor)
-
-    if clean_scope in ("map", "both"):
-        if pending_map.get("has_any"):
-            map_record = dict(pending_map)
-            if isinstance(source_skill_ids, list):
-                valid_sources = [str(s).strip() for s in source_skill_ids if str(s).strip()]
-                if valid_sources:
-                    map_record["source_skill_ids"] = list(
-                        dict.fromkeys(valid_sources + list(map_record.get("source_skill_ids") or []))
-                    )
-            if merged_last is None:
-                merged_last = {"seen_at": now_iso, "home": None, "map": None}
-            merged_last["seen_at"] = now_iso
-            merged_last["map"] = map_record
-        stored["map_seen_badge_keys"] = sorted(
-            set(earned_badge_keys) | {f"skill:{sid}:preview" for sid in preview_skill_ids}
+    with DB_LOCK:
+        state = build_learner_state(
+            conn, user_id, catalog, include_approvers=False, viewer_is_self=True
         )
-        stored["map_seen_unlocked_skills"] = unlocked_skill_ids
-        stored["map_seen_unlocked_domains"] = unlocked_domain_ids
+        stored = _load_user_celebrations(conn, user_id) or {}
+        cels = state["celebrations"]
+        pending_home = cels["pending_home"]
+        pending_map = cels["pending_map"]
 
-    stored["initialized"] = True
-    stored["last_celebration"] = merged_last
-    _save_user_celebrations(conn, user_id, stored)
+        rpg = state["rpg"]
+        cur_level = int(rpg.get("level", 1))
+        cur_rank_title = str(rpg.get("rank_title") or "Initiate")
+        earned_badges = list(state.get("badges") or [])
+        earned_badge_keys = [_badge_key(b) for b in earned_badges]
+        earned_skill_ids = {b["id"] for b in earned_badges if b.get("kind") == "skill"}
+        preview_skill_ids = [
+            s["id"]
+            for s in state["skills"]
+            if s.get("badge_tier") == "preview" and s["id"] not in earned_skill_ids
+        ]
+        unlocked_skill_ids = sorted(
+            s["id"] for s in state["skills"] if s.get("status") in ("unlocked", "mastered")
+        )
+        unlocked_domain_ids = sorted(
+            d["id"] for d in state["domains"] if d.get("unlocked")
+        )
+        has_mentor = any(
+            b.get("kind") == "skill" and b.get("tier") == "gold" for b in earned_badges
+        )
 
-    updated = build_learner_state(
-        conn, user_id, catalog, include_approvers=False, viewer_is_self=True
-    )
+        now_iso = utc_now_iso()
+        now_dt = datetime.now(timezone.utc)
+
+        # Preserve existing active last_celebration if still within 24h so home+map merge cleanly
+        prev_last = stored.get("last_celebration")
+        merged_last: Optional[Dict[str, Any]] = None
+        if isinstance(prev_last, dict):
+            prev_dt = _parse_iso_utc(prev_last.get("seen_at"))
+            if prev_dt is not None and now_dt <= prev_dt + timedelta(hours=CELEBRATION_REPLAY_WINDOW_HOURS):
+                merged_last = {
+                    "seen_at": prev_last.get("seen_at"),
+                    "home": prev_last.get("home"),
+                    "map": prev_last.get("map"),
+                }
+
+        if clean_scope in ("home", "both"):
+            if pending_home.get("has_any"):
+                if merged_last is None:
+                    merged_last = {"seen_at": now_iso, "home": None, "map": None}
+                merged_last["seen_at"] = now_iso
+                merged_last["home"] = dict(pending_home)
+            stored["home_seen_level"] = max(int(stored.get("home_seen_level") or 1), cur_level)
+            if stored["home_seen_level"] == cur_level:
+                stored["home_seen_rank_title"] = cur_rank_title
+            else:
+                stored["home_seen_rank_title"] = rank_title_for_level(stored["home_seen_level"])
+            # Keep currently earned keys recorded (allowing re-celebration only if an unseen tier is earned)
+            stored["home_seen_badge_keys"] = sorted(set(earned_badge_keys))
+            stored["home_seen_mentor"] = bool(stored.get("home_seen_mentor", False) or has_mentor)
+
+        if clean_scope in ("map", "both"):
+            if pending_map.get("has_any"):
+                map_record = dict(pending_map)
+                if isinstance(source_skill_ids, list):
+                    valid_sources = [str(s).strip() for s in source_skill_ids if str(s).strip()]
+                    if valid_sources:
+                        map_record["source_skill_ids"] = list(
+                            dict.fromkeys(valid_sources + list(map_record.get("source_skill_ids") or []))
+                        )
+                if merged_last is None:
+                    merged_last = {"seen_at": now_iso, "home": None, "map": None}
+                merged_last["seen_at"] = now_iso
+                merged_last["map"] = map_record
+            stored["map_seen_badge_keys"] = sorted(
+                set(earned_badge_keys) | {f"skill:{sid}:preview" for sid in preview_skill_ids}
+            )
+            stored["map_seen_unlocked_skills"] = unlocked_skill_ids
+            stored["map_seen_unlocked_domains"] = unlocked_domain_ids
+
+        stored["initialized"] = True
+        stored["last_celebration"] = merged_last
+        _save_user_celebrations(conn, user_id, stored)
+
+        updated = build_learner_state(
+            conn, user_id, catalog, include_approvers=False, viewer_is_self=True
+        )
     return updated["celebrations"]
 
 
@@ -900,26 +900,26 @@ def grant_endorsement(
     if skill_def.get("disabled"):
         raise ValidationError(f"Skill '{sid}' is currently disabled.")
 
-    learner = get_user_by_id(conn, int(learner_id))
-    approver = get_user_by_id(conn, int(approver_id))
-
-    if approver["role"] == "admin":
-        approver_was_admin = 1
-    else:
-        if approver["id"] == learner["id"]:
-            raise ForbiddenError("Learners cannot endorse their own skills.")
-        if level_x2 > 6:
-            raise ForbiddenError("Levels above 3.0 (3.5 and 4.0) require an Admin.")
-        approver_achieved = get_learner_achieved_levels(conn, approver["id"])
-        approver_eval = _evaluate_graph(catalog, approver_achieved)
-        if not _skill_is_unlocked_l4(approver_eval, sid):
-            raise ForbiddenError(
-                "Peer approver must hold an active, unlocked Level 4.0 on this skill."
-            )
-        approver_was_admin = 0
-
     now = utc_now_iso()
     with DB_LOCK:
+        learner = get_user_by_id(conn, int(learner_id))
+        approver = get_user_by_id(conn, int(approver_id))
+
+        if approver["role"] == "admin":
+            approver_was_admin = 1
+        else:
+            if approver["id"] == learner["id"]:
+                raise ForbiddenError("Learners cannot endorse their own skills.")
+            if level_x2 > 6:
+                raise ForbiddenError("Levels above 3.0 (3.5 and 4.0) require an Admin.")
+            approver_achieved = get_learner_achieved_levels(conn, approver["id"])
+            approver_eval = _evaluate_graph(catalog, approver_achieved)
+            if not _skill_is_unlocked_l4(approver_eval, sid):
+                raise ForbiddenError(
+                    "Peer approver must hold an active, unlocked Level 4.0 on this skill."
+                )
+            approver_was_admin = 0
+
         with conn:
             cur = conn.execute(
                 """
@@ -1237,6 +1237,8 @@ def submit_placement_quiz(
         sid = str(item.get("skill_id", "")).strip()
         if not sid or sid not in skills_map:
             raise ValidationError(f"Unknown skill_id in proposals: '{sid}'.")
+        if skills_map[sid].get("domain_id") != domain_id:
+            raise ValidationError(f"Skill '{sid}' does not belong to domain '{domain_id}'.")
         if sid in seen:
             continue
         seen.add(sid)
@@ -1321,20 +1323,6 @@ def submit_placement_quiz(
 
 def list_pending_placements(conn: sqlite3.Connection, catalog: Dict[str, Any]) -> List[Dict[str, Any]]:
     with DB_LOCK:
-        with conn:
-            # Clean up any legacy duplicate pending rows per (learner, domain), keeping only the newest
-            conn.execute(
-                """
-                DELETE FROM placement_submissions
-                WHERE status = 'pending'
-                  AND id NOT IN (
-                    SELECT MAX(id)
-                    FROM placement_submissions
-                    WHERE status = 'pending'
-                    GROUP BY learner_id, domain_id
-                  )
-                """
-            )
         rows = conn.execute(
             """
             SELECT p.*, u.name AS learner_name
@@ -1345,13 +1333,23 @@ def list_pending_placements(conn: sqlite3.Connection, catalog: Dict[str, Any]) -
             """
         ).fetchall()
 
+    # Keep only the newest pending row per (learner_id, domain_id) in memory without writing on GET.
+    latest_by_pair: Dict[Tuple[int, str], sqlite3.Row] = {}
+    for r in rows:
+        latest_by_pair[(r["learner_id"], r["domain_id"])] = r
+    deduped_rows = sorted(latest_by_pair.values(), key=lambda r: (r["created_at"], r["id"]))
+
     domains_map = catalog.get("domains", {})
     skills_map = catalog.get("skills", {})
+    achieved_cache: Dict[int, Dict[str, float]] = {}
     out: List[Dict[str, Any]] = []
-    for r in rows:
+    for r in deduped_rows:
         did = r["domain_id"]
         d_def = domains_map.get(did, {})
-        achieved_map = get_learner_achieved_levels(conn, r["learner_id"])
+        lid = r["learner_id"]
+        if lid not in achieved_cache:
+            achieved_cache[lid] = get_learner_achieved_levels(conn, lid)
+        achieved_map = achieved_cache[lid]
         raw_proposals = json.loads(r["proposals_json"])
         enriched = []
         for p in raw_proposals:
@@ -1403,24 +1401,33 @@ def review_placement_submission(
         raise ConflictError("Placement submission has already been reviewed.")
 
     skills_map = catalog.get("skills", {})
+    sub_domain_id = row["domain_id"]
     validated_decisions: List[Tuple[str, int]] = []
+    seen_sids: Set[str] = set()
     for item in decisions:
         if not isinstance(item, dict):
             raise ValidationError("Each decision must be an object.")
         sid = str(item.get("skill_id", "")).strip()
         if not sid or sid not in skills_map:
             raise ValidationError(f"Unknown skill_id in decisions: '{sid}'.")
+        if skills_map[sid].get("domain_id") != sub_domain_id:
+            raise ValidationError(f"Skill '{sid}' does not belong to domain '{sub_domain_id}'.")
+        if sid in seen_sids:
+            continue
+        seen_sids.add(sid)
         x2 = level_to_x2(item.get("approved_level", 0.0), allow_zero=True)
         validated_decisions.append((sid, x2))
 
     now = utc_now_iso()
     created_count = 0
     with DB_LOCK:
-        # Re-check status inside lock to avoid concurrent double-review
+        # Re-check status inside lock to avoid concurrent double-review or concurrent replacement
         fresh = conn.execute(
             "SELECT status, learner_id FROM placement_submissions WHERE id = ?",
             (submission_id,),
         ).fetchone()
+        if fresh is None:
+            raise NotFoundError("Placement submission not found or was replaced by a newer submission.")
         if fresh["status"] != "pending":
             raise ConflictError("Placement submission has already been reviewed.")
         with conn:
@@ -1804,19 +1811,23 @@ def commit_rollback(
                 (mode, app_a, app_b, clean_skill, norm_since, norm_until, clean_reason, admin_id, now),
             )
             batch_id = cur.lastrowid
-            placeholders = ",".join("?" for _ in target_ids)
-            conn.execute(
-                f"""
-                UPDATE endorsements
-                SET revoked_by_batch_id = ?
-                WHERE id IN ({placeholders}) AND revoked_by_batch_id IS NULL
-                """,
-                (batch_id, *target_ids),
-            )
+            revoked_count = 0
+            for start in range(0, len(target_ids), 500):
+                chunk = target_ids[start : start + 500]
+                placeholders = ",".join("?" for _ in chunk)
+                upd = conn.execute(
+                    f"""
+                    UPDATE endorsements
+                    SET revoked_by_batch_id = ?
+                    WHERE id IN ({placeholders}) AND revoked_by_batch_id IS NULL
+                    """,
+                    (batch_id, *chunk),
+                )
+                revoked_count += max(0, upd.rowcount)
 
         batch_row = _fetch_batch_row(conn, batch_id)
 
-    return {"batch": _serialize_batch(batch_row), "revoked_count": len(target_ids)}
+    return {"batch": _serialize_batch(batch_row), "revoked_count": revoked_count}
 
 
 def _fetch_batch_row(conn: sqlite3.Connection, batch_id: int) -> Optional[sqlite3.Row]:

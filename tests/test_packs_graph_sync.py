@@ -916,6 +916,71 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
                 sync._download_github_zipball("https://github.com/example/demo-pack", "main", "")
             self.assertIn("Unsafe zip entry path", str(ctx.exception))
 
+    def test_sync_path_traversal_and_override_and_graph_hardening(self) -> None:
+        # 1. Path traversal in pack_id is rejected
+        with self.assertRaises(ValueError):
+            sync.save_pack_source(self.conn, "../escape", "https://github.com/example/repo")
+        with self.assertRaises(ValueError):
+            sync.save_pack_source(self.conn, "a/b", "https://github.com/example/repo")
+
+        # 2. Protected structural keys in save_override are stripped (cannot rewrite domain_id)
+        saved = packs.save_override(
+            self.conn,
+            entity_type="skill",
+            entity_id="d-alpha.one",
+            pack_id="demo-pack",
+            override_data={"domain_id": "evil-domain", "summary": "Custom summary"},
+            packs_dir=self.local_packs,
+        )
+        self.assertNotIn("domain_id", saved["override_data"])
+        self.assertEqual(saved["override_data"]["summary"], "Custom summary")
+
+        # 3. Malformed numeric values and deep nesting in graph rules fail gracefully without crashing
+        bad_catalog = {
+            "packs": {"p": {"id": "p"}},
+            "domains": {"d1": {"id": "d1", "name": "D1", "ring": 1, "order": 1, "pack_id": "p", "unlock_rules": None}},
+            "skills": {
+                "d1.bad": {
+                    "id": "d1.bad",
+                    "domain_id": "d1",
+                    "name": "Bad",
+                    "unlock_rules": {"type": "skill_min", "skill_id": "d1.bad", "min_level": "not-a-number"},
+                }
+            },
+            "quizzes": {},
+        }
+        res = graph.evaluate_learner_graph(bad_catalog, {})
+        self.assertEqual(res["skills"]["d1.bad"]["status"], "locked")
+
+        # Deep nesting beyond _MAX_RULE_DEPTH does not raise RecursionError
+        deep_rule: dict = {"type": "skill_min", "skill_id": "d1.bad", "min_level": 2.0}
+        for _ in range(45):
+            deep_rule = {"all_of": [deep_rule]}
+        bad_catalog["skills"]["d1.bad"]["unlock_rules"] = deep_rule
+        res_deep = graph.evaluate_learner_graph(bad_catalog, {})
+        self.assertEqual(res_deep["skills"]["d1.bad"]["status"], "locked")
+
+        # 4. Resilient drop-in pack loading skips malformed optional packs & flags ID collisions without overwriting core
+        broken_dir = self.local_packs / "zzz-broken-pack"
+        broken_dir.mkdir(parents=True, exist_ok=True)
+        (broken_dir / "pack.json").write_text("{not valid json", encoding="utf-8")
+
+        collide_dir = self.local_packs / "zzz-collide-pack"
+        (collide_dir / "domains" / "d-alpha").mkdir(parents=True, exist_ok=True)
+        (collide_dir / "pack.json").write_text(
+            json.dumps({"id": "zzz-collide-pack", "name": "Collide", "version": "1.0.0"}),
+            encoding="utf-8",
+        )
+        (collide_dir / "domains" / "d-alpha" / "domain.json").write_text(
+            json.dumps({"id": "d-alpha", "name": "Hijacked Alpha", "ring": 1, "order": 1}),
+            encoding="utf-8",
+        )
+        cat_resilient = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=True)
+        self.assertEqual(cat_resilient["domains"]["d-alpha"]["pack_id"], "demo")
+        codes = {w["code"] for w in cat_resilient.get("warnings", [])}
+        self.assertIn("pack_load_error", codes)
+        self.assertIn("domain_id_collision", codes)
+
 
 if __name__ == "__main__":
     unittest.main()

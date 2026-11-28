@@ -2,32 +2,68 @@
   "id": "personal-finance.banking-credit",
   "domain_id": "personal-finance",
   "name": "Banking, Debit & Credit Fundamentals",
-  "summary": "Operate checking and savings accounts cleanly, interpret credit reports, and use credit responsibly.",
+  "summary": "Operate checking and savings accounts cleanly, read credit reports accurately, and use credit without paying avoidable fees or interest.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
         "Explains the functional differences between checking accounts, high-yield savings accounts (HYSA), debit cards, and credit cards.",
-        "Identifies the five primary factors that drive a credit score (payment history, utilization, credit age, mix, inquiries).",
+        "Identifies the five primary factors that drive a credit score (payment history, utilization, credit age, credit mix, and new inquiries).",
         "Defines statement balance, minimum payment, grace period, overdraft fee, and FDIC/NCUA deposit insurance."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Reconciles a monthly bank or card statement line-by-line, spotting pending holds, subscriptions, or billing errors.",
-        "Uses a credit or debit card while keeping credit utilization under 10% and paying the full statement balance on time every month.",
-        "Pulls and inspects an official credit report (e.g., AnnualCreditReport.com), verifying accounts and disputing inaccuracies if present."
+        "Reconciles a real or realistic sample monthly bank or card statement line-by-line, spotting pending holds, recurring subscriptions, or billing errors.",
+        "Operates a youth/student checking or debit account—or completes a two-cycle credit-card billing simulation—calculating statement balance vs. minimum payment, keeping utilization under 10%, and planning full on-time payoff with zero interest.",
+        "Inspects an official credit report (own report if 18+, a redacted family report with permission, or an official CFPB/FTC sample credit report) to verify account statuses and spot potential errors."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Optimizes a multi-account banking system (checking buffer, HYSA buckets, automated transfers, zero monthly fees) and documents it clearly.",
-        "Audits bank and card fee schedules across providers to eliminate hidden fees or earn meaningfully higher APY safely."
+        "Designs an optimized multi-account banking setup (checking buffer, HYSA buckets, automated transfers, zero monthly fees) and compares real fee schedules and APYs across at least two FDIC/NCUA-insured institutions.",
+        "Walks a peer through reading a sample credit-card statement and credit report, explaining utilization and grace periods clearly without lecturing."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Credit Reports and Scores",
+      "type": "guide",
+      "author_or_source": "Consumer Financial Protection Bureau (CFPB)",
+      "url": "https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Guides & sample report checklists (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Clear, non-commercial federal breakdown of how credit scores work, how to read a report, and how to dispute errors."
+    },
+    {
+      "title": "AnnualCreditReport.com — Official Free Credit Reports",
+      "type": "guide",
+      "author_or_source": "Central Source LLC (Federally Authorized)",
+      "url": "https://www.annualcreditreport.com/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Reference portal (~5 min overview)",
+      "co_review_recommended": false,
+      "notes": "The single federally authorized site for free credit reports from Equifax, Experian, and TransUnion—essential to recognize vs. look-alike paid sites."
+    },
+    {
+      "title": "Personal Finance — Banking & Credit",
+      "type": "guide",
+      "author_or_source": "Khan Academy",
+      "url": "https://www.khanacademy.org/college-careers-more/personal-finance",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Banking & credit modules (~20 min)",
+      "co_review_recommended": false,
+      "notes": "Concise lessons explaining checking vs. savings accounts, FDIC/NCUA protection, debit vs. credit cards, and statement balances."
+    }
+  ]
 }

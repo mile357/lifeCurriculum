@@ -2,32 +2,67 @@
   "id": "personal-finance.budgeting",
   "domain_id": "personal-finance",
   "name": "Zero-Based Budgeting & Cash Flow",
-  "summary": "Track income and expenses accurately, plan sinking funds, and run a monthly zero-based budget.",
+  "summary": "Direct every dollar intentionally across needs, wants, savings, and sinking funds so your money works for your goals.",
   "order": 1,
+  "skill_type": "habit",
   "unlock_rules": null,
   "scale": {
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
         "Distinguishes net (take-home) income from gross pay and fixed expenses from variable or irregular expenses.",
-        "Explains how a zero-based budget assigns every dollar a job (needs, wants, savings, debt) before the month begins.",
-        "Describes the purpose of an emergency fund and sinking funds for predictable non-monthly costs (car repairs, gifts, annual fees)."
+        "Explains how a zero-based budget assigns every dollar a job (needs, wants, savings, giving, or debt) before the month begins.",
+        "Describes the purpose of an emergency fund and sinking funds for predictable non-monthly costs (repairs, gifts, annual fees)."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Builds and balances a realistic monthly budget from actual paystubs and transaction history without negative cash flow.",
-        "Tracks real spending across at least two consecutive months, categorizes transactions accurately, and reconciles discrepancies.",
-        "Adjusts categories mid-month when unexpected expenses occur and funds at least two recurring sinking-fund categories."
+        "Builds and balances a realistic zero-based monthly budget from real earnings/allowance or a realistic sample paycheck and expense set, with zero unplanned negative cash flow (spreadsheet or budgeting app welcome).",
+        "Tracks real or simulated spending across a 30-day cycle using a self-chosen weekly check-in cue, categorizing transactions accurately and resetting cleanly if a day is missed.",
+        "Rebalances categories mid-month when an unexpected expense arises and allocates funds to at least two recurring sinking-fund categories."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Designs and maintains a 12-month cash-flow forecast incorporating irregular income, seasonal spikes, and savings milestones.",
-        "Coaches a peer or younger learner through building and reconciling their first complete monthly budget."
+        "Designs a 12-month cash-flow forecast incorporating irregular or seasonal income, annual expense spikes, and concrete savings milestones.",
+        "Coaches a peer or younger learner through building and balancing their first monthly budget using Active Listening and descriptive feedback without taking over their choices."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Budgeting and Saving",
+      "type": "guide",
+      "author_or_source": "Khan Academy — Personal Finance",
+      "url": "https://www.khanacademy.org/college-careers-more/personal-finance",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Budgeting & saving unit (~20–30 min)",
+      "co_review_recommended": false,
+      "notes": "Free, self-paced video lessons and practice problems on net vs. gross income, zero-based budgeting, and emergency funds."
+    },
+    {
+      "title": "Money Smart for Young People",
+      "type": "guide",
+      "author_or_source": "Federal Deposit Insurance Corporation (FDIC)",
+      "url": "https://www.fdic.gov/consumer-resource-center/money-smart",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Grades 9–12 budgeting module (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Practical federal curriculum with realistic teen and young-adult cash-flow worksheets and sinking-fund exercises."
+    },
+    {
+      "title": "The Psychology of Money",
+      "type": "book",
+      "author_or_source": "Morgan Housel",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 10 ('Save Money') & Ch. 13 ('Room for Error', ~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Accessible, story-driven chapters explaining why cash buffers and room for error matter more than razor-thin forecasts."
+    }
+  ]
 }

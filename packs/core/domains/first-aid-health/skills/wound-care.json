@@ -2,32 +2,57 @@
   "id": "first-aid-health.wound-care",
   "domain_id": "first-aid-health",
   "name": "Bleeding Control, Burns & Wound Care",
-  "summary": "Stop bleeding quickly, clean and dress minor wounds to prevent infection, and treat thermal burns safely.",
+  "summary": "Stop heavy bleeding quickly, clean and dress minor wounds to prevent infection, and cool thermal burns safely.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Distinguishes minor bleeding from life-threatening arterial/venous bleeding and explains direct pressure, wound packing, and tourniquet placement principles (high and tight / 2–3 inches above wound, never over a joint).",
-        "Explains proper wound irrigation (clean potable water pressure) and why harsh chemicals like hydrogen peroxide or alcohol damage healing tissue.",
-        "Classifies first-, second-, and third-degree burns and explains why butter, ice, or popping intact blisters must be avoided."
+        "Distinguishes minor bleeding from life-threatening bleeding and explains direct pressure, wound packing, and tourniquet placement rules (2–3 inches above the wound, never over a joint, record time applied).",
+        "Explains proper wound irrigation using clean potable water pressure and why harsh antiseptics like hydrogen peroxide or rubbing alcohol damage healing tissue.",
+        "Classifies first-, second-, and third-degree burns and explains why butter, ice, or popping intact burn blisters must be avoided."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Controls simulated heavy bleeding decisively with firm direct pressure, adds layers rather than peeling soaked gauze, and applies a neat, snug pressure bandage.",
-        "Demonstrates correct tourniquet positioning and tightening technique on a limb in a training simulation and records the exact time applied.",
-        "Irrigates, cleans, applies sterile dressing to cuts/scrapes/blisters, cools thermal burns with cool running water for 10–20 minutes, and identifies early signs of infection (spreading redness, warmth, pus, fever)."
+        "Controls simulated heavy bleeding decisively with firm direct pressure (wearing gloves), adds fresh gauze on top rather than peeling soaked pads away, and applies a snug pressure bandage.",
+        "Demonstrates accurate tourniquet positioning and tightening on a training limb or simulation and records the exact time applied.",
+        "Demonstrates safe cleaning and sterile dressing of a simulated cut/scrape/blister, explains cooling thermal burns under cool running water for 10–20 minutes, and names early infection signs (spreading redness, warmth, pus, fever)."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Earns a Stop the Bleed or equivalent bleeding-control certification, or manages a household/patrol trauma & wound kit accurately.",
-        "Teaches proper wound irrigation, blister care, and emergency bleeding control to peers in a hands-on drill."
+        "Audits and stocks a household or trail bleeding-control and wound-care kit accurately (or completes an accredited Stop the Bleed course).",
+        "Coaches peers through proper wound irrigation, blister care, and simulated bleeding control (with a Guide/adult present) using descriptive criterion-based feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Stop the Bleed — Bleeding Control Basics",
+      "type": "guide",
+      "author_or_source": "American College of Surgeons (Stop the Bleed)",
+      "url": "https://www.stopthebleed.org/training/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min illustrated bleeding-control guide",
+      "co_review_recommended": true,
+      "notes": "National trauma-care standard for direct pressure, wound packing, and proper tourniquet placement."
+    },
+    {
+      "title": "Burns & Wound Care First Aid",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min reference",
+      "co_review_recommended": false,
+      "notes": "Clear guidance on cooling burns with cool running water, avoiding ice/butter, and keeping wounds clean."
+    }
+  ]
 }

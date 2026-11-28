@@ -811,13 +811,26 @@
   pointer-events: none;
 }
 
-.lc-node--proficient .lc-node-level-text,
-.lc-node--mastered .lc-node-level-text {
-  fill: var(--success-fg);
-}
-
 .lc-node--suspended .lc-node-level-text {
   fill: var(--warning-color);
+}
+
+/* Keyboard Focus Halos for SVG Nodes, Medallions & Portals */
+.lc-node:focus-visible,
+.lc-domain-medallion:focus-visible {
+  outline: none;
+}
+
+.lc-node:focus-visible .lc-node-hover-halo {
+  opacity: 0.48;
+  fill: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.lc-node:focus-visible .lc-node-disc,
+.lc-domain-medallion:focus-visible .lc-domain-bg,
+.lc-domain-portal:focus-visible .lc-portal-bg {
+  stroke: var(--accent-text, var(--accent));
+  stroke-width: 2.8;
 }
 
 .lc-node-glyph {
@@ -1024,8 +1037,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border: 0;
   background: transparent;
@@ -1066,8 +1079,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border: 0;
   background: transparent;
@@ -1123,7 +1136,7 @@
 
 .lc-tree-search-item {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 7px 10px;
   border: 0;
   border-radius: var(--radius-btn);
@@ -1441,8 +1454,8 @@
 }
 
 .lc-tree-tooltip-btn {
-  min-height: 36px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-btn);
   background: var(--bg-tile);
@@ -1747,7 +1760,7 @@
 
 .lc-tree-unlock-cue-btn {
   pointer-events: auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border-strong));

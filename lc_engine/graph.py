@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import urllib.parse
 from typing import Any, Optional
 
 _VALID_SCALE_KEYS = {"2.0", "3.0", "4.0"}
@@ -124,9 +125,14 @@ def validate_skill_resources(resources: Any, context_label: str) -> list[str]:
                 errors.append(f"{r_label}: 'url' must be a string (got {type(url).__name__}).")
             elif url.strip() != "":
                 cleaned_url = url.strip()
-                if not cleaned_url.startswith("https://") or len(cleaned_url) <= len("https://"):
+                parsed_url = urllib.parse.urlparse(cleaned_url)
+                if (
+                    parsed_url.scheme != "https"
+                    or not parsed_url.netloc
+                    or any(ch.isspace() for ch in cleaned_url)
+                ):
                     errors.append(
-                        f"{r_label}: 'url' must start with 'https://' (got {url!r})."
+                        f"{r_label}: 'url' must start with 'https://' and include a valid host (got {url!r})."
                     )
 
         isbn = res.get("isbn")
@@ -182,6 +188,9 @@ def _dedup_preserve_order(items: list[str]) -> list[str]:
     return out
 
 
+_MAX_RULE_DEPTH = 32
+
+
 def _eval_rule_node(
     rule: Any,
     enabled_domains: dict[str, dict[str, Any]],
@@ -191,8 +200,11 @@ def _eval_rule_node(
     unlocked_domains: set[str],
     effective_level: dict[str, float],
     has_core_pack: bool = False,
+    depth: int = 0,
 ) -> tuple[bool, list[str]]:
     """Evaluate a recursive unlock_rules node, returning (is_met, unmet_reasons)."""
+    if depth > _MAX_RULE_DEPTH:
+        return False, ["Unlock rule nesting exceeds maximum depth"]
     if rule is None:
         return True, []
     if not isinstance(rule, dict) or len(rule) == 0:
@@ -214,6 +226,7 @@ def _eval_rule_node(
                 unlocked_domains,
                 effective_level,
                 has_core_pack=has_core_pack,
+                depth=depth + 1,
             )
             if not ok:
                 all_ok = False
@@ -235,6 +248,7 @@ def _eval_rule_node(
                 unlocked_domains,
                 effective_level,
                 has_core_pack=has_core_pack,
+                depth=depth + 1,
             )
             if ok:
                 return True, []
@@ -247,7 +261,10 @@ def _eval_rule_node(
     rtype = rule.get("type")
     if rtype == "skill_min":
         sid = str(rule.get("skill_id") or "")
-        min_lvl = float(rule.get("min_level") or 0.0)
+        try:
+            min_lvl = float(rule.get("min_level") or 0.0)
+        except (TypeError, ValueError):
+            return False, ["Invalid skill_min rule parameters"]
         if sid in disabled_skills:
             return True, []
         if sid not in enabled_skills:
@@ -260,8 +277,11 @@ def _eval_rule_node(
 
     if rtype == "domain_count":
         did = str(rule.get("domain_id") or "")
-        min_lvl = float(rule.get("min_level") or 0.0)
-        req_count = int(rule.get("count") or 1)
+        try:
+            min_lvl = float(rule.get("min_level") or 0.0)
+            req_count = int(rule.get("count") or 1)
+        except (TypeError, ValueError):
+            return False, ["Invalid domain_count rule parameters"]
         if did in disabled_domains:
             return True, []
         if did not in enabled_domains:
@@ -291,8 +311,11 @@ def _eval_rule_node(
         ring_val = rule.get("ring")
         if isinstance(ring_val, bool) or not isinstance(ring_val, int) or ring_val not in (1, 2, 3):
             return False, [f"Invalid ring_breadth ring: {ring_val!r}"]
-        min_lvl = float(rule.get("min_level") or 0.0)
-        req_count = int(rule.get("count_per_domain") or 1)
+        try:
+            min_lvl = float(rule.get("min_level") or 0.0)
+            req_count = int(rule.get("count_per_domain") or 1)
+        except (TypeError, ValueError):
+            return False, ["Invalid ring_breadth rule parameters"]
         core_only = rule.get("core_only", True)
         if core_only is None:
             core_only = True
@@ -543,17 +566,22 @@ def _collect_rule_deps(
     rule: Any,
     domains: Optional[dict[str, dict[str, Any]]] = None,
     has_core_pack: bool = False,
+    depth: int = 0,
 ) -> list[tuple[str, str]]:
     """Collect structural dependency targets ('skill', id) and ('domain', id)."""
-    if not isinstance(rule, dict):
+    if depth > _MAX_RULE_DEPTH or not isinstance(rule, dict):
         return []
     deps: list[tuple[str, str]] = []
     if "all_of" in rule and isinstance(rule["all_of"], list):
         for child in rule["all_of"]:
-            deps.extend(_collect_rule_deps(child, domains=domains, has_core_pack=has_core_pack))
+            deps.extend(
+                _collect_rule_deps(child, domains=domains, has_core_pack=has_core_pack, depth=depth + 1)
+            )
     if "any_of" in rule and isinstance(rule["any_of"], list):
         for child in rule["any_of"]:
-            deps.extend(_collect_rule_deps(child, domains=domains, has_core_pack=has_core_pack))
+            deps.extend(
+                _collect_rule_deps(child, domains=domains, has_core_pack=has_core_pack, depth=depth + 1)
+            )
     rtype = rule.get("type")
     if rtype == "skill_min" and rule.get("skill_id"):
         deps.append(("skill", str(rule["skill_id"])))
@@ -636,7 +664,13 @@ def _validate_rule_schema(
     skills: dict[str, Any],
     domain_skill_counts: dict[str, int],
     errors: list[str],
+    depth: int = 0,
 ) -> None:
+    if depth > _MAX_RULE_DEPTH:
+        errors.append(
+            f"{context_label}: unlock_rules nesting exceeds maximum depth ({_MAX_RULE_DEPTH})."
+        )
+        return
     if rule is None:
         return
     if not isinstance(rule, dict):
@@ -654,7 +688,13 @@ def _validate_rule_schema(
             return
         for idx, child in enumerate(children):
             _validate_rule_schema(
-                child, f"{context_label}.all_of[{idx}]", domains, skills, domain_skill_counts, errors
+                child,
+                f"{context_label}.all_of[{idx}]",
+                domains,
+                skills,
+                domain_skill_counts,
+                errors,
+                depth=depth + 1,
             )
         return
 
@@ -667,7 +707,13 @@ def _validate_rule_schema(
             return
         for idx, child in enumerate(children):
             _validate_rule_schema(
-                child, f"{context_label}.any_of[{idx}]", domains, skills, domain_skill_counts, errors
+                child,
+                f"{context_label}.any_of[{idx}]",
+                domains,
+                skills,
+                domain_skill_counts,
+                errors,
+                depth=depth + 1,
             )
         return
 

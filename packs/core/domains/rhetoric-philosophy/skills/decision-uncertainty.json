@@ -4,6 +4,7 @@
   "name": "Decision-Making Under Uncertainty",
   "summary": "Reason probabilistically with expected value, base rates, reversible bets, and pre-mortems when facts are incomplete.",
   "order": 10,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -36,17 +37,50 @@
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Runs a structured pre-mortem ('Imagine this failed a year from now—why?') on a major personal or team plan and adds safeguards.",
-        "Expresses forecasts as explicit probability ranges (e.g., 70% vs. 'maybe') and updates them cleanly when new evidence arrives.",
-        "Evaluates a real decision with incomplete data using base rates, expected value, downside protection, and clear revisit triggers."
+        "Runs a structured pre-mortem ('Imagine this failed a year from now—why?') on a real personal or group plan and adds concrete safeguards.",
+        "Expresses forecasts as explicit probability ranges (such as 70% rather than 'maybe') and updates them cleanly when new evidence arrives.",
+        "Evaluates a real decision with incomplete data using base rates, expected value, downside protection, and clear revisit triggers (spreadsheet or outline welcome)."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
         "Builds a calibration log of at least 15 real-world predictions with confidence percentages and audits accuracy after outcomes resolve.",
-        "Guides a group through a high-stakes ambiguous decision using decision matrices, pre-mortems, and explicit risk tolerances."
+        "Guides a group through a high-stakes ambiguous decision using decision matrices, pre-mortems, and explicit risk tolerances without dominating the choice."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Thinking in Bets: Making Smarter Decisions When You Don't Have All the Facts",
+      "type": "book",
+      "author_or_source": "Annie Duke",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1 ('Life Is Poker, Not Chess' — resulting) & Ch. 6 ('Adventures in Mental Time Travel' — pre-mortems, ~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Crisp, story-rich guide to separating decision quality from luck, using probabilities, and running pre-mortems."
+    },
+    {
+      "title": "Superforecasting: The Art and Science of Prediction",
+      "type": "book",
+      "author_or_source": "Philip E. Tetlock and Dan Gardner",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 5–6 on base rates, Fermi estimates & Bayesian updating (~35 pages)",
+      "co_review_recommended": false,
+      "notes": "Shows how ordinary thinkers dramatically improve forecast accuracy with base rates and incremental probability updates."
+    },
+    {
+      "title": "Statistics and Probability — Expected Value",
+      "type": "guide",
+      "author_or_source": "Khan Academy",
+      "url": "https://www.khanacademy.org/math/statistics-probability",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Expected value & conditional probability videos (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Quick, clear math refresher on computing expected value and updating probabilities with new evidence."
+    }
+  ]
 }

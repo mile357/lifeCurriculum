@@ -4,6 +4,7 @@
   "name": "Feeding a Group & Camp Cooking",
   "summary": "Scale recipes, coordinate multi-dish timing, and cook complete meals safely for 6–12 people at home or in camp.",
   "order": 11,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "cooking-nutrition.meal-planning", "min_level": 3.0 },
@@ -13,27 +14,51 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Scales ingredient quantities, cook times, and pan capacities accurately for 6–12 servings.",
-        "Explains Dutch oven charcoal/temperature math, camp-stove fuel planning, and backcountry dishwashing (three-bucket sanitize) protocols.",
-        "Creates a backward-planned prep and cooking timeline working backward from serving time."
+        "Explains how to scale ingredient quantities, pan capacities, and seasoning adjustments accurately for 6–12 servings.",
+        "Explains camp-stove fuel planning, Dutch oven charcoal temperature basics, and the backcountry three-bucket wash-rinse-sanitize dishwashing method.",
+        "Explains how to build a backward-planned prep and cooking timeline working backward from serving time."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Plans, shops, and cooks a multi-dish meal for 6 or more people (or a full patrol camp meal on camp stove/Dutch oven) on schedule.",
-        "Delegates prep or cleanup roles clearly while keeping sanitation, allergen safety, and hot-holding temperatures intact.",
-        "Leaves the kitchen or camp kitchen spotless, organized, and properly packed away."
+        "Plans, shops (or packs), and cooks a multi-dish meal for 6 or more people at home or in camp (camp stove or Dutch oven) on schedule with zero food- or fire-safety violations.",
+        "Coordinates prep or cleanup roles collaboratively while keeping sanitation, allergen awareness, and safe hot-holding temperatures intact.",
+        "Leaves the kitchen or camp cooking area clean, sanitized, and properly packed away."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Leads menu planning, food packing, and meal execution for an entire multi-day campout or family event.",
-        "Executes a multi-course Dutch oven or open-fire meal cleanly in challenging weather and mentors younger cooks."
+        "Leads menu planning, food packing, and meal execution for an entire multi-day campout or family gathering.",
+        "Executes a multi-course camp-stove or Dutch oven meal cleanly in challenging weather and coaches younger cooks using Active Listening and descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Camp Kitchen & Camp Cooking Basics",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/camp-cooking.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Covers camp-stove planning, food storage, meal prep for groups, and the three-bucket wash-rinse-sanitize method."
+    },
+    {
+      "title": "Food Safety When Cooking for Groups & Outdoors",
+      "type": "guide",
+      "author_or_source": "USDA FoodSafety.gov",
+      "url": "https://www.foodsafety.gov/keep-food-safe/food-safety-by-events-and-seasons",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min reference",
+      "co_review_recommended": false,
+      "notes": "Clear guidance on cooler packing, hot-holding above 140°F, and safe group-meal prep."
+    }
+  ]
 }

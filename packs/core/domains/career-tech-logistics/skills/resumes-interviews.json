@@ -4,6 +4,7 @@
   "name": "Resumes, Interviews & Job Search",
   "summary": "Craft outcome-driven resumes, prepare STAR interview stories, conduct informational interviews, and follow up cleanly.",
   "order": 6,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -17,25 +18,60 @@
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Explains how clean one-page resume formatting, action-verb + measurable-outcome bullets, and tailoring to a posting work.",
-        "Describes the STAR method (Situation, Task, Action, Result) for behavioral interview answers.",
-        "Identifies realistic job-search channels (direct referrals, local employers, informational interviews, verified job boards) and job-scam red flags."
+        "Explains how clean one-page resume formatting, action-verb plus measurable-outcome bullets, and tailoring to a posting work.",
+        "Describes the STAR method (Situation, Task, Action, Result) for answering behavioral interview questions.",
+        "Identifies realistic job-search channels (direct referrals, local employers, informational interviews, verified job boards) and job-scam red flags (upfront fees, fake check deposits, requests for bank logins)."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Produces an error-free, ATS-clean one-page resume and tailored cover note/email for a real job, apprenticeship, or scholarship posting.",
-        "Delivers four concise STAR stories in a mock or real interview with calm eye contact, clear examples, and thoughtful questions for the interviewer.",
-        "Prepares references properly in advance and sends a specific thank-you note within 24 hours of an interview."
+        "Produces an error-free, ATS-clean one-page resume and tailored cover note or email for a real job, internship, volunteer, or scholarship posting.",
+        "Delivers four concise STAR stories in a mock or real interview with clear pacing, concrete examples, and thoughtful questions for the interviewer (brief keyword notes allowed).",
+        "Confirms permission with references in advance and sends a specific thank-you note within 24 hours of a real or mock interview."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Runs an end-to-end job or internship search (outreach, applications, interviews, reference checks, offer evaluation) resulting in an offer or strong finalist feedback.",
-        "Reviews and upgrades a peer's resume and runs a constructive mock interview with actionable feedback."
+        "Runs an end-to-end job, internship, or apprenticeship search (outreach, applications, interviews, reference checks, offer evaluation) with a complete tracking log.",
+        "Reviews a peer's resume and runs a constructive mock interview using Active Listening and specific, criterion-based feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Occupational Outlook Handbook & Career Exploration",
+      "type": "guide",
+      "author_or_source": "U.S. Bureau of Labor Statistics (BLS)",
+      "url": "https://www.bls.gov/ooh/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min career research reference",
+      "co_review_recommended": false,
+      "notes": "Authoritative federal guide to real-world job roles, entry requirements, pay ranges, and career paths."
+    },
+    {
+      "title": "Resume Writing & Interviewing Skills",
+      "type": "guide",
+      "author_or_source": "GCFGlobal (GCFLearnFree.org)",
+      "url": "https://edu.gcfglobal.org/en/topics/jobsearch/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15 min step-by-step resume & STAR interview lessons",
+      "co_review_recommended": false,
+      "notes": "Free visual tutorials on clean one-page resumes, behavioral interview stories, and post-interview follow-up."
+    },
+    {
+      "title": "Job Scams — Consumer Advice",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (FTC)",
+      "url": "https://consumer.ftc.gov/articles/job-scams",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min safety guide",
+      "co_review_recommended": false,
+      "notes": "Clear checklist of fake-check, upfront-fee, and phishing job-scam red flags every first-time applicant should know."
+    }
+  ]
 }

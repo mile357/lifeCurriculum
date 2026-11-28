@@ -2,34 +2,70 @@
   "id": "cooking-nutrition.food-safety",
   "domain_id": "cooking-nutrition",
   "name": "Food Safety, Sanitation & Storage",
-  "summary": "Prevent foodborne illness through proper temperature control, cross-contamination barriers, and safe storage.",
+  "summary": "Prevent foodborne illness through safe temperature control, cross-contamination barriers, and smart food storage.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "States the temperature danger zone (40°F–140°F / 4°C–60°C) and the two-hour rule for perishable foods.",
+        "States the temperature danger zone (40°F–140°F / 4°C–60°C) and the two-hour rule (one hour above 90°F) for perishable foods.",
         "Identifies safe minimum internal cooking temperatures for poultry (165°F), ground meat (160°F), and whole cuts/fish (145°F).",
-        "Explains how cross-contamination occurs and lists color-coded or separate board practices for raw meat versus ready-to-eat produce.",
-        "Describes proper refrigerator shelf order, FIFO (first-in, first-out) rotation, and safe thawing methods."
+        "Explains how cross-contamination happens and states safe separation practices (separate boards, utensils, and 20-second handwashing) between raw meat and ready-to-eat produce.",
+        "Explains proper refrigerator shelf order (ready-to-eat on top, raw poultry on the bottom), FIFO (first-in, first-out) rotation, and safe thawing methods (fridge, cold water, or microwave — never the counter)."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Washes hands, sanitizes prep surfaces, and separates raw proteins from produce consistently throughout a full meal prep.",
-        "Verifies protein doneness accurately using a calibrated instant-read food thermometer.",
-        "Cools, labels, dates, and stores leftovers in shallow containers promptly within safe time limits.",
-        "Inspects pantry and refrigerator items for spoilage cues and discards unsafe food without guessing."
+        "Washes hands properly, cleans prep surfaces, and keeps raw proteins separated from ready-to-eat foods throughout a complete meal prep with zero cross-contamination errors.",
+        "Checks protein doneness accurately in the thickest part using an instant-read food thermometer.",
+        "Cools, labels, dates, and stores leftovers in shallow containers within safe time limits.",
+        "Inspects pantry and refrigerator items for spoilage cues and discards unsafe food safely."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Calibrates a food thermometer using an ice-water bath and maintains a clean, organized refrigerator layout for a household.",
-        "Coordinates safe food handling and holding temperatures for a multi-dish family gathering or potluck, or teaches food safety to a younger learner."
+        "Calibrates a food thermometer using an ice-water bath (32°F / 0°C) and reorganizes a household fridge into a safe top-to-bottom storage layout.",
+        "Coordinates safe food handling, allergen separation, and hot/cold holding temperatures for a multi-dish family meal or potluck — or coaches a beginner through a safe prep walkthrough using Active Listening and descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "4 Steps to Food Safety (Clean, Separate, Cook, Chill)",
+      "type": "guide",
+      "author_or_source": "USDA FoodSafety.gov",
+      "url": "https://www.foodsafety.gov/keep-food-safe/4-simple-steps",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min illustrated reference",
+      "co_review_recommended": false,
+      "notes": "Official USDA guide covering cross-contamination, safe thawing, and the two-hour chilling rule."
+    },
+    {
+      "title": "Safe Minimum Internal Temperature Chart",
+      "type": "guide",
+      "author_or_source": "USDA FoodSafety.gov",
+      "url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min printable chart",
+      "co_review_recommended": false,
+      "notes": "Quick-reference chart for poultry, ground meat, whole cuts, fish, and leftovers."
+    },
+    {
+      "title": "The Complete Cookbook for Young Chefs",
+      "type": "book",
+      "author_or_source": "America's Test Kitchen",
+      "isbn": "978-1492670025",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Kitchen Basics & Food Safety (~10 pages)",
+      "co_review_recommended": false,
+      "notes": "Youth-facing, photo-illustrated introduction to handwashing, thermometer use, and clean kitchen habits."
+    }
+  ]
 }

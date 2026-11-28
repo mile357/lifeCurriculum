@@ -2,8 +2,9 @@
   "id": "first-aid-health.sleep-recovery-hygiene",
   "domain_id": "first-aid-health",
   "name": "Sleep, Stress Recovery & Preventive Health",
-  "summary": "Protect long-term energy and resilience with consistent sleep habits, daily hygiene, and home first-aid kit readiness.",
+  "summary": "Protect your energy and resilience with a self-designed sleep routine, preventive habits, and ready home first-aid supplies.",
   "order": 7,
+  "skill_type": "habit",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "first-aid-health.fitness-fundamentals", "min_level": 2.0 }
@@ -11,27 +12,51 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Explains how sleep duration, consistent wake times, morning daylight, and evening screen/caffeine cutoffs affect circadian rhythm and recovery.",
-        "Identifies core preventive hygiene habits (dental flossing/brushing, handwashing, ear/eye/sun protection, ergonomic desk/lifting posture).",
-        "Lists essential contents of a home and car first-aid kit and explains how to check medication expiration dates."
+        "Explains how sleep duration, morning daylight, evening screen/caffeine cutoffs, and wind-down cues support circadian rhythm and physical recovery.",
+        "Identifies core preventive health habits (daily dental brushing and flossing, thorough handwashing, ear/eye/sun protection, and ergonomic lifting/desk posture).",
+        "Lists essential contents of a home and vehicle first-aid kit and explains how to check supply and medication expiration dates."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Maintains a consistent sleep and wind-down schedule across two or more weeks, tracking energy and mood honestly.",
-        "Audits and restocks a household or vehicle first-aid kit, replacing expired items and organizing supplies for fast emergency access.",
-        "Uses proper bent-knee, braced-core lifting technique and proactive sun/hearing protection in daily life."
+        "Designs and runs a personal 14-day sleep and wind-down experiment using self-chosen cues (such as an evening alarm or charging dock), hitting at least 10 of 14 nights and resetting cleanly after an off night.",
+        "Audits and restocks a household or vehicle first-aid kit with a Guide/parent, replacing expired or used items and organizing supplies for quick access.",
+        "Uses protective daily habits (sunscreen/shade, hearing protection around loud tools, and bent-knee lifting mechanics) across an observed outing or project."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Recognizes early signs of overtraining, chronic stress, or illness in self and adjusts training/sleep/nutrition proactively.",
-        "Builds custom compact personal or family first-aid kits tailored for home, car, and trail."
+        "Tracks energy, stress, and sleep across a busy or travel week, identifying early signs of fatigue or overtraining and adjusting rest proactively.",
+        "Builds a custom compact first-aid kit tailored for home, car, or trail and walks a family member or peer through its contents without lecturing."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "About Sleep — Healthy Sleep Habits for Youth & Teens",
+      "type": "guide",
+      "author_or_source": "Centers for Disease Control and Prevention (CDC)",
+      "url": "https://www.cdc.gov/sleep/about/index.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min evidence-based guide",
+      "co_review_recommended": false,
+      "notes": "Explains recommended sleep hours by age, circadian cues, and practical wind-down adjustments."
+    },
+    {
+      "title": "Anatomy of a First Aid Kit",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/anatomy-of-a-first-aid-kit.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "5 min printable checklist",
+      "co_review_recommended": false,
+      "notes": "Complete checklist for auditing, organizing, and restocking home and vehicle first-aid kits."
+    }
+  ]
 }

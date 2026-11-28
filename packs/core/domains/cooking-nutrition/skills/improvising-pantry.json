@@ -4,6 +4,7 @@
   "name": "Improvising Without a Recipe",
   "summary": "Cook adaptable, tasty meals directly from pantry staples and leftovers by balancing salt, fat, acid, and heat.",
   "order": 10,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "domain_count", "domain_id": "cooking-nutrition", "min_level": 3.0, "count": 4 }
@@ -11,27 +12,52 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
         "Explains how salt, fat, acid, and heat each change flavor and texture in a finished dish.",
-        "Identifies how to rescue common cooking mistakes (too salty, too flat, too thin, too thick, overly spicy).",
-        "Lists five versatile pantry/fridge formulas (stir-fry, grain bowl, frittata, sheet-pan roast, skillet pasta/soup)."
+        "Identifies practical fixes for common cooking imbalances (too salty, flat/dull, too thin, too thick, or overly spicy).",
+        "Describes five flexible pantry/fridge meal formulas (stir-fry, grain bowl, frittata, sheet-pan roast, skillet pasta or soup)."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
         "Inspects available leftovers and pantry staples and cooks a cohesive, balanced meal without following a written recipe.",
-        "Tastes throughout cooking and adjusts salt, acid (lemon/vinegar), fat, and texture deliberately before plating.",
-        "Swaps missing ingredients cleanly using functional substitutes without derailing the dish."
+        "Tastes throughout cooking and adjusts salt, acid (citrus or vinegar), fat, and texture deliberately before plating.",
+        "Swaps at least one missing ingredient using a functional substitute without derailing the dish."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Turns disparate odds and ends in a nearly bare fridge into a memorable meal for multiple people.",
-        "Teaches another household member a repeatable flavor-balancing framework using dishes cooked side by side."
+        "Transforms disparate odds and ends from a nearly empty fridge into a cohesive, multi-serving meal for family or friends.",
+        "Guides another household member through tasting and balancing a dish side by side using salt, fat, acid, and heat — without taking over the pan."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Salt, Fat, Acid, Heat: Mastering the Elements of Good Cooking",
+      "type": "book",
+      "author_or_source": "Samin Nosrat",
+      "isbn": "978-1476753836",
+      "url": "https://www.saltfatacidheat.com/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Part 1 Overview & Flavor Wheels (~35 pages)",
+      "co_review_recommended": false,
+      "notes": "The definitive framework for tasting, adjusting balance, and cooking freely without a rigid recipe."
+    },
+    {
+      "title": "How to Rescue Over-Salted, Flat, or Broken Dishes",
+      "type": "guide",
+      "author_or_source": "Serious Eats",
+      "url": "https://www.seriouseats.com/how-to-fix-too-salty-food-5190814",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "8 min troubleshooting guide",
+      "co_review_recommended": false,
+      "notes": "Explains real kitchen fixes (diluting, adding acid or fat) and debunks common seasoning myths."
+    }
+  ]
 }

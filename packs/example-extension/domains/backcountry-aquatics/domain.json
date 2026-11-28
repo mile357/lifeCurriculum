@@ -2,7 +2,7 @@
   "id": "backcountry-aquatics",
   "name": "Backcountry Aquatics",
   "short_name": "Aquatics",
-  "ring": 3,
+  "ring": 2,
   "order": 15,
   "icon": "waves",
   "accent_hint": "#00ABA9",

@@ -4,30 +4,55 @@
   "name": "Workplace Communication & Professionalism",
   "summary": "Write crisp professional messages, show up prepared and reliable, handle mistakes early, and navigate team norms.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Identifies key components of clear workplace messages (informative subject line, bottom-line-up-front, specific ask/deadline, polite closing).",
-        "Explains professional norms around punctuality, advance notice for absences, dress/safety standards, and confidentiality.",
+        "Identifies key components of clear workplace messages (informative subject line, bottom-line-up-front, specific ask and deadline, courteous closing).",
+        "Explains workplace norms around punctuality, advance notice for absences, dress or safety standards, and confidentiality.",
         "Describes how to escalate a mistake or missed deadline early with facts and proposed recovery options instead of hiding it."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Writes concise, error-free status updates, scheduling emails, and handoff notes that require zero follow-up clarification.",
-        "Demonstrates consistent reliability in a job, internship, volunteer shift, or long-term team project (on-time arrival, prepared materials, timely responses).",
-        "Owns a real or simulated mistake promptly in writing or in person, stating what happened, the impact, and the concrete fix."
+        "Writes concise, error-free status updates, scheduling emails, and handoff notes that state clear next steps and deadlines.",
+        "Demonstrates dependable follow-through across a bounded 2-week job, internship, volunteer shift, or team-project commitment—using a self-chosen calendar or checklist for on-time arrival, prepared materials, and timely replies.",
+        "Owns a real or simulated mistake promptly in writing or in person, stating what happened, the impact, and a concrete recovery option."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Earns strong supervisor or client commendation for proactive communication, calm under pressure, and dependable follow-through.",
-        "Writes clear onboarding notes or standard operating procedures (SOPs) that help new teammates ramp up smoothly."
+        "Writes clear onboarding notes or standard operating procedures (SOPs) that help new teammates or volunteers ramp up smoothly.",
+        "Handles an unfamiliar or high-pressure workplace, volunteer, or client issue calmly—documenting facts, communicating clear options, and delivering a verified resolution."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Workplace Basics & Business Communication",
+      "type": "guide",
+      "author_or_source": "GCFGlobal (GCFLearnFree.org)",
+      "url": "https://edu.gcfglobal.org/en/topics/workplaceskills/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15 min illustrated lessons",
+      "co_review_recommended": false,
+      "notes": "Practical, youth-friendly guides to workplace emails, time expectations, communication norms, and handling mistakes professionally."
+    },
+    {
+      "title": "Skills to Pay the Bills: Mastering Soft Skills for Workplace Success",
+      "type": "guide",
+      "author_or_source": "U.S. Department of Labor (ODEP)",
+      "url": "https://www.dol.gov/agencies/odep/program-areas/individuals/youth/transition/soft-skills",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15 min youth workplace scenarios",
+      "co_review_recommended": false,
+      "notes": "Free Department of Labor curriculum built specifically for teens entering their first jobs, internships, and volunteer roles."
+    }
+  ]
 }

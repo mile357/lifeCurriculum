@@ -1,116 +1,505 @@
 {
+  "schema_version": 2,
   "domain_id": "cooking-nutrition",
-  "title": "Cooking & Nutrition — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Cooking & Nutrition — Fast-Forward Check",
+  "description": "See which Level 2.0 cooking, food safety, and nutrition foundations you already know so you can jump straight into hands-on Level 3.0 cooking!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "cooking-nutrition.food-safety",
-      "prompt": "How confident are you with food safety, cross-contamination prevention, and checking cooking temperatures?",
-      "options": [
-        { "label": "I haven't practiced food safety rules yet", "estimated_level": 0.0 },
-        { "label": "I wash my hands and follow reminders when someone directs me", "estimated_level": 1.0 },
-        { "label": "I know the temperature danger zone, safe meat temps, and board separation rules", "estimated_level": 2.0 },
-        { "label": "I consistently keep raw/ready foods separate, use a thermometer, and store leftovers safely", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "food-safety-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "What is the food safety 'temperature danger zone' where harmful bacteria grow rapidly, and how long can perishable food sit out at room temperature?",
+          "options": [
+            { "id": "a", "label": "40°F to 140°F (4°C to 60°C), and no more than 2 hours (1 hour above 90°F)", "correct": true },
+            { "id": "b", "label": "0°F to 32°F, and up to 6 hours if covered with foil", "correct": false },
+            { "id": "c", "label": "100°F to 212°F, and up to 4 hours on a cool counter", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Bacteria multiply rapidly between 40°F and 140°F, so perishable foods should be refrigerated within 2 hours (1 hour in hot weather)."
+        },
+        {
+          "id": "food-safety-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "What is the safe minimum internal cooking temperature for poultry (chicken or turkey)?",
+          "options": [
+            { "id": "a", "label": "135°F (57°C)", "correct": false },
+            { "id": "b", "label": "145°F (63°C)", "correct": false },
+            { "id": "c", "label": "165°F (74°C)", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Poultry must reach 165°F in the thickest part to destroy Salmonella and other pathogens safely."
+        },
+        {
+          "id": "food-safety-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "You just seasoned raw ground beef with your hands and now need to chop salad lettuce. What is the safe move?",
+          "options": [
+            { "id": "a", "label": "Rinse your fingers briefly with cold water and use the same cutting board", "correct": false },
+            { "id": "b", "label": "Wash hands with soap for 20 seconds and use a separate clean cutting board and knife", "correct": true },
+            { "id": "c", "label": "Wipe your hands on a kitchen towel and flip the cutting board over", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Thorough handwashing and separate clean surfaces prevent raw meat bacteria from transferring to ready-to-eat produce."
+        },
+        {
+          "id": "food-safety-q4",
+          "criterion_index": 3,
+          "critical_safety": false,
+          "prompt": "Where should raw chicken be stored in the refrigerator, and what is the safest way to thaw frozen meat?",
+          "options": [
+            { "id": "a", "label": "On the top shelf next to fruit, and thaw it on the kitchen counter overnight", "correct": false },
+            { "id": "b", "label": "In a sealed container on the bottom shelf, and thaw in the fridge, cold water, or microwave", "correct": true },
+            { "id": "c", "label": "In the crisper drawer with vegetables, and thaw in hot tap water", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Storing raw poultry on the bottom shelf prevents drips onto ready-to-eat foods, and thawing in the fridge keeps meat out of the danger zone."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "cooking-nutrition.knife-skills",
-      "prompt": "How comfortable are you using a chef's knife to prep vegetables?",
-      "options": [
-        { "label": "I haven't practiced knife skills yet", "estimated_level": 0.0 },
-        { "label": "I know basic safety and can chop slowly with guidance", "estimated_level": 1.0 },
-        { "label": "I know knife types, pinch grip, claw hand, and honing rules", "estimated_level": 2.0 },
-        { "label": "I regularly dice, slice, and mince meals safely and cleanly on my own", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "knife-skills-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which kitchen knife is designed for slicing crusty bread or soft tomatoes without squishing them?",
+          "options": [
+            { "id": "a", "label": "A serrated knife", "correct": true },
+            { "id": "b", "label": "A heavy cleaver", "correct": false },
+            { "id": "c", "label": "A short paring knife", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A serrated knife's toothed edge grips slick tomato skins and saws cleanly through crusty bread without crushing the inside."
+        },
+        {
+          "id": "knife-skills-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "How do the 'pinch grip' and 'claw hand' protect you when chopping vegetables?",
+          "options": [
+            { "id": "a", "label": "Pointing your index finger along the top spine lets you press harder while flat fingertips hold the food", "correct": false },
+            { "id": "b", "label": "Pinching the blade heel stabilizes the knife, while curling fingertips inward lets your knuckles guide the flat side of the blade", "correct": true },
+            { "id": "c", "label": "Holding the very back of the handle keeps your hand as far from the vegetable as possible", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The pinch grip gives precise blade control, and tucking fingertips into a claw keeps fingers safely behind the blade's side."
+        },
+        {
+          "id": "knife-skills-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Why is a sharp chef's knife actually SAFER than a dull knife?",
+          "options": [
+            { "id": "a", "label": "A sharp knife cuts cleanly with gentle pressure instead of slipping off food under heavy force", "correct": true },
+            { "id": "b", "label": "A sharp knife can be put safely in the dishwasher without dulling", "correct": false },
+            { "id": "c", "label": "A sharp knife bounces off cutting boards instead of biting into them", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dull blades require extra downward force and easily slip sideways off round vegetables, making cuts far more likely."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "cooking-nutrition.nutrition-labels",
-      "prompt": "How well can you read nutrition labels and balance a meal?",
-      "options": [
-        { "label": "I rarely look at nutrition labels or ingredient lists", "estimated_level": 0.0 },
-        { "label": "I can find calories and sugar with help", "estimated_level": 1.0 },
-        { "label": "I understand macros, serving sizes, added sugar, and ingredient order", "estimated_level": 2.0 },
-        { "label": "I compare products accurately and build balanced meals on my own", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "nutrition-labels-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which nutrient pair best supports steady energy and muscle repair after active play or sports?",
+          "options": [
+            { "id": "a", "label": "Complex carbohydrates with fiber plus quality protein", "correct": true },
+            { "id": "b", "label": "Only added sugar and sodium for quick bursts", "correct": false },
+            { "id": "c", "label": "Eliminating all carbohydrates and dietary fats completely", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Fiber-rich carbohydrates supply steady fuel while protein supports muscle growth and physical recovery."
+        },
+        {
+          "id": "nutrition-labels-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A bottle of iced tea lists '12g Added Sugars' per serving and '2.5 servings per container.' If you drink the whole bottle, how much added sugar did you consume?",
+          "options": [
+            { "id": "a", "label": "12 grams", "correct": false },
+            { "id": "b", "label": "24 grams", "correct": false },
+            { "id": "c", "label": "30 grams", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Always multiply the per-serving number by the number of servings you actually eat or drink (12 × 2.5 = 30g)."
+        },
+        {
+          "id": "nutrition-labels-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How are ingredients ordered on a packaged food's ingredient list?",
+          "options": [
+            { "id": "a", "label": "In alphabetical order from A to Z", "correct": false },
+            { "id": "b", "label": "From greatest amount by weight to least amount by weight", "correct": true },
+            { "id": "c", "label": "From healthiest ingredients to least healthy ingredients", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Ingredients are listed in descending order by weight, so the first two or three items make up most of the product."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "cooking-nutrition.heat-methods",
-      "prompt": "How well do you control pan heat, oils, roasting, and simmering?",
-      "options": [
-        { "label": "I haven't cooked on the stove or oven independently", "estimated_level": 0.0 },
-        { "label": "I can turn on burners/oven and stir food when supervised", "estimated_level": 1.0 },
-        { "label": "I can explain sautéing, roasting, simmering, and oil smoke points", "estimated_level": 2.0 },
-        { "label": "I preheat, sear, roast, and simmer without burning or boiling over", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "heat-methods-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which pair lists ONLY dry-heat cooking methods?",
+          "options": [
+            { "id": "a", "label": "Roasting and sautéing", "correct": true },
+            { "id": "b", "label": "Boiling and steaming", "correct": false },
+            { "id": "c", "label": "Simmering and poaching", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Roasting and sautéing transfer heat via hot air, pan surface, or oil (dry heat), which enables golden browning."
+        },
+        {
+          "id": "heat-methods-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You toss too many mushrooms into a small skillet at once, and they turn gray and watery instead of golden brown. Why?",
+          "options": [
+            { "id": "a", "label": "Overcrowding drops the pan temperature and traps moisture, causing food to steam instead of brown", "correct": true },
+            { "id": "b", "label": "Mushrooms can never brown in oil and only brown in boiling water", "correct": false },
+            { "id": "c", "label": "You forgot to put a tight lid on the skillet while sautéing", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Leaving space around food lets steam escape so surfaces can get hot enough for Maillard browning."
+        },
+        {
+          "id": "heat-methods-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which oil and cookware pairing is best for high-heat searing?",
+          "options": [
+            { "id": "a", "label": "Butter in a thin nonstick skillet on maximum heat", "correct": false },
+            { "id": "b", "label": "A high-smoke-point oil (like avocado or canola) in a preheated cast-iron or stainless-steel skillet", "correct": true },
+            { "id": "c", "label": "Unrefined flaxseed oil in a cold glass baking dish", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cast iron and stainless steel hold high heat safely, and high-smoke-point oils resist burning and smoking during a sear."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "cooking-nutrition.breakfast-eggs-grains",
-      "prompt": "Can you cook eggs, rice, pasta, and simple breakfasts cleanly?",
-      "options": [
-        { "label": "I haven't cooked eggs or grains myself yet", "estimated_level": 0.0 },
-        { "label": "I can make toast or oatmeal and help with eggs", "estimated_level": 1.0 },
-        { "label": "I know grain-to-water ratios and egg heat control basics", "estimated_level": 2.0 },
-        { "label": "I reliably cook fluffy rice, al dente pasta, and eggs in multiple styles hot on time", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "breakfast-eggs-grains-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "When cooking stovetop white rice, why should you keep the lid on during simmering and let it rest covered off the heat for 5–10 minutes?",
+          "options": [
+            { "id": "a", "label": "Trapped steam finishes hydrating the grains evenly so the rice turns out fluffy instead of crunchy or scorched", "correct": true },
+            { "id": "b", "label": "Lifting the lid lets oxygen turn the rice brown", "correct": false },
+            { "id": "c", "label": "Rice only cooks if stirred vigorously every 60 seconds", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping the lid closed holds in steam and moisture so grains absorb water evenly without burning on the bottom."
+        },
+        {
+          "id": "breakfast-eggs-grains-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is the key to cooking tender, creamy scrambled eggs instead of dry, rubbery ones?",
+          "options": [
+            { "id": "a", "label": "Use maximum high heat and cook until completely dry and browned", "correct": false },
+            { "id": "b", "label": "Use gentle medium-low heat, stir steadily, and pull them off the burner while still slightly glossy", "correct": true },
+            { "id": "c", "label": "Add cold water right at the end after turning off the stove", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Gentle heat prevents egg proteins from tightening too fast, and carryover heat finishes cooking them once plated."
+        },
+        {
+          "id": "breakfast-eggs-grains-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You are making roasted hash potatoes (20 min), scrambled eggs (4 min), and toast (2 min). In what order should you start them so everything is hot together?",
+          "options": [
+            { "id": "a", "label": "Start eggs and toast first, then start the potatoes", "correct": false },
+            { "id": "b", "label": "Start the potatoes first, then cook eggs near the end and drop the toast last", "correct": true },
+            { "id": "c", "label": "Start all three at the exact same minute", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Starting the longest-cooking item first and staging quick items like eggs and toast last ensures the whole plate arrives hot."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "cooking-nutrition.meal-planning",
-      "prompt": "Have you planned weekly meals and shopped with a grocery list and budget?",
-      "options": [
-        { "label": "I haven't planned meals or shopped for a week yet", "estimated_level": 0.0 },
-        { "label": "I help pick a meal or grab items off a list", "estimated_level": 1.0 },
-        { "label": "I know how to inventory pantry items, compare unit prices, and plan meals", "estimated_level": 2.0 },
-        { "label": "I plan balanced weekly menus, shop on budget, and minimize food waste", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "meal-planning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What is the smartest FIRST step before writing your weekly grocery list?",
+          "options": [
+            { "id": "a", "label": "Check what is already in your fridge, freezer, and pantry so you build meals around what needs to be used", "correct": true },
+            { "id": "b", "label": "Go to the store hungry and see what looks good in the aisles", "correct": false },
+            { "id": "c", "label": "Pick seven completely unrelated recipes that each require new specialty spices", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Inventorying what you already have prevents duplicate buys and uses up perishables before they spoil."
+        },
+        {
+          "id": "meal-planning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Brand A oats cost $3.20 for 16 oz. Brand B oats cost $4.80 for 32 oz. Which is the better deal by unit price?",
+          "options": [
+            { "id": "a", "label": "Brand A ($0.20 per oz)", "correct": false },
+            { "id": "b", "label": "Brand B ($0.15 per oz)", "correct": true },
+            { "id": "c", "label": "They are the exact same unit price", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dividing price by weight shows Brand B costs $0.15/oz versus $0.20/oz for Brand A — saving 25% per ounce."
+        },
+        {
+          "id": "meal-planning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You buy a big bunch of fresh cilantro and a bag of spinach for Monday's tacos. How do you avoid throwing half away on Friday?",
+          "options": [
+            { "id": "a", "label": "Plan a second meal mid-week (like a grain bowl, soup, or scramble) that reuses the same spinach and cilantro", "correct": true },
+            { "id": "b", "label": "Leave them in the grocery bag on the counter so you remember them", "correct": false },
+            { "id": "c", "label": "Only buy single-serving pre-made frozen dinners instead", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Overlapping fresh perishable ingredients across two or three meals in the same week dramatically cuts food waste."
+        }
       ]
     },
     {
-      "id": "q7",
       "skill_id": "cooking-nutrition.protein-cooking",
-      "prompt": "How confident are you cooking meat, fish, or plant proteins from raw to finished?",
-      "options": [
-        { "label": "I haven't cooked raw proteins independently", "estimated_level": 0.0 },
-        { "label": "I can brown ground meat or heat pre-cooked items with guidance", "estimated_level": 1.0 },
-        { "label": "I know safe target temps, resting rules, and seasoning basics", "estimated_level": 2.0 },
-        { "label": "I regularly cook juicy, safe chicken/meat/fish or tofu/legumes on my own", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "protein-cooking-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why should you pat chicken, steak, or tofu dry with a towel before placing it in a hot pan, and rest cooked meat for 5–10 minutes before slicing?",
+          "options": [
+            { "id": "a", "label": "Dry surfaces brown crisply instead of steaming, and resting lets juices redistribute so they don't flood the cutting board", "correct": true },
+            { "id": "b", "label": "Dry meat cooks twice as slowly, and resting makes the meat cool down to room temperature", "correct": false },
+            { "id": "c", "label": "Patting dry removes all the salt, and resting softens the crust", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Surface moisture prevents browning until it evaporates, while resting relaxes muscle fibers so juices stay inside the meat."
+        },
+        {
+          "id": "protein-cooking-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Where should you insert an instant-read thermometer to check if a thick chicken breast or roast is safely cooked?",
+          "options": [
+            { "id": "a", "label": "Just under the thin outer edge so it doesn't leave a hole", "correct": false },
+            { "id": "b", "label": "Into the center of the thickest part, avoiding bone or the hot pan bottom", "correct": true },
+            { "id": "c", "label": "Touch the tip to the outside surface while it is still sizzling", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The thickest center heats last, while bones and pan bottoms conduct extra heat that can give a false high reading."
+        },
+        {
+          "id": "protein-cooking-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which cooking approach best fits a tough, well-exercised cut of beef (like chuck roast) compared to a lean chicken breast?",
+          "options": [
+            { "id": "a", "label": "Cook the tough cut low and slow with moist heat (braising) to break down connective tissue, and cook lean chicken breast quickly to 165°F without overcooking", "correct": true },
+            { "id": "b", "label": "Flash-sear the chuck roast for 2 minutes and simmer the lean chicken breast for 3 hours", "correct": false },
+            { "id": "c", "label": "Cook both on the exact same high-heat timer", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Tough cuts need low, slow moist heat to melt collagen into tenderness, whereas lean cuts dry out if overcooked."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "cooking-nutrition.soups-sauces-veggies",
-      "prompt": "How comfortable are you cooking vegetables and making soups or sauces from scratch?",
-      "options": [
-        { "label": "I mostly use jarred sauces or haven't made soups/veggies yet", "estimated_level": 0.0 },
-        { "label": "I can boil or microwave frozen vegetables with help", "estimated_level": 1.0 },
-        { "label": "I understand aromatics, roasting spacing, roux, and emulsions", "estimated_level": 2.0 },
-        { "label": "I cook flavorful roasted/sautéed veggies and scratch soups/sauces independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "soups-sauces-veggies-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "When making a simmered soup, when should you add woody herbs (like thyme or rosemary) versus delicate herbs (like fresh basil or cilantro)?",
+          "options": [
+            { "id": "a", "label": "Woody herbs early so they infuse during simmering; delicate herbs right at the end so they stay bright and fresh", "correct": true },
+            { "id": "b", "label": "Delicate herbs at the very beginning and woody herbs only after turning off the stove", "correct": false },
+            { "id": "c", "label": "Both should be boiled hard for 45 minutes together", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Woody herbs stand up to long heat and release oils slowly, whereas delicate herbs lose flavor and darken if simmered too long."
+        },
+        {
+          "id": "soups-sauces-veggies-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is a classic culinary 'roux' made of, and what does it do in a sauce or soup?",
+          "options": [
+            { "id": "a", "label": "Equal parts fat (like butter) and flour cooked together to thicken sauces and soups smoothly", "correct": true },
+            { "id": "b", "label": "Cold oil and vinegar shaken together to make a salad dressing", "correct": false },
+            { "id": "c", "label": "Simmered onion, carrot, and celery strained through a sieve", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cooking flour in fat coats the starch granules so they thicken liquid evenly without clumping."
+        },
+        {
+          "id": "soups-sauces-veggies-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should homemade vegetable or bone stock be kept at a gentle bare simmer rather than a hard rolling boil?",
+          "options": [
+            { "id": "a", "label": "A hard boil churns fats and impurities into the liquid, making the stock cloudy and harsher-tasting", "correct": true },
+            { "id": "b", "label": "Boiling destroys all the water in under five minutes", "correct": false },
+            { "id": "c", "label": "Bones and vegetables cannot release flavor above 150°F", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A gentle simmer extracts clean flavor and gelatin smoothly while keeping the stock clear and balanced."
+        }
       ]
     },
     {
-      "id": "q9",
       "skill_id": "cooking-nutrition.baking-bread",
-      "prompt": "What is your experience with baking quick breads or yeast doughs?",
-      "options": [
-        { "label": "I haven't baked from scratch yet", "estimated_level": 0.0 },
-        { "label": "I have baked from a box mix or helped measure ingredients", "estimated_level": 1.0 },
-        { "label": "I understand measuring accuracy, leaveners, kneading, and proofing", "estimated_level": 2.0 },
-        { "label": "I independently bake consistent quick breads and yeast loaves/doughs", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "baking-bread-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How does yeast leaven bread differently from baking powder?",
+          "options": [
+            { "id": "a", "label": "Yeast is a living organism that ferments sugars slowly to create gas and flavor, while baking powder reacts quickly chemically with moisture and heat", "correct": true },
+            { "id": "b", "label": "Baking powder needs 2 hours to rise before baking, while yeast works instantly in the oven", "correct": false },
+            { "id": "c", "label": "They are identical ingredients with different store names", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Yeast provides biological fermentation over time, whereas baking powder is a fast chemical leavener used in quick breads and muffins."
+        },
+        {
+          "id": "baking-bread-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why does scooping a measuring cup straight into a dense bag of flour often make muffins or bread turn out dry and heavy?",
+          "options": [
+            { "id": "a", "label": "Scooping packs extra flour into the cup — spoon-and-level or weighing on a scale gives the right amount", "correct": true },
+            { "id": "b", "label": "Scooping introduces too much air and leaves you with not enough flour", "correct": false },
+            { "id": "c", "label": "Dry flour should always be measured in a glass liquid measuring pitcher instead", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dipping a cup straight into flour compresses it and can add 20–30% more flour than the recipe intended."
+        },
+        {
+          "id": "baking-bread-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What happens if you mix boiling-hot water (above 140°F) directly into bread yeast?",
+          "options": [
+            { "id": "a", "label": "The bread rises twice as fast", "correct": false },
+            { "id": "b", "label": "The heat kills the living yeast cells, so the dough will not rise", "correct": true },
+            { "id": "c", "label": "The yeast turns into baking soda automatically", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Yeast thrives in comfortably warm liquid (~105°F–115°F) and dies if scalded by hot water."
+        }
       ]
     },
     {
-      "id": "q10",
+      "skill_id": "cooking-nutrition.improvising-pantry",
+      "questions": [
+        {
+          "id": "improvising-pantry-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Your homemade soup is already properly salted, but it still tastes a little heavy or flat. What small addition usually brightens it right up?",
+          "options": [
+            { "id": "a", "label": "A splash of acid, such as fresh lemon juice or a little vinegar", "correct": true },
+            { "id": "b", "label": "A full cup of plain dry flour", "correct": false },
+            { "id": "c", "label": "Boiling it for another hour with no lid", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Acid cuts through richness and wakes up muted flavors when a dish already has enough salt."
+        },
+        {
+          "id": "improvising-pantry-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You accidentally oversalted a pot of chili. What is a reliable way to rescue it?",
+          "options": [
+            { "id": "a", "label": "Dilute it by adding unsalted broth, tomatoes, or beans (plus a touch of acid or dairy fat) to rebalance the ratio", "correct": true },
+            { "id": "b", "label": "Simmer it uncovered for 30 more minutes to boil the salt away", "correct": false },
+            { "id": "c", "label": "Add extra chili powder until you can't taste the salt", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Salt does not evaporate when liquid boils down; diluting with unsalted ingredients is the real way to restore balance."
+        },
+        {
+          "id": "improvising-pantry-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You have leftover cooked rice, half a bell pepper, two eggs, soy sauce, and frozen peas. Which pantry meal formula fits these best without a recipe?",
+          "options": [
+            { "id": "a", "label": "A quick skillet fried rice / stir-fry", "correct": true },
+            { "id": "b", "label": "A yeast sandwich loaf", "correct": false },
+            { "id": "c", "label": "A cold vinaigrette-only salad", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Day-old rice, veggies, eggs, and savory seasoning are the classic formula for a fast, balanced skillet stir-fry."
+        }
+      ]
+    },
+    {
       "skill_id": "cooking-nutrition.camp-group-cooking",
-      "prompt": "Have you cooked a full meal for a large group or on a camp stove / Dutch oven?",
-      "options": [
-        { "label": "I haven't cooked for a group or at camp yet", "estimated_level": 0.0 },
-        { "label": "I have helped prep or wash dishes for group meals", "estimated_level": 1.0 },
-        { "label": "I know how to scale recipes, time dishes, and follow camp sanitation", "estimated_level": 2.0 },
-        { "label": "I have planned and cooked complete group or camp meals safely on schedule", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "camp-group-cooking-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "When tripling a soup or chili recipe from 4 servings to 12 servings, what should you watch out for with spices and pan size?",
+          "options": [
+            { "id": "a", "label": "Use a much larger pot for safe simmering and scale strong spices/salt conservatively first, then taste and adjust", "correct": true },
+            { "id": "b", "label": "Keep the exact same small pot and triple the cook time automatically", "correct": false },
+            { "id": "c", "label": "Quadruple the cayenne pepper and salt before tasting", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Large batches need room to heat evenly without boiling over, and potent spices often scale slightly less than 1:1 until tasted."
+        },
+        {
+          "id": "camp-group-cooking-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is the correct order of the three-bucket backcountry/camp dishwashing system?",
+          "options": [
+            { "id": "a", "label": "1. Hot soapy wash → 2. Warm clear rinse → 3. Sanitizing dip (cool/lukewarm water with sanitizer or hot rinse), then air dry", "correct": true },
+            { "id": "b", "label": "1. Cold lake dip → 2. Wipe with dirt → 3. Dry with a shared sleeve", "correct": false },
+            { "id": "c", "label": "1. Sanitize first → 2. Wash with soap last and leave soap on the plate", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Washing removes grease and food, rinsing clears soap residue, and sanitizing eliminates germs before air-drying."
+        },
+        {
+          "id": "camp-group-cooking-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How does a backward-planned cooking timeline help when feeding 8 people at 6:00 PM?",
+          "options": [
+            { "id": "a", "label": "You start at 6:00 PM and subtract each dish's cook and prep time so you know exactly when to start each step", "correct": true },
+            { "id": "b", "label": "You serve dessert first and cook the main dish last", "correct": false },
+            { "id": "c", "label": "You wait until 5:45 PM to read all the recipes at once", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Working backward from serving time keeps multiple dishes synchronized so everything finishes hot and on schedule."
+        }
       ]
     }
   ]

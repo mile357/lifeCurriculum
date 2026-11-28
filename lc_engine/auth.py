@@ -5,11 +5,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import re
 import secrets
 import sqlite3
+import threading
+import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from lc_engine.db import DB_LOCK, utc_now_iso
 
@@ -22,6 +25,20 @@ SESSION_COOKIE_NAME = "lc_session"
 SESSION_TTL_DAYS = 30
 VALID_ROLES = ("admin", "learner")
 VALID_THEME_MODES = ("dark", "light")
+
+# Escalating PIN brute-force protection: 5 errors -> 1 min, +1 min per 5 errors, capped at 10 min.
+PIN_MAX_ATTEMPTS = 5
+PIN_COOLDOWN_STEP_SECONDS = 60
+PIN_COOLDOWN_MAX_STRIKES = 10
+_PIN_LIMIT_LOCK = threading.Lock()
+_PIN_ATTEMPT_STATE: Dict[int, Dict[str, Any]] = {}
+_PIN_CLOCK: Callable[[], float] = time.monotonic
+
+
+def reset_pin_rate_limits() -> None:
+    """Clear all in-memory PIN rate-limit state (intended for tests)."""
+    with _PIN_LIMIT_LOCK:
+        _PIN_ATTEMPT_STATE.clear()
 
 
 class AppError(Exception):
@@ -48,6 +65,68 @@ class NotFoundError(AppError):
 
 class ConflictError(AppError):
     status_code = 409
+
+
+class UnsupportedMediaTypeError(AppError):
+    status_code = 415
+
+
+class RateLimitError(AppError):
+    status_code = 429
+
+    def __init__(self, message: str, retry_after: int = 60) -> None:
+        super().__init__(message)
+        self.retry_after = max(1, int(retry_after))
+
+
+def _format_wait_duration(seconds: int) -> str:
+    sec = max(1, int(seconds))
+    if sec >= 60:
+        mins = sec // 60
+        rem = sec % 60
+        if rem == 0:
+            return f"{mins} minute" if mins == 1 else f"{mins} minutes"
+        return f"{mins}m {rem}s"
+    return f"{sec} second" if sec == 1 else f"{sec} seconds"
+
+
+def _check_pin_rate_limit(user_id: int) -> None:
+    now = _PIN_CLOCK()
+    with _PIN_LIMIT_LOCK:
+        st = _PIN_ATTEMPT_STATE.get(user_id)
+        if not st:
+            return
+        locked_until = float(st.get("locked_until", 0.0))
+        if now < locked_until:
+            remaining = max(1, int(math.ceil(locked_until - now)))
+            raise RateLimitError(
+                f"Too many incorrect PIN tries. Please wait {_format_wait_duration(remaining)}.",
+                retry_after=remaining,
+            )
+
+
+def _record_pin_failure(user_id: int) -> None:
+    now = _PIN_CLOCK()
+    with _PIN_LIMIT_LOCK:
+        st = _PIN_ATTEMPT_STATE.setdefault(
+            user_id, {"failures": 0, "strikes": 0, "locked_until": 0.0}
+        )
+        st["failures"] = int(st.get("failures", 0)) + 1
+        if st["failures"] >= PIN_MAX_ATTEMPTS:
+            st["failures"] = 0
+            strikes = min(int(st.get("strikes", 0)) + 1, PIN_COOLDOWN_MAX_STRIKES)
+            st["strikes"] = strikes
+            cooldown = strikes * PIN_COOLDOWN_STEP_SECONDS
+            st["locked_until"] = now + cooldown
+            raise RateLimitError(
+                f"Too many incorrect PIN tries. Please wait {_format_wait_duration(cooldown)}.",
+                retry_after=cooldown,
+            )
+
+
+def _record_pin_success(user_id: int) -> None:
+    with _PIN_LIMIT_LOCK:
+        _PIN_ATTEMPT_STATE.pop(user_id, None)
 
 
 def validate_name(name: Any) -> str:
@@ -145,6 +224,7 @@ def _create_session_locked(conn: sqlite3.Connection, user_id: int) -> str:
     now = utc_now_iso()
     expires = _expires_iso()
     with conn:
+        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now,))
         conn.execute(
             "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
             (token_hash, user_id, now, expires),
@@ -236,8 +316,14 @@ def login_user(
                 (" ".join(name.strip().split()),),
             ).fetchone()
 
-    if row is None or not verify_pin(pin, row["pin_hash"], row["pin_salt"]):
+    if row is None:
         raise AuthError("Invalid profile or PIN.")
+
+    _check_pin_rate_limit(row["id"])
+    if not verify_pin(pin, row["pin_hash"], row["pin_salt"]):
+        _record_pin_failure(row["id"])
+        raise AuthError("Invalid profile or PIN.")
+    _record_pin_success(row["id"])
 
     with DB_LOCK:
         token = _create_session_locked(conn, row["id"])
@@ -259,8 +345,11 @@ def verify_user_pin(conn: sqlite3.Connection, user_id: int, pin: str) -> Dict[st
     if row is None:
         raise NotFoundError("Approver account not found.")
 
+    _check_pin_rate_limit(row["id"])
     if not verify_pin(pin, row["pin_hash"], row["pin_salt"]):
+        _record_pin_failure(row["id"])
         raise AuthError("Incorrect approver PIN.")
+    _record_pin_success(row["id"])
 
     return serialize_user(row)
 
@@ -443,6 +532,10 @@ def update_user(
                 raise ConflictError("Cannot demote the last remaining admin.")
 
         if updates:
+            invalidate_sessions = (
+                (pin is not None and pin != "")
+                or (clean_role is not None and existing["role"] == "admin" and clean_role != "admin")
+            )
             params.append(target_user_id)
             try:
                 with conn:
@@ -450,6 +543,8 @@ def update_user(
                         f"UPDATE users SET {', '.join(updates)} WHERE id = ?",
                         tuple(params),
                     )
+                    if invalidate_sessions:
+                        conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_user_id,))
             except sqlite3.IntegrityError as exc:
                 raise ConflictError("A user with that name already exists.") from exc
 

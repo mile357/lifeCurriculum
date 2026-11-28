@@ -11,8 +11,8 @@ Designed for desktop browsers, tablets, and shared family/community touchscreens
 - **Marzano 0.0–4.0 Half-Step Scales & Uniform RPG XP**: Every skill authors explicit `2.0`, `3.0`, and `4.0` criteria; half-steps (`0.0`–`4.0`) and uniform XP (`0.5=15` up to `4.0=275`) are computed live from an append-only endorsement ledger.
 - **Interactive 3-Ring RPG Skill Tree**: Concentric Ring 1 (Roots), Ring 2 (Practical Independence), and Ring 3 (Adulthood & Mastery) constellation with pan/zoom, ring/domain jump filters, conditional lockout (`locked_suspended`) without losing earned history, and printable offline Marzano field worksheets.
 - **Name + 4-Digit PIN & Shared-Screen Sign-Off**: Inline approver PIN modal lets an Admin (`0.5–4.0`) or two active Level-4 peers (`0.5–3.0`) sign off directly without logging the learner out.
-- **Admin Audit, Rollbacks & Placement Reviews**: Batch-review learner `"Where are you at?"` placement quizzes (`<= 3.0`), and run dry-run previews + reversible single-approver or colluding-pair endorsement rollbacks.
-- **Drop-In Packs & 3-Way GitHub Sync**: Ships with `core` (`14` domains, `148` skills) and `example-extension` (`backcountry-aquatics`, `1` domain, `3` skills), plus non-destructive SQLite overrides, local custom skills (`packs/local-custom/`), and 3-way hash merge for upstream GitHub updates.
+- **Admin Audit, Rollbacks & Placement Reviews**: Batch-review learner Level Check placement quizzes (strictly capped at `<= 2.0`), and run dry-run previews + reversible single-approver or colluding-pair endorsement rollbacks.
+- **Drop-In Packs & 3-Way GitHub Sync**: Ships with `core` (`15` domains, `151` skills) and `example-extension` (`backcountry-aquatics`, `1` domain, `3` skills), plus non-destructive SQLite overrides, local custom skills (`packs/local-custom/`), and 3-way hash merge for upstream GitHub updates.
 - **Unified "Modern Field Atlas" Design System**: Warm cartographic roadmap in Light Mode (`Field Atlas`) and luminous midnight observatory in Dark Mode (`Star Chart`), paired with 7 contrast-checked per-learner accent colors and invariant semantic mastery colors.
 
 ---
@@ -32,6 +32,7 @@ Optional environment variables:
 - `PORT` (default `8080`)
 - `LC_DB_PATH` (default `data/lifecurriculum.db`)
 - `LC_PACKS_DIR` (default `packs/`)
+- `LC_SECURE_COOKIES` (set to `1` to force `Secure` session cookies; also auto-enabled when behind an HTTPS reverse proxy sending `X-Forwarded-Proto: https`)
 
 ---
 

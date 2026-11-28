@@ -1,116 +1,492 @@
 {
+  "schema_version": 2,
   "domain_id": "outdoors-wilderness",
-  "title": "Outdoors & Wilderness — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Outdoors & Wilderness — Fast-Forward Check",
+  "description": "See which Level 2.0 outdoor stewardship, navigation, fire, and wilderness foundations you already know so you can jump straight into hands-on Level 3.0 outings!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "outdoors-wilderness.leave-no-trace",
-      "prompt": "How well do you know and practice Leave No Trace backcountry ethics?",
-      "options": [
-        { "label": "I haven't learned Leave No Trace yet", "estimated_level": 0.0 },
-        { "label": "I know not to litter and stay on trails when reminded", "estimated_level": 1.0 },
-        { "label": "I can explain all 7 principles, durable surfaces, and 200-foot setbacks", "estimated_level": 2.0 },
-        { "label": "I consistently pack out micro-trash, follow setbacks, and protect wildlife on trips", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "leave-no-trace-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why does Leave No Trace tell campers to pack out orange peels, apple cores, and nutshells instead of tossing them into the bushes?",
+          "options": [
+            { "id": "a", "label": "Food scraps take months or years to decompose in many climates and attract wildlife to trails and campsites", "correct": true },
+            { "id": "b", "label": "Fruit peels are only allowed to be buried under campfires", "correct": false },
+            { "id": "c", "label": "Wild animals never eat fruit scraps so they just smell bad", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Even biodegradable food scraps linger visually, introduce non-native seeds, and habituate wildlife to human areas."
+        },
+        {
+          "id": "leave-no-trace-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You reach a muddy puddle in the middle of a hiking trail. What is the Leave No Trace move?",
+          "options": [
+            { "id": "a", "label": "Walk straight through the center of the muddy trail rather than widening the trail by trampling fragile side plants", "correct": true },
+            { "id": "b", "label": "Cut a brand-new path 15 feet off to the side through alpine plants and moss", "correct": false },
+            { "id": "c", "label": "Break live pine branches to lay across the puddle as a bridge", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Walking through mud keeps damage confined to the single durable tread instead of widening erosion onto fragile vegetation."
+        },
+        {
+          "id": "leave-no-trace-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How far away from lakes, streams, trails, and campsites should you camp, dispose of strained dishwater, or dig a cathole?",
+          "options": [
+            { "id": "a", "label": "At least 20 feet (~7 paces)", "correct": false },
+            { "id": "b", "label": "At least 200 feet (~70 adult paces)", "correct": true },
+            { "id": "c", "label": "Right at the water's edge so waste washes downstream quickly", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A 200-foot setback protects clean water sources, fragile shorelines, and wildlife access routes."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "outdoors-wilderness.outdoor-clothing-gear",
-      "prompt": "How prepared are you with outdoor layering and packing the Ten Essentials?",
-      "options": [
-        { "label": "I usually just wear regular everyday clothes and bring water", "estimated_level": 0.0 },
-        { "label": "I pack a jacket and snacks when someone tells me what to bring", "estimated_level": 1.0 },
-        { "label": "I know the 3-layer system, why cotton is risky, and all Ten Essentials", "estimated_level": 2.0 },
-        { "label": "I pack my own Ten Essentials, layer properly, and maintain my gear independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "outdoor-clothing-gear-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Why do outdoor educators say 'cotton kills' for backcountry base layers in cool or wet weather?",
+          "options": [
+            { "id": "a", "label": "Cotton holds sweat and rain against your skin, loses its insulating power, and chills your body rapidly", "correct": true },
+            { "id": "b", "label": "Cotton is too waterproof and causes instant overheating on every trail", "correct": false },
+            { "id": "c", "label": "Cotton tears apart instantly when exposed to sunlight", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Unlike merino wool or synthetic fabrics that wick moisture and insulate when damp, wet cotton drains body heat fast."
+        },
+        {
+          "id": "outdoor-clothing-gear-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why should you carry a headlamp and an emergency shelter/extra layer even on a sunny 2-hour afternoon day hike?",
+          "options": [
+            { "id": "a", "label": "A sprained ankle, wrong turn, or sudden weather shift can turn a short hike into an unexpected night outside", "correct": true },
+            { "id": "b", "label": "Only because park rangers weigh every hiker's pack at the trailhead", "correct": false },
+            { "id": "c", "label": "You don't need them as long as your phone battery is at 50%", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The Ten Essentials protect you if an injury, delay, or storm keeps you out past sunset."
+        },
+        {
+          "id": "outdoor-clothing-gear-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What is the most reliable way to keep your spare warm layers and sleeping bag dry inside a backpack during heavy rain?",
+          "options": [
+            { "id": "a", "label": "Line the inside of the pack with a waterproof pack liner or dry bags in addition to any outer rain cover", "correct": true },
+            { "id": "b", "label": "Strap your sleeping bag uncovered to the outside bottom of the pack", "correct": false },
+            { "id": "c", "label": "Rely only on the backpack's regular zippered fabric", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Outer covers can let water seep down your back; an interior dry bag or waterproof liner guarantees dry insulation."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "outdoors-wilderness.scout-knots-lashings",
-      "prompt": "How confident are you tying field knots, hitches, and camp lashings?",
-      "options": [
-        { "label": "I only know basic shoelace/overhand knots", "estimated_level": 0.0 },
-        { "label": "I can tie 1–2 knots slowly when shown a diagram", "estimated_level": 1.0 },
-        { "label": "I know what bowline, taut-line, clove hitch, sheet bend, and lashings are for", "estimated_level": 2.0 },
-        { "label": "I tie core knots from memory quickly and build sturdy lashed camp projects", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "scout-knots-lashings-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In knot tying, what is a 'bight'?",
+          "options": [
+            { "id": "a", "label": "A U-shaped bend in the rope where the two sides do not cross over each other", "correct": true },
+            { "id": "b", "label": "The frayed tip at the very end of the rope", "correct": false },
+            { "id": "c", "label": "A knot that has jammed permanently under heavy load", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A bight is a simple U-turn without crossing, whereas a loop crosses over itself."
+        },
+        {
+          "id": "scout-knots-lashings-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which knot is best for making a strong, non-slipping fixed loop at the end of a rope that can still be untied easily after a heavy load?",
+          "options": [
+            { "id": "a", "label": "Bowline", "correct": true },
+            { "id": "b", "label": "Square knot", "correct": false },
+            { "id": "c", "label": "Taut-line hitch", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The bowline creates a secure fixed loop that resists slipping and 'breaks its back' cleanly to untie even after heavy tension."
+        },
+        {
+          "id": "scout-knots-lashings-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do you whip or fuse the cut ends of a rope?",
+          "options": [
+            { "id": "a", "label": "To stop the rope fibers from unraveling and fraying", "correct": true },
+            { "id": "b", "label": "To make the rope stretch twice as far", "correct": false },
+            { "id": "c", "label": "To make knots jam tightly so they never untie", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Whipping natural rope or melting/fusing synthetic rope ends keeps strands intact and extends the rope's usable life."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "outdoors-wilderness.map-compass",
-      "prompt": "Can you navigate with a paper topographic map and baseplate compass?",
-      "options": [
-        { "label": "I only use phone maps or follow trail signs", "estimated_level": 0.0 },
-        { "label": "I can spot trails and peaks on a map with guidance", "estimated_level": 1.0 },
-        { "label": "I can read contour features and explain bearings and declination", "estimated_level": 2.0 },
-        { "label": "I orient a topo map, set declination, and navigate multi-leg bearings alone", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "map-compass-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "On a topographic map, what do contour lines packed very closely together indicate?",
+          "options": [
+            { "id": "a", "label": "Very steep terrain or a cliff", "correct": true },
+            { "id": "b", "label": "A flat open meadow or lake", "correct": false },
+            { "id": "c", "label": "A paved road or hiking trail", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Each contour line marks a fixed elevation change, so closely spaced lines mean elevation is changing rapidly over a short horizontal distance."
+        },
+        {
+          "id": "map-compass-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is 'magnetic declination'?",
+          "options": [
+            { "id": "a", "label": "The angle difference between True North (on maps) and Magnetic North (where your compass needle points)", "correct": true },
+            { "id": "b", "label": "The steepness of a mountain slope measured in feet", "correct": false },
+            { "id": "c", "label": "The battery level remaining on a handheld GPS", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Because Earth's magnetic pole differs from the geographic North Pole, adjusting for local declination keeps map and compass bearings aligned."
+        },
+        {
+          "id": "map-compass-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "In backcountry navigation, what is a 'catching feature' (or backstop)?",
+          "options": [
+            { "id": "a", "label": "A large unmistakable landmark (like a river, road, or major ridge) beyond your target that tells you if you walked too far", "correct": true },
+            { "id": "b", "label": "A tiny rock cairn that is easy to miss in the woods", "correct": false },
+            { "id": "c", "label": "A metal clip that attaches your compass to your pack", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A catching feature acts as a safety net so you immediately recognize if you overshoot your destination."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "outdoors-wilderness.fire-craft",
-      "prompt": "What is your skill level with campfires, camp stoves, and woods tools?",
-      "options": [
-        { "label": "I haven't built a campfire or used a camp stove yet", "estimated_level": 0.0 },
-        { "label": "I have helped gather sticks or light a stove under close supervision", "estimated_level": 1.0 },
-        { "label": "I know tinder/kindling/fuel, fire lays, dead-out rules, and knife/saw safety", "estimated_level": 2.0 },
-        { "label": "I build, light, manage, and cold-extinguish fires and run camp stoves safely", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "fire-craft-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What are the three elements of the fire triangle, and what is the correct fuel order when starting a campfire?",
+          "options": [
+            { "id": "a", "label": "Heat, fuel, and oxygen — built from fine tinder to pencil-sized kindling to larger fuelwood", "correct": true },
+            { "id": "b", "label": "Water, wind, and rock — built by lighting thick wet logs first", "correct": false },
+            { "id": "c", "label": "Smoke, ash, and sparks — built by packing logs tightly with zero airflow", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A campfire needs heat, fuel, and oxygen flowing cleanly from fine tinder up to kindling and fuelwood."
+        },
+        {
+          "id": "fire-craft-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "How do you know a campfire is truly 'dead out' and safe to leave?",
+          "options": [
+            { "id": "a", "label": "There are no visible tall flames, even though the coals are still glowing slightly", "correct": false },
+            { "id": "b", "label": "Douse with water, stir the wet ash thoroughly, douse again, and verify everything is cold to the touch with the back of your hand", "correct": true },
+            { "id": "c", "label": "Cover the hot coals with dry pine needles and dirt so smoke stops rising", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Buried or smoking coals can reignite wildfires hours later; only cold, wet, stirred ash is safe to leave."
+        },
+        {
+          "id": "fire-craft-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "What is a 'blood circle' (safe blade circle) when using a pocketknife or folding saw in camp?",
+          "options": [
+            { "id": "a", "label": "Ensuring at least an arm's length plus tool length of clear space around you in all directions, and always cutting away from your body", "correct": true },
+            { "id": "b", "label": "Sitting shoulder-to-shoulder around the fire ring while whittling toward your lap", "correct": false },
+            { "id": "c", "label": "Tossing an open knife gently to a friend who asks to borrow it", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping a full arm-plus-tool safety circle and cutting away from your body prevents accidental cuts to yourself and others."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "outdoors-wilderness.shelter-campcraft",
-      "prompt": "How comfortable are you picking campsites, pitching tents/tarps, and managing camp?",
-      "options": [
-        { "label": "I haven't pitched a tent or set up a camp myself", "estimated_level": 0.0 },
-        { "label": "I can help hold poles or stake corners with someone directing", "estimated_level": 1.0 },
-        { "label": "I know campsite hazard checks, sleeping pad R-values, and food storage rules", "estimated_level": 2.0 },
-        { "label": "I pick safe sites, pitch taut tents/tarps, and secure camp food on my own", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "shelter-campcraft-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Before pitching a tent beneath trees or in a canyon, which TWO overhead and terrain hazards should you check first?",
+          "options": [
+            { "id": "a", "label": "Dead overhanging branches ('widowmakers') and low drainage hollows or dry washes that can flood in rain", "correct": true },
+            { "id": "b", "label": "Whether the grass is perfectly green and whether there is a creek within 10 feet of the tent door", "correct": false },
+            { "id": "c", "label": "Whether the ground slopes steeply downhill toward a cliff", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Falling dead limbs and flash-flood/runoff channels are among the most serious campsite hazards."
+        },
+        {
+          "id": "shelter-campcraft-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why does a sleeping pad's R-value matter so much on a cool night even if you have a warm sleeping bag?",
+          "options": [
+            { "id": "a", "label": "Your body weight crushes the sleeping bag insulation underneath you, so the pad's R-value blocks heat loss into the cold ground", "correct": true },
+            { "id": "b", "label": "R-value measures how waterproof the tent rainfly is", "correct": false },
+            { "id": "c", "label": "Higher R-value pads keep mosquitoes out of the tent", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cold ground conducts heat away rapidly through compressed sleeping bag fill; a higher R-value pad insulates you from below."
+        },
+        {
+          "id": "shelter-campcraft-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "In bear country, what belongs inside your bear canister, food locker, or properly hung bear bag overnight?",
+          "options": [
+            { "id": "a", "label": "Only raw meat — granola bars and toothpaste are fine inside your tent pocket", "correct": false },
+            { "id": "b", "label": "ALL food, trash, snacks, and scented items (toothpaste, lip balm, sunscreen, soap)", "correct": true },
+            { "id": "c", "label": "Nothing, as long as your tent zippers are fully closed", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Bears and rodents are drawn to any scented item, so keeping food, trash, and toiletries out of tents protects both campers and wildlife."
+        }
       ]
     },
     {
-      "id": "q7",
       "skill_id": "outdoors-wilderness.water-purification",
-      "prompt": "How familiar are you with purifying water in the backcountry?",
-      "options": [
-        { "label": "I have only carried tap water from home", "estimated_level": 0.0 },
-        { "label": "I have pumped a water filter someone else set up", "estimated_level": 1.0 },
-        { "label": "I know pathogens, boil times, filter limits, and chemical contact times", "estimated_level": 2.0 },
-        { "label": "I source, pre-filter, and safely purify backcountry water with multiple methods", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "water-purification-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which group of backcountry waterborne pathogens is so tiny that standard hollow-fiber water filters (0.1–0.2 micron) do NOT remove it, requiring boiling, chemical treatment, UV, or a purifier?",
+          "options": [
+            { "id": "a", "label": "Viruses", "correct": true },
+            { "id": "b", "label": "Sand and pine needles", "correct": false },
+            { "id": "c", "label": "Protozoa like Giardia", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Standard backcountry filters block protozoa and bacteria, while tiny viruses require boiling, chlorine dioxide, UV, or a certified purifier."
+        },
+        {
+          "id": "water-purification-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When choosing a backcountry stream to collect water for treatment, which source is generally the cleanest starting point?",
+          "options": [
+            { "id": "a", "label": "Clear, flowing water collected upstream of trails, campsites, and livestock pastures", "correct": true },
+            { "id": "b", "label": "Warm, stagnant puddle water directly below a cattle grazing meadow", "correct": false },
+            { "id": "c", "label": "Any mountain stream — clear cold water never needs treatment", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Even crystal-clear mountain streams can carry Giardia or bacteria, so you collect the cleanest upstream water and still treat it."
+        },
+        {
+          "id": "water-purification-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "How long should backcountry water be kept at a full rolling boil to make it microbiologically safe to drink?",
+          "options": [
+            { "id": "a", "label": "1 full minute at low elevations (and 3 minutes above 6,500 feet / 2,000 meters)", "correct": true },
+            { "id": "b", "label": "10 seconds as soon as tiny bubbles appear on the bottom", "correct": false },
+            { "id": "c", "label": "At least 45 minutes regardless of elevation", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A 1-minute rolling boil (3 minutes above 6,500 ft where water boils at a lower temperature) neutralizes protozoa, bacteria, and viruses."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "outdoors-wilderness.weather-hazards",
-      "prompt": "How well can you read field weather and respond to lightning or terrain hazards?",
-      "options": [
-        { "label": "I don't really watch weather cues once I'm outside", "estimated_level": 0.0 },
-        { "label": "I check the temperature forecast before heading out", "estimated_level": 1.0 },
-        { "label": "I know storm cloud cues, the 30-30 lightning rule, and flash-flood hazards", "estimated_level": 2.0 },
-        { "label": "I monitor changing conditions and make proactive turnaround/shelter calls", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "weather-hazards-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which cloud formation is the strongest warning sign of an approaching thunderstorm with lightning and strong downdrafts?",
+          "options": [
+            { "id": "a", "label": "A towering dark cumulonimbus cloud with a flat anvil-shaped top", "correct": true },
+            { "id": "b", "label": "Small, scattered white puffy fair-weather cumulus clouds", "correct": false },
+            { "id": "c", "label": "High, wispy cirrus streaks on a calm morning", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Towering cumulonimbus clouds with anvil tops produce lightning, hail, heavy rain, and sudden gusty downdrafts."
+        },
+        {
+          "id": "weather-hazards-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You are hiking near an exposed mountain ridge when thunder rumbles nearby. What is the safest action?",
+          "options": [
+            { "id": "a", "label": "Descend immediately off the exposed ridge away from tall lone trees and open water, and spread your group apart", "correct": true },
+            { "id": "b", "label": "Huddle tightly together underneath the tallest single pine tree on the ridge", "correct": false },
+            { "id": "c", "label": "Sprint to the summit first so you can take a photo before heading down", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "High exposed ridges and lone tall trees attract lightning strikes, and spreading a group apart reduces the risk of ground current injuring everyone at once."
+        },
+        {
+          "id": "weather-hazards-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Why can a narrow desert slot canyon be dangerous even when the sky directly overhead looks clear and sunny?",
+          "options": [
+            { "id": "a", "label": "Rainstorms miles upstream can send a fast wall of flash-flood water rushing through the narrow canyon with little warning", "correct": true },
+            { "id": "b", "label": "Slot canyons only flood during winter snowstorms", "correct": false },
+            { "id": "c", "label": "Canyon walls trap oxygen so you cannot breathe inside", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Flash floods travel miles down dry desert drainages from distant storms, making weather checks across the whole watershed essential."
+        }
       ]
     },
     {
-      "id": "q9",
       "skill_id": "outdoors-wilderness.trail-hiking-planning",
-      "prompt": "Have you planned hikes, calculated pacing, and managed trip plans?",
-      "options": [
-        { "label": "Others always plan and lead the hikes I go on", "estimated_level": 0.0 },
-        { "label": "I can follow a trail and pace myself for short hikes", "estimated_level": 1.0 },
-        { "label": "I know how to estimate hike time with elevation, prevent blisters, and write a trip plan", "estimated_level": 2.0 },
-        { "label": "I file complete trip plans, pace hikes steadily, and honor turnaround times", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "trail-hiking-planning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Using Naismith's rule (~2–3 mph plus ~1 hour per 1,500–2,000 ft of climb), about how long should you budget for a 6-mile round-trip hike with 1,800 ft of elevation gain (excluding long lunch breaks)?",
+          "options": [
+            { "id": "a", "label": "About 1 hour total", "correct": false },
+            { "id": "b", "label": "About 3 to 4 hours", "correct": true },
+            { "id": "c", "label": "About 10 to 12 hours", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Six miles takes roughly 2–3 hours at hiking pace, plus about 1 hour for 1,800 feet of climb (3–4 hours total)."
+        },
+        {
+          "id": "trail-hiking-planning-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Why should you always leave a written trip plan (route, trailhead, turnaround time, and overdue call-in time) with a trusted person before heading out?",
+          "options": [
+            { "id": "a", "label": "So if you get injured or delayed out of cell range, rescuers know exactly where to look and when to start", "correct": true },
+            { "id": "b", "label": "So you don't need to carry a map or compass on the hike", "correct": false },
+            { "id": "c", "label": "Only if you are hiking more than 50 miles in another state", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A clear trip plan gives search-and-rescue teams your exact trailhead and route if you don't check in on time."
+        },
+        {
+          "id": "trail-hiking-planning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You feel a warm rubbing spot ('hotspot') on your heel one mile into a hike. What is the smartest move?",
+          "options": [
+            { "id": "a", "label": "Keep pushing until the summit so you don't slow down", "correct": false },
+            { "id": "b", "label": "Stop right away, inspect your sock/shoe, and cover the hotspot with tape or moleskin before it turns into a blister", "correct": true },
+            { "id": "c", "label": "Take off your socks and hike barefoot in your boots", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Stopping for two minutes to pad a hotspot prevents a painful blister that can ruin an entire trip."
+        }
       ]
     },
     {
-      "id": "q10",
+      "skill_id": "outdoors-wilderness.naturalist-tracking",
+      "questions": [
+        {
+          "id": "naturalist-tracking-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Which visual clue helps you recognize poison ivy and poison oak so you can avoid touching them?",
+          "options": [
+            { "id": "a", "label": "Clusters of three leaflets ('leaves of three, let it be')", "correct": true },
+            { "id": "b", "label": "Bundles of five long pine needles", "correct": false },
+            { "id": "c", "label": "Bright blue trumpet-shaped flowers", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Poison ivy and poison oak grow in compound groups of three leaflets containing urushiol oil that causes itchy rashes."
+        },
+        {
+          "id": "naturalist-tracking-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "How can you usually tell a canine track (dog, coyote, wolf) apart from a feline track (bobcat, mountain lion) in mud or snow?",
+          "options": [
+            { "id": "a", "label": "Canine tracks usually show blunt claw marks ahead of the toes, while feline tracks rarely show claws because cats retract them", "correct": true },
+            { "id": "b", "label": "Canines have two hooves and felines have six toes", "correct": false },
+            { "id": "c", "label": "Feline tracks always have sharp claw marks and an X-shape between the pads", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dogs and coyotes walk with non-retractable claws that register in tracks, whereas cats walk with claws retracted."
+        },
+        {
+          "id": "naturalist-tracking-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "In the Northern Hemisphere, how do you locate Polaris (the North Star) in the night sky?",
+          "options": [
+            { "id": "a", "label": "Follow the two outer 'pointer stars' at the front edge of the Big Dipper's bowl straight to Polaris", "correct": true },
+            { "id": "b", "label": "Look for the single brightest star directly overhead at midnight", "correct": false },
+            { "id": "c", "label": "Find the star that rises in the south and sets in the north", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The Big Dipper's two outer bowl stars point straight toward Polaris, which sits almost directly above true North."
+        }
+      ]
+    },
+    {
       "skill_id": "outdoors-wilderness.backpacking-expedition",
-      "prompt": "Have you completed overnight backpacking trips and practiced lost-person protocols?",
-      "options": [
-        { "label": "I haven't backpacked overnight yet", "estimated_level": 0.0 },
-        { "label": "I have done a short overnight campout carrying part of my gear", "estimated_level": 1.0 },
-        { "label": "I know pack weight distribution, rationing, and the STOP lost-person protocol", "estimated_level": 2.0 },
-        { "label": "I pack and complete self-sufficient overnight backpacking trips safely", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "backpacking-expedition-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Where should the heaviest items (like food and water) sit inside a loaded backpacking pack?",
+          "options": [
+            { "id": "a", "label": "Centered close to your spine and mid-back so the weight transfers onto your hips cleanly", "correct": true },
+            { "id": "b", "label": "Dangling off the far back outer pocket so your shoulders lean backward", "correct": false },
+            { "id": "c", "label": "All stuffed at the very bottom beneath your sleeping bag", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Placing heavy items close to your center of gravity near your mid-back keeps you balanced and prevents shoulder strain."
+        },
+        {
+          "id": "backpacking-expedition-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You realize you have wandered off the trail and aren't sure where you are. What does the STOP protocol stand for?",
+          "options": [
+            { "id": "a", "label": "Sprint, Trail-blaze, Overcome, Push", "correct": false },
+            { "id": "b", "label": "Stop, Think, Observe, Plan", "correct": true },
+            { "id": "c", "label": "Shout, Turn, Outrun, Pack", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Stopping immediately prevents panic and keeps you from walking further away from searchers while you think, observe, and plan."
+        },
+        {
+          "id": "backpacking-expedition-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "What is the universal backcountry distress signal using a whistle or flashlight?",
+          "options": [
+            { "id": "a", "label": "One single short whistle blast every hour", "correct": false },
+            { "id": "b", "label": "Sets of three (three loud whistle blasts or three light flashes, pause, then repeat)", "correct": true },
+            { "id": "c", "label": "Continuous non-stop blowing until you run out of breath", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Three of anything (whistle blasts, flashes, or signal markers) is recognized worldwide as a call for help."
+        }
       ]
     }
   ]

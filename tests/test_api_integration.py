@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 import server
-from lc_engine import db
+from lc_engine import auth, db
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT_DIR / "public"
@@ -70,6 +70,7 @@ class _HttpSession:
 
 class TestApiIntegration(unittest.TestCase):
     def setUp(self) -> None:
+        auth.reset_pin_rate_limits()
         self.tmpdir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.tmpdir.name) / "api_test.db"
         self.conn = db.init_db(db.get_connection(self.db_path))
@@ -89,6 +90,7 @@ class TestApiIntegration(unittest.TestCase):
         self.httpd.server_close()
         self.conn.close()
         self.tmpdir.cleanup()
+        auth.reset_pin_rate_limits()
 
     def _client(self) -> _HttpSession:
         return _HttpSession("127.0.0.1", self.port)
@@ -285,10 +287,10 @@ class TestApiIntegration(unittest.TestCase):
         # 7. Placement quiz submit (strict <= 2.0 clamp) + Admin batch review
         st, _, quiz = learner_client.request("GET", "/api/domains/cooking-nutrition/quiz")
         self.assertEqual(st, 200)
-        self.assertEqual(quiz["schema_version"], 1)
+        self.assertEqual(quiz["schema_version"], 2)
         self.assertEqual(quiz["max_level"], 2.0)
-        self.assertTrue(len(quiz["questions"]) > 0)
-        first_q_sid = quiz["questions"][0]["skill_id"]
+        self.assertTrue(len(quiz["skill_checks"]) > 0)
+        first_q_sid = quiz["skill_checks"][0]["skill_id"]
 
         st, _, qsub = learner_client.request(
             "POST",
@@ -690,6 +692,48 @@ class TestApiIntegration(unittest.TestCase):
             srv2.shutdown()
             srv2.server_close()
             db2.close()
+
+    def test_security_csrf_content_type_and_pin_rate_limit_http(self) -> None:
+        client = self._client()
+        st, _, boot = client.request("POST", "/api/auth/bootstrap", {"name": "Guide", "pin": "1234"})
+        self.assertEqual(st, 201)
+        admin_id = boot["user"]["id"]
+
+        # 1. Cross-origin Origin header rejected with 403
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request(
+            "POST",
+            "/api/auth/logout",
+            body=b"{}",
+            headers={"Content-Type": "application/json", "Origin": "https://evil.example"},
+        )
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        self.assertEqual(resp.status, 403)
+
+        # 2. Non-JSON Content-Type on non-empty POST body rejected with 415
+        conn2 = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn2.request(
+            "POST",
+            "/api/auth/login",
+            body=b'{"user_id": 1, "pin": "1234"}',
+            headers={"Content-Type": "text/plain"},
+        )
+        resp2 = conn2.getresponse()
+        resp2.read()
+        conn2.close()
+        self.assertEqual(resp2.status, 415)
+
+        # 3. 5 wrong PINs return 429 + Retry-After header
+        for _ in range(4):
+            s, _, _ = client.request("POST", "/api/auth/login", {"user_id": admin_id, "pin": "9999"})
+            self.assertEqual(s, 401)
+        s5, hdrs5, body5 = client.request("POST", "/api/auth/login", {"user_id": admin_id, "pin": "9999"})
+        self.assertEqual(s5, 429)
+        self.assertIn("retry-after", hdrs5)
+        self.assertEqual(int(hdrs5["retry-after"]), 60)
+        self.assertIn("wait", body5["error"].lower())
 
 
 if __name__ == "__main__":

@@ -2,32 +2,68 @@
   "id": "personal-finance.fraud-consumer-defense",
   "domain_id": "personal-finance",
   "name": "Consumer Rights & Fraud Defense",
-  "summary": "Spot financial scams, dark patterns, and predatory terms, and use consumer protections effectively.",
+  "summary": "Spot financial scams, dark patterns, and predatory terms early, and use federal consumer protections to keep your accounts safe.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Identifies common fraud tactics including phishing, spoofed bank calls, fake check scams, advance-fee schemes, and urgency manipulation.",
-        "Explains why credit cards provide stronger federal fraud liability limits than debit cards, wire transfers, or peer-to-peer payment apps.",
-        "Describes how a credit freeze differs from a fraud alert or paid credit-monitoring service."
+        "Identifies common fraud tactics including phishing, spoofed bank/government calls, fake check scams, advance-fee schemes, and artificial urgency.",
+        "Explains why credit cards carry stronger federal fraud liability limits than debit cards, wire transfers, gift cards, or peer-to-peer payment apps.",
+        "Describes how a free credit freeze differs from a fraud alert or a paid credit-monitoring service."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Verifies unsolicited payment or account-alert messages strictly through independent, known phone numbers or official portals.",
-        "Places or manages security freezes with the three major credit bureaus and enables transaction alerts on active accounts.",
-        "Reads cancellation and recurring-billing terms before signing up, and successfully executes a dispute, chargeback, or subscription cancellation."
+        "Audits at least four realistic messages, calls, or checkout screens (phishing, fake urgency, or hidden recurring billing), verifying any real account alert strictly through an independent official phone number or portal with zero safety-protocol errors.",
+        "Documents or executes the steps to place and lift free credit freezes at all three major bureaus (including minor-freeze steps if under 18) and enable transaction alerts on an active or sample account.",
+        "Reviews cancellation and auto-renewal terms before signing up, and completes a real or realistic mock billing dispute, chargeback, or subscription cancellation."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Drafts a crisp written dispute or consumer protection complaint (citing receipts, dates, and statutory protections) that resolves a billing issue.",
-        "Runs a practical scam-spotting drill with family members or peers using real-world phishing and dark-pattern examples."
+        "Drafts a crisp written billing dispute or FTC/CFPB consumer complaint (citing dates, receipts, and relevant statutory protections) for a real or complex realistic case study.",
+        "Runs an interactive scam-spotting workshop for family members or peers using real-world phishing, spoofed-URL, and dark-pattern examples without fear-mongering."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Consumer Advice: Scams & Identity Theft",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (FTC)",
+      "url": "https://consumer.ftc.gov/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Scam alerts & credit freeze guides (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Up-to-date federal guidance on spotting imposter calls, fake checks, gift-card scams, and placing free credit freezes."
+    },
+    {
+      "title": "ReportFraud.ftc.gov",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (FTC)",
+      "url": "https://reportfraud.ftc.gov/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Official reporting workflow (~5 min)",
+      "co_review_recommended": false,
+      "notes": "Shows the official federal channel for reporting fraud, dark patterns, and imposter scams and what documentation to keep."
+    },
+    {
+      "title": "Fraud and Scams — Consumer Tools",
+      "type": "guide",
+      "author_or_source": "Consumer Financial Protection Bureau (CFPB)",
+      "url": "https://www.consumerfinance.gov/consumer-tools/fraud/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Fraud protection articles (~10–15 min)",
+      "co_review_recommended": false,
+      "notes": "Explains liability differences across payment methods and concrete steps to recover if an account or identity is compromised."
+    }
+  ]
 }

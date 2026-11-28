@@ -4,30 +4,55 @@
   "name": "Leave No Trace & Wilderness Stewardship",
   "summary": "Travel and camp cleanly in wild places by practicing all seven Leave No Trace principles.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Recites and explains all seven Leave No Trace principles in plain language.",
-        "Identifies durable surfaces (rock, gravel, dry grass, snow) and fragile surfaces (alpine tundra, cryptobiotic crust, muddy trails).",
-        "States proper setbacks (200 feet / ~70 adult paces from water, trails, and camp) for human waste catholes, dishwater disposal, and camping."
+        "Identifies and explains all seven Leave No Trace principles in plain language.",
+        "Distinguishes durable surfaces (rock, gravel, dry grass, snow, established trails) from fragile surfaces (alpine tundra, cryptobiotic soil crust, muddy trail edges).",
+        "States proper backcountry setbacks (200 feet / ~70 adult paces from water, trails, and camp) for human waste catholes, dishwater disposal, and camping."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Packs out every scrap of trash, micro-trash, and food scraps (including fruit peels and wrappers) across an entire outing.",
+        "Packs out every scrap of trash, micro-trash, and food scraps (including fruit peels and wrappers) across an entire outdoor outing.",
         "Disposes of greywater and human waste strictly according to local backcountry regulations and 200-foot setbacks.",
         "Stores food and scented items securely away from wildlife and leaves campsites cleaner than found."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Organizes or leads a trail maintenance, campsite restoration, or watershed cleanup project.",
-        "Coaches a patrol or younger group through Leave No Trace ethics and camp breakdown inspection."
+        "Organizes or leads a trail maintenance, campsite restoration, or local watershed cleanup project.",
+        "Coaches a patrol or younger group through Leave No Trace ethics and a camp breakdown sweep using Active Listening and descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "The 7 Principles of Leave No Trace",
+      "type": "guide",
+      "author_or_source": "Leave No Trace Center for Outdoor Ethics",
+      "url": "https://lnt.org/why/7-principles/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min illustrated overview",
+      "co_review_recommended": false,
+      "notes": "Official, plain-language guide to all seven principles, durable surfaces, and 200-foot setbacks."
+    },
+    {
+      "title": "Leave No Trace Principles & Backcountry Ethics",
+      "type": "guide",
+      "author_or_source": "National Park Service (NPS)",
+      "url": "https://www.nps.gov/articles/leave-no-trace-seven-principles.htm",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10 min field guide",
+      "co_review_recommended": false,
+      "notes": "Practical park-tested examples of protecting wildlife, trails, and fragile soils."
+    }
+  ]
 }

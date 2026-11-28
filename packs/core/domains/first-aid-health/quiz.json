@@ -1,105 +1,448 @@
 {
+  "schema_version": 2,
   "domain_id": "first-aid-health",
-  "title": "First Aid & Personal Health — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "First Aid & Physical Health — Fast-Forward Check",
+  "description": "See which Level 2.0 first aid, emergency response, and physical health foundations you already know so you can jump straight into hands-on Level 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "first-aid-health.scene-assessment",
-      "prompt": "How confident are you sizing up an emergency scene, calling 911, and checking a patient?",
-      "options": [
-        { "label": "I haven't practiced emergency assessment yet", "estimated_level": 0.0 },
-        { "label": "I know to call 911 and look for danger with reminders", "estimated_level": 1.0 },
-        { "label": "I know scene safety, ABCDE survey, SAMPLE history, and recovery position steps", "estimated_level": 2.0 },
-        { "label": "I run calm scene size-ups, ABCDE checks, and 911 handoffs in realistic drills", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "scene-assessment-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "You see someone lying motionless near a downed power line or busy road. What MUST you check before rushing over to help?",
+          "options": [
+            { "id": "a", "label": "Scene safety first (traffic, electricity, fire, falling rock) and personal protection (gloves/barrier) so you don't become a second victim", "correct": true },
+            { "id": "b", "label": "Run straight to the patient and pull them out of the road immediately without looking around", "correct": false },
+            { "id": "c", "label": "Ask bystanders for the patient's full medical history before checking for hazards", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "If a scene is unsafe, rushing in turns one patient into two — always size up hazards and put on gloves first."
+        },
+        {
+          "id": "scene-assessment-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "In the ABCDE primary patient survey, what do A, B, and C stand for?",
+          "options": [
+            { "id": "a", "label": "Airway, Breathing, Circulation (and severe bleeding)", "correct": true },
+            { "id": "b", "label": "Allergies, Bandages, Cold packs", "correct": false },
+            { "id": "c", "label": "Ambulance, Blanket, CPR", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "ABCDE checks life threats in order of urgency: Airway, Breathing, Circulation/bleeding, Disability, and Exposure."
+        },
+        {
+          "id": "scene-assessment-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "When directing a bystander to call 911 in a crowd, what is the most effective way to make sure it actually happens?",
+          "options": [
+            { "id": "a", "label": "Shout 'Somebody call 911!' into the air and hope someone does it", "correct": false },
+            { "id": "b", "label": "Point to one specific person ('You in the blue jacket, call 911, give our exact location, bring an AED, and report back to me')", "correct": true },
+            { "id": "c", "label": "Wait until you finish bandaging every scrape before anyone calls 911", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Assigning one specific person overcomes the bystander effect and guarantees 911 and an AED are on the way."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "first-aid-health.wound-care",
-      "prompt": "How capable are you with bleeding control, wound cleaning, and treating burns?",
-      "options": [
-        { "label": "I only put on small adhesive bandages", "estimated_level": 0.0 },
-        { "label": "I can rinse a minor scrape and apply gauze with guidance", "estimated_level": 1.0 },
-        { "label": "I know direct pressure, tourniquet rules, clean water irrigation, and burn care", "estimated_level": 2.0 },
-        { "label": "I control heavy simulated bleeding, dress wounds cleanly, and care for burns properly", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "wound-care-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Where should a tourniquet be placed on an arm or leg with life-threatening bleeding that does not stop with direct pressure?",
+          "options": [
+            { "id": "a", "label": "2–3 inches above the wound (between the wound and the heart), never directly over a joint, and record the exact time applied", "correct": true },
+            { "id": "b", "label": "Directly on top of the elbow or knee joint, loosened every 5 minutes", "correct": false },
+            { "id": "c", "label": "Below the wound toward the fingers or toes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Placing a tourniquet 2–3 inches above the wound off any joint stops arterial flow, and noting the time helps hospital surgeons."
+        },
+        {
+          "id": "wound-care-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is the best liquid for cleaning dirt out of a fresh scrape or minor cut?",
+          "options": [
+            { "id": "a", "label": "Clean, drinkable (potable) running water with gentle pressure", "correct": true },
+            { "id": "b", "label": "Full-strength rubbing alcohol or hydrogen peroxide poured deep into the wound", "correct": false },
+            { "id": "c", "label": "Unfiltered pond water", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Clean potable water flushes out bacteria and debris effectively, whereas hydrogen peroxide and alcohol damage healthy healing tissue."
+        },
+        {
+          "id": "wound-care-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Someone touches a hot pan and gets a painful red/blistered thermal burn on their forearm. What is the right immediate care?",
+          "options": [
+            { "id": "a", "label": "Rub butter or toothpaste onto the burn and pop any blisters", "correct": false },
+            { "id": "b", "label": "Hold the burn under cool (not ice-cold) running water for 10–20 minutes and leave intact blisters unbroken", "correct": true },
+            { "id": "c", "label": "Pack ice cubes directly onto the burned skin for an hour", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cool running water pulls heat out of the tissue safely, while ice causes frostbite damage and butter traps heat and bacteria."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "first-aid-health.fitness-fundamentals",
-      "prompt": "How solid are your foundational exercise form and weekly cardio/strength habits?",
-      "options": [
-        { "label": "I don't currently do structured exercise or know proper form", "estimated_level": 0.0 },
-        { "label": "I stay active occasionally but haven't learned squat/hinge/push form", "estimated_level": 1.0 },
-        { "label": "I understand warm-ups, neutral-spine mechanics, and cardio effort zones", "estimated_level": 2.0 },
-        { "label": "I exercise consistently with clean movement mechanics and proper warm-ups", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "fitness-fundamentals-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why is a 5–10 minute dynamic warm-up (like leg swings, arm circles, and brisk walking) better before sports or strength work than jumping straight into maximum effort?",
+          "options": [
+            { "id": "a", "label": "It gradually raises heart rate, warms muscles, and lubricates joints to improve movement quality and lower strain risk", "correct": true },
+            { "id": "b", "label": "It exhausts your muscles early so the main workout is shorter", "correct": false },
+            { "id": "c", "label": "Warm-ups are only needed by professional athletes over age 30", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dynamic warm-ups prepare your nervous system, joints, and muscles smoothly for active movement."
+        },
+        {
+          "id": "fitness-fundamentals-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When performing a squat or hip hinge (like picking up a weighted backpack), how should your spine be positioned?",
+          "options": [
+            { "id": "a", "label": "Neutral and braced (straight back), hinging cleanly at the hips and knees", "correct": true },
+            { "id": "b", "label": "Heavily rounded forward like a C-shape with locked straight knees", "correct": false },
+            { "id": "c", "label": "Twisted sideways while looking down at your toes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A braced, neutral spine lets your strong leg and hip muscles carry the load while protecting your lower back."
+        },
+        {
+          "id": "fitness-fundamentals-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "During a workout, what is the difference between normal constructive muscle fatigue and a warning sign to stop?",
+          "options": [
+            { "id": "a", "label": "Gradual muscle burn is normal effort, while sharp, pinching, or sudden joint pain is a signal to stop and check form or rest", "correct": true },
+            { "id": "b", "label": "Sharp knee or shoulder pain means you should add more weight immediately", "correct": false },
+            { "id": "c", "label": "Any slight sweating or heavy breathing means you should stop all exercise", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Listening to sharp joint pain prevents preventable overuse or acute injuries, whereas steady muscle effort builds strength."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "first-aid-health.cpr-choking",
-      "prompt": "What is your training level with CPR, AED use, and choking relief?",
-      "options": [
-        { "label": "I haven't practiced CPR, AED, or choking relief yet", "estimated_level": 0.0 },
-        { "label": "I have seen videos or watched a demonstration once", "estimated_level": 1.0 },
-        { "label": "I know compression rate/depth, AED pad safety, and adult/infant choking steps", "estimated_level": 2.0 },
-        { "label": "I have practiced CPR cycles, AED operation, and choking relief accurately on manikins", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "cpr-choking-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "What is the correct CPR chest-compression rate, and why must you let the chest recoil completely between compressions?",
+          "options": [
+            { "id": "a", "label": "100–120 compressions per minute, and full recoil lets the heart refill with blood between pumps", "correct": true },
+            { "id": "b", "label": "40–50 compressions per minute, leaning your full weight on the chest the whole time", "correct": false },
+            { "id": "c", "label": "200 compressions per minute with tiny shallow taps", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Pushing at 100–120 bpm and allowing full chest recoil keeps oxygenated blood circulating to the brain."
+        },
+        {
+          "id": "cpr-choking-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Before an AED analyzes a heart rhythm or delivers a shock, what safety rule MUST you follow?",
+          "options": [
+            { "id": "a", "label": "Make sure nobody is touching the patient (say 'Everybody clear!') and ensure the chest is dry", "correct": true },
+            { "id": "b", "label": "Hold the patient's shoulders tightly so they don't move during the shock", "correct": false },
+            { "id": "c", "label": "Turn the AED off as soon as the pads are stuck on", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Touching the patient during analysis can disrupt the reading, and touching during a shock can shock the rescuer."
+        },
+        {
+          "id": "cpr-choking-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "How does choking care for an infant (under 1 year old) differ from an adult or older child?",
+          "options": [
+            { "id": "a", "label": "For an infant, give cycles of 5 firm back blows and 5 two-finger chest thrusts (never abdominal thrusts)", "correct": true },
+            { "id": "b", "label": "Use the exact same standing abdominal thrusts on an infant as on an adult", "correct": false },
+            { "id": "c", "label": "Give an infant a glass of water to wash the object down", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Abdominal thrusts can injure an infant's delicate organs, so back blows and chest thrusts are used instead."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "first-aid-health.sprains-splinting",
-      "prompt": "Can you assess sprains/fractures, check CSM, and apply an improvised splint or sling?",
-      "options": [
-        { "label": "I haven't learned splinting or sling techniques", "estimated_level": 0.0 },
-        { "label": "I know to keep an injured limb still and ask for help", "estimated_level": 1.0 },
-        { "label": "I know CSM checks and joint-above/joint-below immobilization rules", "estimated_level": 2.0 },
-        { "label": "I check CSM before and after applying padded splints and slings cleanly", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "sprains-splinting-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "What does checking 'CSM' beyond an injury mean, and when must you check it?",
+          "options": [
+            { "id": "a", "label": "Circulation, Sensation, and Motion — checked BOTH before and immediately after applying a splint", "correct": true },
+            { "id": "b", "label": "Cold, Swelling, and Medicine — checked only at the hospital", "correct": false },
+            { "id": "c", "label": "Cuts, Scrapes, and Mud — checked only before wrapping", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Checking Circulation, Sensation, and Motion before and after splinting confirms you haven't tied the splint too tight and cut off blood flow."
+        },
+        {
+          "id": "sprains-splinting-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is the core rule for splinting a suspected long-bone fracture (like a forearm or lower leg)?",
+          "options": [
+            { "id": "a", "label": "Immobilize the joint above and the joint below the fracture in the position found, padding voids thoroughly", "correct": true },
+            { "id": "b", "label": "Force the bent bone straight aggressively before wrapping it tightly with bare rope", "correct": false },
+            { "id": "c", "label": "Only wrap directly over the broken spot so both nearby joints can swing freely", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Stabilizing the joints above and below prevents painful bone movement and protects nearby nerves and blood vessels."
+        },
+        {
+          "id": "sprains-splinting-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "On a hike, a friend twists an ankle. How do you decide whether it is a 'usable' minor sprain vs. an 'unusable' injury needing splinting and evacuation help?",
+          "options": [
+            { "id": "a", "label": "Whether the person can bear weight and take steps with manageable discomfort (usable) vs. severe pain, deformity, or inability to bear weight (unusable)", "correct": true },
+            { "id": "b", "label": "If they can wiggle their toes, they can always sprint down the mountain", "correct": false },
+            { "id": "c", "label": "Every minor ankle twist automatically requires a helicopter rescue", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Usability — whether the limb can safely bear weight — guides whether to support and walk out or splint and evacuate."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "first-aid-health.environmental-emergencies",
-      "prompt": "How prepared are you to handle hypothermia, heatstroke, anaphylaxis, or tick/snake bites?",
-      "options": [
-        { "label": "I wouldn't know how to treat heat, cold, or allergic emergencies", "estimated_level": 0.0 },
-        { "label": "I know basic warning signs like shivering or dizziness", "estimated_level": 1.0 },
-        { "label": "I know heatstroke vs. heat exhaustion, hypothermia wraps, EpiPen, and tick rules", "estimated_level": 2.0 },
-        { "label": "I can demonstrate hypothermia wraps, rapid cooling, trainer EpiPen, and tick removal", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "environmental-emergencies-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "During a hot summer soccer tournament, a player becomes confused, slurs their words, and collapses with hot skin. What emergency is this, and what is the priority?",
+          "options": [
+            { "id": "a", "label": "Life-threatening heatstroke — call 911 and begin rapid aggressive cooling immediately (shade, cold wet cloths/immersion, fanning)", "correct": true },
+            { "id": "b", "label": "Normal mild cramps — have them sit in the sun and drink a hot tea", "correct": false },
+            { "id": "c", "label": "Wait an hour to see if they wake up on their own", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Altered mental status in the heat signals heatstroke, a true medical emergency requiring 911 and immediate rapid cooling."
+        },
+        {
+          "id": "environmental-emergencies-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "A cold, wet hiker who was shivering hard suddenly STOPS shivering and becomes drowsy and unresponsive. What does this mean?",
+          "options": [
+            { "id": "a", "label": "They have warmed up and are completely fine now", "correct": false },
+            { "id": "b", "label": "Severe hypothermia — handle gently, insulate off the cold ground in a dry wrap, and get emergency evacuation", "correct": true },
+            { "id": "c", "label": "Make them do jumping jacks vigorously to restart shivering", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Stopping shivering while still cold is a critical sign of severe hypothermia; rough handling or exercise can trigger heart rhythm problems."
+        },
+        {
+          "id": "environmental-emergencies-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Where should an epinephrine auto-injector (like an EpiPen) be injected during a severe allergic reaction (anaphylaxis)?",
+          "options": [
+            { "id": "a", "label": "Firmly into the outer mid-thigh muscle (even through light clothing), then call 911", "correct": true },
+            { "id": "b", "label": "Into the wrist or forearm vein", "correct": false },
+            { "id": "c", "label": "Swallowed by mouth with water", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The outer mid-thigh has a large muscle for fast, safe absorption, and 911 should always be called after epinephrine is given."
+        }
       ]
     },
     {
-      "id": "q7",
       "skill_id": "first-aid-health.sleep-recovery-hygiene",
-      "prompt": "How consistent are your sleep schedule, preventive hygiene, and first-aid kit readiness?",
-      "options": [
-        { "label": "My sleep is irregular and I don't manage my own health/kit habits", "estimated_level": 0.0 },
-        { "label": "I follow basic hygiene and sleep rules when reminded", "estimated_level": 1.0 },
-        { "label": "I understand circadian habits, ergonomic lifting, and what belongs in a first-aid kit", "estimated_level": 2.0 },
-        { "label": "I keep steady sleep/hygiene habits and maintain a stocked, unexpired first-aid kit", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "sleep-recovery-hygiene-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which pair of daily cues most reliably supports a healthy circadian rhythm and deeper sleep?",
+          "options": [
+            { "id": "a", "label": "Morning natural daylight plus dimming bright screens and avoiding late caffeine before bed", "correct": true },
+            { "id": "b", "label": "Drinking an energy drink at 8:00 PM and scrolling a bright phone in bed", "correct": false },
+            { "id": "c", "label": "Sleeping 4 hours on weekdays and staying awake all Friday night", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Morning daylight anchors your body clock while reducing late caffeine and bright blue light lets melatonin rise naturally."
+        },
+        {
+          "id": "sleep-recovery-hygiene-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why does wearing ear protection around loud power tools or lawnmowers matter even when you're young?",
+          "options": [
+            { "id": "a", "label": "Noise-induced hearing loss is permanent and cumulative — protecting your ears early preserves hearing for life", "correct": true },
+            { "id": "b", "label": "Hearing damage always heals completely after a good night's sleep", "correct": false },
+            { "id": "c", "label": "Only musicians need ear protection", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Tiny inner-ear hair cells do not regenerate once damaged by loud noise, making early ear protection essential."
+        },
+        {
+          "id": "sleep-recovery-hygiene-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "When auditing a home or car first-aid kit, what should you check beyond just counting bandages?",
+          "options": [
+            { "id": "a", "label": "Expiration dates on ointments/medications, intact sterile wrappers, nitrile gloves, and restocking any used items", "correct": true },
+            { "id": "b", "label": "Only whether the plastic box looks shiny on the outside", "correct": false },
+            { "id": "c", "label": "First-aid supplies never expire so they never need checking", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Adhesives dry out, medications expire, and used items disappear — periodic audits ensure supplies actually work in an emergency."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "first-aid-health.medical-emergencies",
-      "prompt": "Can you recognize stroke (FAST), heart attack, seizure, asthma, and diabetic emergencies?",
-      "options": [
-        { "label": "I haven't learned how to spot sudden medical illnesses", "estimated_level": 0.0 },
-        { "label": "I know to call 911 if someone collapses or has chest pain", "estimated_level": 1.0 },
-        { "label": "I know FAST stroke signs, seizure safety, inhaler/glucose rules, and Poison Control", "estimated_level": 2.0 },
-        { "label": "I perform FAST checks, seizure protection, and medical emergency drills calmly", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "medical-emergencies-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "In the FAST stroke check, what do F, A, S, and T stand for?",
+          "options": [
+            { "id": "a", "label": "Face drooping, Arm weakness, Speech difficulty, Time to call 911 (and note time last seen normal)", "correct": true },
+            { "id": "b", "label": "Fever, Allergies, Swelling, Temperature", "correct": false },
+            { "id": "c", "label": "Fainting, Asthma, Sugar, Tourniquet", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "FAST spots stroke rapidly, and noting the exact time symptoms started helps doctors give time-sensitive clot-busting treatment."
+        },
+        {
+          "id": "medical-emergencies-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Someone has crushing chest pressure radiating to their jaw and left arm, plus cold sweats and nausea. What should you do first?",
+          "options": [
+            { "id": "a", "label": "Have them rest calmly and call 911 immediately (never drive them yourself if an ambulance is available)", "correct": true },
+            { "id": "b", "label": "Tell them to jog around the block to see if the chest pain fades", "correct": false },
+            { "id": "c", "label": "Wait until the next morning to call a clinic", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Calling 911 immediately brings paramedics with heart monitors and defibrillators right to the patient."
+        },
+        {
+          "id": "medical-emergencies-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Someone next to you begins having a generalized seizure on the floor. What is the SAFE first-aid action?",
+          "options": [
+            { "id": "a", "label": "Clear nearby hard objects, cushion their head gently, time the seizure, and never hold them down or put anything in their mouth", "correct": true },
+            { "id": "b", "label": "Force a wooden spoon or wallet between their teeth so they don't swallow their tongue", "correct": false },
+            { "id": "c", "label": "Pin their arms and legs tightly to the floor until the shaking stops", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "You cannot swallow your tongue, and putting objects in someone's mouth or restraining them causes serious injury — protect the head and time it."
+        }
       ]
     },
     {
-      "id": "q9",
+      "skill_id": "first-aid-health.personal-training-plan",
+      "questions": [
+        {
+          "id": "personal-training-plan-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why are scheduled rest or lighter recovery days essential inside a multi-week strength and cardio plan?",
+          "options": [
+            { "id": "a", "label": "Muscles and tissues actually repair and grow stronger during recovery, and rest prevents overuse injuries", "correct": true },
+            { "id": "b", "label": "Rest days make you lose all your strength from the week before", "correct": false },
+            { "id": "c", "label": "Rest days are only needed if you get sick", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Training provides the stimulus, while sleep and rest days drive adaptation and keep joints healthy."
+        },
+        {
+          "id": "personal-training-plan-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What does 'progressive overload' mean in a safe personal training plan?",
+          "options": [
+            { "id": "a", "label": "Gradually increasing challenge over weeks (slightly more reps, distance, or resistance) while maintaining clean form", "correct": true },
+            { "id": "b", "label": "Doubling your weight or mileage every single workout until you're exhausted", "correct": false },
+            { "id": "c", "label": "Doing the exact same easy reps forever without tracking anything", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Small, steady increases in challenge build fitness safely without triggering burnout or injury."
+        },
+        {
+          "id": "personal-training-plan-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You planned a 45-minute workout on Wednesday, but homework and a family event leave you only 15 minutes. What is the best move?",
+          "options": [
+            { "id": "a", "label": "Scale down to a focused 15-minute mini-session (like a brisk walk or 2 quick bodyweight circuits) to keep momentum alive", "correct": true },
+            { "id": "b", "label": "Decide the whole week is ruined and quit your plan until next month", "correct": false },
+            { "id": "c", "label": "Skip sleep at midnight to force a 2-hour workout", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Flexible scaling beats all-or-nothing perfectionism and keeps your fitness habit durable in real life."
+        }
+      ]
+    },
+    {
       "skill_id": "first-aid-health.wilderness-first-aid",
-      "prompt": "Have you practiced delayed-evacuation / wilderness first aid and SOAP notes?",
-      "options": [
-        { "label": "I haven't practiced backcountry or delayed-evacuation first aid", "estimated_level": 0.0 },
-        { "label": "I understand that backcountry help takes longer to arrive", "estimated_level": 1.0 },
-        { "label": "I know evacuation red flags, SOAP note format, and spine stabilization basics", "estimated_level": 2.0 },
-        { "label": "I track serial vitals, write SOAP notes, and manage realistic backcountry scenarios", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "wilderness-first-aid-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why is recording serial vital signs (repeated every 15–30 minutes) so valuable in wilderness first aid compared to urban first aid?",
+          "options": [
+            { "id": "a", "label": "Because EMS may be hours away, and trends over time (improving vs. worsening pulse, breathing, or alertness) reveal hidden danger early", "correct": true },
+            { "id": "b", "label": "Because backcountry injuries heal faster when written down", "correct": false },
+            { "id": "c", "label": "Only because park rangers grade every hiker's notebook", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A single snapshot can miss slow shock or head-injury deterioration, whereas trending vitals over time shows whether a patient is stabilizing or declining."
+        },
+        {
+          "id": "wilderness-first-aid-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Which backcountry patient finding is a clear red-flag reason for urgent evacuation?",
+          "options": [
+            { "id": "a", "label": "Worsening confusion or altered mental status after a fall, or an open fracture with bone visible", "correct": true },
+            { "id": "b", "label": "A tiny friction blister on a heel that feels fine after taping", "correct": false },
+            { "id": "c", "label": "Mild sore legs after climbing a steep hill", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Altered mental status, open or unstable fractures, uncontrolled bleeding, and severe environmental illness require urgent evacuation."
+        },
+        {
+          "id": "wilderness-first-aid-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "In wilderness first-aid documentation, what does a SOAP note stand for?",
+          "options": [
+            { "id": "a", "label": "Subjective (story/symptoms), Objective (vitals/exam), Assessment (suspected problems), Plan (treatment & evacuation)", "correct": true },
+            { "id": "b", "label": "Sanitize, Open, Apply, Pack", "correct": false },
+            { "id": "c", "label": "Stop, Observe, Assess, Paddle", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A SOAP note organizes patient history, vital-sign trends, suspected injuries, and treatments cleanly for rescue teams and doctors."
+        }
       ]
     }
   ]

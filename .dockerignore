@@ -1,0 +1,16 @@
+.git
+.gitignore
+.DS_Store
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.db
+*.db-shm
+*.db-wal
+data/
+tests/
+docs/
+resources/
+AGENTS.md
+WORKING_WITH_JOSH.md

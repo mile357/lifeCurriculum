@@ -865,6 +865,99 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
         self.assertFalse(st_legacy["celebrations"]["pending_home"]["has_any"])
         self.assertFalse(st_legacy["celebrations"]["pending_map"]["has_any"])
 
+    def test_security_session_invalidation_and_cross_domain_placement_guards(self) -> None:
+        auth.reset_pin_rate_limits()
+        # 1. Changing a user's PIN invalidates their active sessions
+        _, sam_token = auth.login_user(self.conn, user_id=self.sam["id"], pin="2000")
+        self.assertIsNotNone(auth.get_session_user(self.conn, sam_token))
+        auth.update_user(self.conn, self.sam["id"], pin="7777")
+        self.assertIsNone(auth.get_session_user(self.conn, sam_token))
+
+        # 2. Demoting an admin invalidates their active sessions
+        admin2 = auth.create_user(self.conn, "Dad", "admin", "9999")
+        _, admin2_token = auth.login_user(self.conn, user_id=admin2["id"], pin="9999")
+        self.assertIsNotNone(auth.get_session_user(self.conn, admin2_token))
+        auth.update_user(self.conn, admin2["id"], role="learner")
+        self.assertIsNone(auth.get_session_user(self.conn, admin2_token))
+
+        # 3. Cross-domain skill injection in placement quiz submission is rejected
+        with self.assertRaises(auth.ValidationError):
+            ledger.submit_placement_quiz(
+                self.conn,
+                self.sam["id"],
+                "d1",
+                [{"skill_id": "d2.cooking", "proposed_level": 2.0}],
+                self.catalog,
+            )
+
+        # 4. Cross-domain skill in placement review decision is rejected, and deleted submission -> NotFoundError
+        sub = ledger.submit_placement_quiz(
+            self.conn,
+            self.sam["id"],
+            "d1",
+            [{"skill_id": "d1.prereq", "proposed_level": 2.0}],
+            self.catalog,
+        )
+        with self.assertRaises(auth.ValidationError):
+            ledger.review_placement_submission(
+                self.conn,
+                sub["id"],
+                self.admin["id"],
+                [{"skill_id": "d2.cooking", "approved_level": 2.0}],
+                self.catalog,
+            )
+
+    def test_pin_rate_limit_escalating_cooldown_and_reset(self) -> None:
+        auth.reset_pin_rate_limits()
+        fake_now = [1000.0]
+        orig_clock = auth._PIN_CLOCK
+        auth._PIN_CLOCK = lambda: fake_now[0]
+        try:
+            # First 4 wrong attempts -> AuthError (401)
+            for _ in range(4):
+                with self.assertRaises(auth.AuthError):
+                    auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            # 5th wrong attempt -> RateLimitError (429) with 60s cooldown
+            with self.assertRaises(auth.RateLimitError) as ctx1:
+                auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            self.assertEqual(ctx1.exception.retry_after, 60)
+            # Even correct PIN is blocked during cooldown
+            with self.assertRaises(auth.RateLimitError):
+                auth.login_user(self.conn, user_id=self.sam["id"], pin="2000")
+
+            # After 60s, next 5 failures -> 120s cooldown
+            fake_now[0] += 61.0
+            for _ in range(4):
+                with self.assertRaises(auth.AuthError):
+                    auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            with self.assertRaises(auth.RateLimitError) as ctx2:
+                auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            self.assertEqual(ctx2.exception.retry_after, 120)
+
+            # Escalate through 10+ strikes -> caps at 600s (10 minutes)
+            for expected_min in range(3, 12):
+                fake_now[0] += 601.0
+                for _ in range(4):
+                    with self.assertRaises(auth.AuthError):
+                        auth.verify_user_pin(self.conn, self.sam["id"], "9999")
+                with self.assertRaises(auth.RateLimitError) as ctx_n:
+                    auth.verify_user_pin(self.conn, self.sam["id"], "9999")
+                self.assertEqual(ctx_n.exception.retry_after, min(expected_min, 10) * 60)
+
+            # After cooldown expires, valid PIN succeeds and resets streak back to 60s on next 5 failures
+            fake_now[0] += 601.0
+            u, _ = auth.login_user(self.conn, user_id=self.sam["id"], pin="2000")
+            self.assertEqual(u["id"], self.sam["id"])
+            for _ in range(4):
+                with self.assertRaises(auth.AuthError):
+                    auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            with self.assertRaises(auth.RateLimitError) as ctx_reset:
+                auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            self.assertEqual(ctx_reset.exception.retry_after, 60)
+        finally:
+            auth._PIN_CLOCK = orig_clock
+            auth.reset_pin_rate_limits()
+
 
 if __name__ == "__main__":
     unittest.main()

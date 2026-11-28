@@ -4,6 +4,7 @@
   "name": "Backcountry & Delayed-Evacuation First Aid",
   "summary": "Manage injuries and monitor patients when EMS is hours away, make evacuate-vs-stay calls, and improvise safe carries.",
   "order": 10,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "first-aid-health.wound-care", "min_level": 3.0 },
@@ -14,27 +15,51 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Explains how wilderness first aid differs from urban first aid (delayed transport, environmental exposure, limited gear, ongoing vital-signs trending).",
-        "Lists clear red-flag evacuation criteria (altered mental status, head/spine injury signs, open/unstable fractures, uncontrolled bleeding, worsening infection, severe hypothermia/heatstroke).",
-        "Describes SOAP note documentation (Subjective, Objective/vitals, Assessment, Plan) and spine-clearing principles."
+        "Explains how wilderness first aid differs from urban first aid (delayed transport, environmental exposure, improvised gear, and tracking vital-sign trends over time).",
+        "Identifies clear red-flag evacuation criteria (altered mental status, head or spine injury signs, open or unstable fractures, uncontrolled bleeding, worsening infection, severe hypothermia or heatstroke).",
+        "Explains SOAP note documentation (Subjective, Objective/vitals, Assessment, Plan) and spine-protection priorities."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Tracks and records serial vital signs (level of consciousness/AVPU, pulse, respirations, skin temp/color) over simulated hours and writes a clear SOAP note for rescue teams.",
-        "Performs a coordinated group log-roll / head-hold spine stabilization and determines whether a patient should walk out, shelter in place, or await litter evacuation.",
-        "Assembles and carries a compact backcountry first-aid kit tailored to trip length and group size."
+        "Tracks and records serial vital signs (level of consciousness/AVPU, pulse, respirations, skin temp/color) across a multi-checkpoint scenario and produces a clear SOAP note for rescue teams.",
+        "Coordinates a group log-roll or head-hold spine stabilization drill cleanly and makes a justified walk-out, shelter-in-place, or litter-evacuation decision.",
+        "Assembles a compact backcountry first-aid kit tailored to trip length, climate, and group size."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Completes a formal Wilderness First Aid (WFA) or Wilderness First Responder (WFR) course.",
-        "Directs a multi-person improvised litter or shelter-in-place rescue simulation calmly from assessment through extraction."
+        "Directs a multi-person improvised litter or shelter-in-place rescue simulation calmly from initial assessment through extraction (or completes an accredited Wilderness First Aid / WFR course).",
+        "Designs and runs a backcountry delayed-care scenario drill for peers (with a Guide/adult present), coaching SOAP documentation and vital-sign trending with descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "NOLS Wilderness First Aid",
+      "type": "book",
+      "author_or_source": "Tod Schimelpfenig (NOLS)",
+      "isbn": "978-0811738699",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Evacuation Guidelines, Spine Care & SOAP Notes (~35 pages)",
+      "co_review_recommended": true,
+      "notes": "The definitive wilderness medicine handbook for serial vitals, evacuation decisions, and backcountry improvisation."
+    },
+    {
+      "title": "Wilderness First Aid Basics & Kit Checklist",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/first-aid-checklist.html",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min packing & field guide",
+      "co_review_recommended": false,
+      "notes": "Practical guide to tailoring a compact trail first-aid kit to trip duration and group size."
+    }
+  ]
 }

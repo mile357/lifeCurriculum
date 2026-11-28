@@ -4,6 +4,7 @@
   "name": "Scientific Method & Controlled Experiments",
   "summary": "Formulate falsifiable hypotheses, control variables cleanly, and revise conclusions from repeatable evidence.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -19,15 +20,49 @@
       "criteria": [
         "Designs and executes a real controlled experiment (cooking, gardening, workshop, or household test) varying one factor at a time.",
         "Records measurements systematically with units, uncertainties, and environmental notes so another person can repeat the test.",
-        "Writes a clear conclusion separating observed results from interpretation, identifying confounding variables and next tests."
+        "Presents a clear conclusion (written lab note, diagram, or spoken summary) separating observed results from interpretation, identifying confounding variables and next tests."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Executes a multi-variable or blinded household/field trial (e.g., A/B testing soil mixes, insulation, or ferment temperatures) with quantitative analysis.",
-        "Mentors a younger learner through designing, running, and critically reviewing their first fair-test experiment."
+        "Executes a multi-variable or blinded household/field trial (such as A/B testing soil mixes, insulation, or ferment temperatures) with quantitative analysis.",
+        "Mentors a younger learner through designing, running, and reviewing their first fair-test experiment using guiding questions and descriptive feedback without taking over the test."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Biology 2e — The Process of Science",
+      "type": "guide",
+      "author_or_source": "OpenStax (Rice University)",
+      "url": "https://openstax.org/details/books/biology-2e",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Ch. 1.1–1.2 (~15 min read)",
+      "co_review_recommended": false,
+      "notes": "Free, peer-reviewed textbook chapter clearly explaining falsifiable hypotheses, variables, control groups, and repeatability."
+    },
+    {
+      "title": "PhET Interactive Simulations — Science Labs",
+      "type": "interactive",
+      "author_or_source": "University of Colorado Boulder (PhET)",
+      "url": "https://phet.colorado.edu/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Pick 1 lab sim to test isolating a single variable (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Free interactive physics, chemistry, and biology labs ideal for practicing controlled experiments cleanly."
+    },
+    {
+      "title": "The Demon-Haunted World: Science as a Candle in the Dark",
+      "type": "book",
+      "author_or_source": "Carl Sagan",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 12 ('The Fine Art of Baloney Detection', ~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Timeless, accessible guide to falsifiability, control groups, independent confirmation, and scientific humility."
+    }
+  ]
 }

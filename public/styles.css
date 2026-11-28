@@ -132,7 +132,8 @@
 
   --text-primary: #1c232b;
   --text-secondary: #47525e;
-  --text-muted: #68737f;
+  --text-muted: #57626e;
+  --accent-text: #146967;
 
   --border-color: rgba(36, 46, 56, 0.13);
   --border-strong: rgba(36, 46, 56, 0.28);
@@ -480,6 +481,7 @@ a {
   resize: vertical;
 }
 
+:focus-visible,
 .metro-input:focus,
 .metro-select:focus,
 .metro-textarea:focus,
@@ -1698,8 +1700,9 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 6px;
-  margin-left: -6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  margin-left: -8px;
   border: 0;
   border-radius: var(--radius-btn);
   background: transparent;
@@ -1823,8 +1826,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 34px;
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 6px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-color);
   background: var(--bg-tile);

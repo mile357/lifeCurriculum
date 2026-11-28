@@ -4,30 +4,55 @@
   "name": "Fasteners, Studs & Wall Anchoring",
   "summary": "Choose the right screw, bolt, or wall anchor and mount shelves, hooks, and heavy hardware level and secure.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Distinguishes wood screws, machine bolts/nuts/washers, sheet-metal screws, and masonry fasteners by thread and head type.",
-        "Explains how drywall anchors work (plastic sleeve, threaded self-drilling, toggle bolt) and when a load requires hitting a wood/metal stud.",
-        "Describes how to locate wall studs (stud finder, outlet box edge, 16-inch/24-inch on-center spacing, magnet on drywall screws) and check for pipes/wires."
+        "Distinguishes wood screws, machine bolts/nuts/washers, sheet-metal screws, and masonry fasteners by thread design and use.",
+        "Explains how drywall anchors work (plastic expansion sleeve, self-drilling threaded anchor, toggle bolt) and when heavy loads require anchoring directly into a wall stud.",
+        "Explains how to locate wall studs (stud finder, outlet box side, 16-inch or 24-inch on-center spacing, magnet on drywall screws) and how to avoid hidden plumbing pipes and electrical wires."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Locates wall studs accurately, verifies with a small probe or finish nail if needed, and marks level mounting points cleanly.",
-        "Selects rated fasteners/anchors for the wall material (drywall, stud, or brick/concrete) and load weight.",
-        "Mounts a shelf, curtain rod, coat rack, or heavy frame plumb/level so it holds firm without wobble or anchor pull-out."
+        "Locates wall studs accurately (verifying with a magnet or tiny finish-nail probe if needed) and marks level mounting points cleanly.",
+        "Selects load-rated fasteners or anchors matched to the wall material (drywall, wood stud, or masonry) and object weight.",
+        "Mounts a shelf, curtain rod, coat rack, or heavy frame level and secure so it holds firmly without wobble or anchor pull-out (with household permission)."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Installs heavy load-bearing fixtures (TV mount, garage storage rack, or pull-up/bookcase anti-tip hardware) cleanly into studs or masonry.",
-        "Organizes household hardware/fasteners into labeled trays and fixes stripped or failed mounts permanently."
+        "Installs a heavy load-bearing fixture (such as a garage storage rack, bookcase anti-tip strap, or heavy wall mount) cleanly into studs or masonry using rated lag/structural fasteners.",
+        "Repairs a stripped or pulled-out wall mount cleanly and coaches a beginner through stud finding and anchor selection using descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "How to Choose the Right Wall Anchor & Find Studs",
+      "type": "guide",
+      "author_or_source": "Family Handyman",
+      "url": "https://www.familyhandyman.com/article/drywall-anchors/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min illustrated chart & guide",
+      "co_review_recommended": false,
+      "notes": "Compares plastic plugs, threaded anchors, toggle bolts, and stud-mounted screws with weight ratings."
+    },
+    {
+      "title": "How to Find a Wall Stud Without Guessing",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/walls/21015226/how-to-find-a-wall-stud",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "8 min visual guide",
+      "co_review_recommended": false,
+      "notes": "Shows stud-finder calibration, magnet screw-finding, and 16-inch on-center spacing checks."
+    }
+  ]
 }

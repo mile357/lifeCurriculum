@@ -4,6 +4,7 @@
   "name": "Intergenerational Care & Neighborly Support",
   "summary": "Care thoughtfully for children, aging relatives, and neighbors with dignity, patience, and practical reliability.",
   "order": 11,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -22,25 +23,49 @@
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Explains how dignity, autonomy, and patience differ when assisting young children vs. older adults or people with mobility/sensory needs.",
-        "Lists practical safety checks for caregiving (emergency contacts, medication/allergy lists, fall hazards, allergy-safe snacks, supervision rules).",
-        "Identifies simple, high-impact ways to support neighbors (seasonal check-ins, yard/snow help, rides, tech help)."
+        "Explains how dignity, autonomy, and patience differ when assisting young children vs. older adults or people with mobility or sensory needs.",
+        "Lists practical safety checks for caregiving (emergency contacts, medication or allergy lists, fall hazards, allergy-safe snacks, supervision rules).",
+        "Identifies simple, high-impact ways to support neighbors (seasonal check-ins, yard or snow help, errands, patient tech help)."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Provides reliable, attentive care or assistance across at least two sessions (babysitting, elder companionship, tech/errand help for a neighbor) following safety and routine instructions accurately.",
-        "Communicates respectfully and directly with the person being assisted rather than talking over them or patronizing them.",
-        "Reports any safety concerns, schedule shifts, or needs promptly to family coordinators."
+        "Provides attentive care or assistance across at least two bounded sessions (babysitting, elder companionship, or tech/errand help for a neighbor) following safety and routine instructions with zero safety violations.",
+        "Addresses the person being assisted directly, explains steps before helping, and honors their preferences rather than talking over or patronizing them.",
+        "Communicates any safety concerns, schedule shifts, or observed needs promptly to family coordinators or trusted adults."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Coordinates a recurring neighborhood or multi-generational support habit (e.g., weekly elder check-ins, tutoring, or family respite support) with dependable handoffs.",
-        "Adapts an outing, meal, or home workspace thoughtfully to make an elder, young child, or guest with accessibility needs feel genuinely welcome."
+        "Adapts an outing, meal, or home workspace thoughtfully to make an elder, young child, or guest with accessibility needs feel genuinely welcome and included.",
+        "Coordinates a recurring neighborhood or multi-generational support rhythm (e.g., weekly elder check-ins, tutoring, or family respite support) with dependable handoffs."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Babysitting & Child Care Training Resources",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/take-a-class/babysitting-child-care",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min safety checklists & overview",
+      "co_review_recommended": false,
+      "notes": "Trusted youth caregiving safety standards covering emergency contacts, supervision, choking/allergy awareness, and routines."
+    },
+    {
+      "title": "National Institute on Aging — Caregiving Basics",
+      "type": "guide",
+      "author_or_source": "National Institutes of Health (NIA)",
+      "url": "https://www.nia.nih.gov/health/caregiving",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min plain-language guides",
+      "co_review_recommended": false,
+      "notes": "Evidence-based guidance on home fall-hazard checks, respectful communication with older adults, and coordinating family care."
+    }
+  ]
 }

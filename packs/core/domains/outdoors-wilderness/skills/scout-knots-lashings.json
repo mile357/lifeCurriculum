@@ -2,32 +2,57 @@
   "id": "outdoors-wilderness.scout-knots-lashings",
   "domain_id": "outdoors-wilderness",
   "name": "Field Knots, Hitches & Pioneer Lashings",
-  "summary": "Tie reliable field knots, tensioned hitches, and structural camp lashings under load and in cold weather.",
+  "summary": "Tie reliable field knots, tensioned hitches, and structural camp lashings that hold securely under load.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Identifies rope parts (working end, standing part, bight, loop) and compares kernmantle, paracord, and natural cordage.",
-        "Explains the intended purpose of bowline, taut-line hitch, clove hitch, two half-hitches, sheet bend, and square/diagonal/shear lashings.",
-        "Describes rope care: coiling without kinks, whipping/fusing ends, and avoiding knots that jam permanently under heavy load."
+        "Identifies core rope parts (working end, standing part, bight, loop) and compares kernmantle, paracord, and natural cordage.",
+        "Matches each core knot and lashing to its intended job: bowline (fixed loop), taut-line hitch (adjustable tension), clove hitch (anchoring to a post), two half-hitches, sheet bend (joining unequal ropes), and square/diagonal/shear lashings.",
+        "Explains rope care: coiling without kinks, whipping or fusing rope ends, and avoiding knots that jam permanently under heavy load."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Ties bowline, taut-line hitch, clove hitch, sheet bend, and two half-hitches smoothly from memory in under 20 seconds each—including with cold hands or in low light.",
-        "Constructs tight, non-slipping square, diagonal, and shear lashings (with proper frapping turns) to build a functional camp tripod, table, or rack.",
+        "Ties bowline, taut-line hitch, clove hitch, sheet bend, and two half-hitches cleanly and accurately from memory, dressing each knot properly so it holds under load.",
+        "Constructs tight, non-slipping square, diagonal, and shear lashings (with proper frapping turns) to build a sturdy camp tripod, table, or rack.",
         "Selects the right knot for tensioning guylines, joining unequal ropes, or securing loads without slipping."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Rigs mechanical advantage (trucker's hitch / 3:1 pulley system) or builds a load-bearing pioneering structure safely.",
-        "Splices rope or teaches a group of learners practical camp knots through hands-on games and scenarios."
+        "Rigs mechanical advantage (such as a trucker's hitch or 3:1 pulley system) or builds a load-bearing pioneering structure safely.",
+        "Completes a clean rope splice, or coaches a beginner or small group through practical camp knots using hands-on scenarios and descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Scouting & Camping Knots — Step-by-Step Animations",
+      "type": "interactive",
+      "author_or_source": "Animated Knots by Grog",
+      "url": "https://www.animatedknots.com/scouting-knots",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min frame-by-frame interactive animations",
+      "co_review_recommended": false,
+      "notes": "Gold-standard visual step-by-step animations for bowline, taut-line hitch, clove hitch, sheet bend, and lashings."
+    },
+    {
+      "title": "Fieldbook (Scouting America)",
+      "type": "book",
+      "author_or_source": "Scouting America (Boy Scouts of America)",
+      "isbn": "978-0839531043",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Knots, Rope Care & Lashings section (~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Illustrated field reference covering rope anatomy, core hitches, frapping turns, and camp pioneering."
+    }
+  ]
 }

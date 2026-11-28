@@ -2,24 +2,11 @@
  * LifeCurriculum — CSP-Safe Printable Marzano 0.0–4.0 Proficiency Scale Worksheet
  */
 
-const DERIVED_GUIDE = [
-  ["4.0", "Independently meets 4.0 advanced transfer, synthesis, or mentoring criteria (unlocks peer-mentor authority up to 3.0)."],
-  ["3.5", "Independently meets all 3.0 criteria + partial success on 4.0 criteria."],
-  ["3.0", "Independently meets all 3.0 target criteria with no major errors or omissions (self-chosen checklists/tools allowed)."],
-  ["2.5", "Independently meets all 2.0 criteria + partial success on 3.0 (some 3.0 bullets met, minor prompting, or a safety/major error requiring safe re-practice before 3.0)."],
-  ["2.0", "Independently meets all 2.0 foundational criteria (Pre-Flight Ready)."],
-  ["1.5", "Independently meets some (not all) 2.0 criteria."],
-  ["1.0", "With coaching, succeeds on 2.0 foundations and/or completes 3.0 steps with step-by-step guidance."],
-  ["0.5", "With coaching, recognizes or completes some 2.0 basics (building initial vocabulary/rules)."],
-  ["0.0", "Not started yet, or no success yet even with coaching."],
-];
-
-const RESOURCE_TYPE_LABELS = {
-  book: "Book",
-  video: "Video",
-  guide: "Guide",
-  interactive: "Interactive",
-};
+import {
+  HALF_STEP_GUIDE,
+  RESOURCE_MODALITY_LABELS,
+  isSafeHttpsUrl,
+} from "./js/constants.js?v=18";
 
 function escHtml(value) {
   return String(value == null ? "" : value)
@@ -31,10 +18,7 @@ function escHtml(value) {
 }
 
 function getSafeHttpsUrl(rawUrl) {
-  if (typeof rawUrl !== "string") return "";
-  const trimmed = rawUrl.trim();
-  if (!/^https:\/\/\S+$/i.test(trimmed)) return "";
-  return trimmed;
+  return isSafeHttpsUrl(rawUrl) ? String(rawUrl).trim() : "";
 }
 
 function renderResourcesFooter(resources) {
@@ -43,7 +27,7 @@ function renderResourcesFooter(resources) {
     .filter((r) => r && typeof r === "object" && r.title)
     .map((r) => {
       const typeKey = String(r.type || "").toLowerCase();
-      const typeLabel = RESOURCE_TYPE_LABELS[typeKey] || "Resource";
+      const typeLabel = RESOURCE_MODALITY_LABELS[typeKey] || "Resource";
       const author = r.author_or_source ? ` — ${escHtml(r.author_or_source)}` : "";
       const metaParts = [];
       if (r.duration_or_scope) metaParts.push(escHtml(r.duration_or_scope));
@@ -101,7 +85,7 @@ function buildWorksheetBody(skill, domain, learnerName) {
       ? `${skill.effective_level.toFixed(1)}`
       : "____";
 
-  const guideRows = DERIVED_GUIDE.map(
+  const guideRows = HALF_STEP_GUIDE.map(
     ([score, desc]) =>
       `<tr><td class="g-score">${escHtml(score)}</td><td>${escHtml(desc)}</td></tr>`
   ).join("");
@@ -407,6 +391,7 @@ export function printProficiencyScale(skill, domain, learnerName) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
   <title>${escHtml(title)}</title>
   <style>${PRINT_STYLES}</style>
 </head>
@@ -444,10 +429,60 @@ export function printProficiencyScale(skill, domain, learnerName) {
 
   URL.revokeObjectURL(blobUrl);
 
-  // Fallback for popup-blocked kiosks/tablets: render into @media print root and print
+  // Fallback for popup-blocked kiosks/tablets: render inside an isolated @media print root and clean up afterward
   const fallbackRoot = document.getElementById("printFallbackRoot");
   if (fallbackRoot) {
-    fallbackRoot.innerHTML = `<style>${PRINT_STYLES}</style>${bodyHtml}`;
+    const scopedStyles = `
+      @media print {
+        #printFallbackRoot {
+          display: block !important;
+          background: #ffffff;
+          color: #111111;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          font-size: 10.5pt;
+          line-height: 1.38;
+        }
+        #printFallbackRoot .sheet { max-width: none; margin: 0; padding: 0; }
+        #printFallbackRoot .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #111111; padding-bottom: 10px; margin-bottom: 12px; }
+        #printFallbackRoot .eyebrow { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #444444; margin-bottom: 3px; }
+        #printFallbackRoot h1 { margin: 0 0 4px 0; font-size: 18pt; line-height: 1.15; color: #000000; }
+        #printFallbackRoot .summary { margin: 0; font-size: 10pt; color: #333333; }
+        #printFallbackRoot .meta-box { min-width: 210px; border: 1px solid #222222; padding: 7px 10px; font-size: 9.5pt; }
+        #printFallbackRoot .meta-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+        #printFallbackRoot .meta-row:last-child { margin-bottom: 0; }
+        #printFallbackRoot .tiers-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        #printFallbackRoot .tier-block { border: 1.2px solid #222222; padding: 8px 10px; break-inside: avoid; }
+        #printFallbackRoot .tier-head { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid #cccccc; padding-bottom: 4px; margin-bottom: 6px; }
+        #printFallbackRoot .tier-score { display: inline-block; font-weight: 800; font-size: 11pt; border: 1.5px solid #111111; padding: 1px 6px; }
+        #printFallbackRoot .tier-title { font-weight: 700; font-size: 10.5pt; }
+        #printFallbackRoot .criteria-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+        #printFallbackRoot .criteria-list li { display: flex; align-items: flex-start; gap: 7px; }
+        #printFallbackRoot .box { display: inline-block; width: 11px; height: 11px; min-width: 11px; border: 1.4px solid #111111; margin-top: 2px; }
+        #printFallbackRoot .guide-block { margin-bottom: 12px; break-inside: avoid; }
+        #printFallbackRoot .guide-block h2, #printFallbackRoot .signoff-block h2, #printFallbackRoot .resources-block h2 { margin: 0 0 5px 0; font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+        #printFallbackRoot .guide-table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+        #printFallbackRoot .guide-table td { border: 1px solid #bbbbbb; padding: 3px 6px; vertical-align: top; }
+        #printFallbackRoot .g-score { width: 44px; font-weight: 700; text-align: center; }
+        #printFallbackRoot .signoff-block { border-top: 2px solid #111111; padding-top: 8px; break-inside: avoid; }
+        #printFallbackRoot .signoff-note { margin: 0 0 8px 0; font-size: 8.8pt; color: #333333; }
+        #printFallbackRoot .signoff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        #printFallbackRoot .signoff-card { border: 1.2px solid #222222; padding: 7px 8px; }
+        #printFallbackRoot .signoff-role { font-size: 8.5pt; font-weight: 700; margin-bottom: 6px; border-bottom: 1px solid #dddddd; padding-bottom: 3px; }
+        #printFallbackRoot .line-field { display: flex; align-items: flex-end; gap: 4px; font-size: 8.5pt; margin-top: 7px; }
+        #printFallbackRoot .rule { flex: 1; border-bottom: 1px solid #333333; min-height: 11px; }
+        #printFallbackRoot .resources-block { margin-top: 10px; border: 1px solid #888888; padding: 7px 10px; background: #fafafa; break-inside: avoid; }
+        #printFallbackRoot .resources-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 8.3pt; line-height: 1.3; }
+        #printFallbackRoot .res-tag { display: inline-block; font-size: 7.5pt; font-weight: 700; text-transform: uppercase; border: 1px solid #555555; padding: 0 4px; margin-right: 3px; }
+        #printFallbackRoot .res-meta { color: #444444; }
+        #printFallbackRoot .res-url { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 7.5pt; color: #333333; word-break: break-all; margin-top: 1px; }
+      }
+    `;
+    const cleanup = () => {
+      fallbackRoot.replaceChildren();
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    setTimeout(cleanup, 60000);
+    fallbackRoot.innerHTML = `<style>${scopedStyles}</style>${bodyHtml}`;
     window.print();
   }
 }

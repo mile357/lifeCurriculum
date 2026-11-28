@@ -2,8 +2,9 @@
   "id": "cooking-nutrition.soups-sauces-veggies",
   "domain_id": "cooking-nutrition",
   "name": "Vegetables, Stocks & Scratch Sauces",
-  "summary": "Make vegetables craveable through roasting, sautéing, and seasoning, and build foundational scratch soups and sauces.",
+  "summary": "Make vegetables delicious through roasting, sautéing, and seasoning, and build scratch soups and foundational sauces.",
   "order": 8,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "cooking-nutrition.knife-skills", "min_level": 3.0 },
@@ -12,11 +13,11 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
         "Identifies classic aromatic bases (mirepoix, soffritto, onion-garlic-ginger) and explains when to add delicate herbs versus woody herbs.",
-        "Explains the mechanics of a roux, a vinaigrette emulsion, and why high heat with spacing produces caramelized roasted vegetables.",
-        "Describes how to make vegetable or bone stock from kitchen trimmings without boiling it cloudy."
+        "Explains the mechanics of a roux, a vinaigrette emulsion, and why high heat with sheet-pan spacing produces caramelized roasted vegetables.",
+        "Explains how to simmer vegetable or bone stock from kitchen trimmings without boiling it cloudy or bitter."
       ]
     },
     "3.0": {
@@ -24,15 +25,39 @@
       "criteria": [
         "Prepares roasted, steamed, or sautéed vegetables that retain bright color, tender-crisp bite, and balanced seasoning.",
         "Builds a scratch soup or stew from aromatics, liquid, and vegetables with well-balanced salt and acidity.",
-        "Whips up at least two foundational sauces from scratch (e.g., vinaigrette, pan gravy/béchamel, or marinara) without breaking or clumping."
+        "Prepares at least two foundational sauces from scratch (such as vinaigrette, roux-thickened gravy/béchamel, or marinara) without breaking or clumping."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Maintains a freezer scrap bag to simmer rich homemade stock and uses it across multiple meals.",
-        "Prepares a vibrant multi-vegetable dinner where vegetables are the centerpiece rather than an afterthought."
+        "Saves kitchen trimmings to simmer a rich homemade stock and uses it as the base for a complete scratch soup or pan sauce.",
+        "Prepares a vibrant multi-vegetable dinner where vegetables are the centerpiece, or coaches a beginner through making a scratch vinaigrette or soup using descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "How to Make a Vinaigrette & Emulsion Basics",
+      "type": "guide",
+      "author_or_source": "Serious Eats",
+      "url": "https://www.seriouseats.com/how-to-make-a-vinaigrette",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min guide",
+      "co_review_recommended": false,
+      "notes": "Clear explanation of the 3:1 oil-to-acid ratio, emulsifiers like mustard, and balancing bright flavor."
+    },
+    {
+      "title": "How to Cook Everything: Simple Recipes for Great Food",
+      "type": "book",
+      "author_or_source": "Mark Bittman",
+      "isbn": "978-1328545435",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Stocks, Soups & Roasted Vegetables chapters (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Straightforward formula-based guide to scratch stocks, soups, roasting vegetables, and simple sauces."
+    }
+  ]
 }

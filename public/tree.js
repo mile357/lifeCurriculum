@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=16";
+} from "./badges.js?v=18";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -204,10 +204,11 @@ function wrapLabelLines(name, maxChars = 15) {
     lines.push(current);
   }
   if (lines.length === 2) {
+    if (lines[0].length > maxChars) {
+      lines[0] = lines[0].slice(0, maxChars - 1) + "…";
+    }
     const joined = lines.join(" ");
-    if (joined.length < clean.length && lines[1].length > maxChars - 1) {
-      lines[1] = lines[1].slice(0, maxChars - 1) + "…";
-    } else if (joined.length < clean.length && !lines[1].endsWith("…")) {
+    if (lines[1].length > maxChars || (joined.length < clean.length && !lines[1].endsWith("…"))) {
       lines[1] = lines[1].slice(0, maxChars - 1) + "…";
     }
   } else if (lines[0].length > maxChars) {
@@ -1038,11 +1039,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
     onToggleActive: typeof callbacks.onToggleActive === "function" ? callbacks.onToggleActive : null,
   };
 
-  // Internal state (defaults cleanly to Frontier mode on open)
+  // Internal state (restores persisted Frontier / Full Map preference, defaulting to Frontier)
   let currentState = null;
   let layout = null;
   let visibility = null;
-  let viewMode = "frontier"; // "frontier" | "full"
+  let viewMode = loadSavedViewMode(); // "frontier" | "full"
   let ringFilter = "all"; // 'all' | 1 | 2 | 3
   let focusedDomainId = null;
   let selectedSkillId = null;
@@ -1218,7 +1219,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     svgEl("path", { d: "M 3.5 9.2 H 20.5 M 3.5 14.8 H 20.5" })
   );
   btnFullMap.appendChild(globeSvg);
-  const btnLegend = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Toggle legend", title: "Symbol guide" }, "?");
+  const btnLegend = el("button", { type: "button", class: "lc-tree-icon-btn", "aria-label": "Toggle legend", "aria-expanded": "false", title: "Symbol guide" }, "?");
   zoomGroup.append(btnZoomIn, btnZoomOut, btnFit, btnFullMap, btnLegend);
   hudZoom.appendChild(zoomGroup);
 
@@ -1300,8 +1301,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--border-color)", "stroke-width": 2 }));
         sw.appendChild(svgEl("path", { d: "M 0 -9 A 9 9 0 0 1 9 0", fill: "none", stroke: "var(--accent)", "stroke-width": 3 }));
       } else if (kind === "foundational") {
-        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--text-muted)", "stroke-width": 1.8, "stroke-dasharray": "3 2.4" }));
-        sw.appendChild(svgEl("circle", { r: 3.5, fill: "none", stroke: "var(--text-muted)", "stroke-width": 1.4, opacity: 0.8 }));
+        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--success-color)", "stroke-width": 1.8, "stroke-dasharray": "3 2.4" }));
+        sw.appendChild(svgEl("circle", { r: 3.5, fill: "none", stroke: "var(--success-color)", "stroke-width": 1.4, opacity: 0.78 }));
       } else if (kind === "proposed") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--border-color)", "stroke-width": 1.8 }));
         sw.appendChild(
@@ -1315,14 +1316,14 @@ export function createSkillTree(containerEl, callbacks = {}) {
           })
         );
       } else if (kind === "proficient") {
-        sw.appendChild(svgEl("circle", { r: 9.5, fill: "var(--success-color)", stroke: "var(--success-fg)", "stroke-width": 1.5 }));
-        sw.appendChild(svgEl("circle", { r: 6.8, fill: "none", stroke: "var(--success-fg)", "stroke-width": 0.9, opacity: 0.55 }));
+        sw.appendChild(svgEl("circle", { r: 9.5, fill: "color-mix(in srgb, var(--success-color) 26%, var(--bg-tile))", stroke: "var(--success-color)", "stroke-width": 2 }));
+        sw.appendChild(svgEl("circle", { r: 6.2, fill: "none", stroke: "var(--success-color)", "stroke-width": 1, opacity: 0.6 }));
       } else if (kind === "mastered") {
         sw.appendChild(svgEl("circle", { r: 10.8, fill: "none", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.7 }));
-        sw.appendChild(svgEl("circle", { r: 8.2, fill: "var(--success-color)", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.4 }));
+        sw.appendChild(svgEl("circle", { r: 8.2, fill: "color-mix(in srgb, var(--master-gold, var(--warning-color)) 24%, var(--bg-tile))", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.7 }));
       } else if (kind === "domain-badge") {
-        sw.appendChild(svgEl("circle", { r: 10, fill: "var(--success-color)", stroke: "var(--success-fg)", "stroke-width": 1.5 }));
-        sw.appendChild(svgEl("circle", { r: 7.4, fill: "none", stroke: "var(--success-fg)", "stroke-width": 0.9, "stroke-dasharray": "2 1.8", opacity: 0.75 }));
+        sw.appendChild(svgEl("circle", { r: 10, fill: "color-mix(in srgb, var(--success-color) 26%, var(--bg-tile))", stroke: "var(--success-color)", "stroke-width": 2 }));
+        sw.appendChild(svgEl("circle", { r: 7.2, fill: "none", stroke: "var(--success-color)", "stroke-width": 1, "stroke-dasharray": "2 1.8", opacity: 0.78 }));
       } else if (kind === "suspended") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-surface)", stroke: "var(--warning-color)", "stroke-width": 2, "stroke-dasharray": "3 2" }));
       } else if (kind === "peer") {
@@ -2407,7 +2408,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
       const textX = hasDomainBadge ? -halfW + 44 : -halfW + 38;
       g.appendChild(
-        svgEl("text", { class: "lc-domain-title", x: textX, y: -3 }, label.slice(0, hasDomainBadge ? 15 : 16))
+        svgEl("text", { class: "lc-domain-title", x: textX, y: -3 }, truncateText(label, hasDomainBadge ? 15 : 16))
       );
       const metaLabel = d.unlocked
         ? hasDomainBadge
@@ -2568,7 +2569,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         class: "lc-portal-icon",
         transform: `translate(${crestCx - 9.5} -9.5) scale(0.79)`,
       });
-      for (const p of getDomainIconPaths(d.icon)) {
+      for (const p of getDomainIconPaths(d.icon, d.id, d.badge_icon)) {
         iconG.appendChild(
           svgEl("path", {
             d: p,
@@ -3305,6 +3306,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
     legendEl.classList.remove("is-visible");
     btnLegend.classList.remove("is-active");
+    btnLegend.setAttribute("aria-expanded", "false");
     closeSearch();
     hideTooltip();
 
@@ -3336,6 +3338,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
   }
 
   function onPointerMove(e) {
+    if (e.pointerType === "mouse" && e.buttons === 0 && activePointers.has(e.pointerId)) {
+      onPointerUp(e);
+      return;
+    }
     if (!activePointers.has(e.pointerId)) return;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -3395,11 +3401,19 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
   }
 
+  function onWindowBlur() {
+    activePointers.clear();
+    dragState = null;
+    pinchState = null;
+    svg.classList.remove("is-panning");
+  }
+
   function onWheel(e) {
     e.preventDefault();
     hideTooltip();
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
     const zoomSpeed = e.ctrlKey ? 0.012 : 0.0022;
-    const factor = Math.exp(-e.deltaY * zoomSpeed);
+    const factor = Math.exp(-dy * zoomSpeed);
     zoomAroundPoint(factor, e.clientX, e.clientY, false);
   }
 
@@ -3421,9 +3435,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
   }
 
   function onKeyDown(e) {
+    if (destroyed || !root.isConnected || root.offsetParent === null) return;
     if (e.key === "/" && !searchOpen) {
-      const tag = document.activeElement ? document.activeElement.tagName : "";
-      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+      const active = document.activeElement;
+      const tag = active ? active.tagName : "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && !(active && active.isContentEditable)) {
         e.preventDefault();
         openSearch();
         return;
@@ -3436,6 +3452,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
       legendEl.classList.remove("is-visible");
       btnLegend.classList.remove("is-active");
+      btnLegend.setAttribute("aria-expanded", "false");
       hideTooltip();
       if (selectedSkillId || focusedDomainId) {
         selectedSkillId = null;
@@ -3535,17 +3552,19 @@ export function createSkillTree(containerEl, callbacks = {}) {
   function onLegendClick() {
     const open = legendEl.classList.toggle("is-visible");
     btnLegend.classList.toggle("is-active", open);
+    btnLegend.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   svg.addEventListener("pointerdown", onPointerDown);
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerUp);
+  window.addEventListener("blur", onWindowBlur);
   document.addEventListener("pointerdown", onDocumentPointerDown);
   svg.addEventListener("wheel", onWheel, { passive: false });
   svg.addEventListener("click", onSvgClick);
   svg.addEventListener("dblclick", onSvgDblClick);
-  root.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keydown", onKeyDown);
 
   btnSearchToggle.addEventListener("click", onSearchToggleClick);
   btnSearchClear.addEventListener("click", onSearchClearClick);
@@ -3647,9 +3666,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
           if (!destroyed) {
             for (const item of renderedDomains.values()) {
               item.el.classList.remove("lc-domain--bloom");
+              item.el.querySelectorAll(".lc-domain-bloom-ring").forEach((n) => n.remove());
             }
             for (const item of renderedNodes.values()) {
               item.el.classList.remove("lc-node--bloom");
+              item.el.querySelectorAll(".lc-node-bloom-ring").forEach((n) => n.remove());
             }
           }
         }, BLOOM_DURATION_MS);
@@ -3669,6 +3690,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
   function update(state, opts = {}) {
     if (destroyed) return;
+    clearCelebration();
     currentState = state || {};
 
     if (opts && (opts.viewMode === "frontier" || opts.viewMode === "full")) {
@@ -4028,11 +4050,12 @@ export function createSkillTree(containerEl, callbacks = {}) {
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", onPointerUp);
     window.removeEventListener("pointercancel", onPointerUp);
+    window.removeEventListener("blur", onWindowBlur);
     document.removeEventListener("pointerdown", onDocumentPointerDown);
     svg.removeEventListener("wheel", onWheel);
     svg.removeEventListener("click", onSvgClick);
     svg.removeEventListener("dblclick", onSvgDblClick);
-    root.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("resize", handleResize);
     btnSearchToggle.removeEventListener("click", onSearchToggleClick);
     btnSearchClear.removeEventListener("click", onSearchClearClick);

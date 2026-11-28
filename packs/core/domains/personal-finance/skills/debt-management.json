@@ -2,8 +2,9 @@
   "id": "personal-finance.debt-management",
   "domain_id": "personal-finance",
   "name": "Debt, APR & Interest Traps",
-  "summary": "Calculate true borrowing costs, avoid predatory debt, and execute structured payoff strategies.",
+  "summary": "Calculate true borrowing costs, spot predatory lending traps before signing, and build structured payoff plans.",
   "order": 4,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "personal-finance.banking-credit", "min_level": 2.0 }
@@ -13,25 +14,59 @@
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Explains how compounding interest works against a borrower on revolving credit balances and deferred-interest promotions.",
-        "Identifies predatory debt traps including payday loans, title loans, rent-to-own markups, and Buy-Now-Pay-Later stacking.",
-        "Compares the debt avalanche (highest APR first) and debt snowball (smallest balance first) payoff methods."
+        "Explains how compounding interest works against a borrower on revolving credit balances and deferred-interest ('0% if paid in full') promotions.",
+        "Identifies predatory debt traps including payday loans, auto title loans, rent-to-own markups, and Buy-Now-Pay-Later stacking.",
+        "Compares the debt avalanche (highest APR first) and debt snowball (smallest balance first) payoff methods, including their math vs. motivation trade-offs."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Calculates total interest paid and payoff timeline across different monthly payment amounts using an amortization formula or spreadsheet.",
-        "Evaluates a loan or financing offer by comparing total repayment cost—not just the advertised monthly payment.",
-        "Constructs a realistic debt-free payoff schedule (or evaluates existing obligations) showing exact monthly allocations and interest saved."
+        "Calculates total interest paid and payoff timeline across at least two monthly payment amounts using an amortization calculator or spreadsheet.",
+        "Evaluates a real or sample loan or financing offer by comparing total repayment cost and APR—not just the advertised monthly payment.",
+        "Constructs a realistic debt-payoff schedule (using real or sample obligations) showing exact monthly allocations, payoff dates, and total interest saved."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Models refinancing, balance-transfer fee break-even points, or student loan repayment options across multiple interest-rate scenarios.",
-        "Helps a peer audit their loan terms and build a concrete payoff plan that lowers total interest cost."
+        "Models refinancing, balance-transfer fee break-even points, or student-loan repayment plans across multiple interest-rate scenarios in a clear spreadsheet.",
+        "Coaches a peer through auditing a sample loan or financing offer and building a payoff plan that lowers total interest cost, using guiding questions rather than lecturing."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Debt Collection & Managing Debt",
+      "type": "guide",
+      "author_or_source": "Consumer Financial Protection Bureau (CFPB)",
+      "url": "https://www.consumerfinance.gov/consumer-tools/debt-collection/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Debt & APR guides (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Plain-language explanations of APR, minimum payments, predatory lending traps, and borrower protections."
+    },
+    {
+      "title": "Credit, Loans, and Debt",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (consumer.gov)",
+      "url": "https://consumer.gov/section/credit-loans-and-debt",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Short consumer explainers (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Clear warnings on payday loans, title loans, and rent-to-own contracts with simple cost comparisons."
+    },
+    {
+      "title": "I Will Teach You to Be Rich",
+      "type": "book",
+      "author_or_source": "Ramit Sethi",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1 ('Optimize Your Credit Cards' & debt payoff section, ~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Direct, practical walkthrough of APR math, avoiding revolving debt traps, and structuring systematic payoff plans."
+    }
+  ]
 }

@@ -2,8 +2,9 @@
   "id": "relationships-social.healthy-boundaries",
   "domain_id": "relationships-social",
   "name": "Healthy Boundaries & Consent",
-  "summary": "Know your limits, state personal boundaries calmly without hostility, and respect others' boundaries immediately.",
+  "summary": "Know your limits, state personal boundaries clearly without hostility, and honor others' boundaries immediately.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -17,17 +18,40 @@
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "States personal limits (time, digital privacy, physical space, or commitments) clearly, kindly, and without over-apologizing or attacking.",
-        "Accepts another person's 'no' or boundary adjustment gracefully on the first ask without sulking, bargaining, or guilt-tripping.",
-        "Follows through consistently when a stated boundary is tested, adjusting access or participation calmly."
+        "States personal limits (time, digital privacy, physical space, or commitments) clearly and calmly in a real or realistically practiced scenario—without over-apologizing or attacking.",
+        "Honors another person's 'no' or boundary adjustment immediately on the first ask—stepping back or adjusting plans cleanly without pressuring, bargaining, or guilt-tripping.",
+        "Follows through consistently when a stated boundary is tested in a real or simulated situation, adjusting personal access or participation calmly."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Maintains firm, respectful boundaries with a persistent or manipulative peer/adult without escalating drama.",
-        "Models consent-first norms and coaches peers on setting clear expectations before group trips, projects, or shared housing."
+        "Maintains firm, calm boundaries with a persistent or manipulative peer or adult—restating the limit clearly and stepping away or seeking backup without escalating.",
+        "Models consent-first norms and coaches peers on co-creating clear expectations before group trips, projects, or shared living using Active Listening."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Set Boundaries, Find Peace: A Guide to Reclaiming Yourself",
+      "type": "book",
+      "author_or_source": "Nedra Glover Tawwab",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–3: What Boundaries Are & How to Express Them (~45 pages)",
+      "co_review_recommended": false,
+      "notes": "Clear, direct scripts for naming time, digital, and emotional limits without guilt or aggression."
+    },
+    {
+      "title": "Teaching Kids About Boundaries and Empathy",
+      "type": "guide",
+      "author_or_source": "Child Mind Institute",
+      "url": "https://childmind.org/article/teaching-kids-boundaries-empathy/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": true,
+      "notes": "Evidence-based overview of recognizing discomfort signals, asserting limits early, and honoring consent."
+    }
+  ]
 }

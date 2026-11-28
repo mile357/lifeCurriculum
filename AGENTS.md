@@ -33,6 +33,7 @@ Before non-trivial changes:
 
 ## 3. Software Architecture Philosophy
 
+- **Default to Modular Architecture (Never Monolithic)**: Structure both backend and frontend code into focused, cohesive modules with single responsibilities and clean public boundaries (e.g., native ES modules under `public/js/`, domain-specific Python modules under `lc_engine/`). Never accumulate unrelated views, modals, or workflows into a single monolithic host file — when building or expanding features (including the Guide Hub), split new views and subsystems into dedicated modules automatically.
 - **Uniform Abstractions ("No Special Cases")**: Generalize capabilities in the core engine rather than hard-coding special-case features into host files.
 - **Zero-Ceremony Modularity**: Keep features and content self-contained and drop-in where practical, with clean documented contracts that don't require editing core host files or wrestling complex build chains.
 - **Strict Decoupling via Events/Intents**: Modules should never reach into another module's internal state; communicate across boundaries through clean contracts or events.

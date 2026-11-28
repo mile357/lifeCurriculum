@@ -4,6 +4,7 @@
   "name": "Contracts, Leases & Consumer Law",
   "summary": "Read binding agreements critically, spot hidden obligations, and assert tenant and consumer protections in writing.",
   "order": 5,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -18,24 +19,58 @@
       "label": "Foundational Knowledge",
       "criteria": [
         "Explains the elements of an enforceable contract (offer, acceptance, consideration, capacity) and why verbal promises rarely override written terms.",
-        "Identifies red-flag clauses in leases, gym/software subscriptions, and service contracts (auto-renewal, arbitration, early termination fees, joint-and-several liability).",
-        "Describes basic consumer and tenant protections including security deposit itemization, cooling-off/chargeback paths, and written notice rules."
+        "Identifies red-flag clauses in leases, gym or software subscriptions, and service contracts (auto-renewal, arbitration, early termination fees, joint-and-several liability).",
+        "Describes basic consumer and tenant protections including security deposit itemization, chargeback or dispute paths, and written notice rules."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
         "Audits a sample apartment lease or service agreement, highlighting every payment obligation, renewal deadline, deposit condition, and termination notice requirement.",
-        "Conducts a complete move-in/move-out condition inspection using timestamped photos and a written checklist.",
-        "Writes a clear, professional, evidence-backed dispute or repair-request letter citing dates, invoice/lease clauses, and a specific resolution deadline."
+        "Conducts a complete real or simulated move-in/move-out condition inspection (e.g., auditing a sample room or rental space) using timestamped photos and a written checklist.",
+        "Writes a clear, evidence-backed dispute or repair-request letter (real or simulated) citing dates, invoice or lease clauses, and a specific resolution deadline."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Negotiates a written contract or lease modification (e.g., fee waiver, maintenance addendum, sublease clause) cleanly before signing.",
-        "Guides a peer through auditing a real lease, car purchase order, or disputed billing statement and drafting a formal consumer complaint."
+        "Negotiates a real or realistically simulated written contract or lease modification (e.g., fee waiver, maintenance addendum, or cancellation terms) cleanly before signing.",
+        "Guides a peer through auditing a real or sample lease, purchase order, or disputed billing statement and drafting a formal consumer complaint using clear checklists."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Consumer Advice — Shopping, Contracts & Scams",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (FTC)",
+      "url": "https://consumer.ftc.gov/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min topic guides",
+      "co_review_recommended": false,
+      "notes": "Plain-language federal guidance on subscription auto-renewals, warranties, billing disputes, and consumer rights."
+    },
+    {
+      "title": "HUD — Tenant Rights, Laws and Protections",
+      "type": "guide",
+      "author_or_source": "U.S. Department of Housing and Urban Development",
+      "url": "https://www.hud.gov/topics/rental_assistance/tenantrights",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min state-by-state reference",
+      "co_review_recommended": false,
+      "notes": "Official portal linking to state landlord-tenant handbooks, security deposit rules, and habitability standards."
+    },
+    {
+      "title": "Every Tenant's Legal Guide",
+      "type": "book",
+      "author_or_source": "Janet Portman & Ann O'Connell (Nolo)",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–3: Leases, Deposits & Move-In Checklists (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Clear, practical plain-English reference on decoding leases, documenting move-in condition, and writing repair notices."
+    }
+  ]
 }

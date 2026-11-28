@@ -51,7 +51,7 @@ def get_packs_dir(packs_dir: Optional[Union[str, Path]] = None) -> Path:
     env_dir = os.environ.get("LC_PACKS_DIR", "").strip()
     if env_dir:
         return Path(env_dir)
-    return PACKS_DIR
+    return _DEFAULT_PACKS_DIR
 
 
 def compute_content_hash(obj: Any) -> str:
@@ -85,13 +85,13 @@ def _load_overrides_map(conn: Optional[sqlite3.Connection]) -> dict[tuple[str, s
     if conn is None:
         return {}
     try:
-        cur = conn.execute(
-            """
-            SELECT entity_type, entity_id, pack_id, disabled, override_json, base_hash, updated_at
-            FROM curriculum_overrides
-            """
-        )
-        rows = cur.fetchall()
+        with DB_LOCK:
+            rows = conn.execute(
+                """
+                SELECT entity_type, entity_id, pack_id, disabled, override_json, base_hash, updated_at
+                FROM curriculum_overrides
+                """
+            ).fetchall()
     except sqlite3.OperationalError:
         return {}
 
@@ -106,9 +106,12 @@ def _load_overrides_map(conn: Optional[sqlite3.Connection]) -> dict[tuple[str, s
         updated_at = row[6]
         override_data: Optional[dict[str, Any]] = None
         if raw_override is not None and str(raw_override).strip() != "":
-            parsed = json.loads(raw_override)
-            if isinstance(parsed, dict) and len(parsed) > 0:
-                override_data = parsed
+            try:
+                parsed = json.loads(raw_override)
+                if isinstance(parsed, dict) and len(parsed) > 0:
+                    override_data = parsed
+            except (json.JSONDecodeError, TypeError):
+                override_data = None
         overrides[(entity_type, entity_id)] = {
             "entity_type": entity_type,
             "entity_id": entity_id,
@@ -204,82 +207,161 @@ def load_catalog(
     domains_raw: dict[str, dict[str, Any]] = {}
     skills_raw: dict[str, dict[str, Any]] = {}
     quizzes_raw: dict[str, dict[str, Any]] = {}
+    warnings: list[dict[str, Any]] = []
 
     for pdir in _iter_pack_dirs(base_dir):
-        pack_raw = _read_json_file(pdir / "pack.json")
-        pack_id = str(pack_raw.get("id") or pdir.name)
+        is_core_dir = pdir.name == "core"
+        try:
+            pack_raw = _read_json_file(pdir / "pack.json")
+            if not isinstance(pack_raw, dict):
+                raise ValueError("pack.json must be a JSON object.")
+            pack_id = str(pack_raw.get("id") or pdir.name)
+
+            # Stage pack items first so a malformed optional pack never leaves partial data
+            staged_domains: dict[str, dict[str, Any]] = {}
+            staged_quizzes: dict[str, dict[str, Any]] = {}
+            staged_skills: dict[str, dict[str, Any]] = {}
+            pack_warnings: list[dict[str, Any]] = []
+
+            domains_root = pdir / "domains"
+            if domains_root.is_dir():
+                for ddir in sorted(domains_root.iterdir()):
+                    if not ddir.is_dir() or ddir.name.startswith("."):
+                        continue
+
+                    domain_file = ddir / "domain.json"
+                    if domain_file.is_file():
+                        d_raw = _read_json_file(domain_file)
+                        if not isinstance(d_raw, dict):
+                            raise ValueError(f"{domain_file.name} must be a JSON object.")
+                        disk_hash = compute_content_hash(d_raw)
+                        domain_id = str(d_raw.get("id") or ddir.name)
+                        if domain_id in domains_raw or domain_id in staged_domains:
+                            existing_pack = (
+                                domains_raw[domain_id]["pack_id"]
+                                if domain_id in domains_raw
+                                else pack_id
+                            )
+                            pack_warnings.append(
+                                {
+                                    "code": "domain_id_collision",
+                                    "pack_id": pack_id,
+                                    "entity_id": domain_id,
+                                    "message": f"Pack '{pack_id}' skipped duplicate domain '{domain_id}' (already defined by '{existing_pack}').",
+                                }
+                            )
+                        else:
+                            ov = overrides.get(("domain", domain_id))
+                            disabled = bool(ov["disabled"]) if ov else False
+                            override_data = ov["override_data"] if ov else None
+                            is_overridden = override_data is not None
+
+                            merged_domain = copy.deepcopy(d_raw)
+                            if isinstance(override_data, dict):
+                                merged_domain.update(copy.deepcopy(override_data))
+                            merged_domain["id"] = domain_id
+                            merged_domain["pack_id"] = pack_id
+                            merged_domain["disabled"] = disabled
+                            merged_domain["is_overridden"] = is_overridden
+                            merged_domain["base_hash"] = disk_hash
+                            staged_domains[domain_id] = merged_domain
+
+                    quiz_file = ddir / "quiz.json"
+                    if quiz_file.is_file():
+                        q_raw = _read_json_file(quiz_file)
+                        if not isinstance(q_raw, dict):
+                            raise ValueError(f"{quiz_file.name} must be a JSON object.")
+                        q_domain_id = str(q_raw.get("domain_id") or ddir.name)
+                        if q_domain_id in quizzes_raw or q_domain_id in staged_quizzes:
+                            existing_pack = (
+                                quizzes_raw[q_domain_id]["pack_id"]
+                                if q_domain_id in quizzes_raw
+                                else pack_id
+                            )
+                            pack_warnings.append(
+                                {
+                                    "code": "quiz_id_collision",
+                                    "pack_id": pack_id,
+                                    "entity_id": q_domain_id,
+                                    "message": f"Pack '{pack_id}' skipped duplicate quiz for domain '{q_domain_id}' (already defined by '{existing_pack}').",
+                                }
+                            )
+                        else:
+                            quiz_entry = copy.deepcopy(q_raw)
+                            quiz_entry["domain_id"] = q_domain_id
+                            quiz_entry["pack_id"] = pack_id
+                            quiz_entry["base_hash"] = compute_content_hash(q_raw)
+                            staged_quizzes[q_domain_id] = quiz_entry
+
+                    skills_dir = ddir / "skills"
+                    if skills_dir.is_dir():
+                        for sfile in sorted(skills_dir.glob("*.json")):
+                            if sfile.name.startswith("."):
+                                continue
+                            s_raw = _read_json_file(sfile)
+                            if not isinstance(s_raw, dict):
+                                raise ValueError(f"{sfile.name} must be a JSON object.")
+                            disk_hash = compute_content_hash(s_raw)
+                            skill_id = str(s_raw.get("id") or f"{ddir.name}.{sfile.stem}")
+                            if skill_id in skills_raw or skill_id in staged_skills:
+                                existing_pack = (
+                                    skills_raw[skill_id]["pack_id"]
+                                    if skill_id in skills_raw
+                                    else pack_id
+                                )
+                                pack_warnings.append(
+                                    {
+                                        "code": "skill_id_collision",
+                                        "pack_id": pack_id,
+                                        "entity_id": skill_id,
+                                        "message": f"Pack '{pack_id}' skipped duplicate skill '{skill_id}' (already defined by '{existing_pack}').",
+                                    }
+                                )
+                                continue
+                            skill_domain_id = str(s_raw.get("domain_id") or ddir.name)
+                            ov = overrides.get(("skill", skill_id))
+                            disabled = bool(ov["disabled"]) if ov else False
+                            override_data = ov["override_data"] if ov else None
+                            is_overridden = override_data is not None
+
+                            merged_skill = copy.deepcopy(s_raw)
+                            if isinstance(override_data, dict):
+                                merged_skill.update(copy.deepcopy(override_data))
+                            merged_skill["id"] = skill_id
+                            merged_skill["domain_id"] = str(
+                                merged_skill.get("domain_id") or skill_domain_id
+                            )
+                            if "skill_type" not in merged_skill or merged_skill["skill_type"] is None:
+                                merged_skill["skill_type"] = "capability"
+                            if "resources" not in merged_skill or merged_skill["resources"] is None:
+                                merged_skill["resources"] = []
+                            merged_skill["pack_id"] = pack_id
+                            merged_skill["disabled"] = disabled
+                            merged_skill["is_overridden"] = is_overridden
+                            merged_skill["base_hash"] = disk_hash
+                            staged_skills[skill_id] = merged_skill
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            if is_core_dir:
+                raise
+            warnings.append(
+                {
+                    "code": "pack_load_error",
+                    "pack_id": pdir.name,
+                    "entity_id": pdir.name,
+                    "message": f"Skipped malformed drop-in pack '{pdir.name}': {exc}",
+                }
+            )
+            continue
+
         pack_entry = copy.deepcopy(pack_raw)
         pack_entry["id"] = pack_id
         pack_entry["pack_id"] = pack_id
         pack_entry["base_hash"] = compute_content_hash(pack_raw)
         packs[pack_id] = pack_entry
-
-        domains_root = pdir / "domains"
-        if not domains_root.is_dir():
-            continue
-
-        for ddir in sorted(domains_root.iterdir()):
-            if not ddir.is_dir() or ddir.name.startswith("."):
-                continue
-
-            domain_file = ddir / "domain.json"
-            if domain_file.is_file():
-                d_raw = _read_json_file(domain_file)
-                disk_hash = compute_content_hash(d_raw)
-                domain_id = str(d_raw.get("id") or ddir.name)
-                ov = overrides.get(("domain", domain_id))
-                disabled = bool(ov["disabled"]) if ov else False
-                override_data = ov["override_data"] if ov else None
-                is_overridden = override_data is not None
-
-                merged_domain = copy.deepcopy(d_raw)
-                if isinstance(override_data, dict):
-                    merged_domain.update(copy.deepcopy(override_data))
-                merged_domain["id"] = domain_id
-                merged_domain["pack_id"] = pack_id
-                merged_domain["disabled"] = disabled
-                merged_domain["is_overridden"] = is_overridden
-                merged_domain["base_hash"] = disk_hash
-                domains_raw[domain_id] = merged_domain
-
-            quiz_file = ddir / "quiz.json"
-            if quiz_file.is_file():
-                q_raw = _read_json_file(quiz_file)
-                q_domain_id = str(q_raw.get("domain_id") or ddir.name)
-                quiz_entry = copy.deepcopy(q_raw)
-                quiz_entry["domain_id"] = q_domain_id
-                quiz_entry["pack_id"] = pack_id
-                quiz_entry["base_hash"] = compute_content_hash(q_raw)
-                quizzes_raw[q_domain_id] = quiz_entry
-
-            skills_dir = ddir / "skills"
-            if skills_dir.is_dir():
-                for sfile in sorted(skills_dir.glob("*.json")):
-                    if sfile.name.startswith("."):
-                        continue
-                    s_raw = _read_json_file(sfile)
-                    disk_hash = compute_content_hash(s_raw)
-                    skill_id = str(s_raw.get("id") or f"{ddir.name}.{sfile.stem}")
-                    skill_domain_id = str(s_raw.get("domain_id") or ddir.name)
-                    ov = overrides.get(("skill", skill_id))
-                    disabled = bool(ov["disabled"]) if ov else False
-                    override_data = ov["override_data"] if ov else None
-                    is_overridden = override_data is not None
-
-                    merged_skill = copy.deepcopy(s_raw)
-                    if isinstance(override_data, dict):
-                        merged_skill.update(copy.deepcopy(override_data))
-                    merged_skill["id"] = skill_id
-                    merged_skill["domain_id"] = str(merged_skill.get("domain_id") or skill_domain_id)
-                    if "skill_type" not in merged_skill or merged_skill["skill_type"] is None:
-                        merged_skill["skill_type"] = "capability"
-                    if "resources" not in merged_skill or merged_skill["resources"] is None:
-                        merged_skill["resources"] = []
-                    merged_skill["pack_id"] = pack_id
-                    merged_skill["disabled"] = disabled
-                    merged_skill["is_overridden"] = is_overridden
-                    merged_skill["base_hash"] = disk_hash
-                    skills_raw[skill_id] = merged_skill
+        domains_raw.update(staged_domains)
+        quizzes_raw.update(staged_quizzes)
+        skills_raw.update(staged_skills)
+        warnings.extend(pack_warnings)
 
     disabled_domain_ids = sorted(
         did for did, dom in domains_raw.items() if dom.get("disabled")
@@ -366,6 +448,7 @@ def load_catalog(
         "quizzes": quizzes,
         "disabled_domain_ids": disabled_domain_ids,
         "disabled_skill_ids": disabled_skill_ids,
+        "warnings": warnings,
     }
 
 
@@ -430,16 +513,26 @@ def save_override(
             raise ValueError("override_data must be a dict or None.")
 
         if parsed_override is not None:
-            if entity_type == "skill":
-                if "skill_type" in parsed_override and parsed_override["skill_type"] is not None:
-                    st_errs = validate_skill_type(parsed_override["skill_type"], f"override '{entity_id}'")
-                    if st_errs:
-                        raise ValueError(st_errs[0])
-                if "resources" in parsed_override and parsed_override["resources"] is not None:
-                    res_errs = validate_skill_resources(parsed_override["resources"], f"override '{entity_id}'")
-                    if res_errs:
-                        raise ValueError(res_errs[0])
-            new_override_json = json.dumps(parsed_override, ensure_ascii=False)
+            sanitized_override = {
+                k: v for k, v in parsed_override.items() if k not in ("id", "pack_id", "domain_id")
+            }
+            if not sanitized_override:
+                new_override_json = None
+            else:
+                if entity_type == "skill":
+                    if "skill_type" in sanitized_override and sanitized_override["skill_type"] is not None:
+                        st_errs = validate_skill_type(
+                            sanitized_override["skill_type"], f"override '{entity_id}'"
+                        )
+                        if st_errs:
+                            raise ValueError(st_errs[0])
+                    if "resources" in sanitized_override and sanitized_override["resources"] is not None:
+                        res_errs = validate_skill_resources(
+                            sanitized_override["resources"], f"override '{entity_id}'"
+                        )
+                        if res_errs:
+                            raise ValueError(res_errs[0])
+                new_override_json = json.dumps(sanitized_override, ensure_ascii=False)
 
         if base_hash is not None:
             new_base_hash = base_hash
@@ -451,11 +544,11 @@ def save_override(
             )
 
         if new_disabled == 0 and new_override_json is None:
-            conn.execute(
-                "DELETE FROM curriculum_overrides WHERE entity_type = ? AND entity_id = ?",
-                (entity_type, entity_id),
-            )
-            conn.commit()
+            with conn:
+                conn.execute(
+                    "DELETE FROM curriculum_overrides WHERE entity_type = ? AND entity_id = ?",
+                    (entity_type, entity_id),
+                )
             return {
                 "entity_type": entity_type,
                 "entity_id": entity_id,
@@ -466,21 +559,21 @@ def save_override(
                 "updated_at": now,
             }
 
-        conn.execute(
-            """
-            INSERT INTO curriculum_overrides (
-                entity_type, entity_id, pack_id, disabled, override_json, base_hash, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(entity_type, entity_id) DO UPDATE SET
-                pack_id = excluded.pack_id,
-                disabled = excluded.disabled,
-                override_json = excluded.override_json,
-                base_hash = COALESCE(excluded.base_hash, curriculum_overrides.base_hash),
-                updated_at = excluded.updated_at
-            """,
-            (entity_type, entity_id, pack_id, new_disabled, new_override_json, new_base_hash, now),
-        )
-        conn.commit()
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO curriculum_overrides (
+                    entity_type, entity_id, pack_id, disabled, override_json, base_hash, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(entity_type, entity_id) DO UPDATE SET
+                    pack_id = excluded.pack_id,
+                    disabled = excluded.disabled,
+                    override_json = excluded.override_json,
+                    base_hash = COALESCE(excluded.base_hash, curriculum_overrides.base_hash),
+                    updated_at = excluded.updated_at
+                """,
+                (entity_type, entity_id, pack_id, new_disabled, new_override_json, new_base_hash, now),
+            )
 
     return {
         "entity_type": entity_type,
@@ -535,7 +628,7 @@ def create_custom_skill(
 ) -> dict[str, Any]:
     """Create a local family skill in packs/local-custom/domains/<domain_id>/skills/<slug>.json."""
     domain_id_clean = str(domain_id or "").strip()
-    if not domain_id_clean or "/" in domain_id_clean or "\\" in domain_id_clean or ".." in domain_id_clean:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", domain_id_clean):
         raise ValueError("Invalid domain_id.")
 
     name_clean = str(name or "").strip()

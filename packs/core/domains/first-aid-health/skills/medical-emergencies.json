@@ -4,6 +4,7 @@
   "name": "Sudden Illness: Stroke, Cardiac, Asthma & Diabetes",
   "summary": "Spot time-critical medical emergencies early and deliver safe immediate care while EMS responds.",
   "order": 8,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "first-aid-health.scene-assessment", "min_level": 3.0 },
@@ -12,27 +13,62 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Explains the FAST stroke check (Face drooping, Arm weakness, Speech difficulty, Time to call 911 and note time last seen normal).",
-        "Lists classic and atypical heart attack warning signs and explains why aspirin (chewed, if no allergy/bleed risk and advised) and calm rest matter.",
-        "Describes emergency care for asthma attacks, diabetic hypoglycemia (fast-acting sugar for alert patient), seizures (protect head, never restrain or put anything in mouth), and Poison Control (1-800-222-1222)."
+        "Explains the FAST stroke check (Face drooping, Arm weakness, Speech difficulty, Time to call 911 and note the time last seen normal).",
+        "Identifies classic and atypical heart attack warning signs and explains why calling 911 immediately, calm rest, and chewed aspirin (if advised/permitted with no allergy or bleed risk) matter.",
+        "Explains immediate care for asthma attacks, diabetic low blood sugar (fast-acting sugar ONLY if alert and able to swallow), seizures (protect head, never restrain or put anything in mouth), and Poison Control (1-800-222-1222)."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Executes a FAST stroke screen accurately in simulation and records exact symptom onset time for EMS.",
-        "Assists a simulated patient with their prescribed rescue inhaler or fast-acting oral glucose safely only when alert enough to swallow.",
-        "Manages a simulated seizure calmly: clears hazards, cushions head, times duration, rolls to recovery position afterward, and identifies when 911 is required."
+        "Runs a FAST stroke screen accurately in a simulation and records exact symptom onset time for arriving EMS.",
+        "Demonstrates safely assisting a simulated alert patient with their prescribed rescue inhaler or fast-acting oral sugar (and explains why nothing goes by mouth if unresponsive).",
+        "Manages a simulated seizure calmly with zero safety violations: clears nearby hazards, cushions the head, times the seizure, rolls the patient to the recovery position afterward, and identifies when to call 911."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Maintains an organized emergency medical action sheet (allergies, meds, doctor contacts, Poison Control) for household or trip use.",
-        "Leads scenario drills integrating sudden illness recognition with CPR/AED readiness."
+        "Creates an organized household or trip emergency medical action sheet (allergies, medications, ICE contacts, Poison Control) kept accessible for emergencies.",
+        "Leads scenario drills combining sudden-illness recognition with scene assessment and CPR/AED readiness (with a Guide/adult present) using descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "F.A.S.T. Stroke Warning Signs",
+      "type": "guide",
+      "author_or_source": "American Stroke Association (AHA)",
+      "url": "https://www.stroke.org/en/about-stroke/stroke-symptoms",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min visual reference",
+      "co_review_recommended": false,
+      "notes": "Memorable breakdown of Face, Arm, Speech, and Time — and why noting 'time last seen normal' guides hospital care."
+    },
+    {
+      "title": "Warning Signs of a Heart Attack",
+      "type": "guide",
+      "author_or_source": "American Heart Association (AHA)",
+      "url": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min guide",
+      "co_review_recommended": false,
+      "notes": "Covers both classic chest pressure and atypical symptoms like jaw/back pain, shortness of breath, and nausea."
+    },
+    {
+      "title": "Poison Help & Emergency First Aid",
+      "type": "guide",
+      "author_or_source": "Poison Control (National Capital Poison Center)",
+      "url": "https://www.poison.org/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5 min reference + 1-800-222-1222 info",
+      "co_review_recommended": false,
+      "notes": "Official U.S. Poison Control resource explaining when to call 1-800-222-1222 vs. 911."
+    }
+  ]
 }

@@ -4,6 +4,7 @@
   "name": "Troubleshooting Tech Issues",
   "summary": "Diagnose hardware, Wi-Fi, and software problems systematically without panic or unsafe quick fixes.",
   "order": 5,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -23,24 +24,48 @@
       "label": "Foundational Knowledge",
       "criteria": [
         "Describes a structured divide-and-conquer troubleshooting loop (reproduce, read exact error text, check physical/power/network layer, isolate one variable at a time).",
-        "Explains how to verify whether an issue is device-specific, app-specific, local-network, or upstream service outage.",
-        "Identifies dangerous troubleshooting advice (random registry cleaners, untrusted driver downloads, disabling firewalls permanently)."
+        "Explains how to verify whether an issue is device-specific, app-specific, local-network, or an upstream service outage.",
+        "Identifies dangerous troubleshooting advice (random registry cleaners, untrusted driver downloads, disabling firewalls permanently, calling fake pop-up tech-support numbers)."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Resolves common everyday tech issues independently (printer/Bluetooth pairing, Wi-Fi/DNS hiccup, browser cache/extension conflict, storage full, mic/camera permissions).",
-        "Captures exact error messages, OS/app versions, and steps to reproduce when escalating an unresolved bug to IT support.",
-        "Verifies the fix cleanly and confirms backups or settings weren't broken in the process."
+        "Resolves at least three real or realistically simulated everyday tech issues independently (e.g., printer/Bluetooth pairing, Wi-Fi/DNS hiccup, browser cache/extension conflict, storage full, mic/camera permissions) with zero unsafe downloads.",
+        "Captures exact error messages, OS/app versions, and clear steps to reproduce when escalating an unresolved bug to support.",
+        "Verifies the fix cleanly and confirms backups or settings were not broken in the process."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Diagnoses and resolves a multi-layer issue (e.g., router/mesh setup, OS recovery/reinstall from verified media, or hardware RAM/SSD upgrade) safely.",
-        "Walks a non-technical family member or coworker through resolving a tech problem calmly without taking over the keyboard abruptly."
+        "Diagnoses and resolves a multi-layer issue (e.g., router/mesh setup, OS recovery or reinstall from verified official media, or hardware RAM/SSD upgrade) safely.",
+        "Walks a non-technical family member or coworker through resolving a tech problem calmly using Active Listening without grabbing the keyboard away."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Basic Troubleshooting Techniques",
+      "type": "guide",
+      "author_or_source": "GCFGlobal (GCFLearnFree.org)",
+      "url": "https://edu.gcfglobal.org/en/computerbasics/basic-troubleshooting-techniques/1/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min illustrated walkthrough",
+      "co_review_recommended": false,
+      "notes": "Clear introduction to systematic isolation, checking cables and restarts, and documenting exact error messages."
+    },
+    {
+      "title": "How to Spot, Avoid, and Report Tech Support Scams",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (FTC)",
+      "url": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "6 min safety guide",
+      "co_review_recommended": false,
+      "notes": "Essential warning guide on fake virus pop-ups, remote-access scams, and unsafe driver/cleaner downloads."
+    }
+  ]
 }

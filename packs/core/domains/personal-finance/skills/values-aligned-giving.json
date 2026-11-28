@@ -2,8 +2,9 @@
   "id": "personal-finance.values-aligned-giving",
   "domain_id": "personal-finance",
   "name": "Charitable & Values-Aligned Giving",
-  "summary": "Budget intentional generosity, vet charitable organizations for real impact, and align money with values.",
+  "summary": "Plan intentional generosity within your budget, vet nonprofits for real impact, and align how you spend with what you value most.",
   "order": 11,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "domain_count", "domain_id": "personal-finance", "min_level": 3.0, "count": 4 }
@@ -14,24 +15,58 @@
       "label": "Foundational Knowledge",
       "criteria": [
         "Explains why planned generosity works best as an intentional budget line item rather than reactive impulse giving.",
-        "Identifies key markers of legitimate nonprofits (501(c)(3) status, Form 990 transparency, measurable outcomes vs. vague overhead ratios).",
+        "Identifies key markers of legitimate nonprofits (501(c)(3) status, Form 990 transparency, measurable outcomes vs. overly simplistic overhead ratios).",
         "Distinguishes direct aid, local mutual support, and high-leverage evidence-backed charities."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Sets an annual or monthly giving allocation within a balanced budget and tracks contributions cleanly.",
-        "Vets at least two charitable organizations using public Form 990 filings or independent evaluators, summarizing their impact and governance.",
-        "Audits personal spending from the past 60 days against stated top three life values and makes at least one concrete realignment."
+        "Sets an annual or monthly giving allocation within a real or simulated balanced budget and logs contributions cleanly.",
+        "Vets at least two charitable organizations using public Form 990 filings or independent evaluators (such as Charity Navigator or GiveWell), summarizing their impact and governance (written or spoken).",
+        "Audits personal spending from the past 30–60 days (or a realistic sample spending log) against stated top three life values and identifies at least one concrete realignment."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Organizes a group giving project, fundraiser, or family giving council with transparent budgeting and post-grant follow-up.",
-        "Articulates a personal financial philosophy balancing security, freedom, generosity, and stewardship."
+        "Organizes a group giving project, fundraiser, or family giving council with transparent budgeting, vetting criteria, and post-grant follow-up.",
+        "Articulates a personal financial philosophy (written or spoken) balancing security, freedom, generosity, and stewardship with concrete budget percentages."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Charity Navigator — Evaluate Charities",
+      "type": "interactive",
+      "author_or_source": "Charity Navigator",
+      "url": "https://www.charitynavigator.org/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Look up 2–3 nonprofits (~10–15 min)",
+      "co_review_recommended": false,
+      "notes": "Free independent nonprofit evaluator showing 501(c)(3) status, Form 990 accountability, and impact ratings."
+    },
+    {
+      "title": "Before Giving to a Charity",
+      "type": "guide",
+      "author_or_source": "Federal Trade Commission (FTC)",
+      "url": "https://consumer.ftc.gov/articles/before-giving-charity",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Short consumer checklist (~5–10 min)",
+      "co_review_recommended": false,
+      "notes": "Practical federal checklist for verifying legitimate nonprofits and avoiding fake charity or disaster-relief scams."
+    },
+    {
+      "title": "Doing Good Better",
+      "type": "book",
+      "author_or_source": "William MacAskill",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–2 on measuring real charitable impact (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Engaging introduction to evaluating charity effectiveness by real-world outcomes rather than marketing alone."
+    }
+  ]
 }

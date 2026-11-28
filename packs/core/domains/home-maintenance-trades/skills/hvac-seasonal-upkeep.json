@@ -4,6 +4,7 @@
   "name": "Seasonal Home Upkeep & Appliance Care",
   "summary": "Keep heating, cooling, vents, alarms, and plumbing protected year-round with simple preventive maintenance.",
   "order": 9,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "home-maintenance-trades.plumbing-electrical-safety", "min_level": 2.5 }
@@ -11,27 +12,51 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Explains why clogged furnace filters, lint-packed dryer ducts, and dusty refrigerator coils waste energy and create fire hazards.",
-        "Describes smoke and carbon monoxide detector placement, testing schedules, and 10-year sensor replacement lifespans.",
-        "Lists seasonal tasks: disconnecting/draining outdoor hoses before frost, clearing gutters/downspouts, checking weatherstripping, and reading utility meters."
+        "Explains why clogged HVAC air filters, lint-packed dryer exhaust ducts, and dusty refrigerator coils waste energy, strain motors, and create fire hazards.",
+        "Explains smoke and carbon monoxide detector placement, monthly testing schedules, battery replacement, and typical 10-year sensor lifespans.",
+        "Identifies key seasonal upkeep tasks: disconnecting and draining outdoor hoses before freezing temperatures, checking gutters/downspouts, inspecting weatherstripping, and checking fire extinguisher pressure gauges."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Replaces a furnace/HVAC air filter with the correct size and airflow arrow direction.",
-        "Tests all smoke/CO alarms, vacuums dryer lint traps/exhaust ducting and fridge coils safely, and cleans range-hood grease filters.",
-        "Completes a seasonal home walkthrough (outdoor spigots, window seals, sump/drain check, fire extinguisher pressure gauge)."
+        "Replaces a furnace, central-air, or window-unit air filter with the correct size and airflow arrow pointing toward the blower (or inspects accessible home air vents/filters with household permission).",
+        "Tests smoke and CO alarms cleanly, clears dryer lint traps and accessible exhaust lint safely, and cleans a range-hood grease filter or dusty fridge/vent grille with power off.",
+        "Completes a seasonal home upkeep walkthrough (outdoor spigots/hoses, door/window weatherstripping, under-sink leak check, and fire extinguisher gauge) and records any needed follow-up items."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Sets up and runs a recurring 12-month home maintenance calendar covering every major appliance and seasonal check.",
-        "Audits home drafts, lighting efficiency, or water leaks and implements measurable utility-saving improvements."
+        "Builds a recurring 12-month home maintenance schedule covering major appliances and seasonal transitions, and runs at least one full seasonal cycle.",
+        "Audits home air drafts, lighting efficiency, or slow plumbing leaks and implements a practical energy- or water-saving improvement (such as weatherstripping or low-flow aerators)."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Smoke Alarms & Dryer Fire Safety Tips",
+      "type": "guide",
+      "author_or_source": "National Fire Protection Association (NFPA)",
+      "url": "https://www.nfpa.org/en/education-and-research/home-fire-safety/smoke-alarms",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min safety checklists",
+      "co_review_recommended": false,
+      "notes": "Official guidance on smoke/CO alarm placement, monthly testing, and 10-year replacement schedules."
+    },
+    {
+      "title": "Seasonal Home Maintenance Checklist",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/home-finances/21015007/seasonal-home-maintenance-checklist",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min seasonal checklist",
+      "co_review_recommended": false,
+      "notes": "Practical spring-through-winter walkthrough covering HVAC filters, outdoor spigots, weatherstripping, and appliance care."
+    }
+  ]
 }

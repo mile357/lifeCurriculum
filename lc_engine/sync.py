@@ -30,11 +30,54 @@ except ImportError:
 _SYNC_LOCK = threading.Lock()
 _SYNC_SESSIONS: dict[str, dict[str, Any]] = {}
 _SESSION_TTL_SECONDS = 3600
+_MAX_SYNC_SESSIONS = 16
 
+MAX_ZIP_BYTES = 25 * 1024 * 1024
+MAX_EXTRACTED_BYTES = 50 * 1024 * 1024
+MAX_ENTRY_BYTES = 5 * 1024 * 1024
+MAX_ZIP_ENTRIES = 5000
+
+_PACK_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 _GITHUB_URL_RE = re.compile(
-    r"^https?://github\.com/([^/]+)/([^/]+?)(?:\.git)?(?:/tree/([^/]+)(?:/(.*))?)?/?$"
+    r"^https?://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?(?:/tree/([^/?#]+)(?:/([^?#]*))?)?/?$"
 )
 _SHORTHAND_RE = re.compile(r"^([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$")
+
+
+def _validate_pack_id(pack_id: Any) -> str:
+    pid = str(pack_id or "").strip()
+    if not _PACK_ID_RE.fullmatch(pid):
+        raise ValueError(
+            f"Invalid pack_id {pack_id!r}. Must start with an alphanumeric character and contain only letters, digits, '_' or '-'."
+        )
+    return pid
+
+
+def _resolve_contained(root: Path, *parts: str) -> Path:
+    """Resolve root / parts and verify the result remains strictly inside root."""
+    root_resolved = root.resolve()
+    for part in parts:
+        if "\x00" in part:
+            raise ValueError("Invalid null byte in path.")
+    target = root_resolved.joinpath(*parts).resolve()
+    try:
+        target.relative_to(root_resolved)
+    except ValueError as exc:
+        raise ValueError(f"Unsafe path escapes base directory: {'/'.join(parts)!r}") from exc
+    return target
+
+
+def _copy_bounded(src: Any, dst: Any, max_bytes: int, label: str) -> int:
+    total = 0
+    while True:
+        chunk = src.read(65536)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError(f"{label} exceeds safety limit of {max_bytes} bytes.")
+        dst.write(chunk)
+    return total
 
 
 def _utc_now_iso() -> str:
@@ -77,15 +120,16 @@ def _prune_expired_sessions() -> None:
 
 def list_pack_sources(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Return all configured pack_sources ordered by pack_id."""
-    cur = conn.execute(
-        """
-        SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
-        FROM pack_sources
-        ORDER BY pack_id
-        """
-    )
+    with DB_LOCK:
+        rows = conn.execute(
+            """
+            SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
+            FROM pack_sources
+            ORDER BY pack_id
+            """
+        ).fetchall()
     out: list[dict[str, Any]] = []
-    for row in cur.fetchall():
+    for row in rows:
         raw_hashes = row[6] or "{}"
         try:
             hashes = json.loads(raw_hashes)
@@ -115,28 +159,26 @@ def save_pack_source(
     subpath: str = "",
 ) -> dict[str, Any]:
     """Create or update a GitHub source configuration for a pack."""
-    pid = str(pack_id or "").strip()
+    pid = _validate_pack_id(pack_id)
     url = str(repo_url or "").strip()
     br = str(branch or "main").strip() or "main"
     sub = str(subpath or "").strip().strip("/")
-    if not pid:
-        raise ValueError("pack_id is required.")
     if not url:
         raise ValueError("repo_url is required.")
 
     with DB_LOCK:
-        conn.execute(
-            """
-            INSERT INTO pack_sources (pack_id, repo_url, branch, subpath, file_hashes_json)
-            VALUES (?, ?, ?, ?, '{}')
-            ON CONFLICT(pack_id) DO UPDATE SET
-                repo_url = excluded.repo_url,
-                branch = excluded.branch,
-                subpath = excluded.subpath
-            """,
-            (pid, url, br, sub),
-        )
-        conn.commit()
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO pack_sources (pack_id, repo_url, branch, subpath, file_hashes_json)
+                VALUES (?, ?, ?, ?, '{}')
+                ON CONFLICT(pack_id) DO UPDATE SET
+                    repo_url = excluded.repo_url,
+                    branch = excluded.branch,
+                    subpath = excluded.subpath
+                """,
+                (pid, url, br, sub),
+            )
         cur = conn.execute(
             """
             SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
@@ -164,12 +206,16 @@ def _parse_github_repo(repo_url: str, branch: str, subpath: str) -> tuple[str, s
     m = _GITHUB_URL_RE.match(url)
     if m:
         owner, repo, url_branch, url_subpath = m.groups()
+        if owner in (".", "..") or repo in (".", ".."):
+            raise ValueError(f"Unsupported GitHub repository URL: {repo_url!r}.")
         effective_branch = branch or url_branch or "main"
         effective_subpath = (subpath or url_subpath or "").strip("/")
         return owner, repo, effective_branch, effective_subpath
     sh = _SHORTHAND_RE.match(url)
     if sh:
         owner, repo = sh.groups()
+        if owner in (".", "..") or repo in (".", ".."):
+            raise ValueError(f"Unsupported GitHub repository URL: {repo_url!r}.")
         return owner, repo, branch or "main", subpath.strip("/")
     raise ValueError(
         f"Unsupported GitHub repository URL: {repo_url!r}. Expected https://github.com/<owner>/<repo>."
@@ -184,6 +230,7 @@ def _download_github_zipball(
 ) -> tuple[Path, Path, Optional[str]]:
     """Download a GitHub zipball into a temp staging dir, returning (staging_root, pack_dir, commit_sha)."""
     owner, repo, effective_branch, effective_subpath = _parse_github_repo(repo_url, branch, subpath)
+    safe_hint = _validate_pack_id(pack_id_hint) if pack_id_hint else None
 
     zip_url = f"https://github.com/{owner}/{repo}/archive/{urllib.parse.quote(effective_branch)}.zip"
     staging_root = Path(tempfile.mkdtemp(prefix="lc_gh_sync_"))
@@ -198,16 +245,22 @@ def _download_github_zipball(
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
             with zip_path.open("wb") as out_fh:
-                shutil.copyfileobj(resp, out_fh)
+                _copy_bounded(resp, out_fh, MAX_ZIP_BYTES, "Zipball download")
 
         commit_sha: Optional[str] = None
         extract_resolved = extract_dir.resolve()
+        total_extracted = 0
         with zipfile.ZipFile(zip_path, "r") as zf:
             if zf.comment:
                 comment_txt = zf.comment.decode("utf-8", errors="ignore").strip()
                 if re.fullmatch(r"[0-9a-fA-F]{7,40}", comment_txt):
                     commit_sha = comment_txt
-            for info in zf.infolist():
+            entries = zf.infolist()
+            if len(entries) > MAX_ZIP_ENTRIES:
+                raise ValueError(f"Zipball exceeds maximum entry count ({MAX_ZIP_ENTRIES}).")
+            for info in entries:
+                if "\x00" in info.filename or info.filename.startswith(("/", "\\")):
+                    raise ValueError(f"Unsafe zip entry path detected: {info.filename!r}")
                 # Skip symlinks (external_attr unix symlink bit 0o120000)
                 if ((info.external_attr >> 16) & 0o170000) == 0o120000:
                     continue
@@ -217,19 +270,24 @@ def _download_github_zipball(
                 if info.is_dir():
                     target.mkdir(parents=True, exist_ok=True)
                 else:
+                    if target == extract_resolved:
+                        raise ValueError(f"Unsafe zip entry path detected: {info.filename!r}")
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with zf.open(info, "r") as src, target.open("wb") as dst:
-                        shutil.copyfileobj(src, dst)
+                        entry_limit = min(MAX_ENTRY_BYTES, MAX_EXTRACTED_BYTES - total_extracted)
+                        total_extracted += _copy_bounded(
+                            src, dst, max(0, entry_limit), f"Zip entry {info.filename!r}"
+                        )
 
         top_entries = [p for p in extract_dir.iterdir() if p.is_dir()]
         repo_root = top_entries[0] if len(top_entries) == 1 else extract_dir
 
         if effective_subpath:
-            pack_dir = repo_root / effective_subpath
+            pack_dir = _resolve_contained(repo_root, effective_subpath)
         elif (repo_root / "pack.json").is_file():
             pack_dir = repo_root
-        elif pack_id_hint and (repo_root / "packs" / pack_id_hint / "pack.json").is_file():
-            pack_dir = repo_root / "packs" / pack_id_hint
+        elif safe_hint and (repo_root / "packs" / safe_hint / "pack.json").is_file():
+            pack_dir = _resolve_contained(repo_root, "packs", safe_hint)
         else:
             pack_dir = repo_root
 
@@ -250,7 +308,7 @@ def _scan_pack_directory(pack_dir: Path) -> tuple[str, dict[str, dict[str, Any]]
         raise ValueError(f"Missing pack.json in {pack_dir}")
 
     pack_raw = _read_json(pack_manifest_path)
-    pack_id = str(pack_raw.get("id") or pack_dir.name)
+    pack_id = _validate_pack_id(pack_raw.get("id") or pack_dir.name)
     items: dict[str, dict[str, Any]] = {
         "pack.json": {
             "rel_path": "pack.json",
@@ -319,13 +377,13 @@ def _load_pack_overrides(conn: Optional[sqlite3.Connection]) -> dict[tuple[str, 
     if conn is None:
         return {}
     try:
-        cur = conn.execute(
-            """
-            SELECT entity_type, entity_id, pack_id, disabled, override_json, base_hash
-            FROM curriculum_overrides
-            """
-        )
-        rows = cur.fetchall()
+        with DB_LOCK:
+            rows = conn.execute(
+                """
+                SELECT entity_type, entity_id, pack_id, disabled, override_json, base_hash
+                FROM curriculum_overrides
+                """
+            ).fetchall()
     except sqlite3.OperationalError:
         return {}
 
@@ -333,9 +391,12 @@ def _load_pack_overrides(conn: Optional[sqlite3.Connection]) -> dict[tuple[str, 
     for row in rows:
         ov_data = None
         if row[4] is not None and str(row[4]).strip():
-            parsed = json.loads(row[4])
-            if isinstance(parsed, dict) and parsed:
-                ov_data = parsed
+            try:
+                parsed = json.loads(row[4])
+                if isinstance(parsed, dict) and parsed:
+                    ov_data = parsed
+            except (json.JSONDecodeError, TypeError):
+                ov_data = None
         out[(row[0], row[1])] = {
             "pack_id": row[2],
             "disabled": bool(row[3]),
@@ -366,17 +427,18 @@ def check_github_sync(
     """Fetch upstream pack files, run 3-way diff vs stored hashes & overrides, and stage session."""
     base_dir = get_packs_dir(packs_dir)
     stored_source: Optional[dict[str, Any]] = None
+    safe_pack_id = _validate_pack_id(pack_id) if pack_id else None
 
-    if pack_id:
-        cur = conn.execute(
-            """
-            SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
-            FROM pack_sources
-            WHERE pack_id = ?
-            """,
-            (pack_id,),
-        )
-        row = cur.fetchone()
+    if safe_pack_id:
+        with DB_LOCK:
+            row = conn.execute(
+                """
+                SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
+                FROM pack_sources
+                WHERE pack_id = ?
+                """,
+                (safe_pack_id,),
+            ).fetchone()
         if row is not None:
             stored_source = {
                 "pack_id": row[0],
@@ -399,8 +461,8 @@ def check_github_sync(
         if not subpath and stored_source.get("subpath"):
             effective_subpath = stored_source["subpath"]
 
-    if not effective_repo and pack_id:
-        manifest = base_dir / pack_id / "pack.json"
+    if not effective_repo and safe_pack_id:
+        manifest = _resolve_contained(base_dir, safe_pack_id, "pack.json")
         if manifest.is_file():
             m_raw = _read_json(manifest)
             effective_repo = str(m_raw.get("source_repo") or "").strip()
@@ -418,33 +480,33 @@ def check_github_sync(
         fetched = Path(fetcher(effective_repo, effective_branch, effective_subpath))
         if (fetched / "pack.json").is_file():
             upstream_pack_dir = fetched
-        elif effective_subpath and (fetched / effective_subpath / "pack.json").is_file():
-            upstream_pack_dir = fetched / effective_subpath
-        elif pack_id and (fetched / "packs" / pack_id / "pack.json").is_file():
-            upstream_pack_dir = fetched / "packs" / pack_id
+        elif effective_subpath and (_resolve_contained(fetched, effective_subpath) / "pack.json").is_file():
+            upstream_pack_dir = _resolve_contained(fetched, effective_subpath)
+        elif safe_pack_id and (_resolve_contained(fetched, "packs", safe_pack_id) / "pack.json").is_file():
+            upstream_pack_dir = _resolve_contained(fetched, "packs", safe_pack_id)
         else:
             raise ValueError(f"pack.json not found in fetched directory {fetched}")
     else:
         staging_root, upstream_pack_dir, commit_sha = _download_github_zipball(
-            effective_repo, effective_branch, effective_subpath, pack_id_hint=pack_id
+            effective_repo, effective_branch, effective_subpath, pack_id_hint=safe_pack_id
         )
         owns_staging_dir = True
 
     try:
         upstream_pack_id, upstream_items = _scan_pack_directory(upstream_pack_dir)
-        effective_pack_id = pack_id or upstream_pack_id
+        effective_pack_id = _validate_pack_id(safe_pack_id or upstream_pack_id)
 
         # If pack_id wasn't known beforehand, look up stored source now
         if stored_source is None:
-            cur = conn.execute(
-                """
-                SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
-                FROM pack_sources
-                WHERE pack_id = ?
-                """,
-                (effective_pack_id,),
-            )
-            row = cur.fetchone()
+            with DB_LOCK:
+                row = conn.execute(
+                    """
+                    SELECT pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
+                    FROM pack_sources
+                    WHERE pack_id = ?
+                    """,
+                    (effective_pack_id,),
+                ).fetchone()
             if row is not None:
                 stored_source = {
                     "pack_id": row[0],
@@ -460,7 +522,7 @@ def check_github_sync(
             dict(stored_source["file_hashes"]) if stored_source else {}
         )
 
-        local_pack_dir = base_dir / effective_pack_id
+        local_pack_dir = _resolve_contained(base_dir, effective_pack_id)
         if (local_pack_dir / "pack.json").is_file():
             _, local_items = _scan_pack_directory(local_pack_dir)
         else:
@@ -623,6 +685,12 @@ def check_github_sync(
         sync_token = secrets.token_urlsafe(24)
         with _SYNC_LOCK:
             _prune_expired_sessions()
+            while len(_SYNC_SESSIONS) >= _MAX_SYNC_SESSIONS:
+                oldest_tok = min(
+                    _SYNC_SESSIONS.keys(),
+                    key=lambda t: _SYNC_SESSIONS[t].get("created_epoch", 0),
+                )
+                _SYNC_SESSIONS.pop(oldest_tok, None)
             _SYNC_SESSIONS[sync_token] = {
                 "sync_token": sync_token,
                 "pack_id": effective_pack_id,
@@ -630,8 +698,8 @@ def check_github_sync(
                 "branch": effective_branch,
                 "subpath": effective_subpath,
                 "commit_sha": commit_sha,
-                "staging_dir": str(staging_root) if staging_root else None,
-                "owns_staging_dir": owns_staging_dir,
+                "staging_dir": None,
+                "owns_staging_dir": False,
                 "staged_items": staged_items,
                 "upstream_hashes": {rel: it["hash"] for rel, it in upstream_items.items()},
                 "stored_hashes": stored_hashes,
@@ -648,10 +716,10 @@ def check_github_sync(
             "new_items": new_items,
             "removed_upstream": removed_upstream,
         }
-    except Exception:
+    finally:
+        # All upstream payloads are staged in memory; clean temp dir immediately to prevent /tmp leaks.
         if owns_staging_dir and staging_root is not None:
             shutil.rmtree(staging_root, ignore_errors=True)
-        raise
 
 
 def _resolve_choice(
@@ -668,6 +736,37 @@ def _resolve_choice(
     return None
 
 
+def _validate_resolutions(
+    staged_items: dict[str, dict[str, Any]],
+    res_map: dict[str, str],
+) -> None:
+    """Validate all resolution choices before mutating disk or consuming sync_token."""
+    for item in staged_items.values():
+        cat = item["category"]
+        if cat == "clean_updates":
+            continue
+        etype = item["entity_type"]
+        eid = item["entity_id"]
+        choice = _resolve_choice(item, res_map)
+        if cat == "modified_conflicts":
+            action = choice or "keep_mine"
+            if action not in ("take_upstream", "keep_mine", "skip"):
+                raise ValueError(f"Invalid resolution {action!r} for conflict {etype}:{eid}.")
+        elif cat == "disabled_updates":
+            action = choice or "keep_disabled"
+            if action not in ("enable_update", "keep_disabled", "keep_mine", "skip"):
+                raise ValueError(f"Invalid resolution {action!r} for disabled_update {etype}:{eid}.")
+        elif cat == "new_items":
+            default_new = "add" if etype == "pack" else "skip"
+            action = choice or default_new
+            if action not in ("add", "skip"):
+                raise ValueError(f"Invalid resolution {action!r} for new_item {etype}:{eid}.")
+        elif cat == "removed_upstream":
+            action = choice or "keep_mine"
+            if action not in ("take_upstream", "keep_mine", "skip"):
+                raise ValueError(f"Invalid resolution {action!r} for removed_upstream {etype}:{eid}.")
+
+
 def apply_github_sync(
     conn: sqlite3.Connection,
     sync_token: str,
@@ -675,20 +774,22 @@ def apply_github_sync(
     packs_dir: Optional[Union[str, Path]] = None,
 ) -> dict[str, Any]:
     """Apply clean updates and user conflict resolutions atomically, cleaning temp staging."""
+    res_map = resolutions or {}
     with _SYNC_LOCK:
-        session = _SYNC_SESSIONS.pop(sync_token, None)
-
-    if session is None:
-        raise ValueError("Invalid or expired sync_token.")
+        _prune_expired_sessions()
+        session = _SYNC_SESSIONS.get(sync_token)
+        if session is None:
+            raise ValueError("Invalid or expired sync_token.")
+        _validate_resolutions(session["staged_items"], res_map)
+        session = _SYNC_SESSIONS.pop(sync_token)
 
     staging_dir = session.get("staging_dir")
     owns_staging = bool(session.get("owns_staging_dir"))
 
     try:
         base_dir = get_packs_dir(packs_dir)
-        pack_id = session["pack_id"]
-        pack_dir = base_dir / pack_id
-        res_map = resolutions or {}
+        pack_id = _validate_pack_id(session["pack_id"])
+        pack_dir = _resolve_contained(base_dir, pack_id)
 
         next_hashes: dict[str, str] = dict(session.get("stored_hashes") or {})
         for rel, lhash in (session.get("local_hashes") or {}).items():
@@ -711,7 +812,7 @@ def apply_github_sync(
             cat = item["category"]
             etype = item["entity_type"]
             eid = item["entity_id"]
-            target_file = pack_dir / rel_path
+            target_file = _resolve_contained(pack_dir, rel_path)
 
             if cat == "clean_updates":
                 _atomic_write_json(target_file, item["upstream_data"])
@@ -843,32 +944,32 @@ def apply_github_sync(
                 next_hashes[rel] = uhash
 
         with DB_LOCK:
-            for sql, params in db_ops:
-                conn.execute(sql, params)
-            conn.execute(
-                """
-                INSERT INTO pack_sources (
-                    pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(pack_id) DO UPDATE SET
-                    repo_url = excluded.repo_url,
-                    branch = excluded.branch,
-                    subpath = excluded.subpath,
-                    last_synced_at = excluded.last_synced_at,
-                    last_commit_sha = COALESCE(excluded.last_commit_sha, pack_sources.last_commit_sha),
-                    file_hashes_json = excluded.file_hashes_json
-                """,
-                (
-                    pack_id,
-                    session["repo_url"],
-                    session["branch"],
-                    session["subpath"],
-                    now,
-                    session.get("commit_sha"),
-                    json.dumps(next_hashes, sort_keys=True, ensure_ascii=False),
-                ),
-            )
-            conn.commit()
+            with conn:
+                for sql, params in db_ops:
+                    conn.execute(sql, params)
+                conn.execute(
+                    """
+                    INSERT INTO pack_sources (
+                        pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(pack_id) DO UPDATE SET
+                        repo_url = excluded.repo_url,
+                        branch = excluded.branch,
+                        subpath = excluded.subpath,
+                        last_synced_at = excluded.last_synced_at,
+                        last_commit_sha = COALESCE(excluded.last_commit_sha, pack_sources.last_commit_sha),
+                        file_hashes_json = excluded.file_hashes_json
+                    """,
+                    (
+                        pack_id,
+                        session["repo_url"],
+                        session["branch"],
+                        session["subpath"],
+                        now,
+                        session.get("commit_sha"),
+                        json.dumps(next_hashes, sort_keys=True, ensure_ascii=False),
+                    ),
+                )
 
         return {
             "pack_id": pack_id,

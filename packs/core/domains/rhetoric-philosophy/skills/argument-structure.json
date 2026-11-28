@@ -2,32 +2,67 @@
   "id": "rhetoric-philosophy.argument-structure",
   "domain_id": "rhetoric-philosophy",
   "name": "Argument Structure & Sound Logic",
-  "summary": "Break arguments into premises and conclusions, test validity vs. soundness, and construct clear reasoning.",
+  "summary": "Break arguments into premises and conclusions, test validity vs. soundness, and construct clear, evidence-backed reasoning.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Distinguishes an argument (premises supporting a conclusion) from an assertion, anecdote, or emotional appeal.",
-        "Explains the difference between deductive validity, soundness, and inductive strength.",
-        "Identifies unstated assumptions (enthymemes) required for an argument's conclusion to follow."
+        "Distinguishes an argument (premises supporting a conclusion) from a bare assertion, anecdote, or emotional appeal.",
+        "Explains the difference between deductive validity, deductive soundness, and inductive strength.",
+        "Identifies unstated assumptions (enthymemes) required for an argument's conclusion to follow from its premises."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Maps complex articles or speeches into standard premise-conclusion outlines, surfacing implicit assumptions accurately.",
-        "Constructs well-structured written arguments with explicit claims, verifiable evidence, and addressed counterpremises.",
-        "Diagnoses whether a flawed argument fails because a premise is false or because the inference itself is invalid."
+        "Maps a real article, op-ed, or speech into a standard premise-conclusion outline (written, diagrammed, or spoken), surfacing at least two implicit assumptions accurately.",
+        "Constructs a well-structured argument (written essay, spoken brief, or structured outline) with explicit claims, verifiable evidence, and addressed counterpremises.",
+        "Diagnoses whether a flawed argument fails because a premise is false or because the logical inference itself is invalid."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Analyzes multi-layered policy or philosophical essays using formal argument diagrams and evaluates competing chains of inference.",
-        "Coaches a peer through revising a weak or scattered essay into a tight, logically valid argument."
+        "Analyzes a multi-layered policy or philosophical essay using formal argument diagrams and evaluates competing chains of inference.",
+        "Coaches a peer through revising a scattered draft into a tight, logically valid argument using guiding questions and descriptive feedback rather than rewriting it for them."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Logic in Argumentative Writing",
+      "type": "guide",
+      "author_or_source": "Purdue Online Writing Lab (OWL)",
+      "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/logic_in_argumentative_writing/index.html",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Logic & syllogism guides (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Clear academic walkthrough of premises, conclusions, deductive vs. inductive reasoning, and Toulmin argument mapping."
+    },
+    {
+      "title": "Organizing Your Argument",
+      "type": "guide",
+      "author_or_source": "Purdue Online Writing Lab (OWL)",
+      "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/establishing_arguments/organizing_your_argument.html",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Argument structure reference (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Shows how to structure claims, evidence, counterarguments, and rebuttals cleanly without hand-waving."
+    },
+    {
+      "title": "A Rulebook for Arguments",
+      "type": "book",
+      "author_or_source": "Anthony Weston",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–2 ('Composing a Short Argument' & 'Arguments by Example', ~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Concise, punchy classic on building tight, honest arguments and spotting hidden assumptions."
+    }
+  ]
 }

@@ -1,105 +1,492 @@
 {
+  "schema_version": 2,
   "domain_id": "personal-finance",
-  "title": "Personal Finance — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Personal Finance — Fast-Forward Check",
+  "description": "See which Level 2.0 personal finance foundations you already know so you can jump straight to hands-on 3.0 challenges!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "personal-finance.budgeting",
-      "prompt": "How consistently do you plan and track your monthly money?",
-      "options": [
-        { "label": "I haven't built or tracked a budget yet", "estimated_level": 0.0 },
-        { "label": "I've sketched a budget with help, though I don't track it regularly", "estimated_level": 1.0 },
-        { "label": "I understand gross vs. net pay, fixed/variable costs, and sinking funds", "estimated_level": 2.0 },
-        { "label": "I run and reconcile a monthly zero-based budget across multiple months", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "budgeting-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A paycheck lists $1,200 in gross pay and $980 deposited into your bank account after taxes and deductions. Which number should you build your monthly budget around?",
+          "options": [
+            { "id": "a", "label": "$1,200 gross pay, because that is your stated wage", "correct": false },
+            { "id": "b", "label": "$980 net (take-home) pay, because that is what you actually have to spend or save", "correct": true },
+            { "id": "c", "label": "The average of $1,200 and $980", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Always budget from net (take-home) pay, since taxes and payroll deductions are already removed before the money reaches your account."
+        },
+        {
+          "id": "budgeting-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What does it mean to run a 'zero-based budget'?",
+          "options": [
+            { "id": "a", "label": "Spending your checking account down to $0 every month with no savings", "correct": false },
+            { "id": "b", "label": "Assigning every dollar of net income a planned job (needs, wants, savings, giving, or debt) so income minus planned allocations equals zero", "correct": true },
+            { "id": "c", "label": "Refusing to spend any money on wants until retirement", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A zero-based budget gives every dollar an intentional destination—including savings and buffers—before the month starts."
+        },
+        {
+          "id": "budgeting-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Your car insurance bill is $600 every six months. What is the best way to handle it in a monthly budget?",
+          "options": [
+            { "id": "a", "label": "Put it on a credit card when the bill arrives and pay the minimum", "correct": false },
+            { "id": "b", "label": "Set aside $100 per month into a dedicated sinking fund so the cash is ready", "correct": true },
+            { "id": "c", "label": "Treat it as an unexpected emergency every six months", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Sinking funds turn predictable non-monthly expenses into smooth monthly line items so they never wreck your cash flow."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "personal-finance.banking-credit",
-      "prompt": "How comfortable are you managing bank accounts and credit cards?",
-      "options": [
-        { "label": "I haven't managed a checking account or credit concepts yet", "estimated_level": 0.0 },
-        { "label": "I use an account with adult guidance to check balances", "estimated_level": 1.0 },
-        { "label": "I can explain credit score factors, utilization, grace periods, and FDIC coverage", "estimated_level": 2.0 },
-        { "label": "I reconcile statements, keep utilization low, and review my credit report independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "banking-credit-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What is the key difference between a debit card and a credit card?",
+          "options": [
+            { "id": "a", "label": "A debit card draws directly from your checking balance; a credit card borrows from a credit line that you repay later", "correct": true },
+            { "id": "b", "label": "A debit card builds your credit score faster than a credit card", "correct": false },
+            { "id": "c", "label": "A credit card pulls directly from a high-yield savings account", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Debit cards spend cash you already have in checking, while credit cards are short-term loans that charge interest if not paid in full by the due date."
+        },
+        {
+          "id": "banking-credit-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which two factors make up the largest share of a typical credit score?",
+          "options": [
+            { "id": "a", "label": "Your checking account balance and your annual salary", "correct": false },
+            { "id": "b", "label": "On-time payment history and credit utilization (how much of your credit limit you use)", "correct": true },
+            { "id": "c", "label": "Your age and how many debit cards you carry", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Payment history and credit utilization together drive roughly two-thirds of a standard FICO credit score."
+        },
+        {
+          "id": "banking-credit-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "If you pay your credit card's full 'statement balance' on or before the due date each month, how much purchase interest do you owe?",
+          "options": [
+            { "id": "a", "label": "$0, because paying the full statement balance preserves the grace period", "correct": true },
+            { "id": "b", "label": "Interest on the minimum payment amount only", "correct": false },
+            { "id": "c", "label": "One month of APR interest on every purchase you made", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Paying the full statement balance on time keeps your grace period active so you pay zero interest on purchases."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "personal-finance.fraud-consumer-defense",
-      "prompt": "How well can you spot financial scams and protect your accounts?",
-      "options": [
-        { "label": "I haven't learned how financial scams or credit freezes work", "estimated_level": 0.0 },
-        { "label": "I know basic scam warnings and check with someone before clicking links", "estimated_level": 1.0 },
-        { "label": "I recognize phishing/scam patterns and know credit vs. debit protections", "estimated_level": 2.0 },
-        { "label": "I verify alerts independently, manage credit freezes, and dispute bad charges", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "fraud-consumer-defense-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "You get an urgent call from someone whose caller ID shows your bank's name, asking you to read back a 6-digit security code texted to your phone to 'stop fraud.' What should you do?",
+          "options": [
+            { "id": "a", "label": "Read the code quickly since the caller ID matches your bank", "correct": false },
+            { "id": "b", "label": "Hang up immediately—never share one-time codes—and call the official number on the back of your card", "correct": true },
+            { "id": "c", "label": "Give only the first three digits to verify they are legitimate", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Caller ID is easily spoofed, and banks never ask you to read back one-time passcodes; always hang up and dial the verified official number yourself."
+        },
+        {
+          "id": "fraud-consumer-defense-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Which payment method generally gives you the strongest federal fraud protection and dispute rights if a merchant or scammer charges you unfairly?",
+          "options": [
+            { "id": "a", "label": "A wire transfer or prepaid gift card", "correct": false },
+            { "id": "b", "label": "A peer-to-peer payment app sent as 'friends and family'", "correct": false },
+            { "id": "c", "label": "A credit card, because federal law caps fraud liability and lets you dispute charges before your own cash is gone", "correct": true },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Credit cards cap unauthorized liability at $50 (usually $0) and keep your checking cash untouched during a dispute, whereas gift cards, wires, and P2P transfers are almost impossible to reverse."
+        },
+        {
+          "id": "fraud-consumer-defense-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How does a free credit freeze at Equifax, Experian, and TransUnion protect you better than paid credit monitoring?",
+          "options": [
+            { "id": "a", "label": "A freeze blocks lenders from pulling your credit file to open new fraudulent accounts in the first place, while monitoring only alerts you after the fact", "correct": true },
+            { "id": "b", "label": "A freeze automatically boosts your credit score by 50 points", "correct": false },
+            { "id": "c", "label": "A freeze stops all charges on your existing credit and debit cards", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Credit freezes are free by federal law and proactively prevent thieves from opening new credit lines in your name."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "personal-finance.debt-management",
-      "prompt": "How well can you evaluate loans, APR, and debt payoff strategies?",
-      "options": [
-        { "label": "I haven't studied APR, amortization, or loan terms yet", "estimated_level": 0.0 },
-        { "label": "I know high interest is costly and can compare simple rates with help", "estimated_level": 1.0 },
-        { "label": "I can explain revolving APR traps and avalanche vs. snowball payoff", "estimated_level": 2.0 },
-        { "label": "I calculate total repayment cost and build full payoff schedules independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "debt-management-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A store offers 'No Interest if Paid in Full in 12 Months' (deferred interest) on a $1,000 laptop. If you still owe $20 after 12 months, what typically happens?",
+          "options": [
+            { "id": "a", "label": "You only pay interest on the remaining $20 balance", "correct": false },
+            { "id": "b", "label": "Retroactive high-APR interest is added on the entire original $1,000 purchase back to Day 1", "correct": true },
+            { "id": "c", "label": "The remaining $20 is automatically forgiven", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Deferred-interest promos charge backdated interest on the full original balance if even a small amount remains unpaid past the deadline."
+        },
+        {
+          "id": "debt-management-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Why are payday loans and auto title loans classified as predatory debt traps?",
+          "options": [
+            { "id": "a", "label": "They charge triple-digit effective APRs and short due dates designed to trap borrowers in repeat rollovers", "correct": true },
+            { "id": "b", "label": "They require a 10-year repayment schedule at low interest", "correct": false },
+            { "id": "c", "label": "They are only available to people with perfect credit scores", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Payday and title loans often carry effective APRs of 300%–400%+, trapping borrowers in fees and risking loss of their vehicle."
+        },
+        {
+          "id": "debt-management-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How do the 'debt avalanche' and 'debt snowball' payoff methods differ?",
+          "options": [
+            { "id": "a", "label": "Avalanche puts extra money toward the highest-APR debt first to save the most interest; snowball targets the smallest balance first for quick momentum", "correct": true },
+            { "id": "b", "label": "Avalanche skips minimum payments on small debts; snowball skips payments on large debts", "correct": false },
+            { "id": "c", "label": "Snowball always saves more total interest than avalanche", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Both methods pay minimums on every debt, but avalanche minimizes total interest by attacking the highest APR first, while snowball builds motivation by clearing the smallest balance first."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "personal-finance.taxes-basics",
-      "prompt": "How familiar are you with paystubs, tax brackets, and filing Form 1040?",
-      "options": [
-        { "label": "I haven't read a paystub or tax return yet", "estimated_level": 0.0 },
-        { "label": "I recognize basic withholding lines when someone walks me through them", "estimated_level": 1.0 },
-        { "label": "I can explain marginal vs. effective rates, W-2/1099 forms, and deductions vs. credits", "estimated_level": 2.0 },
-        { "label": "I audit my paystub and prepare or verify a complete tax return independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "taxes-basics-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "If a raise pushes your last $1,000 of taxable income from the 12% federal bracket into the 22% bracket, what happens to your total take-home pay?",
+          "options": [
+            { "id": "a", "label": "Your total take-home pay drops because all of your income is now taxed at 22%", "correct": false },
+            { "id": "b", "label": "Only the dollars inside the 22% bracket are taxed at 22%, so your total take-home pay still increases", "correct": true },
+            { "id": "c", "label": "You owe zero federal tax on the first $1,000 of a raise", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "U.S. federal income tax brackets are marginal, meaning only the slice of income above the bracket threshold is taxed at the higher rate."
+        },
+        {
+          "id": "taxes-basics-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which tax form does an employer send you at the start of the year summarizing your total W-2 wages and taxes withheld?",
+          "options": [
+            { "id": "a", "label": "Form W-4", "correct": false },
+            { "id": "b", "label": "Form W-2", "correct": true },
+            { "id": "c", "label": "Form 1099-NEC", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "You fill out a W-4 when starting a job to set withholding, your employer sends a W-2 summarizing annual wages and withholding, and 1099-NEC reports independent contractor income."
+        },
+        {
+          "id": "taxes-basics-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which reduces your actual tax bill more: a $500 tax deduction or a $500 tax credit?",
+          "options": [
+            { "id": "a", "label": "A $500 tax deduction, because it lowers your tax bill dollar-for-dollar", "correct": false },
+            { "id": "b", "label": "A $500 tax credit, because it reduces your tax owed dollar-for-dollar while a deduction only lowers taxable income", "correct": true },
+            { "id": "c", "label": "They always save the exact same dollar amount", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A tax credit cuts your tax bill dollar-for-dollar ($500 off), whereas a $500 deduction saves $500 multiplied by your marginal tax rate."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "personal-finance.insurance-risk",
-      "prompt": "How well do you understand insurance policies and deductibles?",
-      "options": [
-        { "label": "I haven't reviewed insurance terms or policies yet", "estimated_level": 0.0 },
-        { "label": "I know why insurance exists and recognize terms like deductible with guidance", "estimated_level": 1.0 },
-        { "label": "I can define premiums, deductibles, coinsurance, out-of-pocket max, and core coverages", "estimated_level": 2.0 },
-        { "label": "I read declarations pages and compare real policy quotes accurately", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "insurance-risk-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In an insurance policy, what is a 'deductible'?",
+          "options": [
+            { "id": "a", "label": "The monthly fee you pay just to keep the policy active", "correct": false },
+            { "id": "b", "label": "The amount you pay out of pocket on covered claims before the insurer begins paying its share", "correct": true },
+            { "id": "c", "label": "The maximum dollar amount the insurance company will ever pay", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Your premium keeps coverage active, while your deductible is the upfront amount you cover before insurance payouts kick in."
+        },
+        {
+          "id": "insurance-risk-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "In auto insurance, what does 'liability coverage' pay for?",
+          "options": [
+            { "id": "a", "label": "Routine oil changes and new tires for your own car", "correct": false },
+            { "id": "b", "label": "Injuries and property damage you cause to other people in an at-fault crash", "correct": true },
+            { "id": "c", "label": "Hail damage or theft of your own parked vehicle", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Liability covers harm you cause to others (and is legally required in almost every state), while collision and comprehensive cover your own vehicle."
+        },
+        {
+          "id": "insurance-risk-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do financial planners usually recommend skipping extended warranties on $100 electronics while carrying strong health, renters, or auto liability insurance?",
+          "options": [
+            { "id": "a", "label": "Because insurance is best for catastrophic losses you couldn't absorb, whereas small predictable losses are cheaper to self-insure from savings", "correct": true },
+            { "id": "b", "label": "Because extended warranties are illegal to sell on electronics", "correct": false },
+            { "id": "c", "label": "Because catastrophic losses happen more often than broken headphones", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Insurers price policies to cover payouts plus profit, so it makes sense to insure financially devastating risks and self-insure small replaceable items."
+        }
       ]
     },
     {
-      "id": "q7",
+      "skill_id": "personal-finance.income-benefits",
+      "questions": [
+        {
+          "id": "income-benefits-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Job A pays $55,000 with no benefits. Job B pays $52,000 plus a $3,000 401(k) match and $5,000 in employer-paid health insurance. Which has higher total compensation?",
+          "options": [
+            { "id": "a", "label": "Job A, because base salary is the only number that matters", "correct": false },
+            { "id": "b", "label": "Job B, because its total compensation package is worth $60,000", "correct": true },
+            { "id": "c", "label": "They are identical because benefits have no dollar value", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Employer health premiums, retirement matches, and paid leave have real dollar value and can outweigh a slightly higher base salary."
+        },
+        {
+          "id": "income-benefits-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "How does an HSA (Health Savings Account) differ from a standard healthcare FSA (Flexible Spending Account)?",
+          "options": [
+            { "id": "a", "label": "HSA funds roll over indefinitely and can be invested (requires an eligible HDHP), while most FSA funds are 'use-it-or-lose-it' each year", "correct": true },
+            { "id": "b", "label": "FSAs can be invested in stock index funds forever, while HSAs expire every December", "correct": false },
+            { "id": "c", "label": "HSAs are only for retired workers over age 65", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "An HSA stays with you across jobs, rolls over year to year, and offers triple tax advantages when paired with a qualifying high-deductible health plan."
+        },
+        {
+          "id": "income-benefits-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "An employer offers a 401(k) match with a '3-year cliff vesting schedule.' What happens if you leave the job after 2 years?",
+          "options": [
+            { "id": "a", "label": "You lose both your own contributions and the employer's match", "correct": false },
+            { "id": "b", "label": "You keep 100% of your own contributions, but you forfeit the unvested employer match", "correct": true },
+            { "id": "c", "label": "You keep the employer match but forfeit your own contributions", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Your own paycheck contributions are always 100% yours immediately, while employer match dollars only become yours according to the vesting schedule."
+        }
+      ]
+    },
+    {
       "skill_id": "personal-finance.investing-compound",
-      "prompt": "What is your experience with compound interest and index investing?",
-      "options": [
-        { "label": "I haven't learned how investing or index funds work yet", "estimated_level": 0.0 },
-        { "label": "I know compound growth helps savings over time with basic examples", "estimated_level": 1.0 },
-        { "label": "I understand Rule of 72, stocks vs. bonds, index ETFs, inflation, and expense ratios", "estimated_level": 2.0 },
-        { "label": "I read fund fact sheets and follow a written, diversified long-term investing plan", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "investing-compound-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Using the Rule of 72, roughly how many years does it take an investment earning an average 8% annual return to double?",
+          "options": [
+            { "id": "a", "label": "About 4 years", "correct": false },
+            { "id": "b", "label": "About 9 years (72 ÷ 8 = 9)", "correct": true },
+            { "id": "c", "label": "About 18 years", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dividing 72 by the annual percentage return (72 ÷ 8 = 9) gives a fast estimate of doubling time under compound growth."
+        },
+        {
+          "id": "investing-compound-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why do many long-term investors use broad-market index ETFs instead of putting all their money into one or two individual stocks?",
+          "options": [
+            { "id": "a", "label": "Index ETFs are guaranteed never to drop in price", "correct": false },
+            { "id": "b", "label": "They spread risk across hundreds or thousands of companies at very low cost", "correct": true },
+            { "id": "c", "label": "Individual stocks cannot be bought in retirement accounts", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Broad index funds deliver instant diversification so a single company's collapse cannot wipe out your portfolio."
+        },
+        {
+          "id": "investing-compound-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Fund A tracks the U.S. stock market with a 0.04% expense ratio. Fund B tracks the same market with a 1.00% expense ratio. Why does that ~1% gap matter over 30 years?",
+          "options": [
+            { "id": "a", "label": "It barely matters because 1% is a tiny fraction", "correct": false },
+            { "id": "b", "label": "Annual fees compound out of your balance every year, potentially costing tens of thousands of dollars in lost growth", "correct": true },
+            { "id": "c", "label": "A higher expense ratio guarantees higher investment returns", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Fees are deducted every year regardless of market performance, and the lost dollars also miss out on decades of future compounding."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "personal-finance.major-purchases",
-      "prompt": "How prepared are you to evaluate a car purchase, apartment lease, or major contract?",
-      "options": [
-        { "label": "I haven't evaluated major contracts or ownership costs yet", "estimated_level": 0.0 },
-        { "label": "I know sticker price isn't the whole cost and review contracts with help", "estimated_level": 1.0 },
-        { "label": "I can list hidden ownership costs and compare leasing vs. buying trade-offs", "estimated_level": 2.0 },
-        { "label": "I build 5-year Total Cost of Ownership comparisons and audit contracts clause-by-clause", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "major-purchases-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "When comparing two used cars, why is 'Total Cost of Ownership (TCO)' more accurate than comparing sticker prices alone?",
+          "options": [
+            { "id": "a", "label": "Because insurance, fuel, maintenance, registration, and depreciation can easily make a cheaper-sticker car more expensive over 5 years", "correct": true },
+            { "id": "b", "label": "Because sticker prices always include five years of gas and insurance", "correct": false },
+            { "id": "c", "label": "Because TCO only measures the car's monthly loan payment", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Ongoing expenses like insurance, repairs, fuel, and depreciation often exceed the initial price difference between two vehicles."
+        },
+        {
+          "id": "major-purchases-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is a major financial trade-off of leasing a new car compared with buying a reliable used car?",
+          "options": [
+            { "id": "a", "label": "Leasing gives you full ownership of the car at the end of 3 years", "correct": false },
+            { "id": "b", "label": "Leasing involves lower short-term payments but strict mileage limits, perpetual payments, and zero equity at lease end", "correct": true },
+            { "id": "c", "label": "Leased cars never require auto insurance", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Leasing essentially rents a car's steepest depreciation years—you return it with no ownership value and face fees for excess mileage or wear."
+        },
+        {
+          "id": "major-purchases-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should a car buyer negotiate on 'out-the-door price' instead of saying 'I can afford $350 a month'?",
+          "options": [
+            { "id": "a", "label": "Dealers can hit $350/month by stretching the loan to 84 months or packing in overpriced add-ons, inflating the true total cost", "correct": true },
+            { "id": "b", "label": "Because out-the-door price excludes sales tax and dealer fees", "correct": false },
+            { "id": "c", "label": "Because monthly payments are not allowed on used vehicles", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Out-the-door pricing forces all taxes, fees, and add-ons into one transparent total so the true price cannot be hidden inside a stretched loan term."
+        }
       ]
     },
     {
-      "id": "q9",
       "skill_id": "personal-finance.retirement-planning",
-      "prompt": "How familiar are you with 401(k)s, IRAs, and long-term retirement math?",
-      "options": [
-        { "label": "I haven't studied retirement accounts yet", "estimated_level": 0.0 },
-        { "label": "I know employer matches exist and starting early matters", "estimated_level": 1.0 },
-        { "label": "I can explain Traditional vs. Roth accounts, HSAs, and safe withdrawal rates", "estimated_level": 2.0 },
-        { "label": "I map a full savings waterfall and calculate personal retirement targets independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "retirement-planning-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What is the main tax difference between a Traditional IRA/401(k) and a Roth IRA/401(k)?",
+          "options": [
+            { "id": "a", "label": "Traditional accounts give a tax break now and are taxed on withdrawal; Roth accounts use after-tax dollars now and grow and withdraw tax-free in retirement", "correct": true },
+            { "id": "b", "label": "Roth accounts are taxed twice—both when you contribute and when you withdraw", "correct": false },
+            { "id": "c", "label": "Traditional accounts can only hold cash, while Roth accounts hold stocks", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Traditional accounts defer taxes until retirement, while Roth accounts lock in today's tax rate so qualified future growth is completely tax-free."
+        },
+        {
+          "id": "retirement-planning-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why does your savings rate (percent of income saved) determine how fast you reach financial independence more than income alone?",
+          "options": [
+            { "id": "a", "label": "A higher savings rate both grows your investments faster and proves you need a smaller nest egg to cover your annual living expenses", "correct": true },
+            { "id": "b", "label": "Because high earners are legally barred from investing in index funds", "correct": false },
+            { "id": "c", "label": "Because savings rate eliminates all stock market volatility", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Every dollar you don't need to spend does double duty: it increases what you invest today and lowers the annual spending your portfolio must replace later."
+        },
+        {
+          "id": "retirement-planning-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Under the '4% rule' heuristic, roughly how large a portfolio would you aim for to support $40,000 per year in retirement spending?",
+          "options": [
+            { "id": "a", "label": "$400,000 (10x annual spending)", "correct": false },
+            { "id": "b", "label": "$1,000,000 (25x annual spending)", "correct": true },
+            { "id": "c", "label": "$160,000 (4x annual spending)", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Since 4% is 1/25, multiplying target annual retirement expenses by 25 ($40,000 × 25 = $1,000,000) estimates a baseline nest egg."
+        }
+      ]
+    },
+    {
+      "skill_id": "personal-finance.values-aligned-giving",
+      "questions": [
+        {
+          "id": "values-aligned-giving-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why does planning generosity as an intentional budget line item work better than reactive impulse giving?",
+          "options": [
+            { "id": "a", "label": "It lets you give consistently to causes you vetted carefully without derailing your own bills or falling for high-pressure appeals", "correct": true },
+            { "id": "b", "label": "Because charities only accept donations budgeted in January", "correct": false },
+            { "id": "c", "label": "Because impulse gifts are never tax-deductible", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A planned giving line item aligns your generosity with your deepest values and keeps emotional or urgent pitches from straining your budget."
+        },
+        {
+          "id": "values-aligned-giving-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When vetting a U.S. charity, what is the most reliable way to verify its legal status, finances, and real-world impact?",
+          "options": [
+            { "id": "a", "label": "Trusting a polished social-media fundraiser page and low overhead claim alone", "correct": false },
+            { "id": "b", "label": "Checking 501(c)(3) status, public Form 990 filings, and measurable outcome reports via independent evaluators", "correct": true },
+            { "id": "c", "label": "Choosing whichever charity has the shortest name", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Verifying 501(c)(3) status, Form 990 transparency, and real outcome evidence protects against fake charities and ineffective programs."
+        },
+        {
+          "id": "values-aligned-giving-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "How does direct local mutual aid differ from giving to a high-leverage evidence-backed charity?",
+          "options": [
+            { "id": "a", "label": "Direct aid supports a specific neighbor or community need right away; high-leverage charities pool funds into rigorously evaluated programs that scale outcomes per dollar", "correct": true },
+            { "id": "b", "label": "Direct aid is always illegal, while national charities are always required", "correct": false },
+            { "id": "c", "label": "High-leverage charities never publish financial data", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Both play meaningful roles—direct local aid builds immediate community solidarity, while evidence-backed charities maximize measurable impact per dollar at scale."
+        }
       ]
     }
   ]

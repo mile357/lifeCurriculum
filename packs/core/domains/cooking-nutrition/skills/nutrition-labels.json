@@ -2,32 +2,57 @@
   "id": "cooking-nutrition.nutrition-labels",
   "domain_id": "cooking-nutrition",
   "name": "Nutrition Basics & Label Reading",
-  "summary": "Evaluate real food quality by reading nutrition labels, ingredient lists, and balanced macronutrient needs.",
+  "summary": "Understand how food fuels energy and growth by reading nutrition labels, ingredient lists, and balanced meals.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Explains the roles of protein, carbohydrates, dietary fiber, healthy fats, and hydration in daily energy and recovery.",
-        "Locates serving size, servings per container, added sugars, sodium, and ingredient order on a Nutrition Facts panel.",
-        "Distinguishes minimally processed whole foods from ultra-processed foods with misleading front-of-package health claims."
+        "Explains the roles of protein, carbohydrates, dietary fiber, healthy fats, and hydration in daily energy, focus, and physical recovery.",
+        "Identifies serving size, servings per container, added sugars, sodium, and descending ingredient order on a Nutrition Facts panel.",
+        "Distinguishes minimally processed whole foods from ultra-processed foods with misleading front-of-package marketing claims."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Compares two packaged grocery items using per-serving macros, added sugars, sodium, and ingredient lists to select the better option.",
-        "Builds balanced daily plates combining protein, fiber-rich produce, slow-digesting carbs, and healthy fats.",
-        "Calculates actual calories, protein, and sodium consumed when eating realistic portions rather than single listed servings."
+        "Compares two packaged grocery items using per-serving nutrients, added sugars, sodium, and ingredient lists to explain which fuels their goal better.",
+        "Builds balanced daily plates combining protein, fiber-rich produce, steady-energy carbohydrates, and healthy fats.",
+        "Calculates actual energy, protein, and sodium consumed when eating realistic portions rather than a single listed serving (calculator or scratch paper allowed)."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Adapts a week of meals for a specific goal or dietary constraint (e.g., athletic recovery, budget nutrition, or allergy) while meeting micronutrient needs.",
-        "Audits a household pantry with a family member and swaps high-sugar or high-sodium staples for practical whole-food alternatives."
+        "Adapts a week of meals for a specific goal or dietary constraint (such as endurance sports recovery, budget fueling, or a food allergy) while balancing macronutrients and micronutrients.",
+        "Audits a household pantry collaboratively with a family member, identifying high-added-sugar or high-sodium items and proposing practical whole-food swaps without lecturing."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "How to Understand and Use the Nutrition Facts Label",
+      "type": "guide",
+      "author_or_source": "U.S. Food & Drug Administration (FDA)",
+      "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min illustrated label walkthrough",
+      "co_review_recommended": false,
+      "notes": "Clear visual breakdown of serving sizes, % Daily Value, added sugars, and sodium on real labels."
+    },
+    {
+      "title": "MyPlate — Build a Balanced Plate",
+      "type": "guide",
+      "author_or_source": "USDA MyPlate",
+      "url": "https://www.myplate.gov/",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min interactive food-group guide",
+      "co_review_recommended": false,
+      "notes": "Practical, non-restrictive overview of balancing protein, whole grains, fruits, vegetables, and hydration."
+    }
+  ]
 }

@@ -4,6 +4,7 @@
   "name": "Evaluating Scientific Claims & Pseudoscience",
   "summary": "Audit extraordinary, commercial, or viral science claims for physical plausibility, replication, and conflicts of interest.",
   "order": 11,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "science-world.interpreting-studies", "min_level": 3.0 },
@@ -14,25 +15,58 @@
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Lists hallmarks of pseudoscience (unfalsifiable claims, reliance on anecdotes, cherry-picked preprints, conspiracy framing, 'quantum/toxin' buzzwords).",
-        "Explains why peer review is a minimum filter—not proof—and why independent replication and mechanistic plausibility matter.",
+        "Lists hallmarks of pseudoscience (unfalsifiable claims, reliance on anecdotes, cherry-picked preprints, conspiracy framing, and vague 'quantum/toxin' buzzwords).",
+        "Explains why peer review is a minimum filter—not final proof—and why independent replication and mechanistic plausibility matter.",
         "Identifies financial conflicts of interest, predatory journals, and press-release hype."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Runs a structured audit on an extraordinary product, health, or energy claim (checking conservation/physical laws, primary trials, replication, and funding).",
-        "Uses pre-bunking and calm, evidence-based explanations when friends or family ask about questionable wellness or tech claims.",
-        "Distinguishes legitimate scientific debate on the frontier (where uncertainty is real) from settled consensus or manufactured doubt."
+        "Runs a structured audit on an extraordinary product, wellness, or energy claim (checking conservation/physical laws, primary trials, independent replication, and funding).",
+        "Uses calm, respectful, evidence-based explanations (without mocking or lecturing) when friends or family ask about questionable wellness or tech claims.",
+        "Distinguishes legitimate scientific debate on the research frontier (where uncertainty is real) from settled consensus or manufactured doubt."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Produces a clear, respectful consumer-science teardown of a trending product or viral claim citing primary studies and basic physics/biology.",
-        "Demonstrates intellectual humility—updating past beliefs cleanly when replicated evidence overturns an earlier mainstream assumption."
+        "Produces a clear, respectful consumer-science teardown (written, video, or spoken brief) of a trending product or viral claim citing primary studies and basic physics or biology.",
+        "Documents a concrete example of intellectual humility—updating a prior belief cleanly when replicated evidence overturned an earlier assumption, and explaining the evidence trail."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "The Demon-Haunted World: Science as a Candle in the Dark",
+      "type": "book",
+      "author_or_source": "Carl Sagan",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 12 ('The Fine Art of Baloney Detection', ~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Classic toolkit for testing extraordinary claims with independent replication, falsifiability, and Occam's razor."
+    },
+    {
+      "title": "Intro to Lateral Reading",
+      "type": "guide",
+      "author_or_source": "Digital Inquiry Group — Civic Online Reasoning",
+      "url": "https://cor.inquirygroup.org/curriculum/intro-to-lateral-reading",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Source & funding verification exercise (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Shows how to quickly verify whether a 'research institute' or journal behind a viral claim is legitimate or industry-funded."
+    },
+    {
+      "title": "Bad Science",
+      "type": "book",
+      "author_or_source": "Ben Goldacre",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–3 on 'detox' buzzwords, placebo effects & trial design (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Witty, evidence-driven takedown of wellness buzzwords, cherry-picked trials, and media health hype."
+    }
+  ]
 }

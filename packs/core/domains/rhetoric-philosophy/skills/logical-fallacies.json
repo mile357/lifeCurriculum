@@ -2,32 +2,67 @@
   "id": "rhetoric-philosophy.logical-fallacies",
   "domain_id": "rhetoric-philosophy",
   "name": "Logical Fallacies & Flawed Reasoning",
-  "summary": "Identify common formal and informal fallacies in everyday claims and repair flawed reasoning constructively.",
+  "summary": "Spot common formal and informal fallacies in everyday claims and repair flawed reasoning constructively.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Defines and gives accurate examples of core informal fallacies: strawman, ad hominem, false dilemma, slippery slope, appeal to authority, and circular reasoning.",
-        "Distinguishes formal structural errors (e.g., affirming the consequent) from rhetorical distractions (red herring, tu quoque).",
-        "Explains why spotting a fallacy does not automatically prove the opponent's conclusion is false (the fallacy fallacy)."
+        "Defines and recognizes core informal fallacies: strawman, ad hominem, false dilemma, slippery slope, appeal to irrelevant authority, and circular reasoning.",
+        "Distinguishes formal structural errors (such as affirming the consequent) from rhetorical distractions (such as red herring and tu quoque).",
+        "Explains why spotting a fallacy does not automatically prove the speaker's conclusion is false (the fallacy fallacy)."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Correctly flags specific fallacies in real-world advertisements, news commentary, or debates without mislabeling valid arguments.",
-        "Rewrites fallacious claims in everyday conversation by addressing the underlying concern rather than scoring rhetorical points.",
-        "Audits your own draft writing or opinions to strip out false dilemmas, hasty generalizations, and weak analogies."
+        "Correctly flags specific fallacies in at least three real-world advertisements, news clips, or debates without mislabeling valid arguments.",
+        "Rewrites two fallacious claims constructively by addressing the underlying concern rather than just naming a fallacy to score points.",
+        "Audits your own draft argument or opinion (written or spoken) to remove false dilemmas, hasty generalizations, or weak analogies."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Leads a structured fallacy-spotting workshop or debate review using real media clips, explaining how to reconstruct weak arguments fairly.",
-        "Distinguishes subtle edge cases where an appeal (e.g., relevant expertise or legitimate precedent) is reasonable rather than fallacious."
+        "Analyzes subtle edge cases where an appeal (such as relevant domain expertise or documented precedent) is reasonable rather than fallacious, explaining the boundary clearly.",
+        "Leads a collaborative fallacy-spotting review with peers or family using real media clips, focusing on fair reconstruction rather than gotcha scoring."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Fallacies",
+      "type": "guide",
+      "author_or_source": "Internet Encyclopedia of Philosophy (IEP)",
+      "url": "https://iep.utm.edu/fallacy/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Browse 8–10 core fallacy entries (~15–20 min)",
+      "co_review_recommended": false,
+      "notes": "Peer-reviewed reference clearly distinguishing formal vs. informal fallacies with concrete everyday examples."
+    },
+    {
+      "title": "Fallacies",
+      "type": "guide",
+      "author_or_source": "Stanford Encyclopedia of Philosophy (SEP)",
+      "url": "https://plato.stanford.edu/entries/fallacies/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "4.0"],
+      "duration_or_scope": "Sections 1–2 (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Explains why fallacies are subtle—and how legitimate appeals to expertise or precedent differ from fallacious ones."
+    },
+    {
+      "title": "An Illustrated Book of Bad Arguments",
+      "type": "book",
+      "author_or_source": "Ali Almossawi",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Short illustrated guide (~60 pages, ~20 min read)",
+      "co_review_recommended": false,
+      "notes": "Memorable, visual field guide to 19 classic logical fallacies with crisp everyday dialogues."
+    }
+  ]
 }

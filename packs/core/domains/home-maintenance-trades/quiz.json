@@ -1,105 +1,448 @@
 {
+  "schema_version": 2,
   "domain_id": "home-maintenance-trades",
-  "title": "Home Maintenance & Trades — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Home Maintenance & Practical Trades — Fast-Forward Check",
+  "description": "See which Level 2.0 tools, plumbing, electrical, woodworking, bike, and car foundations you already know so you can jump straight into hands-on Level 3.0 builds and repairs!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "home-maintenance-trades.hand-power-tools",
-      "prompt": "How comfortable are you measuring, clamping, and using hand tools and a cordless drill?",
-      "options": [
-        { "label": "I haven't really used hand tools or drills yet", "estimated_level": 0.0 },
-        { "label": "I can turn a screwdriver or hold a tape measure with guidance", "estimated_level": 1.0 },
-        { "label": "I know tool names, PPE rules, drill clutch settings, and clamping safety", "estimated_level": 2.0 },
-        { "label": "I safely drill pilot holes, drive screws flush, and use hand/power saws cleanly", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "hand-power-tools-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which screwdriver tip is star-shaped (6-point) and grips screws tightly with much less slipping ('cam-out') than a standard cross-head Phillips?",
+          "options": [
+            { "id": "a", "label": "Torx", "correct": true },
+            { "id": "b", "label": "Flathead (slotted)", "correct": false },
+            { "id": "c", "label": "Slip-joint pliers", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Torx star-drive bits transfer torque cleanly without popping out of the screw head."
+        },
+        {
+          "id": "hand-power-tools-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Before operating a spinning drill or power saw, why must loose sleeves, hoodie drawstrings, dangling jewelry, and long hair be secured?",
+          "options": [
+            { "id": "a", "label": "Spinning bits or blades can instantly snag loose fabric or hair and pull you into the tool", "correct": true },
+            { "id": "b", "label": "Loose sleeves mostly just get sawdust on them", "correct": false },
+            { "id": "c", "label": "Safety glasses won't fit properly unless you tuck in drawstrings", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Rotating power tools can wrap loose hair, strings, or clothing in a split second, causing severe entanglement injuries."
+        },
+        {
+          "id": "hand-power-tools-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Why should you clamp a small wooden board to a workbench before drilling or sawing instead of holding it down with your free hand?",
+          "options": [
+            { "id": "a", "label": "A caught drill bit or saw blade can violently spin or kick the board, pulling your hand into the blade", "correct": true },
+            { "id": "b", "label": "Clamps make cordless drill batteries last twice as long", "correct": false },
+            { "id": "c", "label": "Holding wood with your hand is safe as long as you wear thin cotton gloves", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Clamping locks the workpiece firmly so both hands stay safely on the tool and away from spinning blades or kickback."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "home-maintenance-trades.fasteners-wall-mounting",
-      "prompt": "Can you find wall studs, choose wall anchors, and mount shelves or hardware level?",
-      "options": [
-        { "label": "I haven't hung anything heavier than tape or pushpins", "estimated_level": 0.0 },
-        { "label": "I can drive a picture nail when someone marks the spot", "estimated_level": 1.0 },
-        { "label": "I know screw vs. bolt types, drywall anchors, and how stud spacing works", "estimated_level": 2.0 },
-        { "label": "I find studs, pick rated anchors, and mount shelves or rods level and solid", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "fasteners-wall-mounting-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How does a machine bolt differ from a wood screw?",
+          "options": [
+            { "id": "a", "label": "A wood screw has a sharp tapered point and coarse threads to bite into wood, while a machine bolt has blunt, uniform threads designed to pair with a nut or threaded hole", "correct": true },
+            { "id": "b", "label": "Wood screws are always made of plastic and machine bolts are always made of wood", "correct": false },
+            { "id": "c", "label": "They are interchangeable as long as you use a bigger hammer", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Wood screws cut their own path into timber, whereas machine bolts require a matching nut or pre-threaded metal hole."
+        },
+        {
+          "id": "fasteners-wall-mounting-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You want to hang a heavy 45-pound wall shelf or bookcase anti-tip bracket on an interior drywall wall. What is the strongest, safest mounting choice?",
+          "options": [
+            { "id": "a", "label": "Drive structural wood screws directly into the solid wall studs behind the drywall", "correct": true },
+            { "id": "b", "label": "Push two tiny brass picture nails into hollow drywall", "correct": false },
+            { "id": "c", "label": "Use removable foam tape strips rated for 2 pounds each", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Hollow drywall crumbles under heavy loads; anchoring into solid wood or metal framing studs supports heavy weight securely."
+        },
+        {
+          "id": "fasteners-wall-mounting-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "In most modern North American homes, what is the standard center-to-center spacing between vertical interior wall studs?",
+          "options": [
+            { "id": "a", "label": "16 inches (or sometimes 24 inches) on center", "correct": true },
+            { "id": "b", "label": "5 inches on center", "correct": false },
+            { "id": "c", "label": "60 inches on center", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Knowing standard 16-inch (or 24-inch) stud spacing helps you verify stud-finder readings and map multiple mounting points."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "home-maintenance-trades.sewing-gear-repair",
-      "prompt": "How well can you sew on a button or mend torn clothes and gear by hand?",
-      "options": [
-        { "label": "I haven't threaded a needle or sewn yet", "estimated_level": 0.0 },
-        { "label": "I can thread a needle and make rough stitches with help", "estimated_level": 1.0 },
-        { "label": "I know starting/ending knots, backstitch, whip stitch, and button shanks", "estimated_level": 2.0 },
-        { "label": "I cleanly sew buttons, fix split seams, and mend gear so repairs hold", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "sewing-gear-repair-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which thread choice is best when repairing a torn heavy canvas backpack strap or thick denim jeans?",
+          "options": [
+            { "id": "a", "label": "Heavy-duty polyester or upholstery thread with a sturdy sharp needle", "correct": true },
+            { "id": "b", "label": "Ultra-thin delicate silk basting thread", "correct": false },
+            { "id": "c", "label": "Unknotted yarn pulled straight from a sweater", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Heavy polyester/upholstery thread resists abrasion and tension far better than lightweight cotton or basting thread."
+        },
+        {
+          "id": "sewing-gear-repair-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which hand stitch creates the strongest, tightest seam repair that resembles a sewing machine stitch?",
+          "options": [
+            { "id": "a", "label": "Backstitch", "correct": true },
+            { "id": "b", "label": "Wide loose basting stitch", "correct": false },
+            { "id": "c", "label": "Single unknotted running stitch", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Overlapping backward steps in a backstitch lock the seam tightly so it withstands pulling and machine washing."
+        },
+        {
+          "id": "sewing-gear-repair-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why do you leave a tiny gap (a 'thread shank') underneath a shirt or coat button instead of stitching it flat and tight against the fabric?",
+          "options": [
+            { "id": "a", "label": "So the buttonhole fabric has room to sit smoothly underneath the button without puckering or snapping the thread", "correct": true },
+            { "id": "b", "label": "So the button spins freely like a propeller", "correct": false },
+            { "id": "c", "label": "Because thread shrinks to half its length as soon as you tie it", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Wrapping thread around a tiny spacer creates a sturdy shank that gives the overlapping buttonhole fabric room to fasten cleanly."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "home-maintenance-trades.plumbing-electrical-safety",
-      "prompt": "How confident are you with water shutoffs, clearing P-traps, breakers, and voltage testing?",
-      "options": [
-        { "label": "I wouldn't know how to shut off water or reset a breaker", "estimated_level": 0.0 },
-        { "label": "I know where the breaker box is or how to use a plunger", "estimated_level": 1.0 },
-        { "label": "I know shutoff valves, P-trap function, GFCI rules, and non-contact voltage testing", "estimated_level": 2.0 },
-        { "label": "I shut off valves, clear P-traps/fix toilet flappers, and test circuits dead safely", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "plumbing-electrical-safety-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A toilet supply line suddenly starts spraying water on the bathroom floor. Where is the fastest place to shut off the water?",
+          "options": [
+            { "id": "a", "label": "The small angle-stop shutoff valve on the wall right behind the toilet (turn clockwise or quarter-turn perpendicular to the pipe)", "correct": true },
+            { "id": "b", "label": "The electrical breaker panel in the garage", "correct": false },
+            { "id": "c", "label": "Keep flushing the toilet repeatedly until the tank empties", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Shutting the local fixture angle-stop stops the leak in seconds without cutting water to the whole home (use the main shutoff if the local valve fails)."
+        },
+        {
+          "id": "plumbing-electrical-safety-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What two jobs does the U-shaped P-trap pipe under a bathroom or kitchen sink perform?",
+          "options": [
+            { "id": "a", "label": "Holds a small water seal that blocks sewer gases from entering the room, and catches heavy dropped objects like rings", "correct": true },
+            { "id": "b", "label": "Heats up cold tap water before it reaches the faucet", "correct": false },
+            { "id": "c", "label": "Pumps water uphill into the attic", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The standing water plug inside a P-trap seals off foul sewer gas while letting you unscrew and clear clogs safely into a bucket."
+        },
+        {
+          "id": "plumbing-electrical-safety-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Before touching any electrical wires or assuming a circuit is off, what is the 'live-dead-live' check with a non-contact voltage tester?",
+          "options": [
+            { "id": "a", "label": "Test the tester on a known LIVE outlet, test your turned-off target to verify DEAD, then test the known LIVE outlet again to prove the tester battery didn't die", "correct": true },
+            { "id": "b", "label": "Flip the light switch off and touch the bare wire quickly with one dry finger", "correct": false },
+            { "id": "c", "label": "Assume the handwritten label on the breaker box is always 100% accurate", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Verifying your voltage tester on a known live source before and after testing proves the tester actually works and the circuit is truly dead."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "home-maintenance-trades.woodworking-joinery",
-      "prompt": "Have you measured to 1/16 inch and built functional wooden projects square and sturdy?",
-      "options": [
-        { "label": "I haven't built anything out of wood yet", "estimated_level": 0.0 },
-        { "label": "I have helped assemble a pre-cut kit or hold boards", "estimated_level": 1.0 },
-        { "label": "I read a tape to 1/16\", understand blade kerf, squaring, and pilot holes", "estimated_level": 2.0 },
-        { "label": "I cut, join, sand, and finish sturdy square wood projects independently", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "woodworking-joinery-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why do woodworkers cut on the WASTE side of their pencil line rather than splitting the line down the middle?",
+          "options": [
+            { "id": "a", "label": "To account for saw-blade 'kerf' (the width of wood turned into sawdust) so the kept piece stays the exact target length", "correct": true },
+            { "id": "b", "label": "Because pencil graphite dulls saw blades instantly", "correct": false },
+            { "id": "c", "label": "So every board ends up 1/4 inch shorter than planned", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A saw blade removes its own width (kerf, ~1/16\" to 1/8\"), so keeping the kerf on the waste side keeps your finished board accurate."
+        },
+        {
+          "id": "woodworking-joinery-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "How can you quickly check if a rectangular wooden frame or box you glued up is truly square (90° corners)?",
+          "options": [
+            { "id": "a", "label": "Measure both diagonal corner-to-corner lengths — if the two diagonals are exactly equal, the frame is square", "correct": true },
+            { "id": "b", "label": "Weigh the frame on a bathroom scale", "correct": false },
+            { "id": "c", "label": "Check only that opposite sides are the same length (even if it's skewed like a diamond)", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A parallelogram can have equal sides without square corners; equal diagonals guarantee true 90-degree corners."
+        },
+        {
+          "id": "woodworking-joinery-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What are the ACTUAL dried, planed dimensions of a standard nominal '2x4' board bought at a lumberyard?",
+          "options": [
+            { "id": "a", "label": "1.5 inches by 3.5 inches", "correct": true },
+            { "id": "b", "label": "Exactly 2.0 inches by 4.0 inches", "correct": false },
+            { "id": "c", "label": "2.5 inches by 4.5 inches", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dimensional lumber is planed smooth after drying, so a nominal 2x4 actually measures 1.5\" × 3.5\" — vital when calculating cut lists."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "home-maintenance-trades.surface-repair-painting",
-      "prompt": "How experienced are you with patching drywall holes, caulking, and interior painting?",
-      "options": [
-        { "label": "I haven't patched walls, caulked, or painted yet", "estimated_level": 0.0 },
-        { "label": "I have rolled paint on a wall someone else prepped", "estimated_level": 1.0 },
-        { "label": "I know spackle vs. joint compound, latex vs. silicone caulk, and room prep steps", "estimated_level": 2.0 },
-        { "label": "I patch holes smoothly, lay neat caulk beads, and cut in/roll clean paint coats", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "surface-repair-painting-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why should you apply primer over a sanded drywall joint-compound patch before rolling on your final wall paint?",
+          "options": [
+            { "id": "a", "label": "Bare joint compound absorbs paint unevenly ('flashing'), while primer seals it so the topcoat dries with uniform sheen", "correct": true },
+            { "id": "b", "label": "Primer makes the drywall softer so you can sand it after painting", "correct": false },
+            { "id": "c", "label": "Primer is only used on outdoor concrete driveways", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Sealing porous drywall compound with primer prevents dull, noticeable 'flashed' spots once the wall paint dries."
+        },
+        {
+          "id": "surface-repair-painting-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which type of caulk should you use around a wet bathtub/shower edge versus along dry wooden baseboards you plan to paint?",
+          "options": [
+            { "id": "a", "label": "100% waterproof silicone for wet tubs/showers, and paintable acrylic-latex caulk for dry trim and baseboards", "correct": true },
+            { "id": "b", "label": "100% silicone everywhere because paint sticks best to silicone", "correct": false },
+            { "id": "c", "label": "Drywall spackle along the bathtub seam", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "100% silicone seals wet shower seams against mold and water, while acrylic-latex caulk accepts interior trim paint smoothly."
+        },
+        {
+          "id": "surface-repair-painting-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "When painting an interior wall, what is the standard order between 'cutting in' edges with an angled brush and rolling the big flat wall?",
+          "options": [
+            { "id": "a", "label": "Cut in the corners, ceiling line, and trim edges first, then roll the main wall while the cut-in edge is still slightly wet ('wet edge') to blend cleanly", "correct": true },
+            { "id": "b", "label": "Roll the entire wall first, wait three days, then paint over outlet covers without removing them", "correct": false },
+            { "id": "c", "label": "Skip drop cloths and only paint the middle of the wall", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cutting in first and rolling into a wet edge blends brush and roller textures smoothly without visible border bands."
+        }
       ]
     },
     {
-      "id": "q7",
       "skill_id": "home-maintenance-trades.bicycle-small-machines",
-      "prompt": "Can you fix a flat bike tire, tune brakes, and maintain basic yard tools?",
-      "options": [
-        { "label": "I haven't worked on a bike or yard tools yet", "estimated_level": 0.0 },
-        { "label": "I can pump up tires and oil a chain when shown", "estimated_level": 1.0 },
-        { "label": "I know the ABC Quick Check, flat-repair inspection, and lubrication rules", "estimated_level": 2.0 },
-        { "label": "I remove wheels, patch/replace tubes, adjust brakes, and sharpen yard tools", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "bicycle-small-machines-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What does the bicycle 'ABC Quick Check' stand for before a ride?",
+          "options": [
+            { "id": "a", "label": "Air (tire pressure), Brakes (stopping power), Chain & Cranks (drivetrain), plus Quick-releases/axles tight", "correct": true },
+            { "id": "b", "label": "Accessories, Bell, Color", "correct": false },
+            { "id": "c", "label": "Altitude, Backpack, Compass", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Checking Air, Brakes, Chain, and Quick-releases takes 30 seconds and catches most mechanical hazards before you roll."
+        },
+        {
+          "id": "bicycle-small-machines-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "After removing a punctured bicycle inner tube, what crucial step prevents your brand-new tube from going flat on the very first block?",
+          "options": [
+            { "id": "a", "label": "Carefully inspect the inside of the tire casing (with a rag or careful fingertips) to find and remove any embedded thorn, wire, or glass", "correct": true },
+            { "id": "b", "label": "Inflate the tire to double the maximum sidewall PSI", "correct": false },
+            { "id": "c", "label": "Coat the inside of the tire with heavy wheel grease", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "If the glass or thorn that caused the flat is still stuck inside the tire casing, it will puncture your new tube immediately."
+        },
+        {
+          "id": "bicycle-small-machines-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Which part of a bicycle should you NEVER spray or wipe with chain oil or lubricant?",
+          "options": [
+            { "id": "a", "label": "Disc brake rotors, brake pads, and rim braking tracks", "correct": true },
+            { "id": "b", "label": "The chain rollers", "correct": false },
+            { "id": "c", "label": "Derailleur pivot joints", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Oil on brake rotors, pads, or rims destroys friction and can cause sudden brake failure."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "home-maintenance-trades.vehicle-basics",
-      "prompt": "How capable are you with car tire pressure, changing a flat, fluid checks, and jump-starts?",
-      "options": [
-        { "label": "I haven't done basic car checks or tire/battery tasks yet", "estimated_level": 0.0 },
-        { "label": "I can add windshield washer fluid or check air with help", "estimated_level": 1.0 },
-        { "label": "I know door-jamb PSI, jack pinch-weld safety, jumper cable order, and warning lights", "estimated_level": 2.0 },
-        { "label": "I check fluids/tread, change a flat tire safely, and jump-start a car properly", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "vehicle-basics-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Where do you find the manufacturer's recommended cold tire pressure (PSI) for a car or SUV?",
+          "options": [
+            { "id": "a", "label": "On the tire-and-loading sticker inside the driver's door jamb (NOT the max PSI molded on the tire sidewall)", "correct": true },
+            { "id": "b", "label": "Always inflate every car tire to the 'MAX PRESS' number molded on the rubber sidewall", "correct": false },
+            { "id": "c", "label": "Guess 50 PSI for every vehicle", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The door-jamb placard gives the exact cold PSI tuned for that vehicle's weight and handling, whereas the sidewall lists the tire's maximum limit."
+        },
+        {
+          "id": "vehicle-basics-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "When jump-starting a dead car battery, where should the FINAL black negative (-) clamp be attached, and why?",
+          "options": [
+            { "id": "a", "label": "To a solid, unpainted metal ground on the dead car's engine block or frame away from the battery, so any spark won't ignite battery hydrogen gas", "correct": true },
+            { "id": "b", "label": "Directly onto the positive (+) red terminal of the dead battery", "correct": false },
+            { "id": "c", "label": "Clipped to the plastic windshield-washer tank", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Completing the circuit on unpainted metal away from the battery keeps sparks safely away from explosive hydrogen gas."
+        },
+        {
+          "id": "vehicle-basics-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "While driving, a RED oil-pressure or coolant-overheat warning light turns on (or the check-engine light starts FLASHING). What should you do?",
+          "options": [
+            { "id": "a", "label": "Pull over safely as soon as possible and shut off the engine to prevent catastrophic damage or safety failure", "correct": true },
+            { "id": "b", "label": "Keep driving for another 100 miles until your next oil change", "correct": false },
+            { "id": "c", "label": "Turn up the radio and ignore it because only yellow lights matter", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Red warning lights and flashing check-engine lights signal urgent mechanical or safety emergencies that require pulling over immediately."
+        }
       ]
     },
     {
-      "id": "q9",
       "skill_id": "home-maintenance-trades.hvac-seasonal-upkeep",
-      "prompt": "Do you handle seasonal home checks like HVAC filters, dryer vents, and smoke/CO alarms?",
-      "options": [
-        { "label": "I haven't done home appliance or seasonal upkeep tasks", "estimated_level": 0.0 },
-        { "label": "I have pressed the test button on a smoke alarm before", "estimated_level": 1.0 },
-        { "label": "I know why filter/vent cleaning matters, alarm lifespans, and frost winterizing", "estimated_level": 2.0 },
-        { "label": "I change HVAC filters, clean vents/coils, test alarms, and check outdoor spigots", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "hvac-seasonal-upkeep-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Why is clearing lint out of a clothes dryer's lint screen AND exhaust ducting a critical home-maintenance habit?",
+          "options": [
+            { "id": "a", "label": "Built-up lint is highly flammable and a leading cause of home dryer fires, while also wasting energy", "correct": true },
+            { "id": "b", "label": "Lint keeps the dryer drum lubricated so you should leave a thick layer inside", "correct": false },
+            { "id": "c", "label": "Lint only matters in commercial laundromats", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Dryer lint ignites easily under exhaust heat, so cleaning screens every load and inspecting ducts regularly prevents house fires."
+        },
+        {
+          "id": "hvac-seasonal-upkeep-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "About how often should smoke alarms be tested, and after how many years should the entire smoke alarm unit be replaced even if it still beeps?",
+          "options": [
+            { "id": "a", "label": "Test monthly, and replace the entire unit every 10 years because sensors wear out", "correct": true },
+            { "id": "b", "label": "Test once every 5 years, and units last forever", "correct": false },
+            { "id": "c", "label": "Only test them if you smell smoke", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Monthly test-button checks confirm power, and replacing smoke alarms at 10 years ensures the internal smoke sensor still reacts fast."
+        },
+        {
+          "id": "hvac-seasonal-upkeep-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Before the first hard winter freeze, why should you disconnect and drain outdoor garden hoses from exterior spigots?",
+          "options": [
+            { "id": "a", "label": "Trapped water expands when it freezes and can split the indoor pipe behind the wall, causing hidden flooding when it thaws", "correct": true },
+            { "id": "b", "label": "Leaving a hose attached makes the furnace use more electricity", "correct": false },
+            { "id": "c", "label": "Water shrinks when it freezes so hoses fall off on their own", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Disconnected hoses let frost-free spigots drain completely so expanding ice cannot burst pipes inside the wall."
+        }
+      ]
+    },
+    {
+      "skill_id": "home-maintenance-trades.troubleshooting-diagnostics",
+      "questions": [
+        {
+          "id": "troubleshooting-diagnostics-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A lamp or small appliance suddenly stops turning on. What is the smartest FIRST step in systematic troubleshooting?",
+          "options": [
+            { "id": "a", "label": "Check the simplest supply inputs first (is it plugged in, is the outlet live/GFCI reset, is the bulb/fuse intact?) and test one variable at a time", "correct": true },
+            { "id": "b", "label": "Immediately buy three random replacement motors and take the whole machine apart at once", "correct": false },
+            { "id": "c", "label": "Throw it in the trash right away without inspecting it", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Verifying power, switches, and simple consumables one variable at a time isolates faults fast without creating new problems."
+        },
+        {
+          "id": "troubleshooting-diagnostics-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "When using a digital multimeter to test a fuse or switch for continuity (beep/resistance mode), what MUST be true about the circuit?",
+          "options": [
+            { "id": "a", "label": "Power must be completely OFF and unplugged — never test continuity or resistance on a live powered circuit", "correct": true },
+            { "id": "b", "label": "The appliance must be plugged in and running at full power", "correct": false },
+            { "id": "c", "label": "It doesn't matter whether power is on or off", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Continuity and resistance modes send a tiny test current from the meter; touching a live powered circuit can blow the meter or shock you."
+        },
+        {
+          "id": "troubleshooting-diagnostics-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "Which home repair crosses the DIY safety boundary and should be handled by a licensed professional?",
+          "options": [
+            { "id": "a", "label": "Smelling natural gas near a furnace pipe, or opening the main utility service panel feed", "correct": true },
+            { "id": "b", "label": "Replacing a dead AA battery in a thermostat", "correct": false },
+            { "id": "c", "label": "Swapping a clogged furnace air filter for the exact matching size", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Natural gas leaks, main electrical service panels, structural load-bearing walls, and pressurized refrigerant lines require licensed pros."
+        }
       ]
     }
   ]

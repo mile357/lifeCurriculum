@@ -162,4 +162,17 @@ def init_db(
             }
             if "celebrations_json" not in cols:
                 target.execute("ALTER TABLE users ADD COLUMN celebrations_json TEXT DEFAULT NULL")
+            # One-time cleanup of any legacy duplicate pending placement rows per (learner_id, domain_id).
+            target.execute(
+                """
+                DELETE FROM placement_submissions
+                WHERE status = 'pending'
+                  AND id NOT IN (
+                      SELECT MAX(id)
+                      FROM placement_submissions
+                      WHERE status = 'pending'
+                      GROUP BY learner_id, domain_id
+                  )
+                """
+            )
     return target

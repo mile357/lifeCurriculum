@@ -2,8 +2,9 @@
   "id": "outdoors-wilderness.shelter-campcraft",
   "domain_id": "outdoors-wilderness",
   "name": "Shelter Rigging & Campcraft",
-  "summary": "Select safe campsites, pitch tents and taut tarps, manage food storage, and keep a clean, dry camp.",
+  "summary": "Select safe campsites, pitch tents and taut tarps, secure food from wildlife, and keep a clean, dry camp.",
   "order": 6,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "outdoors-wilderness.leave-no-trace", "min_level": 2.0 },
@@ -12,27 +13,51 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Lists campsite hazard checks (widowmakers/dead limbs, dry wash/flash-flood channels, slope drainage, prevailing wind, bear triangle).",
-        "Explains sleeping pad R-value, sleeping bag temperature ratings, and condensation ventilation inside a tent.",
-        "Describes proper backcountry food storage (bear canister, bear hang, or locker) and camp hygiene standards."
+        "Identifies key campsite hazard checks: overhead widowmakers (dead limbs), dry washes/flash-flood channels, low drainage hollows, prevailing wind, and the 200-foot bear triangle.",
+        "Explains sleeping pad R-value (ground insulation), sleeping bag temperature ratings, and why ventilation reduces interior tent condensation.",
+        "Explains proper backcountry food and scented-item storage (bear canister, bear hang, or locker) and clean camp hygiene."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Selects a safe, durable campsite and pitches a tent or taut tarp shelter (using ridgeline and taut-line/trucker's hitches) that sheds wind and rain cleanly.",
-        "Organizes camp zones (sleeping, cooking/bear triangle, water, latrine) and secures all scented items properly overnight.",
-        "Sleeps comfortably outdoors in variable weather, keeping sleeping gear bone dry from setup through pack-out."
+        "Selects a safe, durable campsite and pitches a tent or taut tarp shelter (using a ridgeline and taut-line or trucker's hitches) that sheds wind and rain cleanly.",
+        "Organizes camp zones (sleeping, cooking/bear triangle, water, latrine) and secures all food and scented items properly overnight.",
+        "Sleeps comfortably outdoors across an overnight outing, keeping sleeping gear dry from setup through pack-out."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Constructs an effective emergency tarp or natural debris shelter in poor weather without tent poles.",
-        "Sets up and leads a clean, well-organized multi-tent patrol camp including kitchen fly and bear-hang rigging."
+        "Constructs an effective emergency tarp shelter (using trees, trekking poles, or natural materials) that sheds wind and rain cleanly without standard tent poles.",
+        "Coordinates and sets up a clean, well-organized multi-tent group camp including kitchen fly and bear-hang rigging, coaching beginners with descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "How to Choose a Campsite & Set Up Camp",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/camping-for-beginners.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "15 min illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Covers tent siting, widowmaker checks, sleeping pad R-values, and camp organization."
+    },
+    {
+      "title": "Food Storage & Bear Safety in Camp",
+      "type": "guide",
+      "author_or_source": "National Park Service (NPS)",
+      "url": "https://www.nps.gov/subjects/bears/storingfood.htm",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min safety guide",
+      "co_review_recommended": false,
+      "notes": "Explains bear canisters, food lockers, proper hanging distances, and securing all scented items."
+    }
+  ]
 }

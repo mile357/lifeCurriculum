@@ -2,8 +2,9 @@
   "id": "personal-finance.retirement-planning",
   "domain_id": "personal-finance",
   "name": "Retirement & Long-Term Wealth Planning",
-  "summary": "Navigate tax-advantaged retirement accounts, savings rates, and long-term financial independence milestones.",
+  "summary": "Navigate tax-advantaged retirement accounts, savings rates, and long-term financial independence milestones early.",
   "order": 10,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "personal-finance.investing-compound", "min_level": 3.0 },
@@ -22,17 +23,51 @@
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Maps a prioritized annual savings waterfall (emergency buffer -> employer match -> high-APR debt -> Roth/HSA -> extra retirement).",
-        "Calculates personal retirement nest-egg targets from projected annual expenses and models starting at age 22 vs. 32.",
-        "Verifies beneficiary designations, contribution limits, and low-cost target-date or index fund selections inside an actual or mock plan."
+        "Maps a prioritized annual savings waterfall (emergency buffer -> employer match -> high-APR debt -> Roth IRA/HSA -> additional retirement investing).",
+        "Calculates personal retirement nest-egg targets from projected annual expenses and models starting at age 22 vs. 32 (spreadsheet or calculator welcome).",
+        "Verifies beneficiary designations, annual contribution limits, and low-cost target-date or index fund selections inside an actual or mock retirement plan."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
         "Builds an integrated 10–30 year financial roadmap covering emergency reserves, career transitions, housing, and retirement tax diversification.",
-        "Explains Traditional vs. Roth trade-offs across current vs. projected future tax brackets using clear numerical examples."
+        "Explains Traditional vs. Roth trade-offs across current vs. projected future tax brackets using clear numerical examples to a peer or family member."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Saving for Retirement",
+      "type": "guide",
+      "author_or_source": "U.S. Securities and Exchange Commission (Investor.gov)",
+      "url": "https://www.investor.gov/additional-resources/retirement-toolkit",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Retirement toolkit & account overview (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Official federal guide to 401(k)s, Traditional vs. Roth IRAs, employer matching, and retirement calculators."
+    },
+    {
+      "title": "Retirement — Personal Finance",
+      "type": "guide",
+      "author_or_source": "Khan Academy",
+      "url": "https://www.khanacademy.org/college-careers-more/personal-finance",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Retirement accounts unit (~20 min)",
+      "co_review_recommended": false,
+      "notes": "Clear worked comparisons of Traditional vs. Roth tax treatment, contribution limits, and early-start compounding."
+    },
+    {
+      "title": "The Simple Path to Wealth",
+      "type": "book",
+      "author_or_source": "JL Collins",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Chapters on 401(k)/IRA accounts & the 4% rule (~35 pages)",
+      "co_review_recommended": false,
+      "notes": "Clear explanation of savings rates, tax-advantaged buckets, and safe withdrawal math for financial independence."
+    }
+  ]
 }

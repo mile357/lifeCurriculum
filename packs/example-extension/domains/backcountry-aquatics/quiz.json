@@ -1,39 +1,140 @@
 {
+  "schema_version": 2,
   "domain_id": "backcountry-aquatics",
-  "title": "Backcountry Aquatics — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Backcountry Aquatics — Fast-Forward Check",
+  "description": "See which Level 2.0 open-water, canoe, and river-safety foundations you already know so you can jump straight into hands-on Level 3.0 practice!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "backcountry-aquatics.swimming-water-safety",
-      "prompt": "How comfortable are you swimming and staying safe in open, cold, or deep water?",
-      "options": [
-        { "label": "I am not yet comfortable swimming 100 yards or treading water", "estimated_level": 0.0 },
-        { "label": "I can swim short distances in a pool with someone supervising closely", "estimated_level": 1.0 },
-        { "label": "I know proper PFD fitting, cold-water 1-10-1 basics, and open-water buddy rules", "estimated_level": 2.0 },
-        { "label": "I swim 100 yards continuously, tread/float for 2 minutes, and follow buddy checks reliably", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "swimming-water-safety-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "How can you check that a US Coast Guard-approved PFD (life jacket) fits properly before getting into open or cold water?",
+          "options": [
+            { "id": "a", "label": "Buckle all straps snugly and pull up on the shoulders — it should not lift above your chin or ears", "correct": true },
+            { "id": "b", "label": "Leave the bottom waist strap unbuckled so you can breathe more easily while paddling", "correct": false },
+            { "id": "c", "label": "Pick an oversized adult jacket so you have room to grow into it over several summers", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A properly fitted, buckled PFD stays snug below your chin when tugged at the shoulders so it supports your airway in the water."
+        },
+        {
+          "id": "swimming-water-safety-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "According to the 1-10-1 principle of cold-water immersion, what happens during the first 1 minute?",
+          "options": [
+            { "id": "a", "label": "Hypothermia sets in completely and you immediately lose consciousness", "correct": false },
+            { "id": "b", "label": "Cold shock triggers an involuntary gasp and rapid breathing that you must focus on controlling first", "correct": true },
+            { "id": "c", "label": "You have 1 minute to swim as fast as possible to shore before your arms stop working", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The 1-10-1 rule reminds you to control cold-shock breathing for 1 minute, use up to 10 minutes of meaningful movement to self-rescue, and know incapacitation takes up to 1 hour."
+        },
+        {
+          "id": "swimming-water-safety-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "While swimming at a lake, you hear distant thunder. What is the safe open-water rule?",
+          "options": [
+            { "id": "a", "label": "Keep swimming until rain starts falling on the water", "correct": false },
+            { "id": "b", "label": "Exit the water immediately and wait at least 30 minutes after the last thunder or lightning", "correct": true },
+            { "id": "c", "label": "Float near the shoreline with your PFD on until the storm passes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Water conducts lightning strikes across wide areas, so swimmers exit immediately at the sound of thunder and wait 30 minutes after the last clap."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "backcountry-aquatics.paddling-canoe-craft",
-      "prompt": "What is your experience trimming, paddling, and recovering a canoe?",
-      "options": [
-        { "label": "I haven't paddled or practiced canoe safety yet", "estimated_level": 0.0 },
-        { "label": "I have ridden in a canoe while someone else steered and handled gear", "estimated_level": 1.0 },
-        { "label": "I know canoe trim, dry-bag packing, and basic forward, J, draw, and pry strokes", "estimated_level": 2.0 },
-        { "label": "I paddle straight using J-strokes, pivot/dock cleanly, and have practiced a wet-exit recovery", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "paddling-canoe-craft-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How should you load heavy gear packs inside a canoe for the best stability?",
+          "options": [
+            { "id": "a", "label": "Stacked high on top of the seats so they stay above any splash water", "correct": false },
+            { "id": "b", "label": "Low on the bottom floor along the centerline, balanced so the hull sits level ('trimmed')", "correct": true },
+            { "id": "c", "label": "All packed tight into the very front bow tip so the stern rises out of the water", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Keeping heavy gear low and balanced along the centerline lowers the center of gravity and keeps the canoe stable and easy to steer."
+        },
+        {
+          "id": "paddling-canoe-craft-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Why should bow and stern painter lines (tie-up ropes) be neatly coiled and tucked away rather than left loose on the canoe floor?",
+          "options": [
+            { "id": "a", "label": "Loose rope coils can wrap around your legs or ankles and trap you during a capsize", "correct": true },
+            { "id": "b", "label": "Wet rope makes the canoe hull weigh twice as much", "correct": false },
+            { "id": "c", "label": "Loose ropes scratch the aluminum or fiberglass gunwales", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Loose lines create dangerous entanglement traps if the canoe flips, so painter lines must stay neatly stowed and secured."
+        },
+        {
+          "id": "paddling-canoe-craft-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "When paddling in the stern (back) of a canoe, what is the main purpose of a J-stroke?",
+          "options": [
+            { "id": "a", "label": "To stop the canoe suddenly before hitting a dock", "correct": false },
+            { "id": "b", "label": "To correct the canoe's drift and keep paddling straight without switching sides", "correct": true },
+            { "id": "c", "label": "To push the entire canoe sideways away from a rocky shoreline", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Turning the paddle blade outward at the end of a forward stroke (the J-stroke) counters yaw and keeps the canoe tracking straight."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "backcountry-aquatics.river-cold-water-rescue",
-      "prompt": "How prepared are you for shore-based river rescue and cold-water hypothermia response?",
-      "options": [
-        { "label": "I haven't learned river hazards or throw-bag rescue yet", "estimated_level": 0.0 },
-        { "label": "I know basic water caution but haven't practiced throw bags or river posture", "estimated_level": 1.0 },
-        { "label": "I know Reach-Throw-Row-Go, strainers/low-head dams, and field rewarming principles", "estimated_level": 2.0 },
-        { "label": "I throw a rescue bag accurately from shore, demonstrate defensive river swim, and build hypothermia wraps", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "river-cold-water-rescue-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "What is the correct Reach-Throw-Row-Go rescue priority order, and why is 'Go' (swimming out to make contact) the last resort?",
+          "options": [
+            { "id": "a", "label": "Go first because swimming is fastest; Throw only if you have a boat nearby", "correct": false },
+            { "id": "b", "label": "Reach, Throw, Row, then Go — because a panicked swimmer can pull an unequipped rescuer under and create two victims", "correct": true },
+            { "id": "c", "label": "Row, Reach, Go, then Throw — because boats are always safer than shore lines", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Reaching or throwing from shore keeps the rescuer safe; swimming out for contact without training and gear risks turning one victim into two."
+        },
+        {
+          "id": "river-cold-water-rescue-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Why are downed trees in moving river current ('strainers') and low-head dams especially deadly?",
+          "options": [
+            { "id": "a", "label": "Strainers let water pass through while pinning swimmers underneath, and low-head dams create a recirculating hydraulic that traps people", "correct": true },
+            { "id": "b", "label": "They are mainly dangerous because they scratch paddles and puncture dry bags", "correct": false },
+            { "id": "c", "label": "They only cause trouble if you are not wearing water shoes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Current pins swimmers against submerged branches in strainers, while low-head dams trap swimmers in a powerful boiling recirculation."
+        },
+        {
+          "id": "river-cold-water-rescue-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "If you capsize into swift moving river water, what is the safe defensive swimming position?",
+          "options": [
+            { "id": "a", "label": "Stand up immediately on the riverbed and walk toward shore", "correct": false },
+            { "id": "b", "label": "Float on your back with feet up and pointed downstream, knees slightly bent, never standing up above knee depth", "correct": true },
+            { "id": "c", "label": "Float headfirst downstream so you can see rocks clearly before they hit", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Feet-up downstream posture protects your head and prevents deadly foot entrapment between rocks on the riverbed."
+        }
       ]
     }
   ]

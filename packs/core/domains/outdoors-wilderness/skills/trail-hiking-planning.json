@@ -2,8 +2,9 @@
   "id": "outdoors-wilderness.trail-hiking-planning",
   "domain_id": "outdoors-wilderness",
   "name": "Trail Hiking, Pacing & Trip Planning",
-  "summary": "Plan realistic routes, pace groups smoothly, prevent blisters, and file clear trip plans with bailout options.",
+  "summary": "Plan realistic routes, pace groups smoothly, prevent blisters, and file clear trip plans with turnaround criteria.",
   "order": 9,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "outdoors-wilderness.map-compass", "min_level": 2.5 },
@@ -12,27 +13,51 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Estimates hiking time using distance plus elevation gain (e.g., Naismith's rule / ~2–3 mph plus 1 hr per 1,500–2,000 ft gain).",
-        "Explains the components of a complete trip plan left with a trusted contact (route, trailhead, vehicle, headcount, turnaround time, overdue escalation time).",
-        "Describes trail etiquette (uphill right-of-way, horses/bikes, staying on tread) and early hotspot/blister prevention."
+        "Explains how to estimate hiking time using distance plus elevation gain (such as Naismith's rule: ~2–3 mph plus 1 hour per 1,500–2,000 ft of climb).",
+        "Identifies the essential elements of a trip plan left with a trusted contact (route, trailhead, vehicle, headcount, turnaround time, and overdue escalation time).",
+        "Explains trail right-of-way etiquette (uphill hikers, horses, bikes, staying on durable tread) and early hotspot/blister prevention."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Writes and shares a complete trip plan with clear turnaround and bailout criteria before departing on an outing.",
-        "Sets a steady, sustainable conversational pace, manages rest/hydration breaks, and stops immediately to tape hotspots before blisters form.",
-        "Tracks progress on the map throughout the hike and enforces turnaround times firmly without summit fever."
+        "Writes and shares a complete trip plan with clear turnaround and bailout criteria before departing on a hike (using a template or checklist if helpful).",
+        "Sets a sustainable conversational pace, manages rest and hydration breaks, and stops early to pad or tape foot hotspots before blisters form.",
+        "Tracks progress on the map throughout the hike and honors turnaround times calmly without summit fever."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Leads a group hike of 8+ miles or significant elevation gain safely, keeping the slowest hiker supported and morale high.",
-        "Executes a planned bailout or route modification calmly when group pace, weather, or trail conditions require it."
+        "Executes a planned bailout or route modification calmly when group pace, weather, or trail conditions require it, debriefing what worked well afterward.",
+        "Leads a group hike of 8+ miles or significant elevation gain safely, keeping the slowest hiker supported and pacing collaborative rather than rushed."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Hiking for Beginners: Trip Planning, Pacing & Trail Etiquette",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/hiking-for-beginners.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Covers route time estimation, trail right-of-way, pacing, and leaving a trip itinerary."
+    },
+    {
+      "title": "Hike Smart — Trip Plans & Turnaround Safety",
+      "type": "guide",
+      "author_or_source": "National Park Service (NPS)",
+      "url": "https://www.nps.gov/articles/hiking-safety.htm",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min safety checklist",
+      "co_review_recommended": false,
+      "notes": "Practical NPS guidance on trip plans, hydration pacing, and knowing when to turn back."
+    }
+  ]
 }

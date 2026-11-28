@@ -2,32 +2,68 @@
   "id": "backcountry-aquatics.swimming-water-safety",
   "domain_id": "backcountry-aquatics",
   "name": "Swimming & Open-Water Safety",
-  "summary": "Fit a PFD properly, swim 100 yards with controlled breathing, tread/float calmly, and manage cold-water shock.",
+  "summary": "Fit a life jacket properly, swim 100 yards with controlled breathing, tread or float calmly, and manage cold-water shock.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Identifies US Coast Guard-approved PFD types, checks strap fit/buoyancy, and explains why a properly buckled PFD is mandatory in open or cold water.",
-        "Describes the 1-10-1 principle of cold-water immersion (1 minute cold-shock gasp, 10 minutes meaningful movement, 1 hour before incapacitation) and drowning vs. movie-style splashing.",
-        "Explains open-water buddy-system rules, Safe Swim Defense/lookout zones, and weather/lightning suspension thresholds."
+        "Identifies US Coast Guard-approved PFD (life jacket) types, explains how to check proper strap fit and buoyancy, and explains why a buckled PFD is mandatory in open, moving, or cold water.",
+        "Explains the 1-10-1 principle of cold-water immersion (1 minute cold-shock gasp, 10 minutes meaningful movement, 1 hour before incapacitation) and how real silent drowning differs from movie-style splashing.",
+        "Explains open-water buddy-system rules, designated lookout zones, and weather/lightning suspension thresholds (30-minute wait after thunder)."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Enters water feet-first, swims 100 yards continuously using controlled strokes (front crawl, breaststroke, or sidestroke) and rests calmly on back for 1 minute without touching bottom.",
-        "Treads water or floats with controlled breathing for 2 minutes while clothed or wearing a properly fitted PFD, then dons/adjusts a PFD in deep water.",
-        "Maintains active visual buddy checks and enforces clear entry/exit counts on a swim outing without prompting."
+        "Enters water feet-first, swims 100 yards continuously using controlled strokes (front crawl, breaststroke, or sidestroke), and rests calmly on their back for 1 minute without touching bottom (with zero safety violations).",
+        "Treads water or floats with controlled breathing for 2 minutes while clothed or wearing a properly fitted PFD, and puts on and buckles a PFD in deep water.",
+        "Runs an active visual buddy-check routine and tracks clear entry and exit counts during a supervised swim outing."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Completes a 400-yard continuous open-water swim alongside a qualified safety boat/buddy while sighting landmarks accurately.",
-        "Demonstrates the HELP (Heat Escape Lessening Posture) and group huddle in cold water and teaches beginner water-safety checks to younger learners."
+        "Completes a 400-yard continuous open-water swim alongside a qualified safety boat or buddy while sighting shore landmarks accurately and demonstrating the HELP (Heat Escape Lessening Posture) or group huddle.",
+        "Coaches a beginner through PFD fit checks, buddy-system rules, and calm back-floating (with a Guide/adult lifeguard present) using Active Listening, safe struggle, and descriptive criterion-based feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Water Safety & Swim Safety Tips",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/water-safety.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min illustrated safety guide",
+      "co_review_recommended": false,
+      "notes": "Authoritative overview of PFD fit, buddy checks, silent drowning signs, and open-water safety fundamentals."
+    },
+    {
+      "title": "Cold Water Safety — The 1-10-1 Principle & Cold Shock",
+      "type": "guide",
+      "author_or_source": "National Center for Cold Water Safety",
+      "url": "https://www.coldwatersafety.org/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "10–15 min focused reference",
+      "co_review_recommended": true,
+      "notes": "Clear, science-based explanation of cold-water shock, swim failure, and why wearing a PFD saves lives in cold water."
+    },
+    {
+      "title": "How to Choose the Right Life Jacket",
+      "type": "guide",
+      "author_or_source": "U.S. Coast Guard Boating Safety",
+      "url": "https://www.uscgboating.org/recreational-boaters/life-jacket-wear-wearing-your-life-jacket.php",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "5–10 min reference",
+      "co_review_recommended": false,
+      "notes": "Explains USCG-approved PFD labels, sizing by weight/chest, and the shoulder-pull fit test."
+    }
+  ]
 }

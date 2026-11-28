@@ -2,8 +2,9 @@
   "id": "science-world.ecology-systems",
   "domain_id": "science-world",
   "name": "Ecology, Ecosystems & Stewardship",
-  "summary": "Trace food webs, nutrient and water cycles, biodiversity, and watershed stewardship in local habitats.",
+  "summary": "Trace food webs, nutrient and water cycles, biodiversity, and watershed stewardship in your local bioregion.",
   "order": 3,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -17,17 +18,51 @@
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Identifies at least 10 common native plants, trees, birds, or pollinators in your local bioregion and 2–3 local invasive species.",
-        "Traces your home's watershed (stormwater drain -> creek -> river -> basin) and identifies everyday actions that protect water quality.",
-        "Demonstrates practical ecological stewardship such as building balanced compost (carbon-to-nitrogen ratio), planting natives, or removing invasives."
+        "Identifies at least 10 common native plants, trees, birds, or pollinators in your local bioregion and 2–3 local invasive species (field guide or ID app welcome).",
+        "Traces your home's watershed (stormwater drain -> creek -> river -> basin) and identifies concrete everyday actions that protect local water quality.",
+        "Completes one practical ecological stewardship action—such as building balanced compost (carbon-to-nitrogen ratio), tending native or pollinator plantings, or participating in a local invasive-removal or watershed cleanup."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Leads a local habitat restoration, native planting, watershed cleanup, or biodiversity survey (e.g., iNaturalist transect) with logged species data.",
-        "Designs a regenerative backyard or community garden plan integrating pollinators, soil-building cover crops, and water retention."
+        "Leads or documents a local habitat restoration, native planting, watershed cleanup, or biodiversity survey (such as a multi-species field log) with clear ecological findings.",
+        "Designs a regenerative yard, balcony, or community-garden plan integrating native pollinators, soil-building practices, and rainwater retention."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Water Science School",
+      "type": "guide",
+      "author_or_source": "U.S. Geological Survey (USGS)",
+      "url": "https://www.usgs.gov/special-topics/water-science-school",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Water cycle & watershed sections (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Clear, illustrated federal resource explaining watersheds, groundwater, runoff filtration, and local water stewardship."
+    },
+    {
+      "title": "Biology 2e — Ecology and the Biosphere",
+      "type": "guide",
+      "author_or_source": "OpenStax (Rice University)",
+      "url": "https://openstax.org/details/books/biology-2e",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Ch. 46 (Ecosystems — trophic levels & biogeochemical cycles, ~20 min)",
+      "co_review_recommended": false,
+      "notes": "Free peer-reviewed overview of food webs, energy pyramids, carbon/nitrogen cycles, and biodiversity."
+    },
+    {
+      "title": "Nature's Best Hope: A New Approach to Conservation That Starts in Your Yard",
+      "type": "book",
+      "author_or_source": "Douglas W. Tallamy",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–3 on native plants, keystone species & food webs (~35 pages)",
+      "co_review_recommended": false,
+      "notes": "Inspiring, science-backed guide showing why native species and local stewardship matter in every neighborhood."
+    }
+  ]
 }

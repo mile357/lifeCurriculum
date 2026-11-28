@@ -2,8 +2,9 @@
   "id": "relationships-social.friendships-community",
   "domain_id": "relationships-social",
   "name": "Building Friendships & Community",
-  "summary": "Initiate healthy friendships, show up reliably over time, practice reciprocity, and invest in local community.",
+  "summary": "Initiate healthy friendships, follow through over time, practice reciprocity, and invest in real-world community.",
   "order": 3,
+  "skill_type": "habit",
   "unlock_rules": null,
   "scale": {
     "2.0": {
@@ -11,23 +12,46 @@
       "criteria": [
         "Identifies qualities of healthy, mutual friendships vs. one-sided or gossip-driven dynamics.",
         "Explains the role of repeated low-stakes shared activity, follow-through, and curiosity in turning acquaintances into friends.",
-        "Describes healthy rhythms for staying in touch across busy seasons or distance."
+        "Describes practical rhythms and cues for staying in touch across busy seasons or distance."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Initiates plans and follows through reliably (confirming logistics, arriving on time, and checking in afterward) rather than waiting passively.",
-        "Balances listening and sharing in conversations, remembering key milestones or stressors in friends' lives and following up.",
-        "Participates consistently in at least one recurring real-world group (club, team, hobby, faith/civic group) outside passive screen feeds."
+        "Over a bounded 4-week experiment, initiates at least two plans and follows through (confirming logistics, arriving on time, and checking in afterward) using a self-chosen calendar or reminder cue.",
+        "Balances listening and sharing across real conversations, noting key milestones or stressors in friends' lives and following up.",
+        "Participates in at least three sessions of a recurring real-world group (club, team, hobby, volunteer, or civic group) outside passive screen feeds, resetting cleanly if a week is missed."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Organizes recurring gatherings or shared traditions that connect people who wouldn't otherwise meet.",
-        "Maintains long-term friendships intentionally through major life transitions while also welcoming new people into the circle."
+        "Organizes recurring gatherings or shared traditions that connect people who would not otherwise meet.",
+        "Maintains long-term friendships intentionally through a major life or schedule transition while also welcoming new people into the circle."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Platonic: How the Science of Attachment Can Help You Make—and Keep—Friends",
+      "type": "book",
+      "author_or_source": "Marisa G. Franco",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 4–6: Initiative, Reciprocity & Showing Up (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Evidence-based, encouraging guide on why friendships require intentional initiative rather than waiting for them to happen."
+    },
+    {
+      "title": "Greater Good Magazine — Friendship & Social Connection",
+      "type": "guide",
+      "author_or_source": "Greater Good Science Center (UC Berkeley)",
+      "url": "https://greatergood.berkeley.edu/topic/friendship",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min research articles & practices",
+      "co_review_recommended": false,
+      "notes": "Accessible research-backed practices on deepening everyday conversations, reciprocity, and belonging."
+    }
+  ]
 }

@@ -2,8 +2,9 @@
   "id": "relationships-social.empathy-crisis-support",
   "domain_id": "relationships-social",
   "name": "Empathy & Supporting Others in Crisis",
-  "summary": "Show up calmly for people in distress or grief, offer concrete practical help, and escalate to professionals when needed.",
+  "summary": "Show up calmly for people in distress or grief, offer concrete practical help, and act as a bridge to professionals when needed.",
   "order": 6,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -23,24 +24,58 @@
       "label": "Foundational Knowledge",
       "criteria": [
         "Distinguishes genuine empathy (presence and validation) from silver-lining clichés, unsolicited advice, or centering oneself.",
-        "Explains why specific practical offers ('I can drop off dinner Tuesday at 5' or 'I can drive you to the appointment') help more than vague offers ('Let me know if you need anything').",
-        "Identifies warning signs of acute mental-health crisis, self-harm, or abuse and knows crisis lines (988, 911, trusted adults/counselors) to involve immediately."
+        "Explains why specific practical offers ('I can drop off dinner Tuesday at 5' or 'I can walk your dog after school') help more than vague offers ('Let me know if you need anything').",
+        "Identifies warning signs of acute mental-health crisis, self-harm, or abuse, and explains the 'bridge, not therapist' rule—connecting immediately to 988, 911, or a trusted adult/counselor."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
-        "Listens calmly in a roleplay or real situation while someone shares grief, stress, or bad news without interrupting, lecturing, or rushing to fix.",
-        "Delivers concrete, low-burden support during a friend or family hardship (meal drop, errands, quiet company, follow-up check-in weeks later).",
-        "Maintains confidentiality appropriately while recognizing and acting on non-negotiable safety boundaries (connecting a person in danger to qualified help)."
+        "Listens calmly in a roleplay or real situation while someone shares grief, stress, or bad news—reflecting feelings without interrupting, lecturing, or rushing to fix.",
+        "Delivers concrete, low-burden support during a friend or family hardship (meal drop, errands, quiet company, or a follow-up check-in weeks later).",
+        "Upkeeps confidentiality appropriately while demonstrating zero safety violations on non-negotiable crisis boundaries (never promising secrecy around self-harm or abuse; immediately bridging to 988, 911, or a trusted adult)."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Coordinates a meal train, errand rotation, or practical care plan for a household going through bereavement, illness, or crisis.",
-        "Supports someone steadily through a prolonged crisis without burning out, modeling healthy boundaries and steady presence."
+        "Coordinates a meal train, errand rotation, or practical care plan for a household going through bereavement, illness, or hardship.",
+        "Supports someone steadily through a prolonged difficulty while maintaining personal boundaries and clear adult/professional handoffs so neither person burns out."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "988 Suicide & Crisis Lifeline — How to Help Someone",
+      "type": "guide",
+      "author_or_source": "988 Lifeline (SAMHSA)",
+      "url": "https://988lifeline.org/help-someone-else/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min safety & action guide",
+      "co_review_recommended": true,
+      "notes": "Official crisis-support steps explaining warning signs, how to listen without panic, and when to call or text 988; best explored with a Guide."
+    },
+    {
+      "title": "The Jed Foundation — Supporting a Friend",
+      "type": "guide",
+      "author_or_source": "The Jed Foundation (JED)",
+      "url": "https://jedfoundation.org/mental-health-resource-center/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min teen-focused resource center",
+      "co_review_recommended": true,
+      "notes": "Youth mental-health guides reinforcing the 'bridge, not therapist' boundary and practical ways to show up for a struggling friend."
+    },
+    {
+      "title": "It's OK That You're Not OK",
+      "type": "book",
+      "author_or_source": "Megan Devine",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Part 3: How to Help a Grieving Friend (~30 pages)",
+      "co_review_recommended": true,
+      "notes": "Clear, compassionate guide on why presence and concrete help beat silver-lining clichés during grief; best co-read with a Guide."
+    }
+  ]
 }

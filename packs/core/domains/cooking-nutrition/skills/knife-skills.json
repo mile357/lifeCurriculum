@@ -2,32 +2,57 @@
   "id": "cooking-nutrition.knife-skills",
   "domain_id": "cooking-nutrition",
   "name": "Knife Skills & Prep",
-  "summary": "Safely grip, hone, and use a chef's knife for uniform everyday meal prep.",
+  "summary": "Safely grip, hone, and control a chef's knife for clean, uniform everyday meal prep.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Names essential knife types (chef's, paring, serrated) and explains which tasks each performs best.",
-        "Demonstrates the pinch grip and claw hand positioning on an unmoving board and explains cutting-board stabilization.",
-        "Describes why sharp knives are safer than dull ones and explains safe washing, drying, honing, and storage practices."
+        "Names essential knife types (chef's, paring, serrated) and matches each to its intended food-prep task.",
+        "Explains pinch grip, tucked-knuckle claw hand, and cutting-board stabilization mechanics — and why each prevents slips.",
+        "Explains why a sharp knife is safer than a dull one, plus safe handwashing, drying, honing, and storage rules."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Maintains a consistent pinch grip and tucked-knuckle claw hand without prompting across an entire prep session.",
-        "Produces uniform dice, slice, mince, and batonnet/julienne cuts on onions, carrots, and herbs cleanly and safely.",
-        "Hones a chef's knife with a honing steel at a steady angle and hand-washes, dries, and stores knives immediately after use."
+        "Maintains a consistent pinch grip, tucked-knuckle claw hand, and stabilized cutting board across a full vegetable-prep session with zero unsafe habits.",
+        "Produces uniform slices, dices, and fine minces on at least two contrasting vegetables (such as an onion and a carrot) cleanly.",
+        "Hones a chef's knife safely and handwashes, dries, and stores all knives safely immediately after prep."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Sharpens a dull kitchen knife on a whetstone to a clean paper-slicing edge.",
-        "Executes efficient mise en place for a multi-component meal under time pressure, or coaches a beginner through safe knife technique."
+        "Safely breaks down an awkward or high-resistance unfamiliar ingredient (such as whole winter squash, pineapple, or whole poultry) by adapting grip, creating flat stable faces, and choosing appropriate blades.",
+        "Coaches a beginner through their first knife-prep session (with a Guide/adult present for younger learners) — diagnosing grip or claw drift constructively and modeling safe correction without taking the knife away unnecessarily."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Knife Skills: How to Hold a Chef's Knife & Core Cuts",
+      "type": "guide",
+      "author_or_source": "Serious Eats",
+      "url": "https://www.seriouseats.com/knife-skills-5118015",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Step-by-step visual breakdown of pinch grip, claw hand, dicing an onion, and slicing safely."
+    },
+    {
+      "title": "The Complete Cookbook for Young Chefs",
+      "type": "book",
+      "author_or_source": "America's Test Kitchen",
+      "isbn": "978-1492670025",
+      "age_band": "8-12",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Knife Skills & Prep Techniques (~12 pages)",
+      "co_review_recommended": false,
+      "notes": "Clear kid-tested photos showing safe hand positioning, cutting-board setup, and basic cuts."
+    }
+  ]
 }

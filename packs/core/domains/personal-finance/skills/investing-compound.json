@@ -2,8 +2,9 @@
   "id": "personal-finance.investing-compound",
   "domain_id": "personal-finance",
   "name": "Compound Interest & Index Investing",
-  "summary": "Harness compound growth, compare asset classes and expense ratios, and build a diversified investment plan.",
+  "summary": "Harness compound growth, compare asset classes and expense ratios, and build a calm, diversified long-term investing plan.",
   "order": 8,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       { "type": "skill_min", "skill_id": "personal-finance.budgeting", "min_level": 3.0 },
@@ -14,25 +15,59 @@
     "2.0": {
       "label": "Foundational Knowledge",
       "criteria": [
-        "Calculates compound growth scenarios and applies the Rule of 72 to estimate doubling time.",
-        "Distinguishes stocks (equities), bonds, cash equivalents, mutual funds, and broad-market index ETFs, along with risk vs. time horizon.",
-        "Explains why inflation erodes cash purchasing power and how high expense ratios (e.g., 1.0% vs. 0.05%) compound into large fee drag."
+        "Explains how compound growth accelerates over time and applies the Rule of 72 to estimate doubling time.",
+        "Distinguishes stocks (equities), bonds, cash equivalents, mutual funds, and broad-market index ETFs, including risk vs. time-horizon trade-offs.",
+        "Explains why inflation erodes cash purchasing power and how high expense ratios (e.g., 1.0% vs. 0.05%) compound into major long-term fee drag."
       ]
     },
     "3.0": {
       "label": "Independent Mastery (Target)",
       "criteria": [
         "Inspects a real fund prospectus or fact sheet to verify ticker, holdings diversification, expense ratio, and historical volatility.",
-        "Drafts a simple, written Investment Policy Statement specifying asset allocation, contribution cadence, and rebalancing rules.",
-        "Demonstrates the discipline to automate contributions and avoid panic-selling or chasing speculative hype during simulated market drops."
+        "Drafts a concise Investment Policy Statement (written or structured outline) specifying target asset allocation, contribution cadence, and rebalancing rules.",
+        "Walks through a simulated 30% market-drop scenario using their Investment Policy Statement, explaining how automated contributions (dollar-cost averaging) and rebalancing prevent panic-selling or hype-chasing."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Models multi-decade portfolio growth under nominal vs. inflation-adjusted returns and sequence-of-returns stress tests.",
-        "Explains index investing, fee drag, and diversification clearly enough that a beginner can read a fund fact sheet independently."
+        "Models multi-decade portfolio growth comparing nominal vs. inflation-adjusted returns, fee drag, and sequence-of-returns stress tests.",
+        "Coaches a beginner through reading a real index-fund fact sheet and calculating expense-ratio impact using clear visuals and guiding questions."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Compound Interest Calculator",
+      "type": "interactive",
+      "author_or_source": "U.S. Securities and Exchange Commission (Investor.gov)",
+      "url": "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Interactive calculator (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Official SEC simulator to test how contribution amounts, time horizons, and fee differences compound over decades."
+    },
+    {
+      "title": "Introduction to Investing",
+      "type": "guide",
+      "author_or_source": "U.S. Securities and Exchange Commission (Investor.gov)",
+      "url": "https://www.investor.gov/introduction-investing",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "Investing basics & ETF/mutual fund guides (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Non-commercial federal primer on stocks, bonds, index funds, diversification, and reading fund fees."
+    },
+    {
+      "title": "The Simple Path to Wealth",
+      "type": "book",
+      "author_or_source": "JL Collins",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Part I & II on index funds & staying the course (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Originally written as letters to the author's daughter; plain-English guide to low-cost index investing and riding out market drops."
+    }
+  ]
 }

@@ -5,7 +5,11 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import signal
 import sqlite3
+import sys
+import threading
+import traceback
 import urllib.error
 import urllib.parse
 from http.cookies import SimpleCookie
@@ -20,6 +24,8 @@ from lc_engine.auth import (
     AuthError,
     ForbiddenError,
     NotFoundError,
+    RateLimitError,
+    UnsupportedMediaTypeError,
     ValidationError,
     bootstrap_admin,
     create_user,
@@ -202,6 +208,20 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             raise ForbiddenError("Admin role required.")
         return user
 
+    def _verify_same_origin(self) -> None:
+        """Reject cross-origin browser mutations when an Origin header is supplied."""
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return
+        host = (self.headers.get("Host") or "").strip().lower()
+        if not host:
+            return
+        parsed = urllib.parse.urlparse(origin)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ForbiddenError("Invalid request Origin.")
+        if parsed.netloc.lower() != host:
+            raise ForbiddenError("Cross-origin requests are not allowed.")
+
     def _read_json_body(self) -> Dict[str, Any]:
         raw_len = self.headers.get("Content-Length")
         if raw_len is None or raw_len.strip() == "" or raw_len.strip() == "0":
@@ -212,6 +232,10 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             raise ValidationError("Invalid Content-Length.") from exc
         if length < 0 or length > MAX_JSON_BODY_BYTES:
             raise ValidationError("Request payload too large.")
+        if length > 0:
+            ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if ctype != "application/json":
+                raise UnsupportedMediaTypeError("Content-Type must be application/json.")
         raw = self.rfile.read(length)
         if not raw.strip():
             return {}
@@ -235,6 +259,8 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "same-origin")
         if extra_headers:
             for k, v in extra_headers:
                 self.send_header(k, v)
@@ -245,21 +271,35 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
+    def _use_secure_cookie(self) -> bool:
+        if os.environ.get("LC_SECURE_COOKIES", "").strip().lower() in ("1", "true", "yes"):
+            return True
+        forwarded_proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
+        return forwarded_proto == "https"
+
     def _session_cookie_header(self, token: str) -> Tuple[str, str]:
         max_age = SESSION_TTL_DAYS * 86400
+        secure_attr = "; Secure" if self._use_secure_cookie() else ""
         return (
             "Set-Cookie",
-            f"{SESSION_COOKIE_NAME}={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={max_age}",
+            f"{SESSION_COOKIE_NAME}={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={max_age}{secure_attr}",
         )
 
     def _clear_cookie_header(self) -> Tuple[str, str]:
+        secure_attr = "; Secure" if self._use_secure_cookie() else ""
         return (
             "Set-Cookie",
-            f"{SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0",
+            f"{SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0{secure_attr}",
         )
 
     def _handle_exception(self, exc: Exception) -> None:
-        if isinstance(exc, AppError):
+        if isinstance(exc, RateLimitError):
+            self._send_json(
+                exc.status_code,
+                {"error": str(exc), "retry_after": exc.retry_after},
+                extra_headers=[("Retry-After", str(exc.retry_after))],
+            )
+        elif isinstance(exc, AppError):
             self._send_json(exc.status_code, {"error": str(exc)})
         elif isinstance(exc, ValueError):
             self._send_json(400, {"error": str(exc)})
@@ -268,7 +308,8 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
         elif isinstance(exc, urllib.error.URLError):
             self._send_json(502, {"error": f"Upstream network error: {exc.reason}"})
         else:
-            self._send_json(500, {"error": f"Internal server error: {exc}"})
+            traceback.print_exc(file=sys.stderr)
+            self._send_json(500, {"error": "Internal server error."})
 
     def do_HEAD(self) -> None:
         self.do_GET()
@@ -290,6 +331,7 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint not found."})
             return
         try:
+            self._verify_same_origin()
             self._dispatch_api("POST", parsed.path, parsed.query)
         except Exception as exc:
             self._handle_exception(exc)
@@ -300,6 +342,7 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint not found."})
             return
         try:
+            self._verify_same_origin()
             self._dispatch_api("PUT", parsed.path, parsed.query)
         except Exception as exc:
             self._handle_exception(exc)
@@ -310,14 +353,19 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint not found."})
             return
         try:
+            self._verify_same_origin()
             self._dispatch_api("DELETE", parsed.path, parsed.query)
         except Exception as exc:
             self._handle_exception(exc)
 
     def _serve_static(self, url_path: str) -> None:
         pub_root = self._public_dir().resolve()
-        rel = url_path.lstrip("/")
-        if not rel or url_path.endswith("/"):
+        decoded_path = urllib.parse.unquote(url_path)
+        if "\x00" in decoded_path:
+            self._send_json(403, {"error": "Forbidden path."})
+            return
+        rel = decoded_path.lstrip("/")
+        if not rel or decoded_path.endswith("/"):
             rel = "index.html" if not rel else f"{rel}index.html"
         target = (pub_root / rel).resolve()
         try:
@@ -338,6 +386,8 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "same-origin")
         if ext == ".html":
             self.send_header("Content-Security-Policy", CSP_HEADER)
             self.send_header("Cache-Control", "no-store")
@@ -862,12 +912,22 @@ def run_server(
         public_dir=public_dir,
         packs_dir=packs_dir,
     )
+    def _handle_sigterm(_signum: int, _frame: Any) -> None:
+        # Run shutdown() on a daemon thread so serve_forever() exits cleanly under Docker SIGTERM.
+        threading.Thread(target=httpd.shutdown, daemon=True).start()
+
+    prev_sigterm = None
+    if threading.current_thread() is threading.main_thread() and hasattr(signal, "SIGTERM"):
+        prev_sigterm = signal.signal(signal.SIGTERM, _handle_sigterm)
+
     print(f"LifeCurriculum listening on http://{bind_host}:{bind_port}", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        if prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, prev_sigterm)
         httpd.server_close()
         conn.close()
 

@@ -4,30 +4,55 @@
   "name": "Hand Tools, Drills & Power Tool Safety",
   "summary": "Measure accurately, choose the right hand or power tool, and drill, drive, and cut cleanly with proper PPE.",
   "order": 1,
+  "skill_type": "capability",
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Identifies core hand tools (Phillips/flat/Torx drivers, adjustable/socket/Allen wrenches, slip-joint/needle-nose pliers, claw hammer, utility knife, tape measure, torpedo/spirit level) and matches each to its job.",
-        "Lists required PPE (eye protection, ear protection, dust mask, closed-toe shoes) and hazards (loose clothing/hair, jewelry, cutting toward body, un-clamped workpieces).",
-        "Explains drill bits versus driver bits, clutch torque settings on a cordless drill/driver, and safe clamping before sawing or drilling."
+        "Identifies core hand tools (Phillips/flat/Torx drivers, adjustable/socket/Allen wrenches, slip-joint/needle-nose pliers, claw hammer, utility knife, tape measure, spirit level) and matches each to its intended job.",
+        "Identifies required workshop PPE (ANSI safety glasses, hearing protection, dust mask, closed-toe shoes) and core shop hazards (loose hair/clothing, jewelry, cutting toward the body, unclamped workpieces).",
+        "Explains the difference between drill bits and driver bits, how clutch torque settings prevent stripped screws on a cordless drill, and why workpieces must be clamped before sawing or drilling."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Wears appropriate PPE, secures workpieces firmly with clamps or a vise, and measures/marks accurately using a tape measure and square.",
-        "Drills straight pilot holes and drives screws flush using a cordless drill/driver without stripping screw heads or splitting wood.",
-        "Makes clean, controlled cuts with a hand saw or guided power saw (jigsaw/circular saw) and cleans, inspects, and returns tools properly."
+        "Wears appropriate PPE, secures workpieces firmly with clamps or a vise, and measures and marks cut lines accurately using a tape measure and square (zero safety violations).",
+        "Drills straight pilot holes and drives screws flush using a cordless drill/driver with appropriate clutch settings, without stripping screw heads or splitting wood.",
+        "Makes clean, controlled cuts with a hand saw or supervised power saw (jigsaw or circular saw with Guide/adult present) and cleans, inspects, and returns tools properly."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Maintains a household or shop tool kit (changing blades/bits safely, lubricating joints, organizing hardware) and safely operates advanced tools like a miter saw or router.",
-        "Teaches safe tool setup, clamping, and drill operation to a beginner on a real starter project."
+        "Maintains a household or shop tool kit (changing blades/bits safely with battery/cord disconnected, lubricating tool joints, organizing hardware) and safely operates an advanced shop tool (such as a miter saw or orbital sander) with adult supervision.",
+        "Coaches a beginner through PPE checks, workpiece clamping, and cordless-drill control on a starter project (with a Guide/adult present) using Active Listening and descriptive feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Essential Hand Tools & Power Tool Safety Basics",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/tools",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10–15 min illustrated tool guides",
+      "co_review_recommended": true,
+      "notes": "Clear visual introductions to hand tools, cordless drill clutch settings, clamping, and workshop PPE."
+    },
+    {
+      "title": "The Family Handyman Whole House Repair Guide",
+      "type": "book",
+      "author_or_source": "Editors of The Family Handyman",
+      "isbn": "978-1621452010",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Tools & Fasteners intro (~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Photo-rich practical manual covering tool selection, drill bits, and safe home workshop setup."
+    }
+  ]
 }

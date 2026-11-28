@@ -2,8 +2,9 @@
   "id": "backcountry-aquatics.paddling-canoe-craft",
   "domain_id": "backcountry-aquatics",
   "name": "Paddling & Canoe Craft",
-  "summary": "Trim and waterproof canoe gear, execute core flatwater and turning strokes, and perform a deep-water recovery.",
+  "summary": "Trim and waterproof canoe gear, execute core flatwater and turning strokes, and perform a calm deep-water recovery.",
   "order": 2,
+  "skill_type": "capability",
   "unlock_rules": {
     "all_of": [
       {
@@ -15,27 +16,62 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge",
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
       "criteria": [
-        "Names canoe parts (bow, stern, gunwale, thwart, yoke, keel), paddle sizing rules, and proper weight trim/low-center-of-gravity loading.",
-        "Describes waterproof dry-bag packing, painter-line stowage (no loose entanglement loops), and portage carry technique.",
-        "Explains the mechanics of forward, back, J-stroke, sweep, draw, and pry strokes plus basic wind/fetch hazards on open lakes."
+        "Names core canoe parts (bow, stern, gunwale, thwart, yoke, keel), explains paddle sizing rules, and explains weight trim and low-center-of-gravity loading.",
+        "Explains waterproof dry-bag packing, painter-line stowage (avoiding loose entanglement loops), and balanced portage carry mechanics.",
+        "Explains the purpose and mechanics of forward, back, J-stroke, sweep, draw, and pry strokes, plus basic wind and fetch hazards on open lakes."
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
-        "Loads, trims, launches, and lands a tandem or solo canoe cleanly without dragging the hull or stepping on dry land while pushing off.",
-        "Paddles a straight course using clean J-strokes/stern control, executes crisp 90-degree pivots, and docks softly parallel to shore or a pier.",
-        "Performs a calm wet-exit in chest-deep or deep water with a partner, completes a canoe-over-canoe rescue or controlled swim-to-shore, and bails the hull dry."
+        "Loads, trims, launches, and lands a tandem or solo canoe cleanly while wearing a properly fitted PFD, without dragging the hull or stepping off dry land while pushing off (zero safety violations).",
+        "Paddles a straight course using clean J-strokes or stern control, executes crisp 90-degree pivots, and docks softly parallel to shore or a pier.",
+        "Performs a calm wet-exit in chest-deep or deep water with a partner and adult safety supervision, completes a canoe-over-canoe rescue or controlled swim-to-shore, and bails the hull dry."
       ]
     },
     "4.0": {
-      "label": "Above & Beyond",
+      "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Plans and paddles a multi-mile lake or Class I river day route factoring wind shifts, portage carries, weather windows, and boat-spacing discipline.",
-        "Coaches a beginner bow paddler through synchronized strokes, eddy turns, or a smooth deep-water T-rescue."
+        "Plans and paddles a multi-mile lake or Class I river day route factoring wind shifts, portage carries, weather windows, and boat-spacing safety.",
+        "Coaches a beginner bow paddler through synchronized strokes, smooth pivots, or a supervised deep-water T-rescue using Active Listening and descriptive criterion-based feedback."
       ]
     }
-  }
+  },
+  "resources": [
+    {
+      "title": "Canoeing Basics: How to Canoe",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/canoeing-basics.html",
+      "age_band": "all-ages",
+      "covers_levels": ["2.0", "3.0"],
+      "duration_or_scope": "10 min illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Clear visual breakdown of canoe anatomy, paddle sizing, trim, and core flatwater strokes."
+    },
+    {
+      "title": "Paddlesports Education & Safety Resources",
+      "type": "guide",
+      "author_or_source": "American Canoe Association (ACA)",
+      "url": "https://americancanoe.org/education/",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "15 min reference & safety checklists",
+      "co_review_recommended": false,
+      "notes": "National paddlesports authority covering safe launching, boat trim, and deep-water canoe recovery."
+    },
+    {
+      "title": "Path of the Paddle: An Illustrated Guide to the Art of Canoeing",
+      "type": "book",
+      "author_or_source": "Bill Mason",
+      "isbn": "978-1552093283",
+      "age_band": "12-18",
+      "covers_levels": ["2.0", "3.0", "4.0"],
+      "duration_or_scope": "Ch. 1–4: Flatwater Strokes & Trim (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Classic photo-illustrated canoeing manual teaching J-strokes, draws, pries, and reading wind and water."
+    }
+  ]
 }

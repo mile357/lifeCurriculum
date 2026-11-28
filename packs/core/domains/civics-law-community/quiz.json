@@ -1,116 +1,492 @@
 {
+  "schema_version": 2,
   "domain_id": "civics-law-community",
-  "title": "Civics, Law & Community — Quick Placement Check",
-  "description": "Answer honestly to estimate your starting levels. An admin will review and approve your selections.",
-  "questions": [
+  "title": "Civics, Law & Community — Fast-Forward Check",
+  "description": "See which Level 2.0 foundations you already know so you can jump straight into real-world Level 3.0 civic practice!",
+  "max_level": 2.0,
+  "skill_checks": [
     {
-      "id": "q1",
       "skill_id": "civics-law-community.government-voting",
-      "prompt": "How confident are you researching ballots and navigating federal, state, and local government roles?",
-      "options": [
-        { "label": "I haven't practiced this yet", "estimated_level": 0.0 },
-        { "label": "I know basic branches of government with some guidance", "estimated_level": 1.0 },
-        { "label": "I can explain election types, registration rules, and credible ballot sources", "estimated_level": 2.0 },
-        { "label": "I independently audit full sample ballots and match issues to the right officials", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "government-voting-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Under separation of powers, which branch of government makes laws and which branch interprets whether they are constitutional?",
+          "options": [
+            { "id": "a", "label": "Legislative makes laws; judicial interprets them", "correct": true },
+            { "id": "b", "label": "Executive makes laws; legislative interprets them", "correct": false },
+            { "id": "c", "label": "Judicial makes laws; executive interprets them", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The legislative branch drafts and passes laws, the executive enforces them, and the judicial branch interprets them and reviews constitutionality."
+        },
+        {
+          "id": "government-voting-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "How does a primary election differ from a general election?",
+          "options": [
+            { "id": "a", "label": "Primaries only decide local bond measures, never candidates", "correct": false },
+            { "id": "b", "label": "Primaries narrow candidates for the general election ballot", "correct": true },
+            { "id": "c", "label": "General elections happen before primaries to set party rules", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Primary elections select which candidates advance to the general election, where voters choose who takes office."
+        },
+        {
+          "id": "government-voting-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You want to understand the actual text and fiscal impact of a local ballot measure. Which source is most reliable?",
+          "options": [
+            { "id": "a", "label": "A paid campaign flyer mailed by one advocacy group", "correct": false },
+            { "id": "b", "label": "The official non-partisan voter pamphlet and measure text", "correct": true },
+            { "id": "c", "label": "A viral social media post summarizing the measure in one line", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Official voter guides and the actual ballot text give neutral fiscal analyses and direct language rather than one-sided campaign spin."
+        }
       ]
     },
     {
-      "id": "q2",
       "skill_id": "civics-law-community.constitutional-rights",
-      "prompt": "How well do you understand constitutional rights, due process, and civic duties?",
-      "options": [
-        { "label": "I haven't studied constitutional rights in detail yet", "estimated_level": 0.0 },
-        { "label": "I recognize a few core amendments with help", "estimated_level": 1.0 },
-        { "label": "I can explain key First, Fourth, Fifth, Sixth, and Fourteenth Amendment protections", "estimated_level": 2.0 },
-        { "label": "I can apply constitutional limits accurately to real-world scenarios and know lawful rights scripts", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "constitutional-rights-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Which two amendments primarily protect against unreasonable searches and self-incrimination during official questioning?",
+          "options": [
+            { "id": "a", "label": "Fourth Amendment (searches) and Fifth Amendment (self-incrimination)", "correct": true },
+            { "id": "b", "label": "First Amendment (searches) and Tenth Amendment (questioning)", "correct": false },
+            { "id": "c", "label": "Second Amendment (searches) and Eighth Amendment (questioning)", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "The Fourth Amendment guards against unreasonable searches and seizures, while the Fifth Amendment protects the right to remain silent."
+        },
+        {
+          "id": "constitutional-rights-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What is a lawful 'time, place, and manner' rule for a peaceful public rally?",
+          "options": [
+            { "id": "a", "label": "Banning rallies only when officials disagree with the message", "correct": false },
+            { "id": "b", "label": "Content-neutral rules like noise limits or street-closure permits", "correct": true },
+            { "id": "c", "label": "Allowing protesters to block hospital emergency entrances freely", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Cities may enforce content-neutral time, place, and manner rules for public safety, but may not target speech based on viewpoint."
+        },
+        {
+          "id": "constitutional-rights-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which of the following is a legally required civic duty (not just a voluntary civic choice) for eligible citizens?",
+          "options": [
+            { "id": "a", "label": "Joining a political party and donating to campaigns", "correct": false },
+            { "id": "b", "label": "Responding to a lawful jury summons and paying owed taxes", "correct": true },
+            { "id": "c", "label": "Running for local city council at least once in life", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Obeying laws, paying taxes, and responding to jury summonses are mandatory civic duties, while volunteering and campaigning are voluntary."
+        }
       ]
     },
     {
-      "id": "q3",
       "skill_id": "civics-law-community.community-service",
-      "prompt": "What is your experience volunteering and organizing community service?",
-      "options": [
-        { "label": "I haven't volunteered or organized service yet", "estimated_level": 0.0 },
-        { "label": "I have helped out when someone else planned and supervised everything", "estimated_level": 1.0 },
-        { "label": "I know local service needs and volunteer safety/reliability standards", "estimated_level": 2.0 },
-        { "label": "I have completed sustained volunteer work and independently coordinated a small service project", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "community-service-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How does structural community organizing differ from a one-time charity drive?",
+          "options": [
+            { "id": "a", "label": "Organizing builds ongoing resident capacity to solve root causes", "correct": true },
+            { "id": "b", "label": "Organizing never involves local volunteers or community meetings", "correct": false },
+            { "id": "c", "label": "Charity drives always require passing a new state law first", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "One-time charity meets an immediate short-term need, while mutual aid and organizing build durable systems and address root causes."
+        },
+        {
+          "id": "community-service-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Before volunteering at a neighborhood cleanup or food pantry, which expectation matters most?",
+          "options": [
+            { "id": "a", "label": "Skipping waivers or orientation so you can start faster", "correct": false },
+            { "id": "b", "label": "Confirming safety rules, permissions, and reliable shift times", "correct": true },
+            { "id": "c", "label": "Leaving early without notifying the coordinator when tired", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Host organizations rely on volunteers following safety protocols, age/permission rules, and clear shift commitments."
+        },
+        {
+          "id": "community-service-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What is the best first step before launching a neighborhood service project?",
+          "options": [
+            { "id": "a", "label": "Ask residents or local nonprofits what they actually need most", "correct": true },
+            { "id": "b", "label": "Buy supplies first and assume neighbors will find a use for them", "correct": false },
+            { "id": "c", "label": "Copy a viral project online without checking local rules", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Listening to community members and vetting existing local groups ensures your effort meets a real need instead of duplicating work."
+        }
       ]
     },
     {
-      "id": "q4",
       "skill_id": "civics-law-community.local-government",
-      "prompt": "How comfortable are you following local government meetings and giving public input?",
-      "options": [
-        { "label": "I have never looked up local council or board meetings", "estimated_level": 0.0 },
-        { "label": "I know local boards exist but need help finding agendas or contacts", "estimated_level": 1.0 },
-        { "label": "I can find agendas, identify local boards, and explain public-comment rules", "estimated_level": 2.0 },
-        { "label": "I have followed a full local meeting and written or delivered a structured public comment", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "local-government-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Residents want to weigh in on whether a vacant lot can be rezoned from parkland to commercial use. Which local body typically handles this?",
+          "options": [
+            { "id": "a", "label": "The local school board", "correct": false },
+            { "id": "b", "label": "The planning/zoning commission and city or county council", "correct": true },
+            { "id": "c", "label": "The U.S. Supreme Court", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Planning and zoning commissions recommend land-use changes, and city councils or county commissions vote on them."
+        },
+        {
+          "id": "local-government-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What do state 'open-meetings' (sunshine) laws generally require of city councils and school boards?",
+          "options": [
+            { "id": "a", "label": "Posting agendas in advance and holding official votes in public", "correct": true },
+            { "id": "b", "label": "Keeping all draft budgets secret until after taxes are collected", "correct": false },
+            { "id": "c", "label": "Allowing only registered lobbyists inside council chambers", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Open-meetings laws ensure residents can see agendas ahead of time, attend or watch meetings, and read official minutes."
+        },
+        {
+          "id": "local-government-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You have 2 minutes during public comment at a council meeting. What makes your comment most effective?",
+          "options": [
+            { "id": "a", "label": "Speaking past the buzzer so officials hear every detail", "correct": false },
+            { "id": "b", "label": "Naming the agenda item, sharing clear facts, and stating one ask", "correct": true },
+            { "id": "c", "label": "Insulting council members personally to get their attention", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Following sign-up and time rules while tying concrete facts to a specific agenda item keeps your comment on the official record."
+        }
       ]
     },
     {
-      "id": "q5",
       "skill_id": "civics-law-community.contracts-rights",
-      "prompt": "How prepared are you to review leases, contracts, and consumer disputes?",
-      "options": [
-        { "label": "I usually skip the fine print or haven't read a contract yet", "estimated_level": 0.0 },
-        { "label": "I look at price and duration but need help spotting legal traps", "estimated_level": 1.0 },
-        { "label": "I know contract essentials, auto-renewal/fee red flags, and basic tenant rights", "estimated_level": 2.0 },
-        { "label": "I independently audit leases/contracts, document move-in inspections, and write dispute letters", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "contracts-rights-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "A landlord says verbally, 'Sure, you can keep a dog,' but the signed lease says 'No pets allowed.' What usually controls legally?",
+          "options": [
+            { "id": "a", "label": "The written lease terms, unless modified in writing", "correct": true },
+            { "id": "b", "label": "Whatever was said casually during the apartment tour", "correct": false },
+            { "id": "c", "label": "Neither, because residential leases are never binding", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Verbal side promises rarely override signed written contracts, so any agreed exception must be added in writing before signing."
+        },
+        {
+          "id": "contracts-rights-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What does 'joint and several liability' in a shared apartment lease mean?",
+          "options": [
+            { "id": "a", "label": "Each roommate is only responsible for their own bedroom's rent", "correct": false },
+            { "id": "b", "label": "Each co-signer can be held responsible for the entire rent if another defaults", "correct": true },
+            { "id": "c", "label": "The landlord must split all utility bills evenly among tenants", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Joint and several liability means the landlord can collect the full unpaid rent from any single signer on the lease."
+        },
+        {
+          "id": "contracts-rights-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should a tenant take timestamped move-in photos and send repair requests in writing?",
+          "options": [
+            { "id": "a", "label": "It creates dated proof of pre-existing wear and notice deadlines", "correct": true },
+            { "id": "b", "label": "It automatically cancels the landlord's right to inspect the unit", "correct": false },
+            { "id": "c", "label": "It lets tenants skip paying rent immediately without notice", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Written notices and timestamped photos protect security deposits and create clear evidence if a dispute arises later."
+        }
       ]
     },
     {
-      "id": "q6",
       "skill_id": "civics-law-community.taxes-public-services",
-      "prompt": "How well can you read a public budget and understand taxes and civic services?",
-      "options": [
-        { "label": "I haven't looked at tax types or municipal budgets yet", "estimated_level": 0.0 },
-        { "label": "I know taxes fund public services but get lost in budget numbers", "estimated_level": 1.0 },
-        { "label": "I can distinguish major tax types and list which government level funds key services", "estimated_level": 2.0 },
-        { "label": "I independently read real local budget summaries and evaluate ballot tax/bond measures", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "taxes-public-services-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which tax is most commonly the primary local funding source for public schools, fire departments, and city services?",
+          "options": [
+            { "id": "a", "label": "Federal tariffs on imported goods", "correct": false },
+            { "id": "b", "label": "Local property taxes (often alongside local sales taxes)", "correct": true },
+            { "id": "c", "label": "Federal payroll taxes for Social Security", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Local municipalities and school districts rely heavily on property and local sales taxes, while payroll taxes fund federal programs like Social Security and Medicare."
+        },
+        {
+          "id": "taxes-public-services-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Why is a flat sales tax on groceries generally described as 'regressive'?",
+          "options": [
+            { "id": "a", "label": "Higher-income shoppers pay a higher tax percentage at checkout", "correct": false },
+            { "id": "b", "label": "Lower-income households spend a larger share of their income on taxed essentials", "correct": true },
+            { "id": "c", "label": "Sales tax rates automatically decrease every calendar year", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "A regressive tax takes a higher percentage of income from lower-earning households than from higher-earning households."
+        },
+        {
+          "id": "taxes-public-services-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which of these everyday services is typically funded and managed at the local municipal or county level?",
+          "options": [
+            { "id": "a", "label": "Public libraries, local parks, and neighborhood fire/EMS", "correct": true },
+            { "id": "b", "label": "U.S. passport issuance and national military defense", "correct": false },
+            { "id": "c", "label": "International trade treaties and federal currency printing", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Libraries, parks, roads, water/sewer, and fire/EMS are core local public services funded through municipal and county budgets."
+        }
       ]
     },
     {
-      "id": "q7",
       "skill_id": "civics-law-community.media-policy-analysis",
-      "prompt": "How systematically do you verify civic news claims and analyze public policy?",
-      "options": [
-        { "label": "I mostly take headlines or social posts at face value", "estimated_level": 0.0 },
-        { "label": "I try to question biased posts but don't have a reliable verification process", "estimated_level": 1.0 },
-        { "label": "I can tell reporting from opinion and spot common misinformation tactics", "estimated_level": 2.0 },
-        { "label": "I trace claims to primary texts/data and write balanced trade-off summaries across sources", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "media-policy-analysis-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How does an editorial or op-ed differ from straight news reporting?",
+          "options": [
+            { "id": "a", "label": "Editorials argue a viewpoint, while straight news reports verified facts", "correct": true },
+            { "id": "b", "label": "Editorials are always written by government agencies", "correct": false },
+            { "id": "c", "label": "Straight news never quotes primary documents or witnesses", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "News reporting aims to verify and present facts objectively, whereas opinion and editorial columns openly argue a perspective."
+        },
+        {
+          "id": "media-policy-analysis-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A viral 10-second video clip claims a city official 'supports closing all parks,' with no link to the full speech. What is the best verification move?",
+          "options": [
+            { "id": "a", "label": "Share it quickly if thousands of commenters agree with the caption", "correct": false },
+            { "id": "b", "label": "Find the full meeting video, transcript, or bill text for context", "correct": true },
+            { "id": "c", "label": "Trust the clip because video footage can never be misleading", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Out-of-context clips are a common misinformation tactic; checking the primary transcript or full recording reveals what was actually said."
+        },
+        {
+          "id": "media-policy-analysis-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "In public policy, what is a 'second-order effect'?",
+          "options": [
+            { "id": "a", "label": "A downstream consequence that unfolds after the policy's immediate result", "correct": true },
+            { "id": "b", "label": "The second sentence written at the top of a legislative bill", "correct": false },
+            { "id": "c", "label": "A rule that only applies during a politician's second term", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Good policy analysis looks past immediate first-order goals to anticipate unintended second-order effects and opportunity costs."
+        }
       ]
     },
     {
-      "id": "q8",
       "skill_id": "civics-law-community.community-leadership",
-      "prompt": "How experienced are you facilitating group meetings and leading teams?",
-      "options": [
-        { "label": "I haven't led a group meeting yet", "estimated_level": 0.0 },
-        { "label": "I have helped run part of a meeting with an adult or mentor guiding me", "estimated_level": 1.0 },
-        { "label": "I know how to structure agendas, assign roles, and handle group dynamics", "estimated_level": 2.0 },
-        { "label": "I independently run timed meetings, build consensus, and follow up on action items", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "community-leadership-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How does a facilitator's role differ from an autocratic director's role in a group meeting?",
+          "options": [
+            { "id": "a", "label": "A facilitator guides fair process so the group decides together", "correct": true },
+            { "id": "b", "label": "A facilitator talks 90% of the time and announces all decisions alone", "correct": false },
+            { "id": "c", "label": "A facilitator avoids setting any agenda or time limits at all", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Facilitation protects structure, clarity, and participation so the whole group owns the outcome rather than one person dictating."
+        },
+        {
+          "id": "community-leadership-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "A club meeting ends with great ideas, but nothing gets done the next week. Which meeting element was most likely missing?",
+          "options": [
+            { "id": "a", "label": "Named action-item owners and clear due dates in the notes", "correct": true },
+            { "id": "b", "label": "A longer opening icebreaker before the agenda started", "correct": false },
+            { "id": "c", "label": "More decorative fonts on the meeting slides", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Without explicit owners and due dates recorded in meeting notes, shared tasks easily fall through the cracks."
+        },
+        {
+          "id": "community-leadership-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "One loud member dominates a planning meeting while two quieter members have not spoken. What is a strong facilitation move?",
+          "options": [
+            { "id": "a", "label": "Let the loudest speaker finish the whole plan to save time", "correct": false },
+            { "id": "b", "label": "Thank the speaker, summarize their point, and invite unheard voices", "correct": true },
+            { "id": "c", "label": "Scold the loud speaker publicly so they stop talking", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Acknowledging a point briefly and opening the floor to quieter contributors balances participation without shaming anyone."
+        }
       ]
     },
     {
-      "id": "q9",
       "skill_id": "civics-law-community.jury-legal-process",
-      "prompt": "How well do you understand jury duty, court procedures, and small claims?",
-      "options": [
-        { "label": "I don't really know how courts or jury duty work", "estimated_level": 0.0 },
-        { "label": "I know the difference between a judge and jury in general terms", "estimated_level": 1.0 },
-        { "label": "I can explain criminal vs. civil burdens of proof and jury selection", "estimated_level": 2.0 },
-        { "label": "I can navigate jury summons rules and assemble a clean small-claims evidence packet", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "jury-legal-process-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How does the burden of proof in a criminal trial compare to a civil lawsuit?",
+          "options": [
+            { "id": "a", "label": "Criminal requires 'beyond a reasonable doubt'; civil usually uses 'preponderance of evidence'", "correct": true },
+            { "id": "b", "label": "Civil requires 'beyond a reasonable doubt'; criminal uses a simple coin-flip standard", "correct": false },
+            { "id": "c", "label": "Both criminal and civil trials use identical burdens of proof", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Criminal trials carry a much higher proof standard because liberty is at stake, whereas civil cases generally weigh which side's evidence is more likely true."
+        },
+        {
+          "id": "jury-legal-process-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "During a trial, why are jurors strictly prohibited from Googling the case or posting about it on social media?",
+          "options": [
+            { "id": "a", "label": "Because verdicts must rest solely on admissible courtroom evidence", "correct": true },
+            { "id": "b", "label": "Because courthouses never have Wi-Fi connections available", "correct": false },
+            { "id": "c", "label": "Because jurors are supposed to memorize the verdict before hearing witnesses", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Outside research or social media posts can taint impartiality, violate due process, and even force a mistrial."
+        },
+        {
+          "id": "jury-legal-process-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "When is small claims court or community mediation typically a better fit than hiring a trial attorney?",
+          "options": [
+            { "id": "a", "label": "When defending against a serious felony criminal charge", "correct": false },
+            { "id": "b", "label": "For lower-dollar civil disputes like an unreturned deposit or minor damage", "correct": true },
+            { "id": "c", "label": "When appealing a ruling to the state supreme court", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Small claims court and mediation offer low-cost, simplified procedures for modest civil disputes where attorney fees would outweigh the claim."
+        }
       ]
     },
     {
-      "id": "q10",
+      "skill_id": "civics-law-community.public-advocacy",
+      "questions": [
+        {
+          "id": "public-advocacy-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "What separates a concrete civic advocacy campaign from general awareness-raising?",
+          "options": [
+            { "id": "a", "label": "Targeting a specific decision-maker with a clear, actionable ask", "correct": true },
+            { "id": "b", "label": "Getting the highest possible number of likes on a broad slogan", "correct": false },
+            { "id": "c", "label": "Avoiding any mention of costs, timelines, or implementation steps", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Awareness alone rarely changes policy; effective advocacy identifies who has authority to act and asks for a specific decision."
+        },
+        {
+          "id": "public-advocacy-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You want a safer crosswalk near your school. Which elements belong in your one-page advocacy brief?",
+          "options": [
+            { "id": "a", "label": "Clear ask, target official, local safety evidence, and feasibility", "correct": true },
+            { "id": "b", "label": "Anonymous rumors, angry slogans, and no contact information", "correct": false },
+            { "id": "c", "label": "A 20-page history of crosswalks worldwide with no local request", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Decision-makers respond best to concise briefs that pair verified local data with a practical, clearly scoped proposal."
+        },
+        {
+          "id": "public-advocacy-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should an issue campaign map likely objections before meeting with officials?",
+          "options": [
+            { "id": "a", "label": "So you can prepare fair, evidence-backed answers to real trade-offs", "correct": true },
+            { "id": "b", "label": "So you can exclude anyone who asks tough questions from attending", "correct": false },
+            { "id": "c", "label": "So you can hide potential costs until after a vote passes", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Anticipating legitimate budget or logistics concerns builds credibility and helps bridge diverse community viewpoints."
+        }
+      ]
+    },
+    {
       "skill_id": "civics-law-community.mentoring-youth",
-      "prompt": "How comfortable are you teaching and mentoring younger learners?",
-      "options": [
-        { "label": "I haven't mentored or taught younger learners yet", "estimated_level": 0.0 },
-        { "label": "I have assisted a leader with younger kids when told what to do", "estimated_level": 1.0 },
-        { "label": "I understand scaffolding (I-Do/We-Do/You-Do), safety norms, and specific feedback", "estimated_level": 2.0 },
-        { "label": "I independently plan and coach hands-on skill sessions for beginners with patience", "estimated_level": 3.0 }
+      "questions": [
+        {
+          "id": "mentoring-youth-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In the 'I-Do / We-Do / You-Do' mentoring model, why should a mentor let a beginner struggle safely during 'You-Do'?",
+          "options": [
+            { "id": "a", "label": "Taking over steals the learner's practice and confidence", "correct": true },
+            { "id": "b", "label": "Mentors should never demonstrate steps before practice begins", "correct": false },
+            { "id": "c", "label": "Learners learn fastest when given zero hints or feedback", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Guided, safe struggle lets the beginner build real muscle memory and problem-solving ownership while you coach from the side."
+        },
+        {
+          "id": "mentoring-youth-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "What is the purpose of two-deep / transparent supervision norms when mentoring younger learners?",
+          "options": [
+            { "id": "a", "label": "To protect youth safety and keep all coaching open and accountable", "correct": true },
+            { "id": "b", "label": "To make sure younger learners never speak to more than one person", "correct": false },
+            { "id": "c", "label": "To replace safety rules when using sharp tools or heat", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Transparent, visible supervision and adult presence for high-risk tasks protect both the younger learner and the peer mentor."
+        },
+        {
+          "id": "mentoring-youth-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which coaching remark gives the most helpful, criterion-based feedback?",
+          "options": [
+            { "id": "a", "label": "'You're a natural genius at this!'", "correct": false },
+            { "id": "b", "label": "'Your grip stayed steady—next, tuck your fingertips back on that last cut.'", "correct": true },
+            { "id": "c", "label": "'That was sloppy; hand it over so I can finish it right.'", "correct": false },
+            { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
+          ],
+          "explanation": "Specific, observable feedback tells the learner exactly what worked and one clear adjustment to try next, without vague labels or taking over."
+        }
       ]
     }
   ]

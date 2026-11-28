@@ -12,8 +12,10 @@
 - **Frontend**: Vanilla ES modules (`type="module"`), vanilla CSS & SVG, zero bundler.
 - **Security & Caching**:
   - Strict CSP header on HTML responses: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'` (no inline `<script>` tags or `onclick=` handlers anywhere!).
+  - Mutating API requests (`POST`, `PUT`, `DELETE`) enforce same-origin `Origin` checks (when `Origin` header is present) and `Content-Type: application/json` for non-empty bodies (`415 Unsupported Media Type` otherwise).
+  - PIN verification (`/api/auth/login`, inline sign-off, inline Guide quiz confirm) enforces an escalating per-user cooldown: 5 consecutive wrong PINs trigger a 1-minute cooldown (`429 Too Many Requests` + `Retry-After`), adding +1 minute for each additional 5-error streak up to a 10-minute cap, resetting immediately on a valid PIN.
   - All `/api/*` responses MUST include `Cache-Control: no-store`.
-  - All static asset references (`styles.css`, `tree.css`, `app.js`, `tree.js`, `print.js`, `theme-boot.js`, `theme-engine.js`) use `?v=12` matching `ASSET_VERSION = "12"` in `public/theme-engine.js`.
+  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=18` matching `ASSET_VERSION = "18"` in `public/theme-engine.js`.
 - **Target Form Factors**: Desktop browsers, tablets, and shared wall touchscreens (minimum `44px` touch targets for PIN keys, skill actions, and nav buttons). No offline queue; every skill provides a **Print Proficiency Scale** button (`public/print.js`) that renders a clean printable Marzano 0–4 sheet with paper sign-off lines.
 
 ---
@@ -341,7 +343,8 @@ users (
   pin_salt TEXT NOT NULL,
   theme_id TEXT DEFAULT 'atlas',
   theme_mode TEXT DEFAULT 'dark',
-  accent_color TEXT DEFAULT '#00ABA9',
+  accent_color TEXT DEFAULT '#1F8A88',
+  celebrations_json TEXT DEFAULT NULL,
   created_at TEXT NOT NULL
 )
 
@@ -456,6 +459,7 @@ All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error
   }
   ```
 - `POST /api/active-skills/toggle` `{skill_id}` → toggles pinned/working-on status for current learner → `{"active_skill_ids": [...]}`
+- `POST /api/me/celebrations/ack` `{scope: "home"|"map"|"both", source_skill_ids?}` → advances celebration watermark for the current learner → `{"celebrations": {...}}`
 - `POST /api/endorsements` `{learner_id, skill_id, level, approver_id, approver_pin}`:
   - Supports **both** inline shared-screen PIN sign-off (verifies `approver_id + approver_pin` directly without switching sessions!) **and** logged-in Admin sign-off (if current session is Admin and `approver_id` omitted).
   - Enforces: `level > 3.0` strictly Admin-only; peer must hold active unlocked `4.0` on `skill_id` and `approver_id != learner_id`.
@@ -468,7 +472,7 @@ All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error
   - **Standard (Pending) Flow**: When `approver_id`/`approver_pin` and `confirm_immediately` are omitted, queues `"pending"` submission for Guide/Admin review and returns `{"submission": ..., "confirmed": false}`.
   - **Inline Guide PIN Confirmation**: When `approver_id` + `approver_pin` are supplied (or `confirm_immediately: true` from an active Admin session), verifies PBKDF2 PIN **outside `DB_LOCK`** and confirms approver is an active Admin, then atomically records the submission as `status='reviewed'` AND inserts Admin endorsements for every proposal with `proposed_level > 0`, returning `{"submission": ..., "confirmed": true, "endorsed_count": N, "rpg": ...}`.
 - `GET /api/admin/placements` → lists pending placement submissions with learner name, domain name, and proposals (including `score` and `safety_review_required` when present).
-- `POST /api/admin/placements/<id>/review` `{decisions: [{"skill_id", "approved_level"}]}` (`approved_level: 0` skips/rejects) → writes Admin endorsement events for approved items and marks submission `"reviewed"`.
+- `POST /api/admin/placements/<id>/review` `{decisions: [{"skill_id", "approved_level"}]}` (`approved_level: 0` skips/rejects) → writes Admin endorsement events for approved items and marks submission `"reviewed"`. Learner-submitted proposals remain strictly hard-clamped to `<= 2.0`, while Guides may intentionally select a **Direct Guide Override (`2.5–4.0`)** during review when they have already observed live mastery.
 
 ### Admin: Users, Audit & Rollbacks
 - `GET /api/admin/users` → all users + summary stats (XP, level, L4 count, endorsements granted)

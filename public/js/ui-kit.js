@@ -1,0 +1,345 @@
+/**
+ * LifeCurriculum — DOM Primitives, Modals, Confirmation Dialogs & PIN Pad
+ */
+
+import { appState, registerSessionResetHook } from "./state.js?v=18";
+
+export function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [key, val] of Object.entries(attrs || {})) {
+    if (val === undefined || val === null || val === false) continue;
+    if (key === "class" || key === "className") {
+      node.className = String(val);
+    } else if (key === "text") {
+      node.textContent = String(val);
+    } else if (key === "style" && typeof val === "object") {
+      Object.assign(node.style, val);
+    } else if (key.startsWith("on") && typeof val === "function") {
+      node.addEventListener(key.slice(2).toLowerCase(), val);
+    } else if (val === true) {
+      node.setAttribute(key, "");
+    } else {
+      node.setAttribute(key, String(val));
+    }
+  }
+  const list = Array.isArray(children) ? children : [children];
+  for (const child of list) {
+    if (child === undefined || child === null || child === false) continue;
+    if (typeof child === "string" || typeof child === "number") {
+      node.appendChild(document.createTextNode(String(child)));
+    } else {
+      node.appendChild(child);
+    }
+  }
+  return node;
+}
+
+export function clear(node) {
+  if (node) node.replaceChildren();
+  return node;
+}
+
+export function showToast(message, type = "info") {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+  const banner = el("div", {
+    class: `toast-banner${type === "error" ? " error" : ""}`,
+    text: message,
+  });
+  container.appendChild(banner);
+  setTimeout(() => {
+    banner.remove();
+  }, 4200);
+}
+
+// ============================================================================
+// Modal Management
+// ============================================================================
+
+export const modalStack = [];
+
+export function openModal(backdropId, onClose) {
+  const backdrop = document.getElementById(backdropId);
+  if (!backdrop) return;
+  const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  backdrop.hidden = false;
+  const existingIdx = modalStack.findIndex((m) => m.backdropId === backdropId);
+  if (existingIdx !== -1) {
+    const prev = modalStack.splice(existingIdx, 1)[0];
+    modalStack.push({ backdropId, onClose, previouslyFocused: prev.previouslyFocused || previouslyFocused });
+  } else {
+    modalStack.push({ backdropId, onClose, previouslyFocused });
+  }
+  const focusTarget = backdrop.querySelector(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  if (focusTarget instanceof HTMLElement) {
+    requestAnimationFrame(() => {
+      if (!backdrop.hidden) focusTarget.focus();
+    });
+  }
+}
+
+export function closeModal(backdropId) {
+  const backdrop = document.getElementById(backdropId);
+  if (backdrop) backdrop.hidden = true;
+  const idx = modalStack.findIndex((m) => m.backdropId === backdropId);
+  if (idx !== -1) {
+    const entry = modalStack.splice(idx, 1)[0];
+    if (entry && typeof entry.onClose === "function") {
+      entry.onClose();
+    }
+    if (entry && entry.previouslyFocused && entry.previouslyFocused.isConnected && modalStack.length === 0) {
+      entry.previouslyFocused.focus();
+    }
+  }
+}
+
+export function closeAllModals() {
+  while (modalStack.length > 0) {
+    const top = modalStack[modalStack.length - 1];
+    closeModal(top.backdropId);
+  }
+}
+
+registerSessionResetHook(closeAllModals);
+
+export function openDialogModal({ eyebrow = "", title = "", renderBody, onClose } = {}) {
+  const eyebrowEl = document.getElementById("dialogModalEyebrow");
+  const titleEl = document.getElementById("dialogModalTitle");
+  const bodyEl = document.getElementById("dialogModalBody");
+  eyebrowEl.textContent = eyebrow;
+  titleEl.textContent = title;
+  clear(bodyEl);
+  if (typeof renderBody === "function") {
+    renderBody(bodyEl, () => closeModal("dialogModalBackdrop"));
+  }
+  openModal("dialogModalBackdrop", onClose);
+}
+
+export function confirmActionDialog({
+  eyebrow = "Confirm Action",
+  title = "Are you sure?",
+  message = "",
+  confirmLabel = "Confirm",
+  danger = false,
+  onConfirm,
+} = {}) {
+  openDialogModal({
+    eyebrow,
+    title,
+    renderBody: (body, close) => {
+      const confirmBtn = el("button", {
+        type: "button",
+        class: `metro-btn${danger ? " danger" : " accent"}`,
+        text: confirmLabel,
+      });
+      const cancelBtn = el("button", {
+        type: "button",
+        class: "metro-btn subtle",
+        text: "Cancel",
+        onClick: close,
+      });
+
+      confirmBtn.addEventListener("click", async () => {
+        if (confirmBtn.disabled) return;
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
+        try {
+          if (typeof onConfirm === "function") {
+            await onConfirm();
+          }
+          close();
+        } catch (err) {
+          confirmBtn.disabled = false;
+          cancelBtn.disabled = false;
+          showToast((err && err.message) || "Action failed.", "error");
+        }
+      });
+
+      const contentNode =
+        message instanceof Node
+          ? message
+          : el("p", { class: "muted-copy", text: String(message || "") });
+
+      body.appendChild(
+        el("div", { class: "slot-body" }, [
+          contentNode,
+          el("div", { class: "card-actions-row", style: { justifyContent: "flex-end", marginTop: "8px" } }, [
+            cancelBtn,
+            confirmBtn,
+          ]),
+        ])
+      );
+    },
+  });
+}
+
+// ============================================================================
+// Reusable Touch + Keyboard 4-Digit PIN Pad
+// ============================================================================
+
+export function createPinPad({ submitLabel = "Unlock", autoSubmit = false, onSubmit, onCancel } = {}) {
+  let pin = "";
+  const dotsRow = el("div", { class: "pin-dots", "aria-label": "4-digit PIN" });
+  const dotEls = [0, 1, 2, 3].map(() => el("span", { class: "pin-dot" }));
+  dotEls.forEach((d) => dotsRow.appendChild(d));
+
+  const errorEl = el("p", { class: "form-error", hidden: true });
+  let busy = false;
+
+  function renderDots() {
+    dotEls.forEach((dot, idx) => {
+      dot.classList.toggle("filled", idx < pin.length);
+    });
+    dotsRow.setAttribute("aria-label", `${pin.length} of 4 PIN digits entered`);
+  }
+
+  function setError(msg) {
+    errorEl.textContent = msg || "";
+    errorEl.hidden = !msg;
+  }
+
+  function clearPin() {
+    pin = "";
+    renderDots();
+  }
+
+  async function trySubmit() {
+    if (busy) return;
+    if (!/^\d{4}$/.test(pin)) {
+      setError("Enter a 4-digit PIN.");
+      return;
+    }
+    if (!onSubmit) return;
+    busy = true;
+    setError("");
+    try {
+      await onSubmit(pin, { clearPin, setError });
+    } catch (err) {
+      clearPin();
+      setError(err.message || "Invalid PIN.");
+    } finally {
+      busy = false;
+    }
+  }
+
+  function pushDigit(d) {
+    if (busy || pin.length >= 4) return;
+    setError("");
+    pin += String(d);
+    renderDots();
+    if (autoSubmit && pin.length === 4) {
+      trySubmit();
+    }
+  }
+
+  function backspace() {
+    if (busy || pin.length === 0) return;
+    pin = pin.slice(0, -1);
+    renderDots();
+  }
+
+  const keysGrid = el("div", { class: "pin-keypad" });
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9"].forEach((digit) => {
+    keysGrid.appendChild(
+      el("button", {
+        type: "button",
+        class: "pin-key",
+        text: digit,
+        onClick: () => pushDigit(digit),
+      })
+    );
+  });
+  keysGrid.appendChild(
+    el("button", {
+      type: "button",
+      class: "pin-key secondary",
+      text: "Clear",
+      onClick: () => {
+        setError("");
+        clearPin();
+      },
+    })
+  );
+  keysGrid.appendChild(
+    el("button", {
+      type: "button",
+      class: "pin-key",
+      text: "0",
+      onClick: () => pushDigit("0"),
+    })
+  );
+  keysGrid.appendChild(
+    el("button", {
+      type: "button",
+      class: "pin-key secondary",
+      text: "⌫",
+      "aria-label": "Backspace",
+      onClick: backspace,
+    })
+  );
+
+  const actions = el("div", { class: "card-actions-row" });
+  if (!autoSubmit) {
+    actions.appendChild(
+      el("button", {
+        type: "button",
+        class: "metro-btn accent",
+        style: { flex: "1" },
+        text: submitLabel,
+        onClick: trySubmit,
+      })
+    );
+  }
+  if (onCancel) {
+    actions.appendChild(
+      el("button", {
+        type: "button",
+        class: "metro-btn subtle",
+        text: "Cancel",
+        onClick: onCancel,
+      })
+    );
+  }
+
+  const root = el("div", { class: "pin-pad-wrap" }, [
+    dotsRow,
+    errorEl,
+    keysGrid,
+    actions.childNodes.length ? actions : null,
+  ]);
+
+  const handleKey = (evt) => {
+    const tag = evt.target && evt.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (/^\d$/.test(evt.key)) {
+      evt.preventDefault();
+      pushDigit(evt.key);
+    } else if (evt.key === "Backspace") {
+      evt.preventDefault();
+      backspace();
+    } else if (evt.key === "Escape" && !onCancel) {
+      clearPin();
+    } else if (evt.key === "Enter" && pin.length === 4) {
+      evt.preventDefault();
+      trySubmit();
+    }
+  };
+
+  return {
+    el: root,
+    getPin: () => pin,
+    clearPin,
+    setError,
+    handleKey,
+    activate: () => {
+      appState.activePinHandler = handleKey;
+    },
+    deactivate: () => {
+      if (appState.activePinHandler === handleKey) {
+        appState.activePinHandler = null;
+      }
+    },
+  };
+}
