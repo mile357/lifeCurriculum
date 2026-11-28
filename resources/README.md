@@ -31,7 +31,19 @@ This guide is **living documentation**, not a frozen spec:
 2. **During human review (with Josh)**, whenever a domain or skill review reveals a new edge case, phrasing trap, developmental nuance, or recurring preference:
    - Update the relevant rule or add a new before/after example right here in `resources/`.
    - Keep `docs/CONTRACTS.md` synchronized with any schema or platform changes (e.g., `resources` array, `quiz.json` v2, derived scale wording).
-3. **Validation Gate**: Every curriculum change in `packs/` must pass both the automated schema/DAG validator (`python3 scripts/validate_packs.py`) and the 4-lens scorecard in [`04-review-rubric.md`](04-review-rubric.md).
+3. **Formal Curriculum Test Gate (Required After Any Edit in `packs/`)**:
+   Curriculum changes are tested with the same rigor as code changes. After creating or modifying any domain, skill, or quiz:
+   ```bash
+   # 1. Schema v2, DAG acyclicity, Day-1 root & resource contract validation
+   python3 scripts/validate_packs.py --strict-v2
+
+   # 2. Automated editorial & Phase 4 quality gates (skill_type, 4.0 wording, banned phrases, 100% v2 quiz coverage)
+   python3 -m unittest tests/test_curriculum_quality.py -v
+
+   # 3. Live external https:// resource link health check (run whenever resources are added/changed)
+   python3 scripts/check_resource_links.py --domain <domain-id> --fail-on-broken
+   ```
+   Finally, run a quick 4-lens human/panel spot-check against [`04-review-rubric.md`](04-review-rubric.md) before committing.
 
 ---
 

@@ -6,23 +6,23 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=18";
-import { createSkillTree } from "./tree.js?v=18";
-import { printProficiencyScale } from "./print.js?v=18";
-import { renderAdminView } from "./js/admin-hub.js?v=18";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=18";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=18";
+} from "./theme-engine.js?v=19";
+import { createSkillTree } from "./tree.js?v=19";
+import { printProficiencyScale } from "./print.js?v=19";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=19";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=19";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=19";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=18";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=18";
-import { openQuizModal } from "./js/quiz-modal.js?v=18";
+} from "./js/home-view.js?v=19";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=19";
+import { openQuizModal } from "./js/quiz-modal.js?v=19";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=18";
+} from "./js/settings-flyout.js?v=19";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -30,14 +30,14 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=18";
+} from "./js/state.js?v=19";
 import {
   clear,
   closeModal,
   el,
   modalStack,
   showToast,
-} from "./js/ui-kit.js?v=18";
+} from "./js/ui-kit.js?v=19";
 
 void printProficiencyScale;
 
@@ -121,7 +121,7 @@ function renderTreeView(opts = {}) {
         ? [state.learner]
         : [];
     users.forEach((u) => {
-      const opt = el("option", { value: u.id, text: `${u.name} (${u.role})` });
+      const opt = el("option", { value: u.id, text: `${u.name} (${u.role === "admin" ? "Guide" : "Learner"})` });
       if (state && state.learner && Number(u.id) === Number(state.learner.id)) {
         opt.selected = true;
       }
@@ -138,7 +138,7 @@ function renderTreeView(opts = {}) {
       el("button", {
         type: "button",
         class: "metro-btn sm",
-        text: "← Back to Admin Hub",
+        text: "← Back to Guide Hub",
         onClick: () => navigateTo("admin"),
       })
     );
@@ -178,14 +178,14 @@ function renderHeader() {
 
   nav.hidden = false;
   ctx.hidden = false;
-  ctx.textContent = `${appState.user.name} · ${appState.user.role === "admin" ? "Guide (Admin)" : "Learner"}`;
+  ctx.textContent = `${appState.user.name} · ${appState.user.role === "admin" ? "Guide" : "Learner"}`;
 
   if (appState.user.role === "admin") {
     nav.appendChild(
       el("button", {
         type: "button",
         class: `metro-btn sm${appState.view === "admin" ? " active" : " subtle"}`,
-        text: "Admin Hub",
+        text: "Guide Hub",
         onClick: () => navigateTo("admin"),
       })
     );
@@ -272,7 +272,7 @@ async function navigateTo(viewName) {
     }
   } else if (viewName === "admin") {
     showSection("admin");
-    await renderAdminView();
+    await renderGuideHub();
   }
 }
 

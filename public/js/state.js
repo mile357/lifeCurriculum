@@ -6,14 +6,14 @@ import {
   CANONICAL_THEME_ID,
   DEFAULT_ACCENT_HEX,
   applyThemeAndAccent,
-} from "../theme-engine.js?v=18";
+} from "../theme-engine.js?v=19";
 
 export const appState = {
   user: null,
   profiles: [],
   needsSetup: false,
   view: "loading", // loading | setup | login | home | tree | admin
-  adminTab: "placements",
+  adminTab: "overview",
   inspectingLearnerId: null,
   learnerState: null,
   adminUsers: [],
@@ -127,7 +127,7 @@ export function resetSessionState() {
   appState.learnerState = null;
   appState.inspectingLearnerId = null;
   appState.adminUsers = [];
-  appState.adminTab = "placements";
+  appState.adminTab = "overview";
   appState.adminCurriculumDomainId = "";
   appState.curriculumData = null;
   appState.syncSources = [];

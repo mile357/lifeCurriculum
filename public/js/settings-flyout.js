@@ -9,16 +9,16 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "../theme-engine.js?v=18";
-import { apiFetch } from "./api.js?v=18";
-import { renderHomeView } from "./home-view.js?v=18";
+} from "../theme-engine.js?v=19";
+import { apiFetch } from "./api.js?v=19";
+import { renderHomeView } from "./home-view.js?v=19";
 import {
   appHooks,
   appState,
   isViewingOwnLearnerState,
   resetSessionState,
-} from "./state.js?v=18";
-import { clear, el, showToast } from "./ui-kit.js?v=18";
+} from "./state.js?v=19";
+import { clear, el, showToast } from "./ui-kit.js?v=19";
 
 async function persistThemeSettings(nextSettings) {
   const normalized = {
@@ -196,7 +196,7 @@ export function renderSettingsFlyout() {
         el("div", { class: "slot-body" }, [
           el("p", {
             class: "muted-copy",
-            text: `Signed in as ${appState.user.name} (${appState.user.role}).`,
+            text: `Signed in as ${appState.user.name} (${appState.user.role === "admin" ? "Guide" : "Learner"}).`,
           }),
           el("button", {
             type: "button",

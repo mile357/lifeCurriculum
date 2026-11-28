@@ -29,6 +29,18 @@ export const HALF_STEP_GUIDE = [
   ["0.0", "Not started yet, or no success yet even with coaching."],
 ];
 
+export const HALF_STEP_GUIDE_LEARNER = [
+  ["4.0", "Bonus Mastery & Mentor — go deeper, handle a real twist, or coach someone else (unlocks Peer Mentor sign-offs up to 3.0)."],
+  ["3.5", "You earned your 3.0 Badge and started tackling 4.0 bonus challenges."],
+  ["3.0", "Badge Target — you can do this on your own with no major mistakes (checklists and tools welcome!)."],
+  ["2.5", "Solid 2.0 basics plus parts of 3.0 — almost ready for your badge!"],
+  ["2.0", "Foundations Ready — you know the key rules and basics on your own (unlocks your badge outline)."],
+  ["1.5", "You can do some of the 2.0 basics on your own."],
+  ["1.0", "With coaching from a Guide or Mentor, you can work through the steps."],
+  ["0.5", "Just getting started — learning the basic ideas and rules with help."],
+  ["0.0", "Not started yet — ready whenever you are!"],
+];
+
 export const RESOURCE_MODALITY_LABELS = {
   book: "Book",
   video: "Video",

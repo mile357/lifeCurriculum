@@ -14,7 +14,7 @@ Before non-trivial changes:
    - When Josh invokes one of his named review panels (**Curriculum Review Panel**, **Design Review Panel**, or **Architecture Panel** — defined in [`WORKING_WITH_JOSH.md`](WORKING_WITH_JOSH.md#5-advisory-review-panels-invoke-by-name)), review candidly through each panelist's role before proposing next steps.
    - Once a direction is approved, execute the full change cleanly without half-measures.
 3. **Map Edge Cases Up Front**: Before coding state transitions, scales, persistence, or cross-cutting logic, explicitly map boundary and failure states.
-4. **Review Before Finishing**: Check edits against the **4 Blind Spots** below, verify syntax/runtime behavior and tests, and keep explanations concise and high-signal.
+4. **Review Before Finishing**: Check edits against the **4 Blind Spots** below, verify syntax/runtime behavior and tests, and keep explanations concise and high-signal. Whenever files under `packs/` are created or edited, run the full curriculum test gate (`python3 scripts/validate_packs.py --strict-v2`, `python3 -m unittest tests/test_curriculum_quality.py`, and `python3 scripts/check_resource_links.py --domain <id>` when resources change).
 5. **Compound After Non-Obvious Fixes**: When solving a tricky bug, concurrency race, caching trap, or cross-cutting invariant, add a short note in [`docs/solutions/`](docs/solutions/) using the template in [`docs/solutions/README.md`](docs/solutions/README.md).
 
 ### Version Control Discipline

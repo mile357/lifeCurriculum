@@ -15,7 +15,7 @@
   - Mutating API requests (`POST`, `PUT`, `DELETE`) enforce same-origin `Origin` checks (when `Origin` header is present) and `Content-Type: application/json` for non-empty bodies (`415 Unsupported Media Type` otherwise).
   - PIN verification (`/api/auth/login`, inline sign-off, inline Guide quiz confirm) enforces an escalating per-user cooldown: 5 consecutive wrong PINs trigger a 1-minute cooldown (`429 Too Many Requests` + `Retry-After`), adding +1 minute for each additional 5-error streak up to a 10-minute cap, resetting immediately on a valid PIN.
   - All `/api/*` responses MUST include `Cache-Control: no-store`.
-  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=18` matching `ASSET_VERSION = "18"` in `public/theme-engine.js`.
+  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `js/guide/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=19` matching `ASSET_VERSION = "19"` in `public/theme-engine.js`.
 - **Target Form Factors**: Desktop browsers, tablets, and shared wall touchscreens (minimum `44px` touch targets for PIN keys, skill actions, and nav buttons). No offline queue; every skill provides a **Print Proficiency Scale** button (`public/print.js`) that renders a clean printable Marzano 0–4 sheet with paper sign-off lines.
 
 ---
@@ -293,42 +293,36 @@ Placement quizzes are **objective, criterion-referenced checks of Level `2.0` ON
 
 ---
 
-## 6. Canonical Core Curriculum Registry (17 Pure-Utility Domains — `5 · 7 · 5`)
+## 6. Production Curriculum Registry (`packs/core` — 15 Domains · 151 Skills + Extension Pack)
 
-> **Locked Phase 2/3 Architecture** (see [`resources/domain-audit-proposal.md`](../resources/domain-audit-proposal.md)):
-> - **17 Pure-Utility Core Domains** in balanced **`5 · 7 · 5`** symmetry (8–12 atomic unidimensional skills per domain, zero duplicate constructs, whole-number `2.0` / `3.0` unlock thresholds only).
-> - **Root Frontier Rule**: Exactly **13 Day-1 unlocked Type-A (`"skill_type": "capability"`) root skills** across the 5 Ring 1 domains (2–3 per domain; zero Type-B habits on Day 1), with 4 *"15-Minute First Wins"* spotlights (`essential-knots`, `kitchen-safety`, `basic-hand-tools`, `measurement-estimation`).
-> - **T-Shaped Breadth Progression (Option 2A — `ring_breadth`, `core_only: true`)**:
->   - **Ring 2 Entry & Core**: Direct 1-hop `2.0` safety/conceptual prereqs ONLY (zero Ring 1 breadth brake!).
->   - **Checkpoint A (`ring_breadth`: Ring 1, `min_level: 2.0`, `count_per_domain: 2`, `core_only: true`)**: Gates **Ring 2 Master Capstones**, the **4 adulthood Ring 3 domains** (`personal-finance`, `rhetoric-philosophy`, `civics-law-community`, `career-adult-logistics`), and **`science-world`'s deeper analytical tier** (`science-world` starters remain open in 1 hop!).
->   - **Checkpoint B (`ring_breadth`: Ring 1, `min_level: 3.0`, `count_per_domain: 1`, `core_only: true`)**: Gates **deep Ring 3 Capstones**.
+> **Live Production Catalog** (`python3 scripts/validate_packs.py --strict-v2` & `python3 -m unittest tests/test_curriculum_quality.py`):
+> - **15 Core Domains** (`5` Ring 1 · `4` Ring 2 · `6` Ring 3; `151` skills) + **1 First-Party Extension** (`backcountry-aquatics`, Ring 2, `3` skills) = **16 domains, 154 skills** total.
+> - **100% Phase 4 Compliant**: All 16 domains ship with Schema v2 `quiz.json` (`max_level: 2.0`, 100% skill coverage), explicit `skill_type`, 4-lens rubrics (`2.0` declarative / `3.0` observable target / `4.0` `"Above & Beyond (Complete at least one)"`), and verified real-world `resources`.
+> - **Root Frontier Rule**: Exactly **13 Day-1 unlocked Type-A (`"skill_type": "capability"`) root skills** across the 5 Ring 1 domains (zero Type-B habits on Day 1), with 4 *"15-Minute First Wins"* spotlights (`essential-knots`, `kitchen-safety`, `basic-hand-tools`, `measurement-estimation`).
+> - **T-Shaped Breadth Progression (`ring_breadth`, `core_only: true`)**: Ring 2 entry stays open via direct 1-hop `2.0` prerequisites, while Ring 1 breadth checkpoints (`2+` skills at `2.0` per Ring 1 core domain for Checkpoint A; `1+` skill at `3.0` per Ring 1 core domain for Checkpoint B) gate capstones and adulthood Ring 3 domains.
+> - *(Note: See [`resources/domain-audit-proposal.md`](../resources/domain-audit-proposal.md) for the optional future 17-domain `5 · 7 · 5` split proposal.)*
 
-### Ring 1 — Roots & Launchpad (`domain.unlock_rules: null` · 5 Domains · 13 Type-A Roots)
-1. **`safety-readiness`** (order 1): Day-1 Roots: `safety-readiness.kitchen-safety`, `safety-readiness.emergency-call-readiness`, `safety-readiness.situational-awareness`
-2. **`everyday-craft-home`** (order 2): Day-1 Roots: `everyday-craft-home.essential-knots`, `everyday-craft-home.basic-hand-tools`, `everyday-craft-home.hand-sewing-mending`
-3. **`communication-agency`** (order 3): Day-1 Roots: `communication-agency.active-listening`, `communication-agency.personal-boundaries`, `communication-agency.clear-explaining` (also anchors `reading-guides-meaning`, `everyday-correspondence`)
-4. **`everyday-math-money`** (order 4): Day-1 Roots: `everyday-math-money.measurement-estimation`, `everyday-math-money.everyday-money-smart` (also anchors `fractions-ratios`, `reading-charts-data`)
-5. **`self-leadership-habits`** (order 5): Day-1 Roots: `self-leadership-habits.stress-reset-tools`, `self-leadership-habits.mini-mission-planning` (Type-B 7-day habit experiments live at depth 1 and never gate other domains)
+### Ring 1 — Roots & Launchpad (`domain.unlock_rules: null` · 5 Domains · 45 Skills · 13 Day-1 Roots)
+1. **`safety-readiness`** (9 skills) — Day-1 Roots: `kitchen-safety`, `emergency-call-readiness`, `situational-awareness`
+2. **`everyday-craft-home`** (8 skills) — Day-1 Roots: `essential-knots`, `basic-hand-tools`, `hand-sewing-mending`
+3. **`communication-agency`** (11 skills) — Day-1 Roots: `active-listening`, `personal-boundaries`, `clear-explaining`
+4. **`everyday-math-money`** (8 skills) — Day-1 Roots: `measurement-estimation`, `everyday-money-smart`
+5. **`self-leadership-habits`** (9 skills) — Day-1 Roots: `stress-reset-tools`, `mini-mission-planning`
 
-### Ring 2 — Practical Independence (7 Domains · 1-Hop `2.0` Unlocks · Checkpoint A on Capstones)
-6. **`cooking-nutrition`** (order 6, unlocks via `safety-readiness.kitchen-safety >= 2.0`): Starters: `food-safety`, `knife-skills`, `breakfast-eggs-grains`; Capstone (`Ckpt A`): `camp-group-cooking`
-7. **`outdoors-wilderness`** (order 7, unlocks via `everyday-craft-home.essential-knots >= 2.0` AND `safety-readiness.emergency-call-readiness >= 2.0`): Starters: `leave-no-trace`, `outdoor-clothing-gear`, `map-compass`; Capstone (`Ckpt A`): `backpacking-expedition`
-8. **`first-aid-response`** (order 8, unlocks via `safety-readiness.emergency-call-readiness >= 2.0`): Starters: `scene-assessment`, `wound-care`, `choking-airway-response` (anchors `cpr-aed-basics`); Capstone (`Ckpt A`): `wilderness-first-aid`
-9. **`movement-body-health`** (order 9, unlocks via `any_of(self-leadership-habits.stress-reset-tools >= 2.0, safety-readiness.emergency-call-readiness >= 2.0)`): Starters: `joyful-movement-basics`, `water-pool-safety`, `personal-hygiene-self-care` (anchors `sleep-recovery`, `medical-navigation-otc`)
-10. **`home-maintenance-trades`** (order 10, unlocks via `everyday-craft-home.basic-hand-tools >= 2.0` AND `everyday-math-money.measurement-estimation >= 2.0`): Starters: `fasteners-wall-mounting`, `plumbing-basics`, `bicycle-small-machines` (`hand-power-tools` gated on `basic-hand-tools >= 3.0`); Capstone (`Ckpt A`): `troubleshooting-diagnostics`
-11. **`relationships-social`** (order 11, unlocks via `any_of(communication-agency.active-listening >= 2.0, communication-agency.personal-boundaries >= 2.0)`): Starters: `friendships-community`, `hospitality-etiquette`, `teamwork-feedback` (also hosts `mentoring-youth`, `conflict-resolution`)
-12. **`digital-life-tech`** (order 12, unlocks via `any_of(communication-agency.personal-boundaries >= 2.0, safety-readiness.emergency-call-readiness >= 2.0)`): Starters: `online-scam-privacy-defense`, `digital-file-hygiene`, `tech-troubleshooting` (also hosts `digital-balance`, `spreadsheets-productivity`, `digital-citizenship-ai-literacy`)
+### Ring 2 — Practical Independence (4 Core Domains + 1 Extension · 45 Skills)
+6. **`cooking-nutrition`** (11 skills) — Unlocks via `safety-readiness.kitchen-safety >= 2.0`
+7. **`outdoors-wilderness`** (11 skills) — Unlocks via `everyday-craft-home.essential-knots >= 2.0` AND `safety-readiness.emergency-call-readiness >= 2.0`
+8. **`first-aid-health`** (10 skills) — Unlocks via `safety-readiness.emergency-call-readiness >= 2.0`
+9. **`home-maintenance-trades`** (10 skills) — Unlocks via `everyday-craft-home.basic-hand-tools >= 2.0` AND `everyday-math-money.measurement-estimation >= 2.0`
+- **Drop-In Extension**: **`packs/example-extension/`** (`id: "backcountry-aquatics"`, Ring 2, 3 skills) — Demonstrates zero-core-edit third-party pack extensibility.
 
-### Ring 3 — Adulthood, Citizenship & Mastery (5 Domains · Checkpoint B on Deep Capstones)
-13. **`personal-finance`** (order 13, unlocks via `everyday-math-money.everyday-money-smart >= 3.0` AND `everyday-math-money.fractions-ratios >= 2.0` AND `Checkpoint A`): Anchors: `budgeting`, `banking-credit`, `taxes-basics`
-14. **`rhetoric-philosophy`** (order 14, unlocks via `any_of(communication-agency.reading-guides-meaning >= 2.0, communication-agency.clear-explaining >= 3.0)` AND `communication-agency.active-listening >= 2.0` AND `Checkpoint A`): Anchors: `argument-structure`, `logical-fallacies`, `ethics-reasoning`, `decision-uncertainty`
-15. **`science-world`** (order 15, unlocks via `any_of(everyday-math-money.measurement-estimation >= 2.0, everyday-math-money.reading-charts-data >= 2.0)` — **1-hop starter door**; `Checkpoint A` gates deeper analytical tier `interpreting-studies` and `Checkpoint B` gates `evaluating-claims`): Anchors: `scientific-method`, `everyday-physics`, `ecology-systems`
-16. **`civics-law-community`** (order 16, unlocks via `communication-agency.reading-guides-meaning >= 2.0` AND `communication-agency.active-listening >= 2.0` AND `Checkpoint A`): Anchors: `government-voting`, `contracts-rights`, `community-leadership`
-17. **`career-adult-logistics`** (order 17, unlocks via `communication-agency.everyday-correspondence >= 2.0` AND `domain_count(digital-life-tech, >= 2.0, 2)` AND `Checkpoint A`): Anchors: `resumes-interviews`, `workplace-professionalism`, `project-planning`, `driving-dmv-readiness`, `trip-travel-planning`
-
-### First-Party Drop-In Extension Packs
-- **`packs/example-extension/`** (`id: "backcountry-aquatics"`, Ring 2): Hooks into `outdoors-wilderness.leave-no-trace >= 2.0` and `movement-body-health.water-pool-safety >= 2.0` (with `first-aid-response.cpr-aed-basics >= 2.0` on `river-cold-water-rescue`) to prove third-party drop-in packs work with zero core edits.
-- **`packs/creative-arts/`** *(planned Phase 4 extension)*: *Creative Arts & Design* — observable sketching, prototyping, visual design, photography, music/rhythm, and studio critique.
+### Ring 3 — Adulthood, Citizenship & Mastery (6 Core Domains · 64 Skills)
+10. **`personal-finance`** (11 skills)
+11. **`rhetoric-philosophy`** (10 skills)
+12. **`science-world`** (11 skills)
+13. **`civics-law-community`** (11 skills)
+14. **`relationships-social`** (11 skills)
+15. **`career-tech-logistics`** (10 skills)
 
 ---
 

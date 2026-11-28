@@ -1720,6 +1720,18 @@ a {
   background: var(--bg-tile-hover);
 }
 
+.focus-domain-arrow {
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.focus-domain-title-btn:hover .focus-domain-arrow {
+  color: var(--accent-text);
+  transform: translateX(3px);
+}
+
 .focus-skill-list {
   display: flex;
   flex-direction: column;
@@ -2559,6 +2571,9 @@ a {
 }
 
 .resource-title-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
   font-size: 15px;
   color: var(--accent-text);
@@ -2569,6 +2584,60 @@ a {
 .resource-title-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.half-step-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.calm-check-tip {
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--bg-tile-subtle, var(--bg-tile));
+  padding: 0 14px;
+}
+
+.calm-check-tip summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  list-style: none;
+}
+
+.calm-check-tip summary::-webkit-details-marker {
+  display: none;
+}
+
+.calm-check-tip summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 12px;
+  transition: transform 0.15s ease;
+}
+
+.calm-check-tip[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.calm-check-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 .resource-title-text {

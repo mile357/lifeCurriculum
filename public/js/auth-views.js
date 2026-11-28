@@ -2,10 +2,10 @@
  * LifeCurriculum — First-Run Setup, Profile Login & Guide Profile Lookup
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=18";
-import { apiFetch } from "./api.js?v=18";
-import { appHooks, appState, syncThemeFromUser } from "./state.js?v=18";
-import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=18";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=19";
+import { apiFetch } from "./api.js?v=19";
+import { appHooks, appState, syncThemeFromUser } from "./state.js?v=19";
+import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=19";
 
 export async function getGuideProfiles() {
   const byId = new Map();
@@ -64,7 +64,7 @@ export function renderSetupView() {
         const name = nameInput.value.trim();
         const pin = pinInput.value.trim();
         if (!name) {
-          errorEl.textContent = "Please enter an Admin Leader name.";
+          errorEl.textContent = "Please enter your name.";
           errorEl.hidden = false;
           return;
         }
@@ -92,10 +92,10 @@ export function renderSetupView() {
     [
       el("p", {
         class: "muted-copy",
-        text: "Create the first Guide (Admin) account to set up learners, review Level Checks, and unlock the curriculum.",
+        text: "Create the first Guide account to add learners, review Level Checks, and sign off mastery.",
       }),
       el("div", { class: "field-group" }, [
-        el("label", { class: "field-label", text: "Leader Name" }),
+        el("label", { class: "field-label", text: "Your Name" }),
         nameInput,
       ]),
       el("div", { class: "field-group" }, [
@@ -106,7 +106,7 @@ export function renderSetupView() {
       el("button", {
         type: "submit",
         class: "metro-btn accent",
-        text: "Create First Admin Leader",
+        text: "Create First Guide",
       }),
     ]
   );
@@ -116,7 +116,7 @@ export function renderSetupView() {
       el("div", { class: "slot-header" }, [
         el("div", { class: "slot-title-group" }, [
           el("span", { class: "eyebrow", text: "First-Run Setup" }),
-          el("h2", { class: "slot-title", text: "Create First Admin Leader" }),
+          el("h2", { class: "slot-title", text: "Create First Guide" }),
         ]),
       ]),
       form,

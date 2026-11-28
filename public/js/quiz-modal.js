@@ -2,8 +2,8 @@
  * LifeCurriculum — Domain Placement Check & Instant Shine Modal
  */
 
-import { apiFetch } from "./api.js?v=18";
-import { getGuideProfiles } from "./auth-views.js?v=18";
+import { apiFetch } from "./api.js?v=19";
+import { getGuideProfiles } from "./auth-views.js?v=19";
 import {
   QUIZ_LEVELS,
   clampQuizLevel,
@@ -12,16 +12,16 @@ import {
   scoreSkillCheck,
   shuffleQuestionOptions,
   xpForLevel,
-} from "./constants.js?v=18";
-import { renderHomeView } from "./home-view.js?v=18";
-import { openSkillModal } from "./modals.js?v=18";
+} from "./constants.js?v=19";
+import { renderHomeView } from "./home-view.js?v=19";
+import { openSkillModal } from "./modals.js?v=19";
 import {
   appHooks,
   appState,
   getDomainById,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=18";
+} from "./state.js?v=19";
 import {
   clear,
   closeModal,
@@ -29,7 +29,7 @@ import {
   el,
   openModal,
   showToast,
-} from "./ui-kit.js?v=18";
+} from "./ui-kit.js?v=19";
 
 export function getShineTierLabel(level) {
   const lvl = clampQuizLevel(level);
@@ -296,7 +296,7 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
         panelSlot.appendChild(
           el("p", {
             class: "form-error",
-            text: "No Guide / Mentor (Admin) profiles found. Use Submit for Guide Review instead.",
+            text: "No Guide profiles found. Use Submit for Guide Review instead.",
           })
         );
         return;

@@ -2,7 +2,7 @@
  * LifeCurriculum — DOM Primitives, Modals, Confirmation Dialogs & PIN Pad
  */
 
-import { appState, registerSessionResetHook } from "./state.js?v=18";
+import { appState, registerSessionResetHook } from "./state.js?v=19";
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -342,4 +342,25 @@ export function createPinPad({ submitLabel = "Unlock", autoSubmit = false, onSub
       }
     },
   };
+}
+
+// ============================================================================
+// Collapsible Guide Helper: Calm 3.0 Check
+// ============================================================================
+
+export function buildCalmCheckTip() {
+  return el("details", { class: "calm-check-tip" }, [
+    el("summary", { text: "Guide Tip: How to run a calm 3.0 check" }),
+    el("ul", { class: "calm-check-list" }, [
+      el("li", {
+        text: "Observe quietly without interrupting — self-chosen checklists and reference tools are welcome.",
+      }),
+      el("li", {
+        text: "Step in only for safety. If coaching was needed, log 2.5 and celebrate what already went smoothly.",
+      }),
+      el("li", {
+        text: "Debrief together: “What felt solid? What would you tweak next time?” — 3.0 is the Badge Target, not a school grade.",
+      }),
+    ]),
+  ]);
 }

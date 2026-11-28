@@ -2,11 +2,11 @@
  * LifeCurriculum — Learner Home Dashboard, Focus Slots & Celebrations
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=18";
-import { apiFetch } from "./api.js?v=18";
-import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=18";
-import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=18";
-import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=18";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=19";
+import { apiFetch } from "./api.js?v=19";
+import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=19";
+import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=19";
+import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=19";
 import {
   appHooks,
   appState,
@@ -16,8 +16,8 @@ import {
   isViewingOwnLearnerState,
   prefersReducedMotion,
   registerSessionResetHook,
-} from "./state.js?v=18";
-import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=18";
+} from "./state.js?v=19";
+import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=19";
 
 export async function acknowledgeCelebrations(scope, sourceSkillIds = null) {
   if (!isViewingOwnLearnerState()) return;
@@ -599,7 +599,7 @@ export function openRankLadderModal(rpg, rankLadder = []) {
       body.appendChild(
         el("p", {
           class: "muted-copy",
-          text: "Every skill endorsement adds uniform XP toward your next level and rank title.",
+          text: "Every skill sign-off adds uniform XP toward your next level and rank title.",
         })
       );
       const list = el("div", { class: "rank-ladder-list" });
@@ -872,7 +872,7 @@ export function renderHomeView(opts = {}) {
             text: `${rpg.xp_into_level} / ${rpg.xp_for_next_level} XP to Level ${rpg.level + 1}`,
           }),
           el("span", {
-            text: `${unlockedDomains}/${domains.length} Domains · ${proficientCount} Proficient · ${masteredCount} L4 Mastered`,
+            text: `${unlockedDomains}/${domains.length} Domains · ${proficientCount} Badges · ${masteredCount} Mentor`,
           }),
         ]),
       ]),
@@ -1134,7 +1134,7 @@ export function renderHomeView(opts = {}) {
         ]),
         el("div", {
           class: pillClass,
-          title: "Current effective Marzano level",
+          title: "Current level",
           text: formatLevel(skill.effective_level),
         }),
       ]),
@@ -1166,6 +1166,7 @@ export function renderHomeView(opts = {}) {
         },
         [
           el("span", { text: (d && d.name) || group.domainId }),
+          el("span", { class: "focus-domain-arrow", "aria-hidden": "true", text: "→" }),
         ]
       ),
       el("div", { class: "chip-list" }, [

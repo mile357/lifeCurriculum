@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=18";
+} from "./badges.js?v=19";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -1106,6 +1106,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
   });
 
   const ringPillButtons = new Map();
+  let lastRingPillPointerType = "mouse";
   for (const r of [1, 2, 3]) {
     const btn = el("button", {
       type: "button",
@@ -1113,6 +1114,9 @@ export function createSkillTree(containerEl, callbacks = {}) {
       hidden: "hidden",
       "data-ring": String(r),
       "aria-pressed": "false",
+    });
+    btn.addEventListener("pointerdown", (e) => {
+      lastRingPillPointerType = e.pointerType || "mouse";
     });
     btn.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") {
@@ -1124,6 +1128,26 @@ export function createSkillTree(containerEl, callbacks = {}) {
     });
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      const isTouch = lastRingPillPointerType !== "mouse";
+      const isRing1Active = r === 1 && ringFilter === 1 && !focusedDomainId;
+      const isShowingRing1Tip =
+        activeTooltipKey === "ring-pill:1" && tooltipEl.classList.contains("is-visible");
+
+      if (r === 1 && (isTouch || isRing1Active)) {
+        if (isShowingRing1Tip) {
+          hideTooltip();
+          if (!isTouch && isRing1Active) {
+            resetView();
+          }
+        } else {
+          if (!isRing1Active) {
+            setRingFilter(1);
+          }
+          showRingSummaryTooltip(1, btn);
+        }
+        return;
+      }
+
       hideTooltip();
       if (ringFilter === r && !focusedDomainId) {
         resetView();
@@ -1268,13 +1292,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
     const items = [
       ["Available (0.0)", "available"],
-      ["Next Up (1-Hop)", "next"],
+      ["Next Up", "next"],
       ["Working On", "active"],
       ["In Progress (0.5–1.5)", "progress"],
       ["Foundational (2.0 Preview)", "foundational"],
       ["Proposed (Pending)", "proposed"],
-      ["Proficient Badge (3.0+)", "proficient"],
-      ["Mastered Badge (4.0)", "mastered"],
+      ["Badge Target (3.0+)", "proficient"],
+      ["Bonus Mentor (4.0)", "mastered"],
       ["Domain Badge (All 3.0+)", "domain-badge"],
       ["Domain Portal", "portal"],
       ["Paused / Re-verify", "suspended"],
@@ -1759,14 +1783,24 @@ export function createSkillTree(containerEl, callbacks = {}) {
     const ringDomains = layout ? layout.domainsByRing[ringNum] || [] : [];
     const total = ringDomains.length;
     let at2 = 0;
+    let totalProficient = 0;
+    let totalSkills = 0;
     let hasUnlocked = false;
     const domains = ringDomains.map((d) => {
       if (d.unlocked) hasUnlocked = true;
       const skills = layout ? layout.skillsByDomain.get(d.id) || [] : [];
       const countAt2 = skills.filter((s) => Number(s.effective_level || 0) >= 2.0).length;
-      const met = countAt2 >= 2;
-      if (met) at2 += 1;
-      return { domain: d, countAt2, met };
+      const proficient =
+        d.stats && typeof d.stats.proficient === "number"
+          ? d.stats.proficient
+          : skills.filter((s) => Number(s.effective_level || 0) >= 3.0).length;
+      const domTotal =
+        d.stats && typeof d.stats.total === "number" ? d.stats.total : skills.length;
+      totalProficient += proficient;
+      totalSkills += domTotal;
+      const met = ringNum === 1 ? countAt2 >= 2 : domTotal > 0 && proficient >= domTotal;
+      if (countAt2 >= 2) at2 += 1;
+      return { domain: d, countAt2, proficient, total: domTotal, met };
     });
     const labelMap = { 1: "Roots", 2: "Practical", 3: "Adulthood" };
     const titleMap = {
@@ -1781,6 +1815,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
       total,
       at2,
       at3: 0,
+      totalProficient,
+      totalSkills,
       isReady: total > 0 && at2 >= total,
       isProven: false,
       hasUnlocked,
@@ -1823,7 +1859,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         btn.appendChild(pips);
         btn.setAttribute(
           "aria-label",
-          `Focus Roots ring (${info.at2} of ${info.total} domains at 2.0+ breadth)`
+          `Focus Roots ring (${info.at2} of ${info.total} domains 2+ Ready)`
         );
       } else {
         btn.append(
@@ -1832,7 +1868,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         );
         btn.setAttribute(
           "aria-label",
-          `Focus ${info.name} ring (${info.at2} of ${info.total} domains at 2.0+ breadth)`
+          `Focus ${info.name} ring (${info.at2} of ${info.total} domains 2+ Ready)`
         );
       }
     }
@@ -2412,8 +2448,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
       );
       const metaLabel = d.unlocked
         ? hasDomainBadge
-          ? `Badge · ${prof}/${total}${mastered > 0 ? ` · ${mastered} L4` : ""}`
-          : `${prof}/${total}${mastered > 0 ? ` · ${mastered} L4` : ""}`
+          ? `Badge · ${prof}/${total}${mastered > 0 ? ` · ${mastered} Mentor` : ""}`
+          : `${prof}/${total}${mastered > 0 ? ` · ${mastered} Mentor` : ""}`
         : "LOCKED";
       g.appendChild(svgEl("text", { class: "lc-domain-meta", x: textX, y: 13 }, metaLabel));
 
@@ -3092,7 +3128,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
             : info.isReady
               ? "Adulthood & Capstone Gates Ready"
               : "2+ skills at 2.0 in each Ring 1 domain"
-          : `${info.at2} of ${info.total} domains at 2.0+ breadth`
+          : `${info.totalProficient || 0}/${info.totalSkills || 0} badges · ${info.at2} of ${info.total} domains 2+ Ready`
       )
     );
     if (ringNum === 1) {
@@ -3111,9 +3147,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
         const d = entry.domain;
         const name = d.short_name || d.name || d.id;
         const row = el("li", { class: entry.met ? "is-met" : "" });
+        const valText =
+          ringNum === 1
+            ? `${Math.min(entry.countAt2, 2)}/2`
+            : `${entry.proficient || 0}/${entry.total || 0} badges`;
         row.append(
           el("span", {}, `${entry.met ? "✓" : d.unlocked ? "○" : "🔒"} ${name}`),
-          el("span", { class: "lc-tree-tooltip-breadth-val" }, `${Math.min(entry.countAt2, 2)}/2`)
+          el("span", { class: "lc-tree-tooltip-breadth-val" }, valText)
         );
         list.appendChild(row);
       }
@@ -3121,13 +3161,26 @@ export function createSkillTree(containerEl, callbacks = {}) {
     }
 
     const hintRow = el("div", { class: "lc-tree-tooltip-actions", style: "margin-top: 8px;" });
+    if (ringFilter === ringNum && !focusedDomainId) {
+      const showAllBtn = el(
+        "button",
+        { type: "button", class: "lc-tree-tooltip-btn" },
+        "Show All Rings"
+      );
+      showAllBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideTooltip();
+        resetView();
+      });
+      hintRow.appendChild(showAllBtn);
+    }
     hintRow.appendChild(
       el(
         "span",
         { class: "lc-tree-tooltip-hint" },
         ringFilter === ringNum && !focusedDomainId
-          ? "Click pill again to show all"
-          : `Click to focus ${info.name}`
+          ? "Tap outside to close"
+          : `Tap to focus ${info.name}`
       )
     );
     tooltipEl.appendChild(hintRow);
@@ -3241,8 +3294,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
     const stats = d.stats || {};
     const statusText = d.unlocked
       ? d.badge_earned
-        ? `Domain Badge Earned · ${stats.proficient || 0}/${stats.total || 0} Proficient${stats.mastered ? ` · ${stats.mastered} L4` : ""}`
-        : `${stats.proficient || 0}/${stats.total || 0} Proficient · ${stats.mastered || 0} Mastered`
+        ? `Domain Badge Earned · ${stats.proficient || 0}/${stats.total || 0} Badges${stats.mastered ? ` · ${stats.mastered} Mentor` : ""}`
+        : `${stats.proficient || 0}/${stats.total || 0} Badges · ${stats.mastered || 0} Mentor`
       : `Portal Locked · ${stats.total || 0} skills inside`;
     tooltipEl.appendChild(
       el(

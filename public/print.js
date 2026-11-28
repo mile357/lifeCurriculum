@@ -6,7 +6,7 @@ import {
   HALF_STEP_GUIDE,
   RESOURCE_MODALITY_LABELS,
   isSafeHttpsUrl,
-} from "./js/constants.js?v=18";
+} from "./js/constants.js?v=19";
 
 function escHtml(value) {
   return String(value == null ? "" : value)
@@ -106,13 +106,13 @@ function buildWorksheetBody(skill, domain, learnerName) {
       </header>
 
       <div class="tiers-grid">
-        ${renderTierSection("4.0", "Above & Beyond (Guide / Admin: 3.5–4.0)", scale["4.0"])}
-        ${renderTierSection("3.0", "Independent Mastery Target", scale["3.0"])}
+        ${renderTierSection("4.0", "Bonus Mastery & Mentor (Guide: 3.5–4.0)", scale["4.0"])}
+        ${renderTierSection("3.0", "Badge Target · Independent Mastery", scale["3.0"])}
         ${renderTierSection("2.0", "Foundational Knowledge", scale["2.0"])}
       </div>
 
       <section class="guide-block">
-        <h2>Marzano 0.0–4.0 Half-Step Reference</h2>
+        <h2>0.0–4.0 Half-Step Reference</h2>
         <table class="guide-table">
           <tbody>${guideRows}</tbody>
         </table>
@@ -121,8 +121,8 @@ function buildWorksheetBody(skill, domain, learnerName) {
       <section class="signoff-block">
         <h2>Field &amp; Paper Sign-Off (Record in App When Back Online)</h2>
         <p class="signoff-note">
-          Two distinct active Level 4 peers may endorse up to <strong>3.0</strong>.
-          Levels <strong>3.5</strong> and <strong>4.0</strong> require a Guide / Mentor (Admin).
+          Two distinct active Peer Mentors (4.0) may sign off up to <strong>3.0</strong>.
+          Levels <strong>3.5</strong> and <strong>4.0</strong> require a Guide.
         </p>
         <div class="signoff-grid">
           <div class="signoff-card">
@@ -138,8 +138,8 @@ function buildWorksheetBody(skill, domain, learnerName) {
             <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
           </div>
           <div class="signoff-card">
-            <div class="signoff-role">Guide / Mentor (Admin · 0.5–4.0)</div>
-            <div class="line-field"><span>Guide / Admin Name:</span><span class="rule"></span></div>
+            <div class="signoff-role">Guide (0.5–4.0)</div>
+            <div class="line-field"><span>Guide Name:</span><span class="rule"></span></div>
             <div class="line-field"><span>Level Earned:</span><span class="rule"></span></div>
             <div class="line-field"><span>Date &amp; Initials:</span><span class="rule"></span></div>
           </div>

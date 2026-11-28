@@ -2,11 +2,11 @@
  * LifeCurriculum — Domain, Skill Detail & Sign-Off Modals
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=18";
-import { printProficiencyScale } from "../print.js?v=18";
-import { apiFetch } from "./api.js?v=18";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=19";
+import { printProficiencyScale } from "../print.js?v=19";
+import { apiFetch } from "./api.js?v=19";
 import {
-  HALF_STEP_GUIDE,
+  HALF_STEP_GUIDE_LEARNER,
   LEVELS_ALL,
   formatAgeBand,
   formatCoversLevels,
@@ -14,9 +14,9 @@ import {
   formatLevel,
   formatModalityLabel,
   isSafeHttpsUrl,
-} from "./constants.js?v=18";
-import { renderHomeView, showShineToast, toggleActiveSkill } from "./home-view.js?v=18";
-import { openQuizModal } from "./quiz-modal.js?v=18";
+} from "./constants.js?v=19";
+import { renderHomeView, showShineToast, toggleActiveSkill } from "./home-view.js?v=19";
+import { openQuizModal } from "./quiz-modal.js?v=19";
 import {
   appHooks,
   appState,
@@ -24,8 +24,9 @@ import {
   getDownstreamUnlocks,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=18";
+} from "./state.js?v=19";
 import {
+  buildCalmCheckTip,
   clear,
   closeModal,
   createPinPad,
@@ -33,7 +34,7 @@ import {
   openDialogModal,
   openModal,
   showToast,
-} from "./ui-kit.js?v=18";
+} from "./ui-kit.js?v=19";
 
 export function openDomainModal(domainId) {
   const state = appState.learnerState;
@@ -106,7 +107,12 @@ export function openDomainModal(domainId) {
           el("div", { class: "chip-list" }, [
             el("span", { class: "badge success", text: `${stats.proficient}/${stats.total} Proficient` }),
             el("span", { class: "badge", text: `${stats.unlocked}/${stats.total} Unlocked` }),
-            stats.mastered > 0 ? el("span", { class: "badge accent", text: `${stats.mastered} L4 Mastered` }) : null,
+            stats.mastered > 0
+              ? el("span", {
+                  class: "badge accent",
+                  text: `${stats.mastered} Mentor ${stats.mastered === 1 ? "Badge" : "Badges"}`,
+                })
+              : null,
           ])
         );
         const actions = el("div", { class: "card-actions-row" }, [
@@ -306,7 +312,7 @@ export function openSkillModal(skillId) {
           text: `${p.count} of ${p.required} Level 4 peer sign-offs toward Level ${formatLevel(p.target_level)}`,
         }),
         names
-          ? el("span", { class: "muted-copy", text: `Endorsed by: ${names}. One more distinct Level 4 peer (or a Guide / Mentor) completes this level.` })
+          ? el("span", { class: "muted-copy", text: `Signed off by: ${names}. One more distinct Peer Mentor (or a Guide) completes this level.` })
           : null,
       ])
     );
@@ -360,14 +366,14 @@ export function openSkillModal(skillId) {
     }
   }
 
-  // Marzano 2.0 / 3.0 / 4.0 Scale
+  // 2.0 / 3.0 / 4.0 Skill Scale
   const tiersWrap = el("div", { class: "scale-tiers" });
   const scale = skill.scale || {};
   [
-    ["4.0", "Above & Beyond (Guide / Admin: 3.5–4.0)"],
-    ["3.0", "Independent Mastery (Target)"],
-    ["2.0", "Foundational Knowledge"],
-  ].forEach(([scoreKey, fallbackTitle]) => {
+    ["4.0", "4.0 · Bonus Mastery & Mentor", "Go deeper or coach someone else (Guide sign-off)"],
+    ["3.0", "3.0 · Badge Target", "Independent Mastery — earn your badge"],
+    ["2.0", "2.0 · Foundations Ready", "Foundational Knowledge"],
+  ].forEach(([scoreKey, scoreTagLabel, fallbackTitle]) => {
     const tier = scale[scoreKey] || {};
     const numScore = Number(scoreKey);
     const isCurrent =
@@ -377,7 +383,7 @@ export function openSkillModal(skillId) {
     tiersWrap.appendChild(
       el("div", { class: `scale-tier${isCurrent ? " current" : ""}` }, [
         el("div", { class: "scale-tier-head" }, [
-          el("span", { class: "scale-score-tag", text: scoreKey }),
+          el("span", { class: "scale-score-tag", text: scoreTagLabel }),
           el("strong", { text: tier.label || fallbackTitle }),
         ]),
         el(
@@ -393,16 +399,16 @@ export function openSkillModal(skillId) {
 
   body.appendChild(
     el("div", { class: "field-group" }, [
-      el("span", { class: "section-label", text: "Marzano Proficiency Scale" }),
+      el("span", { class: "section-label", text: "Skill Scale" }),
       tiersWrap,
     ])
   );
 
-  // Derived Half-Step Legend (Collapsible via native <details>)
+  // Derived Half-Step Reference (Collapsible via native <details>)
   const halfGrid = el(
     "div",
     { class: "half-step-grid" },
-    HALF_STEP_GUIDE.map(([score, desc]) =>
+    HALF_STEP_GUIDE_LEARNER.map(([score, desc]) =>
       el("div", { class: "half-step-item" }, [
         el("strong", { class: "tabular", text: `${score}: ` }),
         el("span", { class: "muted-copy", text: desc }),
@@ -412,9 +418,8 @@ export function openSkillModal(skillId) {
   body.appendChild(
     el("details", {}, [
       el("summary", {
-        class: "field-label",
-        style: { cursor: "pointer", padding: "6px 0" },
-        text: "Derived Half-Step Guide (0.0 – 4.0)",
+        class: "field-label half-step-summary",
+        text: "What do the levels mean? (0.0 – 4.0)",
       }),
       halfGrid,
     ])
@@ -490,11 +495,11 @@ export function openSkillModal(skillId) {
     }
   }
 
-  // Endorsement History (Timestamp + Approver Name only)
+  // Sign-Off History (Timestamp + Approver Name only)
   const endorsements = skill.endorsements || [];
   const historyList =
     endorsements.length === 0
-      ? el("p", { class: "muted-copy", text: "No endorsements recorded yet." })
+      ? el("p", { class: "muted-copy", text: "No sign-offs recorded yet." })
       : el(
           "div",
           { class: "slot-body" },
@@ -506,7 +511,7 @@ export function openSkillModal(skillId) {
                 el("span", {
                   class: `badge${e.approver_was_admin ? " accent" : ""}`,
                   style: { marginLeft: "8px" },
-                  text: e.approver_was_admin ? "Guide / Admin" : "L4 Peer",
+                  text: e.approver_was_admin ? "Guide" : "Peer Mentor",
                 }),
               ]),
               el("span", { class: "muted-copy tabular", text: formatDate(e.created_at) }),
@@ -516,7 +521,7 @@ export function openSkillModal(skillId) {
 
   body.appendChild(
     el("div", { class: "field-group" }, [
-      el("span", { class: "section-label", text: "Endorsement History" }),
+      el("span", { class: "section-label", text: "Sign-Off History" }),
       historyList,
     ])
   );
@@ -545,7 +550,7 @@ export function openSignoffModal(skillId) {
 
   const adminOnlyHint = el("p", {
     class: "muted-copy",
-    text: "Levels 3.5 and 4.0 require a Guide / Mentor (Admin). Levels 0.5–3.0 accept a Guide / Mentor (Admin) or two distinct Level 4 peers.",
+    text: "Levels 3.5 and 4.0 require a Guide. Levels 0.5–3.0 accept a Guide or two distinct Peer Mentors.",
   });
 
   const levelGrid = el("div", { class: "level-grid-8" });
@@ -574,8 +579,8 @@ export function openSignoffModal(skillId) {
         el("p", {
           class: "form-error",
           text: requiresAdmin
-            ? "No Guide / Mentor (Admin) available for >3.0 sign-off."
-            : "No eligible Guide / Mentor or Level 4 peer mentors available for this skill yet.",
+            ? "No Guide available for >3.0 sign-off."
+            : "No eligible Guide or Peer Mentors available for this skill yet.",
         })
       );
       return;
@@ -587,7 +592,7 @@ export function openSignoffModal(skillId) {
         el("button", {
           type: "button",
           class: `metro-btn sm${isSelected ? " active" : ""}`,
-          text: `${approver.name} (${approver.role === "admin" ? "Guide / Admin" : "L4 Peer"})`,
+          text: `${approver.name} (${approver.role === "admin" ? "Guide" : "Peer Mentor"})`,
           onClick: () => {
             selectedApproverId = approver.id;
             renderApproversForLevel();
@@ -614,7 +619,7 @@ export function openSignoffModal(skillId) {
           try {
             await submitEndorsement(state.learner.id, skill.id, selectedLevel, appState.user.id, null);
           } catch (err) {
-            showToast(err.message || "Could not record endorsement.", "error");
+            showToast(err.message || "Could not record sign-off.", "error");
           } finally {
             approveBtn.disabled = false;
           }
@@ -655,7 +660,7 @@ export function openSignoffModal(skillId) {
       },
       [
         el("span", { class: "tabular", text: formatLevel(lvl) }),
-        lvl > 3.0 ? el("small", { text: "Guide / Admin" }) : el("small", { text: "Peer / Guide" }),
+        lvl > 3.0 ? el("small", { text: "Guide" }) : el("small", { text: "Peer / Guide" }),
       ]
     );
     levelBtns.set(lvl, b);
@@ -716,7 +721,7 @@ export function openSignoffModal(skillId) {
 
     if (updatedSkill && updatedSkill.pending_peer_endorsement && updatedSkill.effective_level < level) {
       const p = updatedSkill.pending_peer_endorsement;
-      showToast(`Recorded ${p.count}/${p.required} L4 peer sign-off for ${formatLevel(p.target_level)}.`);
+      showToast(`Recorded ${p.count}/${p.required} Peer Mentor sign-off for ${formatLevel(p.target_level)}.`);
     } else if (newlyEarnedDomain && updatedDomain) {
       showShineToast(
         {
@@ -779,6 +784,7 @@ export function openSignoffModal(skillId) {
   }
 
   body.appendChild(adminOnlyHint);
+  body.appendChild(buildCalmCheckTip());
   body.appendChild(
     el("div", { class: "field-group" }, [
       el("span", { class: "field-label", text: "1. Select Mastery Level" }),
