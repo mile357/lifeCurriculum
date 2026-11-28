@@ -210,8 +210,28 @@ def compute_rpg_summary(total_xp: int) -> Dict[str, Any]:
     }
 
 
+def _first_threshold_reached_at(
+    rows: List[Mapping[str, Any]], target_x2: int
+) -> Optional[str]:
+    """Return earliest created_at timestamp when chronological endorsements reached target_x2."""
+    if not rows:
+        return None
+    chronological = sorted(rows, key=lambda r: (str(r["created_at"] or ""), int(r["id"] or 0)))
+    peer_approvers: Set[int] = set()
+    for r in chronological:
+        if int(r["level_x2"]) < target_x2:
+            continue
+        if int(r["approver_was_admin"]) == 1:
+            return str(r["created_at"] or "") or None
+        if target_x2 <= 6:
+            peer_approvers.add(int(r["approver_id"]))
+            if len(peer_approvers) >= 2:
+                return str(r["created_at"] or "") or None
+    return None
+
+
 def compute_skill_standing(endorsement_rows: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:
-    """Compute achieved level, pending 1/2 peer status, and history for one skill."""
+    """Compute achieved level, pending 1/2 peer status, earned timestamps, and history for one skill."""
     rows = list(endorsement_rows)
     achieved_x2 = 0
     for lvl in range(8, 0, -1):
@@ -222,6 +242,9 @@ def compute_skill_standing(endorsement_rows: Iterable[Mapping[str, Any]]) -> Dic
         if has_admin or (lvl <= 6 and len(peer_approvers) >= 2):
             achieved_x2 = lvl
             break
+
+    earned_3_at = _first_threshold_reached_at(rows, 6) if achieved_x2 >= 6 else None
+    earned_4_at = _first_threshold_reached_at(rows, 8) if achieved_x2 >= 8 else None
 
     pending_peer: Optional[Dict[str, Any]] = None
     max_peer_candidate = min(6, 6)
@@ -265,9 +288,152 @@ def compute_skill_standing(endorsement_rows: Iterable[Mapping[str, Any]]) -> Dic
     return {
         "achieved_x2": achieved_x2,
         "achieved_level": x2_to_level(achieved_x2),
+        "earned_3_at": earned_3_at,
+        "earned_4_at": earned_4_at,
         "pending_peer_endorsement": pending_peer,
         "endorsements": formatted,
     }
+
+
+def compute_earned_badges(
+    catalog: Dict[str, Any],
+    standings: Mapping[str, Mapping[str, Any]],
+    eval_res: Mapping[str, Any],
+) -> Dict[str, Any]:
+    """Compute earned skill badges (3.0+ solid, 4.0 gold) and domain badges (all enabled skills 3.0+, solid only).
+
+    Respects effective_level (so conditionally suspended skills are excluded while paused)
+    and orders badges deterministically by most recently earned first.
+    """
+    domains_map = catalog.get("domains", {})
+    skills_map = catalog.get("skills", {})
+    eval_skills = eval_res.get("skills", {})
+
+    skill_badges_by_id: Dict[str, Dict[str, Any]] = {}
+    domain_skill_ids: Dict[str, List[str]] = defaultdict(list)
+
+    for sid, s_def in skills_map.items():
+        dom_id = str(s_def.get("domain_id") or "")
+        if dom_id in domains_map:
+            domain_skill_ids[dom_id].append(sid)
+
+        s_eval = eval_skills.get(sid, {})
+        effective = float(s_eval.get("effective_level", 0.0))
+        if effective < 3.0:
+            continue
+
+        standing = standings.get(sid) or {}
+        tier = "gold" if effective >= 4.0 else "solid"
+        earned_at = (
+            standing.get("earned_4_at")
+            if tier == "gold"
+            else standing.get("earned_3_at")
+        ) or standing.get("earned_3_at") or ""
+
+        d_def = domains_map.get(dom_id, {})
+        badge = {
+            "id": sid,
+            "kind": "skill",
+            "tier": tier,
+            "name": s_def.get("name", sid),
+            "domain_id": dom_id,
+            "domain_name": d_def.get("name", dom_id),
+            "domain_icon": d_def.get("icon", "circle"),
+            "badge_icon": s_def.get("badge_icon") or None,
+            "level": effective,
+            "earned_at": str(earned_at),
+            "_earned_3_at": str(standing.get("earned_3_at") or earned_at or ""),
+        }
+        skill_badges_by_id[sid] = badge
+
+    domain_badges_by_id: Dict[str, Dict[str, Any]] = {}
+    for did, d_def in domains_map.items():
+        sids = domain_skill_ids.get(did, [])
+        if not sids:
+            continue
+        if not all(sid in skill_badges_by_id for sid in sids):
+            continue
+        # Domain badge is earned when the final enabled skill in the domain reaches 3.0+
+        # (solid tier only — no gold domain badges to avoid completionist grind).
+        domain_earned_at = max(
+            (skill_badges_by_id[sid].get("_earned_3_at") or "")
+            for sid in sids
+        )
+        domain_badges_by_id[did] = {
+            "id": did,
+            "kind": "domain",
+            "tier": "solid",
+            "name": d_def.get("name", did),
+            "short_name": d_def.get("short_name", d_def.get("name", did)),
+            "domain_id": did,
+            "domain_name": d_def.get("name", did),
+            "domain_icon": d_def.get("icon", "circle"),
+            "badge_icon": d_def.get("badge_icon") or None,
+            "skill_count": len(sids),
+            "earned_at": str(domain_earned_at),
+        }
+
+    all_badges: List[Dict[str, Any]] = []
+    for b in domain_badges_by_id.values():
+        all_badges.append(dict(b))
+    for b in skill_badges_by_id.values():
+        cleaned = {k: v for k, v in b.items() if not k.startswith("_")}
+        all_badges.append(cleaned)
+
+    def _badge_sort_key(item: Dict[str, Any]) -> Tuple[Any, ...]:
+        # Primary: most recently earned first (descending ISO timestamp)
+        # Tie-breakers when two badges share exact timestamp (e.g., final skill unlocks domain badge):
+        # domain badge before skill badge, then gold before solid, then alphabetical name.
+        earned_ts = str(item.get("earned_at") or "")
+        is_domain = 1 if item.get("kind") == "domain" else 0
+        tier_rank = 2 if item.get("tier") == "gold" else 1
+        return (earned_ts, is_domain, tier_rank)
+
+    all_badges.sort(key=lambda b: str(b.get("name") or "").lower())
+    all_badges.sort(key=_badge_sort_key, reverse=True)
+
+    return {
+        "badges": all_badges,
+        "domain_badges_by_id": domain_badges_by_id,
+        "skill_badges_by_id": {
+            sid: {k: v for k, v in b.items() if not k.startswith("_")}
+            for sid, b in skill_badges_by_id.items()
+        },
+    }
+
+
+def get_learner_recent_badges(
+    conn: sqlite3.Connection,
+    learner_id: int,
+    catalog: Dict[str, Any],
+    limit: int = 12,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Return minimal recent earned badges (up to limit) and total earned badge count for a learner."""
+    standings = get_learner_standings(conn, learner_id)
+    if not standings:
+        return [], 0
+    achieved_levels = {
+        sid: data["achieved_level"]
+        for sid, data in standings.items()
+        if data["achieved_level"] > 0.0
+    }
+    eval_res = _evaluate_graph(catalog, achieved_levels)
+    badge_data = compute_earned_badges(catalog, standings, eval_res)
+    all_badges = badge_data["badges"]
+    trimmed = [
+        {
+            "id": b["id"],
+            "kind": b["kind"],
+            "tier": b["tier"],
+            "name": b["name"],
+            "domain_id": b["domain_id"],
+            "domain_icon": b.get("domain_icon", "circle"),
+            "badge_icon": b.get("badge_icon"),
+            "earned_at": b.get("earned_at", ""),
+        }
+        for b in all_badges[: max(0, int(limit))]
+    ]
+    return trimmed, len(all_badges)
 
 
 def _fetch_active_endorsements_for_learner(
@@ -520,6 +686,10 @@ def build_learner_state(
                     if sub_created and sub_created > pending_created_by_skill.get(sid_prop, ""):
                         pending_created_by_skill[sid_prop] = sub_created
 
+    badge_data = compute_earned_badges(catalog, standings, eval_res)
+    domain_badges_by_id = badge_data["domain_badges_by_id"]
+    skill_badges_by_id = badge_data["skill_badges_by_id"]
+
     quizzes = catalog.get("quizzes", {})
     quiz_covered_by_domain: Dict[str, Set[str]] = {
         did: get_quiz_covered_skill_ids(q) for did, q in quizzes.items()
@@ -529,6 +699,7 @@ def build_learner_state(
     for did, d_def in catalog.get("domains", {}).items():
         d_eval = eval_domains.get(did, {})
         quiz_obj = quizzes.get(did)
+        dom_badge = domain_badges_by_id.get(did)
         domains_out.append(
             {
                 "id": did,
@@ -537,6 +708,9 @@ def build_learner_state(
                 "ring": d_def.get("ring", 1),
                 "order": d_def.get("order", 999),
                 "icon": d_def.get("icon", "circle"),
+                "badge_icon": d_def.get("badge_icon") or None,
+                "badge_earned": dom_badge is not None,
+                "badge_earned_at": dom_badge["earned_at"] if dom_badge else None,
                 "accent_hint": d_def.get("accent_hint", "#00ABA9"),
                 "description": d_def.get("description", ""),
                 "pack_id": d_def.get("pack_id", "core"),
@@ -573,6 +747,12 @@ def build_learner_state(
         last_endorsement_at = str(endorsements_list[0].get("created_at") or "") if endorsements_list else ""
         last_pending_at = pending_created_by_skill.get(sid, "") if pending_proposed else ""
         last_activity_at = max(last_endorsement_at, last_pending_at) or None
+        s_badge = skill_badges_by_id.get(sid)
+        badge_tier = (
+            "gold"
+            if effective >= 4.0
+            else ("solid" if effective >= 3.0 else ("preview" if effective >= 2.0 else None))
+        )
         skills_out.append(
             {
                 "id": sid,
@@ -582,6 +762,9 @@ def build_learner_state(
                 "summary": s_def.get("summary", ""),
                 "order": s_def.get("order", 999),
                 "skill_type": s_def.get("skill_type") or "capability",
+                "badge_icon": s_def.get("badge_icon") or None,
+                "badge_tier": badge_tier,
+                "badge_earned_at": s_badge["earned_at"] if s_badge else None,
                 "resources": list(raw_resources) if isinstance(raw_resources, list) else [],
                 "has_quiz_check": sid in quiz_covered_by_domain.get(dom_id, set()),
                 "scale": s_def.get("scale", {}),
@@ -616,6 +799,7 @@ def build_learner_state(
         "rpg": rpg_summary,
         "rank_ladder": build_rank_ladder(rpg_summary["level"]),
         "xp_history": xp_history,
+        "badges": badge_data["badges"],
         "ring_breadth": eval_res.get("ring_breadth", {}),
         "active_skill_ids": [sid for sid in active_ids if sid in valid_skill_ids],
         "domains": domains_out,

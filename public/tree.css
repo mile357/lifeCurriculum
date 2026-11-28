@@ -317,6 +317,51 @@
   color: var(--text-muted);
 }
 
+/* Earned Domain Badge Medallion State (All enabled skills >= 3.0) */
+.lc-domain-medallion--badge-earned .lc-domain-bg {
+  stroke: var(--success-color);
+  stroke-width: 1.9;
+}
+
+.lc-domain-medallion--badge-earned .lc-domain-progress-fill {
+  fill: var(--success-color);
+}
+
+.lc-domain-badge-disc {
+  fill: color-mix(in srgb, var(--success-color) 20%, var(--bg-tile));
+  stroke: var(--success-color);
+  stroke-width: 1.8;
+}
+
+[data-theme="light"] .lc-domain-badge-disc {
+  fill: color-mix(in srgb, var(--success-color) 16%, #fffdf8);
+}
+
+.lc-domain-badge-inner {
+  fill: none;
+  stroke: color-mix(in srgb, var(--success-color) 65%, transparent);
+  stroke-width: 0.9;
+}
+
+.lc-domain-badge-tick {
+  stroke: var(--success-color);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.lc-domain-badge-icon {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .lc-domain-badge-icon {
+  color: #103929;
+}
+
+.lc-domain-medallion--badge-earned .lc-domain-meta {
+  fill: var(--success-color);
+}
+
 .lc-domain-title {
   fill: var(--text-primary);
   font-family: var(--font-display, var(--font-body));
@@ -562,7 +607,7 @@
   stroke: var(--accent);
 }
 
-/* 3. In Progress 0.5 - 2.5 */
+/* 3. In Progress 0.5 - 1.5 */
 .lc-node--progress .lc-node-disc {
   fill: var(--bg-tile);
   stroke: var(--border-color);
@@ -574,6 +619,23 @@
   stroke: var(--accent);
   stroke-width: 4;
   stroke-linecap: round;
+}
+
+/* 3a. Foundational 2.0 - 2.5 (Dotted Badge Preview — In Progress toward 3.0) */
+.lc-node--foundational .lc-node-disc {
+  fill: color-mix(in srgb, var(--bg-tile) 88%, var(--success-color) 12%);
+  stroke: color-mix(in srgb, var(--success-color) 62%, var(--text-muted));
+  stroke-width: 2.1;
+  stroke-dasharray: 4.5 3.2;
+}
+
+[data-theme="light"] .lc-node--foundational .lc-node-disc {
+  fill: color-mix(in srgb, var(--bg-surface) 90%, var(--success-color) 10%);
+  stroke: color-mix(in srgb, var(--success-color) 72%, var(--text-muted));
+}
+
+.lc-node--foundational:hover .lc-node-disc {
+  stroke: var(--success-color);
 }
 
 /* 3b. Proposed Level Check Progress (Dotted Amber Rim Arc — Awaiting Guide) */
@@ -600,29 +662,39 @@
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warning-color) 48%, transparent));
 }
 
-/* 4. Proficient 3.0 - 3.5 (Invariant Botanical Emerald) */
+/* 4. Proficient 3.0 - 3.5 (Solid Earned National Park Medallion) */
 .lc-node--proficient .lc-node-disc {
-  fill: var(--success-color);
-  stroke: var(--success-fg);
-  stroke-width: 2;
+  fill: color-mix(in srgb, var(--success-color) 22%, #0c1f1a);
+  stroke: var(--success-color);
+  stroke-width: 2.4;
+}
+
+[data-theme="light"] .lc-node--proficient .lc-node-disc {
+  fill: color-mix(in srgb, var(--success-color) 18%, #f8fbf6);
+  stroke: var(--success-color);
 }
 
 .lc-node--proficient .lc-node-outer-ring {
   fill: none;
   stroke: var(--success-color);
-  stroke-width: 1.6;
-  opacity: 0.65;
+  stroke-width: 1.4;
+  opacity: 0.45;
 }
 
 [data-theme="dark"] .lc-node--proficient .lc-node-disc {
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--success-color) 42%, transparent));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--success-color) 36%, transparent));
 }
 
-/* 5. Mastered 4.0 (Peer Mentor Gold Halo & Star) */
+/* 5. Mastered 4.0 (Gold-Bordered Passion & Mentor Medallion) */
 .lc-node--mastered .lc-node-disc {
-  fill: var(--success-color);
+  fill: color-mix(in srgb, var(--master-gold) 18%, #161812);
   stroke: var(--master-gold);
-  stroke-width: 2.4;
+  stroke-width: 2.6;
+}
+
+[data-theme="light"] .lc-node--mastered .lc-node-disc {
+  fill: color-mix(in srgb, var(--master-gold) 18%, #fdf9ee);
+  stroke: #b9891f;
 }
 
 [data-theme="dark"] .lc-node--mastered .lc-node-disc {
@@ -632,13 +704,67 @@
 .lc-node-master-ring {
   fill: none;
   stroke: var(--master-gold);
-  stroke-width: 2.1;
+  stroke-width: 1.8;
+  opacity: 0.72;
 }
 
-.lc-node-master-star {
-  fill: var(--master-gold);
-  stroke: var(--tree-canvas-bg, var(--bg-canvas));
-  stroke-width: 1.1;
+/* National Park inner stamp ring & metallic highlight inside badge nodes */
+.lc-node-stamp-ring {
+  fill: none;
+  pointer-events: none;
+}
+
+.lc-node--proficient .lc-node-stamp-ring {
+  stroke: color-mix(in srgb, var(--success-color) 55%, transparent);
+  stroke-width: 1;
+}
+
+.lc-node--mastered .lc-node-stamp-ring {
+  stroke: color-mix(in srgb, var(--master-gold) 58%, transparent);
+  stroke-width: 1;
+}
+
+.lc-node-gold-sheen {
+  fill: none;
+  stroke: rgba(255, 245, 206, 0.55);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+[data-theme="light"] .lc-node-gold-sheen {
+  stroke: rgba(255, 255, 255, 0.72);
+}
+
+/* Node Badge SVG Glyph Tones */
+.lc-node-badge-glyph {
+  pointer-events: none;
+}
+
+.lc-node-badge-glyph--preview {
+  color: var(--text-secondary);
+  opacity: 0.68;
+}
+
+[data-theme="light"] .lc-node-badge-glyph--preview {
+  color: var(--text-secondary);
+  opacity: 0.72;
+}
+
+.lc-node-badge-glyph--solid {
+  color: #e6fbf2;
+}
+
+[data-theme="light"] .lc-node-badge-glyph--solid {
+  color: #0e3b29;
+}
+
+.lc-node-badge-glyph--gold {
+  color: #fff3cf;
+}
+
+[data-theme="light"] .lc-node-badge-glyph--gold {
+  color: #5c4009;
 }
 
 /* 6. Suspended (locked_suspended) */

@@ -361,7 +361,8 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             return
 
         if method == "GET" and path == "/api/auth/bootstrap-status":
-            self._send_json(200, get_bootstrap_status(conn))
+            catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=False)
+            self._send_json(200, get_bootstrap_status(conn, catalog=catalog))
             return
 
         if method == "POST" and path == "/api/auth/bootstrap":

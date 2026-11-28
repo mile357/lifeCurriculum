@@ -8,9 +8,10 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "./theme-engine.js?v=12";
-import { createSkillTree } from "./tree.js?v=12";
-import { printProficiencyScale } from "./print.js?v=12";
+} from "./theme-engine.js?v=13";
+import { createSkillTree } from "./tree.js?v=13";
+import { printProficiencyScale } from "./print.js?v=13";
+import { createBadgeSvg, formatBadgeTitle } from "./badges.js?v=13";
 
 const LEVELS_ALL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
 const QUIZ_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0];
@@ -762,11 +763,14 @@ function renderLoginView() {
   clear(container);
 
   const profiles = appState.profiles || [];
-  let selectedId = profiles.length > 0 ? profiles[0].id : null;
+  const guideProfiles = profiles.filter((p) => p.role === "admin");
+  const learnerProfiles = profiles.filter((p) => p.role !== "admin");
+  const defaultProfile = learnerProfiles[0] || guideProfiles[0] || null;
+  let selectedId = defaultProfile ? defaultProfile.id : null;
 
   const selectedLabel = el("p", {
     class: "muted-copy",
-    text: selectedId ? `Enter 4-digit PIN for ${profiles[0].name}` : "No profiles found.",
+    text: defaultProfile ? `Enter 4-digit PIN for ${defaultProfile.name}` : "No profiles found.",
   });
 
   const pinPad = createPinPad({
@@ -785,7 +789,7 @@ function renderLoginView() {
     },
   });
 
-  const profileGrid = el("div", { class: "profile-grid" });
+  const profilePickerWrap = el("div", { class: "profile-picker-wrap" });
   const tileButtons = [];
 
   function selectProfile(p) {
@@ -798,28 +802,87 @@ function renderLoginView() {
     });
   }
 
-  for (const p of profiles) {
-    const initial = (p.name || "?").trim().charAt(0).toUpperCase();
-    const tile = el(
-      "button",
-      {
-        type: "button",
-        class: `profile-tile${p.id === selectedId ? " selected" : ""}`,
-        onClick: () => selectProfile(p),
-      },
-      [
-        el("span", { class: "profile-avatar", text: initial }),
-        el("div", {}, [
-          el("div", { class: "profile-name", text: p.name }),
-          el("span", {
-            class: `badge${p.role === "admin" ? " accent" : ""}`,
-            text: p.role === "admin" ? "Guide (Admin)" : "Learner",
-          }),
-        ]),
-      ]
-    );
-    tileButtons.push({ id: p.id, btn: tile });
-    profileGrid.appendChild(tile);
+  if (learnerProfiles.length > 0) {
+    const sashGrid = el("div", { class: "profile-sash-grid" });
+    for (const p of learnerProfiles) {
+      const initial = (p.name || "?").trim().charAt(0).toUpperCase();
+      const recentBadges = Array.isArray(p.recent_badges) ? p.recent_badges.slice(0, 12) : [];
+      const totalBadgeCount = Number(p.total_badge_count || recentBadges.length);
+      const extraCount = Math.max(0, totalBadgeCount - recentBadges.length);
+
+      const sashSlots = el("div", {
+        class: `profile-sash-rack${recentBadges.length === 0 ? " profile-sash-rack--empty" : ""}`,
+        "aria-label":
+          recentBadges.length > 0
+            ? `${totalBadgeCount} earned badge${totalBadgeCount === 1 ? "" : "s"}`
+            : "No earned badges yet",
+      });
+
+      for (const b of recentBadges) {
+        const badgeWrap = el("span", {
+          class: "profile-sash-badge",
+          title: formatBadgeTitle(b),
+        });
+        badgeWrap.appendChild(createBadgeSvg(b, { size: 28, compact: true }));
+        sashSlots.appendChild(badgeWrap);
+      }
+
+      const tile = el(
+        "button",
+        {
+          type: "button",
+          class: `profile-tile profile-tile--sash${p.id === selectedId ? " selected" : ""}`,
+          onClick: () => selectProfile(p),
+        },
+        [
+          el("div", { class: "profile-sash-head" }, [
+            el("span", { class: "profile-avatar", text: initial }),
+            el("div", { class: "profile-sash-identity" }, [
+              el("div", { class: "profile-name", text: p.name }),
+              el("div", { class: "profile-sash-sub" }, [
+                el("span", { class: "badge", text: "Learner" }),
+                extraCount > 0
+                  ? el("span", {
+                      class: "profile-sash-more tabular",
+                      title: `${totalBadgeCount} total badges earned`,
+                      text: `+${extraCount}`,
+                    })
+                  : null,
+              ]),
+            ]),
+          ]),
+          el("div", { class: "profile-sash-body" }, [sashSlots]),
+        ]
+      );
+      tileButtons.push({ id: p.id, btn: tile });
+      sashGrid.appendChild(tile);
+    }
+    profilePickerWrap.appendChild(sashGrid);
+  }
+
+  if (guideProfiles.length > 0) {
+    const guideGrid = el("div", { class: "profile-guide-grid" });
+    for (const p of guideProfiles) {
+      const initial = (p.name || "?").trim().charAt(0).toUpperCase();
+      const tile = el(
+        "button",
+        {
+          type: "button",
+          class: `profile-tile profile-tile--guide${p.id === selectedId ? " selected" : ""}`,
+          onClick: () => selectProfile(p),
+        },
+        [
+          el("span", { class: "profile-avatar profile-avatar--sm", text: initial }),
+          el("div", { class: "profile-guide-meta" }, [
+            el("div", { class: "profile-name", text: p.name }),
+            el("span", { class: "badge accent", text: "Guide" }),
+          ]),
+        ]
+      );
+      tileButtons.push({ id: p.id, btn: tile });
+      guideGrid.appendChild(tile);
+    }
+    profilePickerWrap.appendChild(guideGrid);
   }
 
   container.appendChild(
@@ -834,7 +897,7 @@ function renderLoginView() {
         el("div", { class: "login-layout" }, [
           el("div", { class: "field-group" }, [
             el("span", { class: "field-label", text: "Select Profile" }),
-            profileGrid,
+            profilePickerWrap,
           ]),
           el("div", { class: "field-group" }, [
             el("span", { class: "field-label", text: "4-Digit PIN" }),
@@ -1391,6 +1454,36 @@ function renderHomeView() {
     ]
   );
 
+  const earnedBadges = Array.isArray(state.badges) ? state.badges : [];
+  let badgeRail = null;
+  if (earnedBadges.length > 0) {
+    const scrollTrack = el("div", {
+      class: "home-badge-scroll",
+      role: "list",
+      "aria-label": `${earnedBadges.length} earned badge${earnedBadges.length === 1 ? "" : "s"}, most recent first`,
+    });
+    for (const b of earnedBadges) {
+      const label = formatBadgeTitle(b);
+      const btn = el("button", {
+        type: "button",
+        class: `home-badge-btn home-badge-btn--${b.kind === "domain" ? "domain" : "skill"}`,
+        role: "listitem",
+        title: label,
+        "aria-label": label,
+        onClick: () => {
+          if (b.kind === "domain") {
+            openDomainModal(b.id);
+          } else {
+            openSkillModal(b.id);
+          }
+        },
+      });
+      btn.appendChild(createBadgeSvg(b, { size: b.kind === "domain" ? 44 : 40 }));
+      scrollTrack.appendChild(btn);
+    }
+    badgeRail = el("div", { class: "home-badge-rail" }, [scrollTrack]);
+  }
+
   const hero = el("div", { class: "metro-slot" }, [
     el("div", { class: "rpg-hero" }, [
       el("div", { class: "rpg-identity" }, [
@@ -1428,6 +1521,7 @@ function renderHomeView() {
         buildDecorativeXpSparkline(state.xp_history || [], rpg.total_xp),
       ]),
     ]),
+    badgeRail,
   ]);
 
   container.appendChild(hero);
@@ -1809,6 +1903,28 @@ function openDomainModal(domainId) {
     eyebrow: `Ring ${domain.ring} · ${domain.unlocked ? "Unlocked Domain" : "Domain Portal"}`,
     title: domain.name,
     renderBody: (body, close) => {
+      if (domain.badge_earned) {
+        const domainBadgeObj = {
+          id: domain.id,
+          kind: "domain",
+          tier: "solid",
+          name: domain.name,
+          domain_icon: domain.icon,
+          badge_icon: domain.badge_icon,
+        };
+        const badgeBanner = el("div", { class: "modal-badge-banner" }, [
+          createBadgeSvg(domainBadgeObj, { size: 46 }),
+          el("div", { class: "modal-badge-banner-copy" }, [
+            el("strong", { text: "Domain Badge Earned" }),
+            el("span", {
+              class: "muted-copy",
+              text: `All ${stats.total || domainSkills.length} enabled skills in ${domain.name} have reached independent mastery (3.0+).`,
+            }),
+          ]),
+        ]);
+        body.appendChild(badgeBanner);
+      }
+
       if (domain.description) {
         body.appendChild(el("p", { class: "muted-copy", text: domain.description }));
       }
@@ -1951,14 +2067,43 @@ function openSkillModal(skillId) {
     }),
   ]);
 
+  const skillBadgeNode =
+    skill.status !== "locked_suspended" && Number(skill.effective_level || 0) >= 2.0
+      ? (() => {
+          const tier =
+            skill.effective_level >= 4.0
+              ? "gold"
+              : skill.effective_level >= 3.0
+                ? "solid"
+                : "preview";
+          const badgeObj = {
+            id: skill.id,
+            kind: "skill",
+            tier,
+            name: skill.name,
+            domain_icon: domain?.icon,
+            badge_icon: skill.badge_icon,
+          };
+          const wrap = el("div", {
+            class: "skill-modal-badge-wrap",
+            title: formatBadgeTitle(badgeObj),
+          });
+          wrap.appendChild(createBadgeSvg(badgeObj, { size: 48 }));
+          return wrap;
+        })()
+      : null;
+
   body.appendChild(
     el("div", { class: "skill-card-top" }, [
-      el("div", {}, [
-        el("p", { class: "muted-copy", text: skill.summary }),
-        el("div", { class: "chip-list", style: { marginTop: "8px" } }, [
-          el("span", { class: "badge accent tabular", text: `${skill.xp_earned || 0} XP Earned` }),
-          skill.skill_type === "habit" ? el("span", { class: "badge", text: "Habit Experiment" }) : null,
-          skill.is_overridden ? el("span", { class: "badge info", text: "Customized" }) : null,
+      el("div", { class: "skill-modal-summary-row" }, [
+        skillBadgeNode,
+        el("div", {}, [
+          el("p", { class: "muted-copy", text: skill.summary }),
+          el("div", { class: "chip-list", style: { marginTop: "8px" } }, [
+            el("span", { class: "badge accent tabular", text: `${skill.xp_earned || 0} XP Earned` }),
+            skill.skill_type === "habit" ? el("span", { class: "badge", text: "Habit Experiment" }) : null,
+            skill.is_overridden ? el("span", { class: "badge info", text: "Customized" }) : null,
+          ]),
         ]),
       ]),
       el("div", { class: statusPillClass, text: formatLevel(skill.effective_level) }),

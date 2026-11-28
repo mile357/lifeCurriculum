@@ -8,6 +8,13 @@
  *     returns:   { update(state, opts), focusDomain(domainId), resetView(), destroy() }
  */
 
+import {
+  appendBadgeGlyphToGroup,
+  getDomainBadgePaths,
+  getSkillBadgePaths,
+  resolveIconNamePaths,
+} from "./badges.js?v=13";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
 
@@ -264,112 +271,13 @@ function formatPortalTeaser(domain) {
 }
 
 /**
- * Maps domain.icon string to crisp 24x24 single-stroke SVG path strings.
+ * Maps domain.icon string to crisp 24x24 single-stroke SVG path strings via badges.js.
  */
-function getDomainIconPaths(iconName) {
-  const key = String(iconName || "").toLowerCase();
-  const map = {
-    flame: [
-      "M12 3c2 3 5 5.5 5 9a5 5 0 1 1-10 0c0-2 1-4 2.5-5.5C9.5 8 10.5 9 11 9c-.5-2 0-4.2 1-6Z",
-    ],
-    compass: [
-      "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
-      "m15.5 8.5-2.2 5.2-5.3 2.3 2.2-5.2 5.3-2.3Z",
-    ],
-    heart: [
-      "M12 20s-7-4.5-8.5-9A4.8 4.8 0 0 1 12 6.8 4.8 4.8 0 0 1 20.5 11c-1.5 4.5-8.5 9-8.5 9Z",
-    ],
-    activity: [
-      "M3 12h4l2.5-6 4 12 2.5-6H21",
-    ],
-    cross: [
-      "M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z",
-    ],
-    wrench: [
-      "M14.7 6.3a4 4 0 0 0-5.4 5.4l-5 5a1.5 1.5 0 0 0 2.1 2.1l5-5a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3Z",
-    ],
-    home: [
-      "M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5",
-      "M9.5 20v-5.5h5V20",
-    ],
-    shield: [
-      "M12 3 5 6v5.5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6l-7-3Z",
-    ],
-    book: [
-      "M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z",
-      "M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22V5.5Z",
-    ],
-    calculator: [
-      "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z",
-      "M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0",
-    ],
-    clock: [
-      "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
-      "M12 7v5l3 2",
-    ],
-    target: [
-      "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
-      "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
-      "M12 12h.01",
-    ],
-    wallet: [
-      "M4 7a2 2 0 0 1 2-2h12v14H6a2 2 0 0 1-2-2V7Z",
-      "M16 11h4v4h-4a2 2 0 0 1 0-4Z",
-    ],
-    scale: [
-      "M12 3v18M6 21h12M5 7h14",
-      "m5 7-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z",
-    ],
-    flask: [
-      "M9 3h6M10 3v5.5L5.2 17.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-3L14 8.5V3",
-    ],
-    landmark: [
-      "M3 20h18M4 17h16M6 17V10M10 17V10M14 17V10M18 17V10M3 10l9-6 9 6H3Z",
-    ],
-    users: [
-      "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 19a5 5 0 0 1 10 0M16.5 11a2.5 2.5 0 1 0 0-5M17 14.5a4 4 0 0 1 3 4.5",
-    ],
-    briefcase: [
-      "M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z",
-      "M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M3 13h18",
-    ],
-    waves: [
-      "M3 9c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0",
-      "M3 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0",
-    ],
-    palette: [
-      "M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5 4 4 0 0 0-9-4Z",
-    ],
-    leaf: [
-      "M5 20c1.5-8 6-13 15-15-1 9-6 14-14 15H5Z",
-      "M5 20 13 12",
-    ],
-  };
-
-  if (map[key]) return map[key];
-  if (key.includes("cook") || key.includes("fire") || key.includes("food")) return map.flame;
-  if (key.includes("out") || key.includes("camp") || key.includes("tree") || key.includes("nav")) return map.compass;
-  if (key.includes("move") || key.includes("fit") || key.includes("body") || key.includes("pulse")) return map.activity;
-  if (key.includes("aid") || key.includes("med") || key.includes("resp")) return map.cross;
-  if (key.includes("health") || key.includes("heart")) return map.heart;
-  if (key.includes("craft") || key.includes("house")) return map.home;
-  if (key.includes("tool") || key.includes("home") || key.includes("trade") || key.includes("fix")) return map.wrench;
-  if (key.includes("safe") || key.includes("ready")) return map.shield;
-  if (key.includes("lit") || key.includes("read") || key.includes("comm")) return map.book;
-  if (key.includes("num") || key.includes("math")) return map.calculator;
-  if (key.includes("lead") || key.includes("habit") || key.includes("goal")) return map.target;
-  if (key.includes("self") || key.includes("time")) return map.clock;
-  if (key.includes("fin") || key.includes("money")) return map.wallet;
-  if (key.includes("rhet") || key.includes("phil") || key.includes("think")) return map.scale;
-  if (key.includes("sci")) return map.flask;
-  if (key.includes("civic") || key.includes("law")) return map.landmark;
-  if (key.includes("rel") || key.includes("soc")) return map.users;
-  if (key.includes("car") || key.includes("tech")) return map.briefcase;
-  if (key.includes("aqua") || key.includes("swim") || key.includes("water")) return map.waves;
-  if (key.includes("art") || key.includes("design") || key.includes("paint")) return map.palette;
-  if (key.includes("eco") || key.includes("garden") || key.includes("plant")) return map.leaf;
-
-  return ["M12 3l2.6 5.5 6 .9-4.3 4.2 1 6-5.3-2.8L6.7 19.6l1-6L3.4 9.4l6-.9L12 3Z"];
+function getDomainIconPaths(iconName, domainId = null, badgeIcon = null) {
+  if (domainId) {
+    return getDomainBadgePaths(domainId, badgeIcon, iconName);
+  }
+  return resolveIconNamePaths(iconName);
 }
 
 /**
@@ -1351,10 +1259,12 @@ export function createSkillTree(containerEl, callbacks = {}) {
       ["Available (0.0)", "available"],
       ["Next Up (1-Hop)", "next"],
       ["Working On", "active"],
-      ["In Progress", "progress"],
+      ["In Progress (0.5–1.5)", "progress"],
+      ["Foundational (2.0 Preview)", "foundational"],
       ["Proposed (Pending)", "proposed"],
-      ["Proficient (3.0+)", "proficient"],
-      ["Mastered (4.0)", "mastered"],
+      ["Proficient Badge (3.0+)", "proficient"],
+      ["Mastered Badge (4.0)", "mastered"],
+      ["Domain Badge (All 3.0+)", "domain-badge"],
       ["Domain Portal", "portal"],
       ["Paused / Re-verify", "suspended"],
       ["1/2 Peer Sign-Off", "peer"],
@@ -1378,7 +1288,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
         sw.appendChild(svgEl("circle", { r: 6, fill: "var(--bg-tile)", stroke: "var(--text-primary)", "stroke-width": 1.5 }));
       } else if (kind === "progress") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--border-color)", "stroke-width": 2 }));
-        sw.appendChild(svgEl("path", { d: "M 0 -9 A 9 9 0 1 1 -9 0", fill: "none", stroke: "var(--accent)", "stroke-width": 3 }));
+        sw.appendChild(svgEl("path", { d: "M 0 -9 A 9 9 0 0 1 9 0", fill: "none", stroke: "var(--accent)", "stroke-width": 3 }));
+      } else if (kind === "foundational") {
+        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--text-muted)", "stroke-width": 1.8, "stroke-dasharray": "3 2.4" }));
+        sw.appendChild(svgEl("circle", { r: 3.5, fill: "none", stroke: "var(--text-muted)", "stroke-width": 1.4, opacity: 0.8 }));
       } else if (kind === "proposed") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-tile)", stroke: "var(--border-color)", "stroke-width": 1.8 }));
         sw.appendChild(
@@ -1392,10 +1305,14 @@ export function createSkillTree(containerEl, callbacks = {}) {
           })
         );
       } else if (kind === "proficient") {
-        sw.appendChild(svgEl("circle", { r: 9, fill: "var(--success-color)", stroke: "var(--success-fg)", "stroke-width": 1.5 }));
+        sw.appendChild(svgEl("circle", { r: 9.5, fill: "var(--success-color)", stroke: "var(--success-fg)", "stroke-width": 1.5 }));
+        sw.appendChild(svgEl("circle", { r: 6.8, fill: "none", stroke: "var(--success-fg)", "stroke-width": 0.9, opacity: 0.55 }));
       } else if (kind === "mastered") {
-        sw.appendChild(svgEl("circle", { r: 11, fill: "none", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.7 }));
-        sw.appendChild(svgEl("circle", { r: 8, fill: "var(--success-color)", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.4 }));
+        sw.appendChild(svgEl("circle", { r: 10.8, fill: "none", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.7 }));
+        sw.appendChild(svgEl("circle", { r: 8.2, fill: "var(--success-color)", stroke: "var(--master-gold, var(--warning-color))", "stroke-width": 1.4 }));
+      } else if (kind === "domain-badge") {
+        sw.appendChild(svgEl("circle", { r: 10, fill: "var(--success-color)", stroke: "var(--success-fg)", "stroke-width": 1.5 }));
+        sw.appendChild(svgEl("circle", { r: 7.4, fill: "none", stroke: "var(--success-fg)", "stroke-width": 0.9, "stroke-dasharray": "2 1.8", opacity: 0.75 }));
       } else if (kind === "suspended") {
         sw.appendChild(svgEl("circle", { r: 9, fill: "var(--bg-surface)", stroke: "var(--warning-color)", "stroke-width": 2, "stroke-dasharray": "3 2" }));
       } else if (kind === "peer") {
@@ -2378,10 +2295,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
       const d = dLayout.domain;
       const isBlooming = bloomDomainIds.has(d.id);
 
+      const hasDomainBadge = Boolean(d.badge_earned);
+
       const g = svgEl("g", {
         class: [
           "lc-domain-medallion",
           d.unlocked ? "lc-domain-medallion--unlocked" : "lc-domain-medallion--locked",
+          hasDomainBadge ? "lc-domain-medallion--badge-earned" : "",
           isBlooming ? "lc-domain--bloom" : "",
         ]
           .filter(Boolean)
@@ -2389,7 +2309,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         transform: `translate(${dLayout.x.toFixed(1)} ${dLayout.y.toFixed(1)})`,
         tabindex: "0",
         role: "button",
-        "aria-label": `${d.name}, ${d.unlocked ? "unlocked" : "locked"}`,
+        "aria-label": `${d.name}, ${hasDomainBadge ? "domain badge earned" : d.unlocked ? "unlocked" : "locked"}`,
       });
 
       const halfW = MEDALLION_W / 2;
@@ -2418,24 +2338,54 @@ export function createSkillTree(containerEl, callbacks = {}) {
       });
       g.appendChild(bgRect);
 
-      // Domain icon on left
-      const iconG = svgEl("g", {
-        class: "lc-domain-icon",
-        transform: `translate(${-halfW + 10} -12) scale(0.92)`,
-      });
-      for (const p of getDomainIconPaths(d.icon)) {
-        iconG.appendChild(
-          svgEl("path", {
-            d: p,
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": 1.9,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-          })
-        );
+      // Domain icon or earned compass-notched Domain Badge crest on left
+      const domainPaths = getDomainIconPaths(d.icon, d.id, d.badge_icon);
+      if (hasDomainBadge) {
+        const crestCx = -halfW + 23;
+        const crestG = svgEl("g", { class: "lc-domain-badge-crest" });
+        crestG.appendChild(svgEl("circle", { class: "lc-domain-badge-disc", cx: crestCx, cy: -1, r: 15.5 }));
+        crestG.appendChild(svgEl("circle", { class: "lc-domain-badge-inner", cx: crestCx, cy: -1, r: 12.6 }));
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          const r1 = i % 2 === 0 ? 12.8 : 13.7;
+          const r2 = 15.3;
+          crestG.appendChild(
+            svgEl("line", {
+              class: "lc-domain-badge-tick",
+              x1: (crestCx + Math.cos(ang) * r1).toFixed(2),
+              y1: (-1 + Math.sin(ang) * r1).toFixed(2),
+              x2: (crestCx + Math.cos(ang) * r2).toFixed(2),
+              y2: (-1 + Math.sin(ang) * r2).toFixed(2),
+            })
+          );
+        }
+        appendBadgeGlyphToGroup(crestG, domainPaths, {
+          cx: crestCx,
+          cy: -1,
+          scale: 0.7,
+          strokeWidth: 2.1,
+          className: "lc-domain-badge-icon",
+        });
+        g.appendChild(crestG);
+      } else {
+        const iconG = svgEl("g", {
+          class: "lc-domain-icon",
+          transform: `translate(${-halfW + 10} -12) scale(0.92)`,
+        });
+        for (const p of domainPaths) {
+          iconG.appendChild(
+            svgEl("path", {
+              d: p,
+              fill: "none",
+              stroke: "currentColor",
+              "stroke-width": 1.9,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+            })
+          );
+        }
+        g.appendChild(iconG);
       }
-      g.appendChild(iconG);
 
       // Title & Stats
       const label = d.short_name || d.name || d.id;
@@ -2445,13 +2395,16 @@ export function createSkillTree(containerEl, callbacks = {}) {
       const mastered = Number(stats.mastered) || 0;
       const pct = total > 0 ? clamp(prof / total, 0, 1) : 0;
 
+      const textX = hasDomainBadge ? -halfW + 44 : -halfW + 38;
       g.appendChild(
-        svgEl("text", { class: "lc-domain-title", x: -halfW + 38, y: -3 }, label.slice(0, 16))
+        svgEl("text", { class: "lc-domain-title", x: textX, y: -3 }, label.slice(0, hasDomainBadge ? 15 : 16))
       );
       const metaLabel = d.unlocked
-        ? `${prof}/${total}${mastered > 0 ? ` · ${mastered}★` : ""}`
+        ? hasDomainBadge
+          ? `Badge · ${prof}/${total}${mastered > 0 ? ` · ${mastered} L4` : ""}`
+          : `${prof}/${total}${mastered > 0 ? ` · ${mastered} L4` : ""}`
         : "LOCKED";
-      g.appendChild(svgEl("text", { class: "lc-domain-meta", x: -halfW + 38, y: 13 }, metaLabel));
+      g.appendChild(svgEl("text", { class: "lc-domain-meta", x: textX, y: 13 }, metaLabel));
 
       // Progress bar along bottom of medallion
       const barW = MEDALLION_W - 20;
@@ -2686,6 +2639,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       } else if (s.status === "unlocked" || s.status === "mastered") {
         if (lvl >= 4.0) stateClass = "lc-node--mastered";
         else if (lvl >= 3.0) stateClass = "lc-node--proficient";
+        else if (lvl >= 2.0) stateClass = "lc-node--foundational";
         else if (lvl > 0) stateClass = "lc-node--progress";
         else stateClass = "lc-node--available";
       }
@@ -2760,7 +2714,20 @@ export function createSkillTree(containerEl, callbacks = {}) {
       const discEl = svgEl("circle", { class: "lc-node-disc", r: NODE_R });
       visualG.appendChild(discEl);
 
-      // Radial progress arc for In Progress (0.5 - 2.5)
+      // National Park stamp inner ring for earned badges (3.0+ solid, 4.0 gold)
+      if (stateClass === "lc-node--proficient" || stateClass === "lc-node--mastered") {
+        visualG.appendChild(svgEl("circle", { class: "lc-node-stamp-ring", r: NODE_R - 3.6 }));
+      }
+      if (stateClass === "lc-node--mastered") {
+        visualG.appendChild(
+          svgEl("path", {
+            class: "lc-node-gold-sheen",
+            d: "M -13.5 -11.5 A 18.4 18.4 0 0 1 10.5 -15.2",
+          })
+        );
+      }
+
+      // Radial progress arc for early In Progress (0.5 - 1.5)
       if (stateClass === "lc-node--progress") {
         const ratio = clamp(lvl / 4.0, 0.05, 1);
         visualG.appendChild(
@@ -2783,7 +2750,12 @@ export function createSkillTree(containerEl, callbacks = {}) {
         }
       }
 
-      // Inner emblem or numeric level
+      // Inner emblem, badge SVG, or numeric level
+      const isBadgeNode =
+        stateClass === "lc-node--foundational" ||
+        stateClass === "lc-node--proficient" ||
+        stateClass === "lc-node--mastered";
+
       if (stateClass === "lc-node--locked") {
         if (isFrontierNext) {
           // Muted next-step hollow diamond silhouette instead of heavy padlock
@@ -2820,18 +2792,23 @@ export function createSkillTree(containerEl, callbacks = {}) {
             "stroke-linecap": "round",
           })
         );
+      } else if (isBadgeNode) {
+        const badgePaths = getSkillBadgePaths(s.id, s.badge_icon, sLayout.domain?.icon);
+        appendBadgeGlyphToGroup(visualG, badgePaths, {
+          cx: 0,
+          cy: 0,
+          scale: stateClass === "lc-node--foundational" ? 0.94 : 0.98,
+          strokeWidth: stateClass === "lc-node--foundational" ? 1.8 : 1.95,
+          className: `lc-node-badge-glyph lc-node-badge-glyph--${
+            stateClass === "lc-node--mastered"
+              ? "gold"
+              : stateClass === "lc-node--proficient"
+                ? "solid"
+                : "preview"
+          }`,
+        });
       } else {
         visualG.appendChild(svgEl("text", { class: "lc-node-level-text", x: 0, y: 0 }, formatLevel(lvl)));
-      }
-
-      // Mastered 4.0 top crown star
-      if (stateClass === "lc-node--mastered") {
-        visualG.appendChild(
-          svgEl("path", {
-            class: "lc-node-master-star",
-            d: "M 0 -31 L 2.2 -25.8 L 7.5 -25 L 3.4 -21.4 L 4.5 -16 L 0 -18.8 L -4.5 -16 L -3.4 -21.4 L -7.5 -25 L -2.2 -25.8 Z",
-          })
-        );
       }
 
       // Active pin dot at top-right
@@ -3252,9 +3229,19 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
     const stats = d.stats || {};
     const statusText = d.unlocked
-      ? `${stats.proficient || 0}/${stats.total || 0} Proficient · ${stats.mastered || 0} Mastered`
+      ? d.badge_earned
+        ? `Domain Badge Earned · ${stats.proficient || 0}/${stats.total || 0} Proficient${stats.mastered ? ` · ${stats.mastered} L4` : ""}`
+        : `${stats.proficient || 0}/${stats.total || 0} Proficient · ${stats.mastered || 0} Mastered`
       : `Portal Locked · ${stats.total || 0} skills inside`;
-    tooltipEl.appendChild(el("div", { class: "lc-tree-tooltip-status" }, statusText));
+    tooltipEl.appendChild(
+      el(
+        "div",
+        {
+          class: `lc-tree-tooltip-status${d.badge_earned ? " lc-tree-tooltip-status--mastered" : ""}`,
+        },
+        statusText
+      )
+    );
 
     if (d.description) {
       tooltipEl.appendChild(el("p", { class: "lc-tree-tooltip-summary" }, d.description));

@@ -604,7 +604,7 @@ a {
 
 .auth-card {
   width: 100%;
-  max-width: 780px;
+  max-width: 940px;
 }
 
 .setup-card {
@@ -614,14 +614,33 @@ a {
 
 .login-layout {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.38fr 0.82fr;
   gap: 24px;
   align-items: start;
+}
+
+.profile-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+/* Digital Scout Sash — Tall Portrait Learner Cards (2 rows, up to 12 recent badges) */
+.profile-sash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(198px, 1fr));
+  gap: 12px;
+}
+
+.profile-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
   gap: 10px;
 }
 
@@ -638,7 +657,23 @@ a {
   gap: 6px;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.14s ease, background-color 0.14s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+}
+
+.profile-tile--sash {
+  min-height: 174px;
+  padding: 13px;
+  gap: 12px;
+  justify-content: flex-start;
+}
+
+.profile-tile--guide {
+  min-height: 58px;
+  padding: 10px 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 .profile-tile:hover {
@@ -649,12 +684,103 @@ a {
 .profile-tile.selected {
   border-color: var(--accent);
   border-width: 2px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg-surface));
+  background: color-mix(in srgb, var(--accent) 13%, var(--bg-surface));
+}
+
+.profile-sash-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-sash-identity {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-sash-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.profile-sash-more {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-text);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.profile-sash-body {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-canvas) 45%, var(--bg-surface));
+  border: 1px dashed color-mix(in srgb, var(--border-strong) 75%, transparent);
+}
+
+[data-theme="light"] .profile-sash-body {
+  background: color-mix(in srgb, var(--bg-canvas) 62%, #fffdf8);
+}
+
+.profile-sash-rack {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 28px);
+  grid-auto-rows: 28px;
+  gap: 5px;
+  justify-content: center;
+  align-content: center;
+  min-height: 61px;
+}
+
+.profile-sash-rack--empty {
+  min-height: 61px;
+  position: relative;
+}
+
+.profile-sash-rack--empty::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 50%;
+  border-top: 1px dashed color-mix(in srgb, var(--border-color) 90%, transparent);
+}
+
+.profile-sash-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.profile-guide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .profile-avatar {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--accent-fg);
@@ -663,6 +789,12 @@ a {
   align-items: center;
   justify-content: center;
   font-size: 14px;
+}
+
+.profile-avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 12.5px;
 }
 
 .profile-name {
@@ -740,6 +872,223 @@ a {
   font-size: 13px;
   font-weight: 600;
   margin: 0;
+}
+
+/* ==========================================================================
+   National Park / Field Atlas Round SVG Badges (Home Rail, Sash, Modals)
+   ========================================================================== */
+
+.lc-badge-svg {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.lc-badge-outer-ring,
+.lc-badge-inner-ring,
+.lc-badge-gold-sheen {
+  fill: none;
+}
+
+/* Preview Tier (2.0 — Dotted Etched Outline) */
+.lc-badge-svg--preview .lc-badge-disc {
+  fill: color-mix(in srgb, var(--bg-tile) 88%, var(--success-color) 12%);
+}
+
+[data-theme="light"] .lc-badge-svg--preview .lc-badge-disc {
+  fill: color-mix(in srgb, var(--bg-surface) 90%, var(--success-color) 10%);
+}
+
+.lc-badge-svg--preview .lc-badge-outer-ring {
+  stroke: color-mix(in srgb, var(--success-color) 62%, var(--text-muted));
+  stroke-width: 2.3;
+  stroke-dasharray: 4.5 3.2;
+}
+
+.lc-badge-svg--preview .lc-badge-icon {
+  color: var(--text-secondary);
+  opacity: 0.72;
+}
+
+/* Solid Earned Tier (3.0+ Skill & Domain Badges) */
+.lc-badge-svg--solid .lc-badge-disc {
+  fill: color-mix(in srgb, var(--success-color) 22%, #0c1f1a);
+}
+
+[data-theme="light"] .lc-badge-svg--solid .lc-badge-disc {
+  fill: color-mix(in srgb, var(--success-color) 18%, #f8fbf6);
+}
+
+.lc-badge-svg--solid .lc-badge-outer-ring {
+  stroke: var(--success-color);
+  stroke-width: 2.6;
+}
+
+.lc-badge-svg--solid .lc-badge-inner-ring {
+  stroke: color-mix(in srgb, var(--success-color) 55%, transparent);
+  stroke-width: 1.05;
+}
+
+.lc-badge-svg--solid .lc-badge-icon {
+  color: #e6fbf2;
+}
+
+[data-theme="light"] .lc-badge-svg--solid .lc-badge-icon {
+  color: #0e3b29;
+}
+
+/* Domain Badge Compass Notches */
+.lc-badge-svg--domain .lc-badge-disc {
+  fill: color-mix(in srgb, var(--success-color) 28%, #0a2019);
+}
+
+[data-theme="light"] .lc-badge-svg--domain .lc-badge-disc {
+  fill: color-mix(in srgb, var(--success-color) 24%, #f4fbf5);
+}
+
+.lc-badge-tick {
+  stroke: var(--success-color);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.lc-badge-tick--cardinal {
+  stroke-width: 1.45;
+  opacity: 1;
+}
+
+/* Gold Mastered Tier (4.0 Skill Badges) */
+.lc-badge-svg--gold .lc-badge-disc {
+  fill: color-mix(in srgb, var(--master-gold) 18%, #161812);
+}
+
+[data-theme="light"] .lc-badge-svg--gold .lc-badge-disc {
+  fill: color-mix(in srgb, var(--master-gold) 18%, #fdf9ee);
+}
+
+.lc-badge-svg--gold .lc-badge-outer-ring {
+  stroke: var(--master-gold);
+  stroke-width: 2.8;
+}
+
+[data-theme="light"] .lc-badge-svg--gold .lc-badge-outer-ring {
+  stroke: #b9891f;
+}
+
+.lc-badge-svg--gold .lc-badge-inner-ring {
+  stroke: color-mix(in srgb, var(--master-gold) 58%, transparent);
+  stroke-width: 1.1;
+}
+
+.lc-badge-svg--gold .lc-badge-gold-sheen {
+  stroke: rgba(255, 245, 206, 0.56);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+[data-theme="light"] .lc-badge-svg--gold .lc-badge-gold-sheen {
+  stroke: rgba(255, 255, 255, 0.78);
+}
+
+.lc-badge-svg--gold .lc-badge-icon {
+  color: #fff3cf;
+}
+
+[data-theme="light"] .lc-badge-svg--gold .lc-badge-icon {
+  color: #5c4009;
+}
+
+[data-theme="dark"] .lc-badge-svg--gold:not(.lc-badge-svg--compact) {
+  filter: drop-shadow(0 0 6px rgba(232, 185, 73, 0.28));
+}
+
+/* Home Screen Character Progress — Single Horizontally Scrolling Badge Rail */
+.home-badge-rail {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  position: relative;
+}
+
+.home-badge-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-badge-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.home-badge-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.home-badge-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.home-badge-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+}
+
+.home-badge-btn:hover,
+.home-badge-btn:focus-visible {
+  transform: translateY(-2px) scale(1.07);
+}
+
+.home-badge-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Modal Badge Callouts */
+.modal-badge-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, var(--success-color) 42%, var(--border-color));
+  background: color-mix(in srgb, var(--success-color) 10%, var(--bg-surface));
+}
+
+.modal-badge-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skill-modal-summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.skill-modal-badge-wrap {
+  flex-shrink: 0;
+  padding-top: 2px;
 }
 
 /* ==========================================================================
@@ -2164,6 +2513,12 @@ a {
   .rpg-hero,
   .conflict-compare {
     grid-template-columns: 1fr;
+  }
+  .profile-sash-grid {
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  }
+  .profile-tile--sash {
+    min-height: 158px;
   }
   .cards-grid {
     grid-template-columns: 1fr;

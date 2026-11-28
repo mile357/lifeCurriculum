@@ -151,12 +151,39 @@ def _create_session_locked(conn: sqlite3.Connection, user_id: int) -> str:
     return raw_token
 
 
-def get_bootstrap_status(conn: sqlite3.Connection) -> Dict[str, Any]:
+def get_bootstrap_status(
+    conn: sqlite3.Connection,
+    catalog: Optional[Dict[str, Any]] = None,
+    badge_limit: int = 12,
+) -> Dict[str, Any]:
     with DB_LOCK:
         rows = conn.execute(
             "SELECT id, name, role FROM users ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END, name COLLATE NOCASE ASC"
         ).fetchall()
-    profiles = [{"id": r["id"], "name": r["name"], "role": r["role"]} for r in rows]
+
+    recent_badges_fn = None
+    if catalog is not None and any(r["role"] == "learner" for r in rows):
+        from lc_engine.ledger import get_learner_recent_badges
+
+        recent_badges_fn = get_learner_recent_badges
+
+    profiles: List[Dict[str, Any]] = []
+    for r in rows:
+        recent_badges: List[Dict[str, Any]] = []
+        total_badge_count = 0
+        if recent_badges_fn is not None and r["role"] == "learner":
+            recent_badges, total_badge_count = recent_badges_fn(
+                conn, r["id"], catalog, limit=badge_limit
+            )
+        profiles.append(
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "role": r["role"],
+                "recent_badges": recent_badges,
+                "total_badge_count": total_badge_count,
+            }
+        )
     return {"needs_setup": len(profiles) == 0, "profiles": profiles}
 
 

@@ -652,6 +652,128 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
         self.assertEqual(by_sid["d1.prereq"]["effective_level"], 2.0)
         self.assertEqual(by_sid["d1.extra"]["effective_level"], 0.0)
 
+    def test_earned_badges_domain_badges_recency_lockout_and_bootstrap_sash(self):
+        # 1. Level 2.0 is preview-only on map, NOT an earned badge on Home or Login sash
+        ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.prereq", 2.0, self.admin["id"], self.catalog
+        )
+        st0 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        self.assertEqual(st0["badges"], [])
+        skills0 = {s["id"]: s for s in st0["skills"]}
+        self.assertEqual(skills0["d1.prereq"]["badge_tier"], "preview")
+        self.assertIsNone(skills0["d1.prereq"]["badge_earned_at"])
+
+        # 2. Level 3.0 awards solid skill badges ordered most recently earned first
+        e_p3 = ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.prereq", 3.0, self.admin["id"], self.catalog
+        )
+        self.conn.execute(
+            "UPDATE endorsements SET created_at = ? WHERE id = ?",
+            ("2026-11-01T10:00:00Z", e_p3["id"]),
+        )
+        e_e3 = ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.extra", 3.0, self.admin["id"], self.catalog
+        )
+        self.conn.execute(
+            "UPDATE endorsements SET created_at = ? WHERE id = ?",
+            ("2026-11-02T10:00:00Z", e_e3["id"]),
+        )
+        self.conn.commit()
+
+        st1 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        doms1 = {d["id"]: d for d in st1["domains"]}
+        self.assertFalse(doms1["d1"]["badge_earned"])
+        self.assertEqual([b["id"] for b in st1["badges"]], ["d1.extra", "d1.prereq"])
+        self.assertEqual(st1["badges"][0]["tier"], "solid")
+
+        # 3. Complete final skill in domain d1 -> Domain Badge earned (solid only) and sorts ahead of triggering skill
+        e_t3 = ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.third", 3.0, self.admin["id"], self.catalog
+        )
+        self.conn.execute(
+            "UPDATE endorsements SET created_at = ? WHERE id = ?",
+            ("2026-11-03T10:00:00Z", e_t3["id"]),
+        )
+        self.conn.commit()
+
+        st2 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        doms2 = {d["id"]: d for d in st2["domains"]}
+        self.assertTrue(doms2["d1"]["badge_earned"])
+        self.assertEqual(doms2["d1"]["badge_earned_at"], "2026-11-03T10:00:00Z")
+        self.assertEqual(
+            [(b["kind"], b["id"], b["tier"]) for b in st2["badges"]],
+            [
+                ("domain", "d1", "solid"),
+                ("skill", "d1.third", "solid"),
+                ("skill", "d1.extra", "solid"),
+                ("skill", "d1.prereq", "solid"),
+            ],
+        )
+
+        # 4. Upgrading all skills in d1 to 4.0 gives gold skill badges, NEVER a gold domain badge
+        for idx, sid in enumerate(("d1.prereq", "d1.extra", "d1.third"), start=4):
+            e4 = ledger.grant_endorsement(
+                self.conn, self.sam["id"], sid, 4.0, self.admin["id"], self.catalog
+            )
+            self.conn.execute(
+                "UPDATE endorsements SET created_at = ? WHERE id = ?",
+                (f"2026-11-0{idx}T10:00:00Z", e4["id"]),
+            )
+        # Also earn d2.downstream at 3.0 (completing single-skill domain d2)
+        e_d2 = ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d2.downstream", 3.0, self.admin["id"], self.catalog
+        )
+        self.conn.execute(
+            "UPDATE endorsements SET created_at = ? WHERE id = ?",
+            ("2026-11-07T10:00:00Z", e_d2["id"]),
+        )
+        self.conn.commit()
+
+        st3 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        by_key = {(b["kind"], b["id"]): b for b in st3["badges"]}
+        self.assertEqual(by_key[("domain", "d1")]["tier"], "solid")
+        self.assertEqual(by_key[("domain", "d2")]["tier"], "solid")
+        self.assertEqual(by_key[("skill", "d1.third")]["tier"], "gold")
+        # Most recently completed domain badge d2 is first, followed by d2.downstream, then gold d1.third
+        self.assertEqual(
+            [(b["kind"], b["id"], b["tier"]) for b in st3["badges"][:3]],
+            [
+                ("domain", "d2", "solid"),
+                ("skill", "d2.downstream", "solid"),
+                ("skill", "d1.third", "gold"),
+            ],
+        )
+
+        # 5. Bootstrap status exposes recent_badges (<=12) for learners and empty list for Guide/Admin
+        boot = auth.get_bootstrap_status(self.conn, catalog=self.catalog)
+        profiles_by_id = {p["id"]: p for p in boot["profiles"]}
+        self.assertEqual(profiles_by_id[self.admin["id"]]["recent_badges"], [])
+        self.assertEqual(profiles_by_id[self.admin["id"]]["total_badge_count"], 0)
+        sam_prof = profiles_by_id[self.sam["id"]]
+        self.assertEqual(sam_prof["total_badge_count"], 6)
+        self.assertEqual(len(sam_prof["recent_badges"]), 6)
+        self.assertEqual(sam_prof["recent_badges"][0]["id"], "d2")
+        self.assertEqual(sam_prof["recent_badges"][0]["kind"], "domain")
+
+        # 6. Conditional lockout: rolling back d1.prereq suspends d2.downstream & revokes both domain badges
+        ledger.commit_rollback(
+            self.conn,
+            admin_id=self.admin["id"],
+            mode="single",
+            target_approver_a=self.admin["id"],
+            skill_id="d1.prereq",
+            reason="Revoke prereq for lockout check",
+        )
+        st4 = ledger.build_learner_state(self.conn, self.sam["id"], self.catalog)
+        doms4 = {d["id"]: d for d in st4["domains"]}
+        self.assertFalse(doms4["d1"]["badge_earned"])
+        self.assertFalse(doms4["d2"]["badge_earned"])
+        # Only d1.third and d1.extra remain actively earned (d1.prereq revoked, d2.downstream locked_suspended)
+        self.assertEqual(
+            [(b["kind"], b["id"]) for b in st4["badges"]],
+            [("skill", "d1.third"), ("skill", "d1.extra")],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
