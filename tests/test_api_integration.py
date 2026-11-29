@@ -371,7 +371,7 @@ class TestApiIntegration(unittest.TestCase):
             {
                 "entity_type": "skill",
                 "entity_id": "safety-readiness.kitchen-safety",
-                "pack_id": "core",
+                "pack_id": "life-ring-1",
                 "override_data": {"name": "Camp Kitchen Safety"},
             },
         )
@@ -390,7 +390,7 @@ class TestApiIntegration(unittest.TestCase):
             {
                 "entity_type": "skill",
                 "entity_id": "safety-readiness.kitchen-safety",
-                "pack_id": "core",
+                "pack_id": "life-ring-1",
                 "disabled": False,
                 "override_data": None,
             },
@@ -405,14 +405,14 @@ class TestApiIntegration(unittest.TestCase):
             "POST",
             "/api/admin/sync/sources",
             {
-                "pack_id": "core",
+                "pack_id": "life-ring-1",
                 "repo_url": "https://github.com/example/lifecurriculum",
                 "branch": "main",
-                "subpath": "packs/core",
+                "subpath": "packs/life-ring-1",
             },
         )
         self.assertEqual(st, 200)
-        self.assertEqual(src_save["source"]["pack_id"], "core")
+        self.assertEqual(src_save["source"]["pack_id"], "life-ring-1")
 
         st, _, src_list = admin_client.request("GET", "/api/admin/sync/sources")
         self.assertEqual(st, 200)
@@ -559,7 +559,7 @@ class TestApiIntegration(unittest.TestCase):
             {
                 "entity_type": "skill",
                 "entity_id": "safety-readiness.kitchen-safety",
-                "pack_id": "core",
+                "pack_id": "life-ring-1",
                 "override_data": {
                     "resources": [
                         {
@@ -584,7 +584,7 @@ class TestApiIntegration(unittest.TestCase):
             {
                 "entity_type": "skill",
                 "entity_id": "safety-readiness.kitchen-safety",
-                "pack_id": "core",
+                "pack_id": "life-ring-1",
                 "override_data": {
                     "resources": [
                         {

@@ -1,0 +1,20 @@
+{
+  "id": "first-aid-health",
+  "name": "First Aid & Personal Health",
+  "short_name": "First Aid",
+  "ring": 2,
+  "order": 7,
+  "icon": "heart-pulse",
+  "accent_hint": "#E51400",
+  "description": "Scene safety, CPR, bleeding & wound care, splinting, wilderness medical response, sleep, and lifelong fitness.",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.emergency-call-readiness",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  }
+}

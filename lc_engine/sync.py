@@ -20,7 +20,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional, Union
 
-from lc_engine.packs import compute_content_hash, get_packs_dir
+from lc_engine.graph import validate_catalog
+from lc_engine.packs import (
+    compute_content_hash,
+    get_packs_dir,
+    load_catalog,
+    normalize_pack_deps,
+)
 
 try:
     from lc_engine.db import DB_LOCK
@@ -222,16 +228,35 @@ def _parse_github_repo(repo_url: str, branch: str, subpath: str) -> tuple[str, s
     )
 
 
-def _download_github_zipball(
+def _find_local_pack_dir(base_dir: Path, pack_id: str) -> Path:
+    """Resolve an installed pack's directory on disk by folder name or pack.json id."""
+    safe_pid = _validate_pack_id(pack_id)
+    direct = _resolve_contained(base_dir, safe_pid)
+    if (direct / "pack.json").is_file():
+        return direct
+    if base_dir.is_dir():
+        for child in sorted(base_dir.iterdir()):
+            if not child.is_dir() or child.name.startswith("."):
+                continue
+            pjson = child / "pack.json"
+            if pjson.is_file():
+                try:
+                    raw = _read_json(pjson)
+                    if isinstance(raw, dict) and str(raw.get("id") or child.name) == safe_pid:
+                        return child.resolve()
+                except Exception:
+                    continue
+    return direct
+
+
+def _download_github_repo_root(
     repo_url: str,
     branch: str,
-    subpath: str,
-    pack_id_hint: Optional[str] = None,
-) -> tuple[Path, Path, Optional[str]]:
-    """Download a GitHub zipball into a temp staging dir, returning (staging_root, pack_dir, commit_sha)."""
+    subpath: str = "",
+) -> tuple[Path, Path, str, str, str, Optional[str]]:
+    """Download and safely extract a GitHub zipball, returning (staging_root, repo_root, canonical_repo, branch, subpath, commit_sha)."""
     owner, repo, effective_branch, effective_subpath = _parse_github_repo(repo_url, branch, subpath)
-    safe_hint = _validate_pack_id(pack_id_hint) if pack_id_hint else None
-
+    canonical_repo = f"https://github.com/{owner}/{repo}"
     zip_url = f"https://github.com/{owner}/{repo}/archive/{urllib.parse.quote(effective_branch)}.zip"
     staging_root = Path(tempfile.mkdtemp(prefix="lc_gh_sync_"))
     zip_path = staging_root / "archive.zip"
@@ -281,7 +306,24 @@ def _download_github_zipball(
 
         top_entries = [p for p in extract_dir.iterdir() if p.is_dir()]
         repo_root = top_entries[0] if len(top_entries) == 1 else extract_dir
+        return staging_root, repo_root, canonical_repo, effective_branch, effective_subpath, commit_sha
+    except Exception:
+        shutil.rmtree(staging_root, ignore_errors=True)
+        raise
 
+
+def _download_github_zipball(
+    repo_url: str,
+    branch: str,
+    subpath: str,
+    pack_id_hint: Optional[str] = None,
+) -> tuple[Path, Path, Optional[str]]:
+    """Download a GitHub zipball into a temp staging dir, returning (staging_root, pack_dir, commit_sha)."""
+    safe_hint = _validate_pack_id(pack_id_hint) if pack_id_hint else None
+    staging_root, repo_root, _, _, effective_subpath, commit_sha = _download_github_repo_root(
+        repo_url, branch, subpath
+    )
+    try:
         if effective_subpath:
             pack_dir = _resolve_contained(repo_root, effective_subpath)
         elif (repo_root / "pack.json").is_file():
@@ -462,7 +504,7 @@ def check_github_sync(
             effective_subpath = stored_source["subpath"]
 
     if not effective_repo and safe_pack_id:
-        manifest = _resolve_contained(base_dir, safe_pack_id, "pack.json")
+        manifest = _find_local_pack_dir(base_dir, safe_pack_id) / "pack.json"
         if manifest.is_file():
             m_raw = _read_json(manifest)
             effective_repo = str(m_raw.get("source_repo") or "").strip()
@@ -522,7 +564,7 @@ def check_github_sync(
             dict(stored_source["file_hashes"]) if stored_source else {}
         )
 
-        local_pack_dir = _resolve_contained(base_dir, effective_pack_id)
+        local_pack_dir = _find_local_pack_dir(base_dir, effective_pack_id)
         if (local_pack_dir / "pack.json").is_file():
             _, local_items = _scan_pack_directory(local_pack_dir)
         else:
@@ -789,7 +831,7 @@ def apply_github_sync(
     try:
         base_dir = get_packs_dir(packs_dir)
         pack_id = _validate_pack_id(session["pack_id"])
-        pack_dir = _resolve_contained(base_dir, pack_id)
+        pack_dir = _find_local_pack_dir(base_dir, pack_id)
 
         next_hashes: dict[str, str] = dict(session.get("stored_hashes") or {})
         for rel, lhash in (session.get("local_hashes") or {}).items():
@@ -985,3 +1027,449 @@ def apply_github_sync(
     finally:
         if owns_staging and staging_dir:
             shutil.rmtree(staging_dir, ignore_errors=True)
+
+
+def _discover_packs_in_repo(repo_root: Path, subpath: str = "") -> list[tuple[str, Path]]:
+    """Return list of (rel_subpath, pack_dir) for valid pack.json directories in repo_root."""
+    found: list[tuple[str, Path]] = []
+    seen_dirs: set[Path] = set()
+
+    def _add_if_pack(pdir: Path) -> None:
+        resolved = pdir.resolve()
+        if resolved in seen_dirs:
+            return
+        if (pdir / "pack.json").is_file():
+            seen_dirs.add(resolved)
+            try:
+                rel = resolved.relative_to(repo_root.resolve()).as_posix()
+            except ValueError:
+                rel = ""
+            if rel == ".":
+                rel = ""
+            found.append((rel, resolved))
+
+    clean_sub = (subpath or "").strip("/")
+    if clean_sub:
+        target = _resolve_contained(repo_root, clean_sub)
+        if (target / "pack.json").is_file():
+            _add_if_pack(target)
+            return found
+        if target.is_dir():
+            for child in sorted(target.iterdir()):
+                if child.is_dir() and not child.name.startswith("."):
+                    _add_if_pack(child)
+        return found
+
+    if (repo_root / "pack.json").is_file():
+        _add_if_pack(repo_root)
+        return found
+
+    packs_subdir = repo_root / "packs"
+    if packs_subdir.is_dir():
+        for child in sorted(packs_subdir.iterdir()):
+            if child.is_dir() and not child.name.startswith("."):
+                _add_if_pack(child)
+
+    if not found:
+        for child in sorted(repo_root.iterdir()):
+            if child.is_dir() and not child.name.startswith("."):
+                _add_if_pack(child)
+
+    return found
+
+
+def _extract_resource_domains(items: dict[str, dict[str, Any]]) -> list[str]:
+    hosts: set[str] = set()
+    for item in items.values():
+        if item.get("entity_type") != "skill":
+            continue
+        resources = (item.get("data") or {}).get("resources")
+        if not isinstance(resources, list):
+            continue
+        for res in resources:
+            if not isinstance(res, dict):
+                continue
+            url = str(res.get("url") or "").strip()
+            if url:
+                parsed = urllib.parse.urlparse(url)
+                if parsed.netloc:
+                    hosts.add(parsed.netloc.lower())
+    return sorted(hosts)
+
+
+def inspect_github_repo(
+    conn: sqlite3.Connection,
+    repo_url: str,
+    branch: str = "main",
+    subpath: str = "",
+    packs_dir: Optional[Union[str, Path]] = None,
+    fetcher: Optional[Callable[[str, str, str], Union[str, Path]]] = None,
+) -> dict[str, Any]:
+    """Inspect a public GitHub repo for installable curriculum packs and stage a preview session."""
+    base_dir = get_packs_dir(packs_dir)
+    staging_root: Optional[Path] = None
+    owns_staging = False
+    commit_sha: Optional[str] = None
+
+    if fetcher is not None:
+        owner_repo = (repo_url or "").strip()
+        effective_branch = (branch or "").strip() or "main"
+        effective_subpath = (subpath or "").strip("/")
+        canonical_repo = owner_repo
+        repo_root = Path(fetcher(owner_repo, effective_branch, effective_subpath)).resolve()
+    else:
+        (
+            staging_root,
+            repo_root,
+            canonical_repo,
+            effective_branch,
+            effective_subpath,
+            commit_sha,
+        ) = _download_github_repo_root(repo_url, branch, subpath)
+        owns_staging = True
+
+    try:
+        discovered = _discover_packs_in_repo(repo_root, effective_subpath)
+        if not discovered:
+            raise ValueError(
+                "No valid curriculum packs (pack.json) were found in that GitHub repository."
+            )
+
+        existing_catalog = load_catalog(conn, packs_dir=base_dir, include_disabled=True)
+        installed_packs = existing_catalog["packs"]
+        installed_domains = existing_catalog["domains"]
+        installed_skills = existing_catalog["skills"]
+
+        previews: list[dict[str, Any]] = []
+        staged_packs: dict[str, dict[str, Any]] = {}
+
+        for rel_subpath, pdir in discovered:
+            try:
+                pid, items = _scan_pack_directory(pdir)
+            except Exception as exc:
+                previews.append(
+                    {
+                        "pack_id": pdir.name,
+                        "name": pdir.name,
+                        "subpath": rel_subpath,
+                        "valid": False,
+                        "validation_errors": [str(exc)],
+                    }
+                )
+                continue
+
+            pack_raw = items["pack.json"]["data"]
+            domain_items = [it for it in items.values() if it["entity_type"] == "domain"]
+            skill_items = [it for it in items.values() if it["entity_type"] == "skill"]
+            requires = normalize_pack_deps(pack_raw.get("requires"))
+            recommends = normalize_pack_deps(pack_raw.get("recommends"))
+            already_installed = pid in installed_packs
+
+            collisions: list[str] = []
+            for dit in domain_items:
+                did = dit["entity_id"]
+                if did in installed_domains and installed_domains[did].get("pack_id") != pid:
+                    collisions.append(
+                        f"Domain '{did}' already belongs to installed pack '{installed_domains[did].get('pack_id')}'."
+                    )
+            for sit in skill_items:
+                sid = sit["entity_id"]
+                if sid in installed_skills and installed_skills[sid].get("pack_id") != pid:
+                    collisions.append(
+                        f"Skill '{sid}' already belongs to installed pack '{installed_skills[sid].get('pack_id')}'."
+                    )
+
+            previews.append(
+                {
+                    "pack_id": pid,
+                    "name": str(pack_raw.get("name") or pid),
+                    "version": str(pack_raw.get("version") or "1.0.0"),
+                    "description": str(pack_raw.get("description") or ""),
+                    "author": str(pack_raw.get("author") or ""),
+                    "tree_id": str(pack_raw.get("tree_id") or ""),
+                    "tree_name": str(pack_raw.get("tree_name") or ""),
+                    "subpath": rel_subpath,
+                    "domain_count": len(domain_items),
+                    "skill_count": len(skill_items),
+                    "requires": requires,
+                    "recommends": recommends,
+                    "resource_domains": _extract_resource_domains(items),
+                    "already_installed": already_installed,
+                    "valid": len(collisions) == 0,
+                    "validation_errors": collisions,
+                }
+            )
+            staged_packs[pid] = {
+                "pack_id": pid,
+                "pack_dir": str(pdir),
+                "subpath": rel_subpath,
+                "items": items,
+                "requires": requires,
+                "recommends": recommends,
+                "collisions": collisions,
+            }
+
+        session_token = secrets.token_urlsafe(24)
+        with _SYNC_LOCK:
+            _prune_expired_sessions()
+            if len(_SYNC_SESSIONS) >= _MAX_SYNC_SESSIONS:
+                oldest_tok = min(
+                    _SYNC_SESSIONS.keys(),
+                    key=lambda k: _SYNC_SESSIONS[k].get("created_epoch", 0),
+                )
+                old_sess = _SYNC_SESSIONS.pop(oldest_tok, None)
+                if old_sess and old_sess.get("owns_staging_dir") and old_sess.get("staging_dir"):
+                    shutil.rmtree(old_sess["staging_dir"], ignore_errors=True)
+            _SYNC_SESSIONS[session_token] = {
+                "kind": "repo_install",
+                "created_epoch": time.time(),
+                "staging_dir": str(staging_root) if staging_root else None,
+                "owns_staging_dir": owns_staging,
+                "repo_url": canonical_repo,
+                "branch": effective_branch,
+                "commit_sha": commit_sha,
+                "staged_packs": staged_packs,
+            }
+
+        return {
+            "session_token": session_token,
+            "repo_url": canonical_repo,
+            "branch": effective_branch,
+            "commit_sha": commit_sha,
+            "packs": previews,
+        }
+    except Exception:
+        if owns_staging and staging_root:
+            shutil.rmtree(staging_root, ignore_errors=True)
+        raise
+
+
+def install_packs_from_session(
+    conn: sqlite3.Connection,
+    session_token: str,
+    pack_ids: list[str],
+    packs_dir: Optional[Union[str, Path]] = None,
+) -> dict[str, Any]:
+    """Install selected pack(s) (plus same-repo hard dependencies) from a staged inspect session."""
+    if not isinstance(pack_ids, list) or not pack_ids:
+        raise ValueError("Select at least one pack to install.")
+
+    with _SYNC_LOCK:
+        _prune_expired_sessions()
+        session = _SYNC_SESSIONS.get(session_token)
+        if session is None or session.get("kind") != "repo_install":
+            raise ValueError("Invalid or expired repository inspect session.")
+        staged_packs: dict[str, dict[str, Any]] = session["staged_packs"]
+
+        # Resolve selected packs + transitive hard requires available in this repo
+        base_dir = get_packs_dir(packs_dir)
+        existing_catalog = load_catalog(conn, packs_dir=base_dir, include_disabled=True)
+        installed_packs = existing_catalog["packs"]
+
+        to_install: list[str] = []
+        seen: set[str] = set()
+        queue: list[str] = [_validate_pack_id(pid) for pid in pack_ids]
+        missing_hard: list[str] = []
+
+        while queue:
+            cur = queue.pop(0)
+            if cur in seen:
+                continue
+            if cur not in staged_packs:
+                raise ValueError(f"Pack '{cur}' was not found in the inspected repository.")
+            if staged_packs[cur]["collisions"]:
+                raise ValueError("; ".join(staged_packs[cur]["collisions"]))
+            seen.add(cur)
+            to_install.append(cur)
+            for req in staged_packs[cur]["requires"]:
+                rid = req["id"]
+                if rid in installed_packs or rid in seen:
+                    continue
+                if rid in staged_packs:
+                    queue.append(rid)
+                elif rid not in missing_hard:
+                    missing_hard.append(rid)
+
+        if missing_hard:
+            raise ValueError(
+                f"Cannot install: missing required pack(s) not present in this repository or locally: {', '.join(missing_hard)}."
+            )
+
+        # Validate combined catalog in a temp staging dir before touching packs_dir
+        tmp_validate_dir = Path(tempfile.mkdtemp(prefix="lc_pack_validate_"))
+        try:
+            # Copy existing packs (as symlinks or shallow copies) + staged packs to validate
+            if base_dir.is_dir():
+                for child in base_dir.iterdir():
+                    if child.is_dir() and not child.name.startswith(".") and (child / "pack.json").is_file():
+                        child_pid = str(_read_json(child / "pack.json").get("id") or child.name)
+                        if child_pid in seen:
+                            continue
+                        shutil.copytree(child, tmp_validate_dir / child.name)
+            for pid in to_install:
+                shutil.copytree(Path(staged_packs[pid]["pack_dir"]), tmp_validate_dir / pid)
+
+            test_catalog = load_catalog(None, packs_dir=tmp_validate_dir, include_disabled=True)
+            val_errors = validate_catalog(test_catalog, strict_v2=False)
+            if val_errors:
+                raise ValueError(
+                    "Pack validation failed: " + "; ".join(val_errors[:5])
+                )
+        finally:
+            shutil.rmtree(tmp_validate_dir, ignore_errors=True)
+
+        # Pop session now that validation passed
+        session = _SYNC_SESSIONS.pop(session_token)
+
+    staging_dir = session.get("staging_dir")
+    owns_staging = bool(session.get("owns_staging_dir"))
+    now = _utc_now_iso()
+
+    try:
+        base_dir.mkdir(parents=True, exist_ok=True)
+        installed_results: list[dict[str, Any]] = []
+        for pid in to_install:
+            sp = staged_packs[pid]
+            src_dir = Path(sp["pack_dir"])
+            dst_dir = _find_local_pack_dir(base_dir, pid)
+            tmp_dst = base_dir / f".{pid}.install.{os.getpid()}.{threading.get_ident()}"
+            if tmp_dst.exists():
+                shutil.rmtree(tmp_dst, ignore_errors=True)
+            shutil.copytree(src_dir, tmp_dst)
+
+            # Ensure source_repo / source_branch / source_path are recorded in pack.json
+            pjson_path = tmp_dst / "pack.json"
+            pjson_data = _read_json(pjson_path)
+            if not pjson_data.get("source_repo"):
+                pjson_data["source_repo"] = session["repo_url"]
+            if not pjson_data.get("source_branch"):
+                pjson_data["source_branch"] = session["branch"]
+            if not pjson_data.get("source_path") and sp["subpath"]:
+                pjson_data["source_path"] = sp["subpath"]
+            _atomic_write_json(pjson_path, pjson_data)
+
+            if dst_dir.exists():
+                shutil.rmtree(dst_dir)
+            os.replace(tmp_dst, dst_dir)
+
+            _, fresh_items = _scan_pack_directory(dst_dir)
+            file_hashes = {rel: it["hash"] for rel, it in fresh_items.items()}
+
+            with DB_LOCK:
+                with conn:
+                    conn.execute(
+                        """
+                        INSERT INTO pack_sources (
+                            pack_id, repo_url, branch, subpath, last_synced_at, last_commit_sha, file_hashes_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(pack_id) DO UPDATE SET
+                            repo_url = excluded.repo_url,
+                            branch = excluded.branch,
+                            subpath = excluded.subpath,
+                            last_synced_at = excluded.last_synced_at,
+                            last_commit_sha = COALESCE(excluded.last_commit_sha, pack_sources.last_commit_sha),
+                            file_hashes_json = excluded.file_hashes_json
+                        """,
+                        (
+                            pid,
+                            session["repo_url"],
+                            session["branch"],
+                            sp["subpath"],
+                            now,
+                            session.get("commit_sha"),
+                            json.dumps(file_hashes, sort_keys=True, ensure_ascii=False),
+                        ),
+                    )
+                    conn.execute(
+                        """
+                        INSERT INTO pack_settings (pack_id, disabled, updated_at)
+                        VALUES (?, 0, ?)
+                        ON CONFLICT(pack_id) DO UPDATE SET
+                            disabled = 0,
+                            updated_at = excluded.updated_at
+                        """,
+                        (pid, now),
+                    )
+            installed_results.append(
+                {
+                    "pack_id": pid,
+                    "name": str(pjson_data.get("name") or pid),
+                    "subpath": sp["subpath"],
+                }
+            )
+
+        return {
+            "ok": True,
+            "installed": installed_results,
+            "installed_pack_ids": [r["pack_id"] for r in installed_results],
+            "last_synced_at": now,
+        }
+    finally:
+        if owns_staging and staging_dir:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+
+
+def remove_pack(
+    conn: sqlite3.Connection,
+    pack_id: str,
+    cascade: bool = False,
+    packs_dir: Optional[Union[str, Path]] = None,
+) -> dict[str, Any]:
+    """Remove an installed pack from disk without touching learner ledger history."""
+    pid = _validate_pack_id(pack_id)
+    if pid == "local-custom":
+        raise ValueError("Local Team Skills ('local-custom') cannot be removed as a pack.")
+
+    base_dir = get_packs_dir(packs_dir)
+    catalog = load_catalog(conn, packs_dir=base_dir, include_disabled=True)
+    packs = catalog["packs"]
+    if pid not in packs:
+        raise ValueError(f"Pack '{pid}' is not installed.")
+
+    # Walk transitive required_by dependents
+    target_ids: list[str] = [pid]
+    seen: set[str] = {pid}
+    queue = [pid]
+    while queue:
+        cur = queue.pop(0)
+        for dep_id in packs[cur].get("required_by", []):
+            if dep_id in packs and dep_id != "local-custom" and dep_id not in seen:
+                seen.add(dep_id)
+                target_ids.append(dep_id)
+                queue.append(dep_id)
+
+    extra_ids = [x for x in target_ids if x != pid]
+    if extra_ids and not cascade:
+        return {
+            "ok": False,
+            "requires_confirmation": True,
+            "action": "remove",
+            "pack_id": pid,
+            "affected_packs": [
+                {"id": x, "name": str(packs[x].get("name") or x)} for x in extra_ids
+            ],
+        }
+
+    soft_dependents = [
+        {"id": x, "name": str(packs[x].get("name") or x)}
+        for x in packs[pid].get("recommended_by", [])
+        if x in packs and x not in seen
+    ]
+
+    for tid in target_ids:
+        pdir = _find_local_pack_dir(base_dir, tid)
+        if pdir.is_dir():
+            shutil.rmtree(pdir)
+
+    with DB_LOCK:
+        with conn:
+            for tid in target_ids:
+                conn.execute("DELETE FROM pack_sources WHERE pack_id = ?", (tid,))
+                conn.execute("DELETE FROM pack_settings WHERE pack_id = ?", (tid,))
+
+    return {
+        "ok": True,
+        "pack_id": pid,
+        "removed_pack_ids": target_ids,
+        "soft_dependents": soft_dependents,
+    }

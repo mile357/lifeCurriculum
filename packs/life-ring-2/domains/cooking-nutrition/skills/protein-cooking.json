@@ -1,0 +1,79 @@
+{
+  "id": "cooking-nutrition.protein-cooking",
+  "domain_id": "cooking-nutrition",
+  "name": "Cooking Proteins & Main Dishes",
+  "summary": "Season, cook, and rest animal and plant proteins safely for juicy, flavorful main dishes.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.food-safety",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.heat-methods",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains why patting proteins dry, salting ahead, and resting cooked meat improve browning and juiciness.",
+        "Identifies safe target internal temperatures and carryover cooking for chicken, pork, beef, and fish, plus proper prep for crispy tofu or tender dried beans.",
+        "Explains how to avoid tough, rubbery, or dry textures when cooking lean cuts versus tougher, fatty cuts."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Cooks at least two distinct proteins (such as chicken breast or thighs, fish fillet, beef, or crispy seasoned tofu/legumes) to safe target temperatures without drying them out (zero food-safety violations).",
+        "Verifies doneness with an instant-read thermometer in the thickest portion, rests meat before slicing, and slices against the grain where appropriate.",
+        "Builds a simple pan sauce or glaze using browned fond and aromatics after searing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Breaks down a whole chicken or portions a large cut economically, repurposing bones or trimmings into homemade stock.",
+        "Cooks multiple portions of protein consistently to exact target doneness for a multi-person dinner, or coaches a beginner through safe thermometer checks and pan-searing using descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Safe Minimum Internal Temperature Chart",
+      "type": "guide",
+      "author_or_source": "USDA FoodSafety.gov",
+      "url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "5 min reference chart",
+      "co_review_recommended": false,
+      "notes": "Quick verification chart for safe target temperatures across poultry, beef, pork, and seafood."
+    },
+    {
+      "title": "Salt, Fat, Acid, Heat: Mastering the Elements of Good Cooking",
+      "type": "book",
+      "author_or_source": "Samin Nosrat",
+      "isbn": "978-1476753836",
+      "url": "https://www.saltfatacidheat.com/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Part 1: Salt & Heat — Browning Proteins (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Explains pre-salting, surface drying, resting meat, and why lean vs. fatty cuts need different heat."
+    }
+  ]
+}

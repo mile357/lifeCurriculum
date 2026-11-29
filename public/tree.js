@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=20";
+} from "./badges.js?v=27";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -2242,8 +2242,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
         );
       }
 
+      const ringLabel =
+        (state && state.ring_titles && state.ring_titles[String(r)]) || RING_TITLES[r];
       guidesLayer.appendChild(
-        svgEl("text", { class: "lc-tree-ring-label", x: 0, y: -m.labelR }, RING_TITLES[r])
+        svgEl("text", { class: "lc-tree-ring-label", x: 0, y: -m.labelR }, ringLabel)
       );
 
       if ((!isFrontier || ringHasUnlocked) && layout.domainsByRing[r].length > 1) {

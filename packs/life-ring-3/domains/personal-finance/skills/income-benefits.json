@@ -1,0 +1,90 @@
+{
+  "id": "personal-finance.income-benefits",
+  "domain_id": "personal-finance",
+  "name": "Paychecks, Benefits & Compensation",
+  "summary": "Compare total compensation offers—salary, health plans, retirement matches, and paid leave—and advocate clearly for fair pay.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "personal-finance.taxes-basics",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "personal-finance.budgeting",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why total compensation includes employer retirement match, health insurance premiums, HSA contributions, and paid leave—not just base salary.",
+        "Distinguishes an HSA (Health Savings Account) from an FSA (Flexible Spending Account), including eligibility, rollover, and tax rules.",
+        "Describes how vesting schedules work for employer 401(k) matches or equity grants."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Builds a side-by-side total-compensation comparison worksheet between two real or realistic job offers (spreadsheet welcome).",
+        "Calculates net hourly and annual take-home pay for W-2 employment vs. 1099 contracting, accounting for self-employment tax, health coverage, and unpaid time off.",
+        "Prepares an evidence-backed compensation pitch (written, spoken, or slide outline) citing market benchmarks and documented contributions."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Role-plays a complete salary and benefits negotiation—handling counteroffers and non-salary perks such as flexible scheduling or training stipends—calmly and constructively.",
+        "Models an open-enrollment decision (HDHP + HSA vs. PPO, plus full employer match capture) with clear annual break-even math across low- and high-medical-use scenarios."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Occupational Outlook Handbook",
+      "type": "guide",
+      "author_or_source": "U.S. Bureau of Labor Statistics (BLS)",
+      "url": "https://www.bls.gov/ooh/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Look up 2–3 career pay benchmarks (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Official federal median wage and career-growth data for grounding realistic salary benchmarks and offer comparisons."
+    },
+    {
+      "title": "Careers & Employment — Personal Finance",
+      "type": "guide",
+      "author_or_source": "Khan Academy",
+      "url": "https://www.khanacademy.org/college-careers-more/personal-finance",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Employment & benefits lessons (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Clear breakdowns of W-2 vs. 1099 pay, employer benefits, and calculating true total compensation."
+    },
+    {
+      "title": "Never Split the Difference",
+      "type": "book",
+      "author_or_source": "Chris Voss",
+      "age_band": "12-18",
+      "covers_levels": [
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 9 ('Bargain Hard' — salary & calibrated questions, ~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Practical techniques for calm, collaborative negotiation using calibrated questions and market anchors."
+    }
+  ]
+}

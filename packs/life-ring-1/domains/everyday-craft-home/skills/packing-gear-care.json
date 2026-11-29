@@ -1,0 +1,93 @@
+{
+  "id": "everyday-craft-home.packing-gear-care",
+  "domain_id": "everyday-craft-home",
+  "name": "Smart Packing & Gear Care",
+  "summary": "Pack systematically for any day-out or trip, dry and maintain damp equipment properly, and keep your bags and gear adventure-ready.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-craft-home.essential-knots",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-craft-home.basic-hand-tools",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how to plan a right-sized packing list by matching clothing, weather layers, toiletries, and essentials to the outing's length, weather forecast, and planned activities.",
+        "Describes smart pack-loading principles: balancing weight cleanly (heavier items close to the back in a backpack or near the wheels of a suitcase), keeping quick-access items on top, and sealing liquids or damp gear separately.",
+        "Explains why damp gear (towels, rain shells, cleats, water bottles, tents, or sleeping bags) must be emptied, aired, and completely dried before storage to prevent mildew, odor, rust, and fabric breakdown."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Creates and uses a self-chosen checklist (written, printed, visual, or digital) to pack independently for a real overnight trip, weekend outing, or full-day excursion with weather-appropriate layers and no forgotten essentials.",
+        "Organizes the bag or backpack with balanced weight, sealed liquids, and easy-to-reach daily items so gear stays dry, comfortable to carry, and easy to find.",
+        "Completes a full post-outing gear reset: unpacks promptly, washes and airs water bottles and damp items until completely dry, inspects straps, zippers, and tools for wear, and stores the bag ready for next time."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Optimizes a constrained packing challenge—such as fitting a multi-day or multi-weather trip cleanly into a single personal-item backpack or compact carry-on using modular pouches or rolling techniques—and refines the kit based on what actually got used.",
+        "Builds a reusable personal or household outing checklist (for travel, sports, or rainy-day adventures) and coaches a younger learner through packing and post-trip gear drying without packing the bag for them."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "How to Pack and Load a Backpack",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/loading-backpack.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "8 min visual pack-balance diagram & guide",
+      "co_review_recommended": false,
+      "notes": "Clear visual breakdown of heavy, medium, and quick-access zones so any backpack rides comfortably and keeps essentials dry."
+    },
+    {
+      "title": "Day Hiking & Outing Checklist",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/day-hiking-checklist.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "5 min customizable packing checklist",
+      "co_review_recommended": false,
+      "notes": "Great starting template for building your own weather- and activity-matched day-out or overnight checklist."
+    },
+    {
+      "title": "Rainwear DWR & Damp-Gear Care",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/rainwear-dwr.html",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "6 min gear-longevity guide",
+      "co_review_recommended": false,
+      "notes": "Explains why drying, cleaning, and maintaining wet outdoor gear keeps waterproof shells and packs performing for years."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "everyday-math-money.mental-math-shortcuts",
+  "domain_id": "everyday-math-money",
+  "name": "Practical Estimation & Quick Math Shortcuts",
+  "summary": "Round to friendly numbers, estimate 10% and 20% tips or discounts, and sanity-check receipts at your own pace with zero timed-test panic.",
+  "order": 3,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.measurement-estimation",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.everyday-money-smart",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains practical friendly-number strategies (rounding prices to the nearest dollar or ten and adjusting, breaking numbers by place value, or doubling and halving).",
+        "Explains the 10% decimal-shift shortcut and how to build 5% (half of 10%) and 20% (double 10%) for everyday tips and store discounts.",
+        "Explains how a quick ballpark estimate catches obvious calculator typos, misplaced decimal points, or checkout receipt errors."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Estimates a multi-item grocery basket or restaurant bill within about 10% using friendly-number rounding at a comfortable, unhurried pace (scratch paper or finger benchmarks are welcome to hold running totals).",
+        "Calculates 10%, 15%, and 20% tips or sale discounts on three real prices (menus, receipts, or store tags) using the 10% shortcut accurately.",
+        "Sanity-checks three calculator or receipt totals—including at least one real or sample error—catching misplaced decimals or overcharges and explaining why the number does not make sense."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Works through a multi-step real-world shopping or group-meal total (combining a percentage discount, sales tax, or an even group split) using clear rounding shortcuts and verifies how close the shortcut is to the exact calculator total.",
+        "Coaches a peer or younger learner through one everyday shortcut (such as finding 10% and 20% tips or rounding-and-adjusting) in a calm, zero-timer setting using descriptive feedback and safe struggle."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Estimation Tips and Tricks",
+      "type": "guide",
+      "author_or_source": "Math is Fun",
+      "url": "https://www.mathsisfun.com/numbers/estimation-tips-tricks.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Illustrated strategies guide (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Friendly, stress-free visual examples of rounding, grouping, and checking whether an answer is in the right ballpark."
+    },
+    {
+      "title": "Math Antics - What Are Percentages?",
+      "type": "video",
+      "author_or_source": "Math Antics",
+      "url": "https://www.youtube.com/watch?v=JeVSmq1Nrpw",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "~9 min video (captioned)",
+      "co_review_recommended": false,
+      "notes": "Clear visual breakdown of what percentages mean and why 10% and 20% benchmarks are easy to compute."
+    },
+    {
+      "title": "Secrets of Mental Math",
+      "type": "book",
+      "author_or_source": "Arthur Benjamin and Michael Shermer",
+      "isbn": "978-0307338402",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 0–1: Quick Tricks & Friendly-Number Addition/Subtraction (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Approachable shortcuts for teens and co-reading families—focus on friendly-number thinking rather than speed stunts."
+    }
+  ]
+}

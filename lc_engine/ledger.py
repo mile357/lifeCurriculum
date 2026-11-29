@@ -1069,7 +1069,7 @@ def build_learner_state(
                 "badge_earned_at": dom_badge["earned_at"] if dom_badge else None,
                 "accent_hint": d_def.get("accent_hint", "#00ABA9"),
                 "description": d_def.get("description", ""),
-                "pack_id": d_def.get("pack_id", "core"),
+                "pack_id": d_def.get("pack_id", ""),
                 "unlocked": bool(d_eval.get("unlocked", False)),
                 "unmet_requirements": list(d_eval.get("unmet_requirements", [])),
                 "stats": d_eval.get(
@@ -1113,7 +1113,7 @@ def build_learner_state(
             {
                 "id": sid,
                 "domain_id": dom_id,
-                "pack_id": s_def.get("pack_id", "core"),
+                "pack_id": s_def.get("pack_id", ""),
                 "name": s_def.get("name", sid),
                 "summary": s_def.get("summary", ""),
                 "order": s_def.get("order", 999),
@@ -1168,6 +1168,7 @@ def build_learner_state(
         "badges": badge_data["badges"],
         "celebrations": celebrations_payload,
         "ring_breadth": eval_res.get("ring_breadth", {}),
+        "trees": catalog.get("trees", []),
         "active_skill_ids": [sid for sid in active_ids if sid in valid_skill_ids],
         "domains": domains_out,
         "skills": skills_out,
@@ -1778,27 +1779,76 @@ def _serialize_batch(row: sqlite3.Row) -> Dict[str, Any]:
 def commit_rollback(
     conn: sqlite3.Connection,
     admin_id: int,
-    mode: str,
-    target_approver_a: int,
+    mode: str = "",
+    target_approver_a: Optional[int] = None,
     target_approver_b: Optional[int] = None,
     skill_id: Optional[str] = None,
     since_ts: Optional[str] = None,
     until_ts: Optional[str] = None,
     reason: str = "",
+    endorsement_ids: Optional[List[int]] = None,
 ) -> Dict[str, Any]:
     clean_reason = str(reason or "").strip()
     clean_skill = skill_id.strip() if isinstance(skill_id, str) and skill_id.strip() else None
 
     with DB_LOCK:
-        targets, norm_since, norm_until = _select_rollback_endorsements(
-            conn, mode, target_approver_a, target_approver_b, clean_skill, since_ts, until_ts
-        )
-        if not targets:
-            raise ValidationError("No active endorsements match the rollback criteria.")
-        target_ids = [r["id"] for r in targets]
+        if endorsement_ids is not None:
+            if not isinstance(endorsement_ids, list) or len(endorsement_ids) == 0:
+                raise ValidationError("Select at least one active sign-off to roll back.")
+            clean_ids: List[int] = []
+            seen_ids: set[int] = set()
+            for raw_id in endorsement_ids:
+                try:
+                    eid = int(raw_id)
+                except (TypeError, ValueError) as exc:
+                    raise ValidationError(f"Invalid endorsement id: {raw_id!r}") from exc
+                if eid > 0 and eid not in seen_ids:
+                    seen_ids.add(eid)
+                    clean_ids.append(eid)
+            if not clean_ids:
+                raise ValidationError("Select at least one active sign-off to roll back.")
+
+            found_rows: List[sqlite3.Row] = []
+            for start in range(0, len(clean_ids), 500):
+                chunk = clean_ids[start : start + 500]
+                placeholders = ",".join("?" for _ in chunk)
+                found_rows.extend(
+                    conn.execute(
+                        f"""
+                        SELECT id, approver_id, skill_id
+                        FROM endorsements
+                        WHERE id IN ({placeholders}) AND revoked_by_batch_id IS NULL
+                        """,
+                        tuple(chunk),
+                    ).fetchall()
+                )
+            if not found_rows:
+                raise ValidationError("No active endorsements match the selected sign-offs.")
+
+            target_ids = [r["id"] for r in found_rows]
+            unique_approvers = sorted({int(r["approver_id"]) for r in found_rows})
+            app_a = int(target_approver_a) if target_approver_a else unique_approvers[0]
+            if target_approver_b and int(target_approver_b) != app_a:
+                app_b: Optional[int] = int(target_approver_b)
+            elif len(unique_approvers) > 1:
+                app_b = next((a for a in unique_approvers if a != app_a), None)
+            else:
+                app_b = None
+            eff_mode = "pair" if app_b is not None else "single"
+            norm_since = _normalize_iso_ts(since_ts, "since_ts") if since_ts else None
+            norm_until = _normalize_iso_ts(until_ts, "until_ts") if until_ts else None
+        else:
+            targets, norm_since, norm_until = _select_rollback_endorsements(
+                conn, mode, target_approver_a, target_approver_b, clean_skill, since_ts, until_ts
+            )
+            if not targets:
+                raise ValidationError("No active endorsements match the rollback criteria.")
+            target_ids = [r["id"] for r in targets]
+            eff_mode = mode
+            app_a = int(target_approver_a)
+            app_b = int(target_approver_b) if mode == "pair" and target_approver_b is not None else None
+
         now = utc_now_iso()
-        app_a = int(target_approver_a)
-        app_b = int(target_approver_b) if mode == "pair" and target_approver_b is not None else None
 
         with conn:
             cur = conn.execute(
@@ -1808,7 +1858,7 @@ def commit_rollback(
                    reason, created_by_admin_id, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (mode, app_a, app_b, clean_skill, norm_since, norm_until, clean_reason, admin_id, now),
+                (eff_mode, app_a, app_b, clean_skill, norm_since, norm_until, clean_reason, admin_id, now),
             )
             batch_id = cur.lastrowid
             revoked_count = 0

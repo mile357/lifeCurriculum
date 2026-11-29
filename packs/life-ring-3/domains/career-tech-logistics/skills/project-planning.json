@@ -1,0 +1,77 @@
+{
+  "id": "career-tech-logistics.project-planning",
+  "domain_id": "career-tech-logistics",
+  "name": "Project Planning & Execution",
+  "summary": "Scope clear deliverables, break work into milestones with buffers, track blockers visibly, and ship on time.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.workplace-professionalism",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.spreadsheets-productivity",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the triple constraint (scope, time, resources/quality) and why making 'everything priority 1' guarantees missed deadlines.",
+        "Distinguishes tasks, milestones, dependencies (critical path), and contingency buffers.",
+        "Describes how regular check-ins and explicit 'definition of done' criteria prevent last-minute surprises."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Writes a concise one-page project plan (doc, spreadsheet, or visual board) defining goal, non-goals, milestones, task owners, dependencies, budget/materials, and risk buffers.",
+        "Executes a bounded multi-week project to completion using a visible tracker, adjusting scope or schedule proactively when blockers arise.",
+        "Produces a brief post-project retrospective (written or oral) noting what worked, what slipped, and one concrete process change for next time."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Manages a complex multi-person project (event, build, community campaign, or technical deliverable) across multiple dependencies to an on-time, verified finish.",
+        "Rescues an off-track group project by re-scoping deliverables clearly and aligning teammates around realistic milestones using Active Listening."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Project Management Basics",
+      "type": "guide",
+      "author_or_source": "Project Management Institute (PMI)",
+      "url": "https://www.pmi.org/about/what-is-project-management",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min overview of scope, milestones & lifecycle",
+      "co_review_recommended": false,
+      "notes": "Clear introduction to initiating, planning, executing, and closing real-world projects without heavy jargon."
+    },
+    {
+      "title": "Project Management for the Unofficial Project Manager",
+      "type": "book",
+      "author_or_source": "Kory Kogon, Suzette Blakemore & James Wood",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 2–4: Scope, Risk & Schedule Buffers (~45 pages)",
+      "co_review_recommended": false,
+      "notes": "Practical, story-driven guide to defining scope, spotting dependencies, and running painless retrospectives."
+    }
+  ]
+}

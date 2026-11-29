@@ -1,0 +1,86 @@
+{
+  "id": "self-leadership-habits.time-calendars",
+  "domain_id": "self-leadership-habits",
+  "name": "Time & Calendar Navigation",
+  "summary": "Use a calendar, reminders, and realistic transition buffers so you know what's coming and show up ready without last-minute panic.",
+  "order": 4,
+  "skill_type": "habit",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.mini-mission-planning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why relying on memory alone causes missed events and how an external paper or digital calendar frees up brain space.",
+        "Describes the planning fallacy (underestimating how long tasks take) and why adding prep and travel buffer time prevents last-minute rushes.",
+        "Identifies how backward planning from a deadline or departure time determines when to set an early reminder alarm."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Sets up a self-chosen paper planner or digital calendar with upcoming commitments, key deadlines, and prep/transition buffer blocks for the week.",
+        "Configures self-chosen reminders (phone/watch alarms, visual countdowns, or sticky notes) to cue transitions before at least three scheduled events or activities.",
+        "Runs a bounded 7-day calendar experiment—checking your schedule and using reminders on at least 5 of 7 days, and resetting smoothly after any missed check by tweaking one reminder timing."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Coordinates a multi-event weekend, family outing, or group project schedule with realistic travel/prep buffers and a backup timing contingency.",
+        "Helps a peer or younger learner set up their first paper or digital calendar with friendly transition alarms using Active Listening and zero taking over."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "ADHD and Time Blindness",
+      "type": "guide",
+      "author_or_source": "Understood.org",
+      "url": "https://www.understood.org/en/articles/adhd-and-time-blindness",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": false,
+      "notes": "Explains why feeling time accurately is hard for many brains and how visual timers, buffers, and external alarms create full independence."
+    },
+    {
+      "title": "How to manage your time more effectively (according to machines)",
+      "type": "video",
+      "author_or_source": "Brian Christian / TED-Ed",
+      "url": "https://www.youtube.com/watch?v=iDbdXTMnOmE",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "4.0"
+      ],
+      "duration_or_scope": "5 min (captioned)",
+      "co_review_recommended": false,
+      "notes": "Smart animated look at scheduling deadlines, switching costs, and why protecting planned blocks beats juggling everything at once."
+    },
+    {
+      "title": "The Executive Functioning Workbook for Teens: Help for Unprepared, Late, and Scattered Teens",
+      "type": "book",
+      "author_or_source": "Sharon A. Hansen",
+      "isbn": "978-1608826568",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Time Management & Planning chapters (~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Teen-facing workbook with hands-on backward-planning worksheets and realistic transition-buffer exercises."
+    }
+  ]
+}

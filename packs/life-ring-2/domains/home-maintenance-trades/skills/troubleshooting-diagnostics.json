@@ -1,0 +1,84 @@
+{
+  "id": "home-maintenance-trades.troubleshooting-diagnostics",
+  "domain_id": "home-maintenance-trades",
+  "name": "Systematic Troubleshooting & Repair Decisions",
+  "summary": "Diagnose household or mechanical faults methodically, use a multimeter safely, and know when to call a licensed pro.",
+  "order": 10,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.plumbing-electrical-safety",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.woodworking-joinery",
+        "min_level": 2.5
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "home-maintenance-trades",
+        "min_level": 3.0,
+        "count": 5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains systematic fault isolation: reproduce and verify symptoms, check simplest power/fuel/supply inputs first, test one variable at a time, and look up exact model numbers and manuals.",
+        "Identifies core multimeter settings for DC voltage (batteries), AC voltage, and continuity/resistance (on unpowered circuits only), plus safe probe handling limits.",
+        "Identifies clear DIY versus licensed-professional boundaries (natural gas lines, main electrical service panels, load-bearing structural walls, pressurized refrigerant lines, and high-voltage capacitors)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Diagnoses a malfunctioning household item, bike component, or small appliance methodically using model lookup, visual inspection, and safe low-voltage/unpowered multimeter checks (battery, fuse, or continuity) without guessing.",
+        "Finds the exact replacement part by model/part number, compares repair cost against replacement lifespan, and completes a safe, clean repair (with Guide/adult supervision on mains-powered gear).",
+        "Stops cleanly whenever a fault crosses DIY safety or building-code boundaries and prepares clear diagnostic notes for a licensed plumber, electrician, or mechanic."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Successfully diagnoses and repairs at least three distinct household tools, appliances, or electronics cleanly over time, keeping a repair log of symptoms, parts, and fixes.",
+        "Coaches a peer or family member through step-by-step fault isolation on a broken item (with a Guide/adult present for electrical items) using curiosity-driven questions rather than taking over."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "How to Use a Multimeter (Voltage, Resistance & Continuity)",
+      "type": "guide",
+      "author_or_source": "iFixit",
+      "url": "https://www.ifixit.com/Guide/How+to+Use+a+Multimeter/25632",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10–15 min photo-illustrated guide",
+      "co_review_recommended": true,
+      "notes": "Clear, safe walkthrough of measuring DC batteries, testing fuses/switches for continuity, and multimeter probe safety."
+    },
+    {
+      "title": "iFixit Free Repair Manuals & Troubleshooting Guides",
+      "type": "guide",
+      "author_or_source": "iFixit",
+      "url": "https://www.ifixit.com/Guide",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Searchable step-by-step repair library",
+      "co_review_recommended": false,
+      "notes": "World's largest community repair library for looking up model numbers, symptoms, and replacement parts."
+    }
+  ]
+}

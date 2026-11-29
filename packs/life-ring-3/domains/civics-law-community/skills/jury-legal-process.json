@@ -1,0 +1,91 @@
+{
+  "id": "civics-law-community.jury-legal-process",
+  "domain_id": "civics-law-community",
+  "name": "Jury Duty, Courts & Legal Process",
+  "summary": "Understand criminal vs. civil court procedure, jury responsibilities, and small-claims or legal-aid steps.",
+  "order": 9,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.constitutional-rights",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.contracts-rights",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes criminal cases from civil disputes and explains different burdens of proof (beyond a reasonable doubt vs. preponderance of evidence).",
+        "Describes how jury summonses, voir dire, juror impartiality, and deliberation work.",
+        "Explains when small claims court, mediation, or licensed legal aid is appropriate vs. hiring an attorney."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Responds accurately to a sample jury summons scenario (employer/school notice, deferral or hardship rules, courtroom conduct, and social-media prohibition).",
+        "Organizes a complete mock small-claims evidence packet (chronology, receipts, written communications, damages calculation) and presents the claim clearly and concisely (~5 minutes, oral or written).",
+        "Evaluates a realistic mock trial fact pattern strictly against jury instructions and admissible evidence without outside assumptions."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Observes a real public court session (municipal, small claims, or district court, in person or via official court stream) and produces an accurate procedural breakdown.",
+        "Serves as lead juror, foreperson, or mock-trial advocate in a structured civic simulation, keeping deliberation grounded in the legal standard."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Jury Service",
+      "type": "guide",
+      "author_or_source": "Administrative Office of the U.S. Courts",
+      "url": "https://www.uscourts.gov/services-forms/jury-service",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min official overview & FAQ",
+      "co_review_recommended": false,
+      "notes": "Official federal court guide explaining petit vs. grand juries, voir dire, juror rules, and what to expect on a summons."
+    },
+    {
+      "title": "Criminal Cases vs. Civil Cases",
+      "type": "guide",
+      "author_or_source": "Administrative Office of the U.S. Courts",
+      "url": "https://www.uscourts.gov/about-federal-courts/types-cases/civil-cases",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min read",
+      "co_review_recommended": false,
+      "notes": "Clear side-by-side breakdown of civil vs. criminal court procedures, burdens of proof, and verdicts."
+    },
+    {
+      "title": "iCivics — Courts & Trial Simulations",
+      "type": "interactive",
+      "author_or_source": "iCivics",
+      "url": "https://www.icivics.org/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "15–20 min interactive game (Court Quest)",
+      "co_review_recommended": false,
+      "notes": "Interactive walkthrough of state vs. federal courts, appeals, and matching everyday disputes to the right forum."
+    }
+  ]
+}

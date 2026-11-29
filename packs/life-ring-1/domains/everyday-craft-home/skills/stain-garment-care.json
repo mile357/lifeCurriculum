@@ -1,0 +1,92 @@
+{
+  "id": "everyday-craft-home.stain-garment-care",
+  "domain_id": "everyday-craft-home",
+  "name": "Stain Rescue & Garment Care",
+  "summary": "Save favorite shirts, jackets, and shoes by treating common stains fast, pressing or steaming safely, and refreshing worn fabrics.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-craft-home.hand-sewing-mending",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-craft-home.laundry-care",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the golden rules of stain rescue: blot gently instead of scrubbing aggressively, match treatment to stain type (dish soap for grease, cold water for blood/mud/grass, rubbing alcohol or stain stick for ink), and NEVER put a stained item into a hot dryer before checking it.",
+        "Identifies fabric heat settings on an iron or garment steamer (low/synthetic, medium/wool, high/cotton-linen) and core burn and electrical safety rules (dry hands, upright heel rest, clear cord path, never leave a hot iron unattended, unplug after use).",
+        "Describes routine upkeep that extends the life of shoes, sweaters, and jackets—such as letting mud dry before brushing, stuffing wet shoes with paper to air-dry away from direct heat, and gently de-pilling knits."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Pre-treats and removes or noticeably lifts at least two different real or practice-swatch stains (chosen from grease/food, ink, mud, or grass) using the right method and confirms the stain is gone before heat-drying.",
+        "Presses or steams a collared shirt, trousers, or similar garment neatly using the right fabric temperature setting and zero burn or electrical safety violations (any safety violation pauses at 2.5 for safe re-practice).",
+        "Refreshes a pair of shoes, a sweater, or a jacket cleanly (such as cleaning and air-drying muddy shoes, de-pilling a knit sweater, or spot-cleaning a jacket collar and cuffs) without damaging the material."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Rescues a stubborn, set-in, or delicate-fabric garment challenge—such as removing candle wax or gum cleanly, conditioning leather boots or re-waterproofing a rain shell with DWR care, or steaming delicate pleats without scorching—and explains how the chosen method protected the material.",
+        "Coaches a beginner through diagnosing a fresh stain and safely pressing or steaming a garment (with a Guide/adult present for hot irons) using calm demonstrations and specific safety feedback without taking over the iron."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Stain Removal Guide",
+      "type": "guide",
+      "author_or_source": "American Cleaning Institute",
+      "url": "https://www.cleaninginstitute.org/clean-living/laundry-basics/stain-removal-guide",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "5–10 min A–Z searchable stain lookup",
+      "co_review_recommended": false,
+      "notes": "Fast, science-backed lookup for grease, ink, grass, mud, blood, and dozens of everyday spills before they set."
+    },
+    {
+      "title": "Press and Iron Fabrics — Step-by-Step Guide",
+      "type": "guide",
+      "author_or_source": "iFixit",
+      "url": "https://www.ifixit.com/Guide/Press+and+Iron+Fabrics/149836",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min close-up photo guide",
+      "co_review_recommended": true,
+      "notes": "Direct illustrated walkthrough of ironing vs. pressing, matching fabric heat settings, and avoiding scorches on collars and seams."
+    },
+    {
+      "title": "How to Wash and Care for Waterproof Rainwear",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/care-goretex-rainwear.html",
+      "age_band": "12-18",
+      "covers_levels": [
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "8 min illustrated technical-jacket care guide",
+      "co_review_recommended": false,
+      "notes": "Shows how to clean rain jackets and restore water-beading performance without clogging breathable membranes."
+    }
+  ]
+}

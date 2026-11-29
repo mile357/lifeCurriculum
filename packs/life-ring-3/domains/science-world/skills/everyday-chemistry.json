@@ -1,0 +1,86 @@
+{
+  "id": "science-world.everyday-chemistry",
+  "domain_id": "science-world",
+  "name": "Everyday Chemistry: Reactions & Materials",
+  "summary": "Understand pH, oxidation, solvents, and material properties—and avoid dangerous household chemical reactions.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.scientific-method",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the pH scale (acids vs. bases), neutralization, and why cleaners or foods behave differently across pH levels.",
+        "Identifies life-threatening household chemical incompatibilities (NEVER mix bleach with ammonia, vinegar/acids, or rubbing alcohol).",
+        "Explains everyday reactions including rust/oxidation, complete vs. incomplete combustion (carbon monoxide risk), surfactants/soap, and baking leavening."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Selects the right chemistry for at least three household tasks—such as acidic descalers for mineral deposits, alkaline degreasers for fats, or enzymatic cleaners for proteins—with zero chemical-safety violations.",
+        "Reads a real Safety Data Sheet (SDS) or product hazard label accurately and applies proper ventilation, PPE, and safe disposal rules.",
+        "Applies kitchen or workshop chemistry intentionally (such as Maillard browning vs. caramelization, baking-soda leavening, rust removal, or adhesive surface prep) and explains the reaction clearly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Audits a household chemical cabinet with an adult/guide to eliminate incompatible storage, clearly label hazards, and simplify to safe, effective staples.",
+        "Demonstrates and explains a safe everyday chemical process (such as acid-curdled cheesemaking, red-cabbage pH indicator testing, or rust passivation) with clean safety notes."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "PhET Chemistry Simulations — pH Scale",
+      "type": "interactive",
+      "author_or_source": "University of Colorado Boulder (PhET)",
+      "url": "https://phet.colorado.edu/en/simulations/category/chemistry",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Try 'pH Scale' & 'Reactants, Products and Leftovers' (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Interactive visual simulator for testing everyday household acids, bases, and dilution safely."
+    },
+    {
+      "title": "Chemistry 2e",
+      "type": "guide",
+      "author_or_source": "OpenStax (Rice University)",
+      "url": "https://openstax.org/details/books/chemistry-2e",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Acids/bases & oxidation-reduction intros (~20 min)",
+      "co_review_recommended": false,
+      "notes": "Free peer-reviewed chemistry reference covering pH, neutralization, oxidation, and combustion."
+    },
+    {
+      "title": "Culinary Reactions: The Everyday Chemistry of Cooking",
+      "type": "book",
+      "author_or_source": "Simon Quellen Field",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Chapters on acids/bases, leavening & Maillard browning (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Hands-on, approachable look at real chemical reactions happening every day in the kitchen."
+    }
+  ]
+}

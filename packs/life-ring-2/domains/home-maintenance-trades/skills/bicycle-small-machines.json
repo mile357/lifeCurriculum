@@ -1,0 +1,73 @@
+{
+  "id": "home-maintenance-trades.bicycle-small-machines",
+  "domain_id": "home-maintenance-trades",
+  "name": "Bicycle & Small-Equipment Maintenance",
+  "summary": "Fix flat bicycle tires, tune brakes and chains, and keep yard tools and small machines sharp and clean.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.hand-power-tools",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains the bicycle ABC Quick Check (Air pressure, Brakes, Chain/Cranks, and Quick-release or thru-axle security).",
+        "Explains how to locate an inner-tube puncture, inspect the inside of the tire casing carefully for embedded glass or thorns, and avoid pinching the tube when seating the tire bead.",
+        "Identifies proper bicycle lubrication points (and what NEVER to lubricate, such as disc brake rotors or rim braking tracks) plus basic blade sharpening and air-filter cleaning on yard tools."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Removes a bicycle wheel, removes the tire with tire levers, patches or replaces the inner tube, checks the tire casing for sharp debris, and inflates to the sidewall PSI range cleanly.",
+        "Cleans and lubricates a bicycle chain properly without excess oil, and adjusts cable tension so brakes stop crisply without rubbing.",
+        "Safely cleans, sharpens, and oils a hand pruner, shovel, or garden tool — or cleans a small-equipment air filter — wearing appropriate eye/hand protection."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Indexes a rear derailleur cleanly across all gears, replaces brake pads or cables, or trues a minor wheel wobble.",
+        "Maintains multiple household bicycles or seasonal yard tools cleanly, or coaches a younger rider through fixing their first flat tire using Active Listening and descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Park Tool Repair Help — Flat Tires, Chains & Brakes",
+      "type": "guide",
+      "author_or_source": "Park Tool",
+      "url": "https://www.parktool.com/en-us/blog/repair-help",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10–15 min illustrated & video guides",
+      "co_review_recommended": false,
+      "notes": "Industry-standard bicycle repair library covering tube replacement, chain cleaning, brake adjustments, and derailleur indexing."
+    },
+    {
+      "title": "Bike Maintenance Basics & ABC Quick Check",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/bike-maintenance.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min pre-ride & repair checklist",
+      "co_review_recommended": false,
+      "notes": "Fast, beginner-friendly walkthrough of tire pressure, brake checks, chain lube, and avoiding brake contamination."
+    }
+  ]
+}

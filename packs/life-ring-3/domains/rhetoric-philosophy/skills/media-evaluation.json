@@ -1,0 +1,92 @@
+{
+  "id": "rhetoric-philosophy.media-evaluation",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Media Literacy & Source Evaluation",
+  "summary": "Trace claims to primary sources, read laterally across independent outlets, and verify evidence before trusting or sharing.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "rhetoric-philosophy.logical-fallacies",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.fact-checking-basics",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes primary sources, peer-reviewed studies, straight news reporting, opinion commentary, sponsored content, and satire.",
+        "Explains lateral reading (checking external independent sources about a publisher) vs. vertical reading (trusting a site's own 'About' page).",
+        "Identifies how engagement algorithms, outrage framing, and financial incentives shape headlines and selective clips."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Traces a viral claim, quote, or chart back to its original primary document, full video context, or dataset to verify accuracy.",
+        "Applies lateral reading across at least three independent sources to evaluate a publisher's credibility, funding, and missing context before citing or sharing.",
+        "Verifies an image or headline statistic using reverse image search, original publication dates, and baseline denominators."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Produces a clear, non-partisan source audit (written, spoken, or visual comparison) examining how three different outlets cover the same underlying event or primary report.",
+        "Coaches a peer or family member through lateral reading and primary-source verification on two real viral claims using guiding questions without lecturing."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Intro to Lateral Reading",
+      "type": "guide",
+      "author_or_source": "Digital Inquiry Group — Civic Online Reasoning",
+      "url": "https://cor.inquirygroup.org/curriculum/intro-to-lateral-reading",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Interactive lesson & practice (~15–20 min)",
+      "co_review_recommended": false,
+      "notes": "Evidence-based Stanford-origin curriculum teaching how professional fact-checkers evaluate unfamiliar websites in seconds."
+    },
+    {
+      "title": "Lateral Reading vs. Vertical Reading",
+      "type": "guide",
+      "author_or_source": "Digital Inquiry Group — Civic Online Reasoning",
+      "url": "https://cor.inquirygroup.org/curriculum/lateral-reading-vs-vertical-reading",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Comparison exercise (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Demonstrates why staying inside a polished website fools smart readers, and how opening new tabs exposes hidden incentives."
+    },
+    {
+      "title": "Verified: How to Think Straight, Get Duped Less, and Make Better Decisions About What to Believe Online",
+      "type": "book",
+      "author_or_source": "Mike Caulfield and Sam Wineburg",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 1–3 on the SIFT method (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Practical, empowering playbook for fast source checking, tracing claims to originals, and verifying viral images."
+    }
+  ]
+}

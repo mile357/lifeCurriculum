@@ -1,0 +1,72 @@
+{
+  "id": "home-maintenance-trades.surface-repair-painting",
+  "domain_id": "home-maintenance-trades",
+  "name": "Drywall Patching, Caulking & Interior Painting",
+  "summary": "Patch wall holes smoothly, lay crisp caulk beads, and prep and paint interior surfaces without drips or mess.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.fasteners-wall-mounting",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Distinguishes spackle (nail holes and small dents), joint compound with mesh or paper tape (larger drywall patches), and primer versus finish paint coats.",
+        "Explains the difference between paintable acrylic-latex caulk (baseboards and trim) and 100% silicone caulk (wet tubs, sinks, and showers).",
+        "Explains proper room prep sequence (drop cloths, removing switch/outlet plates with power safe, cleaning grease, taping edges, cutting in before rolling)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Patches nail holes or small drywall dents cleanly, feathering edges and sanding flush so the patch blends smoothly under paint (on a household wall or practice drywall board).",
+        "Applies a smooth, consistent, void-free bead of caulk along a tub seam, sink backsplash, baseboard trim, or practice corner.",
+        "Cuts in clean edges with an angled sash brush, rolls an even coat without heavy lap marks or splatters, and cleans and stores brushes and rollers properly."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Completes a 'California patch' or backed drywall repair on a doorknob-sized hole and blends surrounding wall texture cleanly.",
+        "Refreshes an entire room or accent wall (prep, patch, prime, two coats, trim) to move-in standard, or coaches a beginner through cutting in and caulking using descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "How to Patch Drywall & Paint a Room Cleanly",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/painting",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10–15 min illustrated prep & painting guides",
+      "co_review_recommended": false,
+      "notes": "Step-by-step guides for feathering drywall compound, cutting in with an angled brush, and avoiding roller lap marks."
+    },
+    {
+      "title": "How to Caulk Like a Pro — Acrylic Latex vs. Silicone",
+      "type": "guide",
+      "author_or_source": "Family Handyman",
+      "url": "https://www.familyhandyman.com/list/tips-for-caulking-like-a-pro/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min visual guide",
+      "co_review_recommended": false,
+      "notes": "Explains selecting silicone vs. paintable latex caulk, cutting the nozzle angle, and smoothing a crisp bead."
+    }
+  ]
+}

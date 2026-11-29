@@ -1,0 +1,77 @@
+{
+  "id": "relationships-social.conflict-resolution",
+  "domain_id": "relationships-social",
+  "name": "Conflict Resolution & Repair",
+  "summary": "De-escalate heated disagreements, offer sincere non-defensive apologies, repair trust, and mediate fair solutions.",
+  "order": 9,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.difficult-conversations",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.teamwork-feedback",
+        "min_level": 2.5
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies escalation traps (defensiveness, contempt, bringing up unrelated past grievances, absolute 'always/never' labels).",
+        "Lists the core elements of a complete apology: naming the specific harm, owning impact without 'but/if you hadn't' deflections, making concrete repair, and changing future behavior.",
+        "Explains the role of a neutral mediator vs. taking sides or imposing a top-down verdict."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "De-escalates a live or roleplayed disagreement by lowering voice volume, summarizing the other person's viewpoint accurately, and naming shared goals.",
+        "Delivers a sincere, complete apology (owning specific harm and impact without 'but/if you hadn't' deflections) after making a mistake and follows through on the stated repair.",
+        "Guides two disagreeing peers (live or in a structured roleplay) through a Method III repair conversation so each is heard and both agree on concrete next steps."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Repairs a strained relationship or team rift with patience, full accountability, and documented behavioral follow-through.",
+        "Serves as a peer mediator in a school, camp, club, or community group, helping teammates surface underlying needs and reach fair agreements."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Making an Effective Apology",
+      "type": "guide",
+      "author_or_source": "Greater Good in Action (UC Berkeley)",
+      "url": "https://ggia.berkeley.edu/practice/making_an_effective_apology",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min research-backed practice guide",
+      "co_review_recommended": false,
+      "notes": "Clear checklist of the exact components that make an apology repair trust instead of sounding like an excuse."
+    },
+    {
+      "title": "The Seven Principles for Making Marriage Work (Four Horsemen & Repair)",
+      "type": "book",
+      "author_or_source": "John M. Gottman & Nan Silver",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 2: The Four Horsemen & Repair Attempts (~25 pages)",
+      "co_review_recommended": true,
+      "notes": "Classic research on criticism, contempt, defensiveness, and stonewalling—and the concrete antidotes that de-escalate any relationship; best co-read with a Guide."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "science-world.weather-climate",
+  "domain_id": "science-world",
+  "name": "Weather, Atmosphere & Climate Systems",
+  "summary": "Read synoptic weather maps, pressure systems, and cloud signals, and distinguish short-term weather from long-term climate.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.everyday-physics",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.ecology-systems",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains high vs. low pressure systems, cold/warm fronts, dew point vs. relative humidity, and orographic rain shadows.",
+        "Identifies key cloud types (cumulus, cumulonimbus, stratus, cirrus, lenticular) and the incoming weather shifts or hazards they signal.",
+        "Distinguishes short-term weather variability from long-term climate averages and explains the greenhouse energy-balance mechanism."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads a live synoptic surface weather map (isobars, cold/warm fronts, wind barbs, and radar loops) to forecast 24–48 hour local conditions accurately.",
+        "Assesses outdoor weather hazards—lightning timing/shelter rules, flash-flood terrain, heat index, wind chill, and fire weather—before an outing with zero safety-protocol oversights.",
+        "Interprets local historical climate data (frost dates, seasonal precipitation norms, or heating/cooling degree days) to plan gardening, travel, or seasonal prep."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Keeps a bounded 14–30 day local weather log comparing barometric and cloud observations against official forecast models and tracks forecast error.",
+        "Explains a regional climate driver (such as ENSO El Nino/La Nina, jet stream shifts, or ocean heat capacity) clearly using primary NOAA or NASA datasets."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "JetStream — An Online School for Weather",
+      "type": "guide",
+      "author_or_source": "National Weather Service (NOAA)",
+      "url": "https://www.weather.gov/jetstream/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Synoptic maps, clouds & lightning sections (~20 min)",
+      "co_review_recommended": false,
+      "notes": "Authoritative, illustrated NWS school teaching how to read surface weather maps, fronts, isobars, and cloud signals."
+    },
+    {
+      "title": "NASA Climate Change — Vital Signs of the Planet",
+      "type": "guide",
+      "author_or_source": "NASA",
+      "url": "https://climate.nasa.gov/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Weather vs. climate & greenhouse effect pages (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Primary NASA earth-observation datasets and plain-language explanations of atmospheric energy balance."
+    },
+    {
+      "title": "The Cloudspotter's Guide",
+      "type": "book",
+      "author_or_source": "Gavin Pretor-Pinney",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Chapters on cumulus, cumulonimbus, stratus & cirrus (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Witty, memorable field guide to identifying cloud formations and reading what the sky is signaling."
+    }
+  ]
+}

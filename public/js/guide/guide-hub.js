@@ -2,22 +2,18 @@
  * LifeCurriculum — Guide Hub Orchestrator & Team Launch Card
  */
 
-import { apiFetch } from "../api.js?v=20";
-import { appHooks, appState } from "../state.js?v=20";
-import { clear, el } from "../ui-kit.js?v=20";
-import { renderGuideAuditTab } from "./guide-audit.js?v=20";
-import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=20";
-import { renderGuideOverviewTab } from "./guide-overview.js?v=20";
-import { renderGuidePeopleTab } from "./guide-people.js?v=20";
-import { renderGuidePlacementsTab } from "./guide-placements.js?v=20";
-import { renderGuideSignoffTab } from "./guide-signoff.js?v=20";
+import { apiFetch } from "../api.js?v=27";
+import { appHooks, appState } from "../state.js?v=27";
+import { clear, el } from "../ui-kit.js?v=27";
+import { renderGuideAuditTab } from "./guide-audit.js?v=27";
+import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=27";
+import { renderGuideOverviewTab } from "./guide-overview.js?v=27";
+import { renderGuidePeopleTab } from "./guide-people.js?v=27";
 
 const LAUNCH_CARD_DISMISSED_KEY = "lc_launch_card_dismissed_v1";
 
 const GUIDE_TABS = [
   ["overview", "Team Overview"],
-  ["placements", "Level Checks"],
-  ["signoff", "Quick Sign-Off"],
   ["audit", "Audit & Rollback"],
   ["curriculum", "Curriculum & Sync"],
   ["people", "People & PINs"],
@@ -145,9 +141,9 @@ function buildTeamLaunchCard(users, switchTab) {
         3,
         hasAnyEndorsement,
         "Try an In-Person Sign-Off",
-        "Watch a real-world demonstration and record your first Guide sign-off.",
-        "Open Quick Sign-Off",
-        () => switchTab("signoff"),
+        "Watch a real-world demonstration and record your first Guide sign-off from Team Overview.",
+        "Go to Team Overview",
+        () => switchTab("overview"),
         false
       ),
       el("p", {
@@ -230,10 +226,6 @@ export async function renderGuideHub() {
   try {
     if (appState.adminTab === "overview") {
       await renderGuideOverviewTab(tabContent, { switchTab });
-    } else if (appState.adminTab === "placements") {
-      await renderGuidePlacementsTab(tabContent);
-    } else if (appState.adminTab === "signoff") {
-      await renderGuideSignoffTab(tabContent);
     } else if (appState.adminTab === "audit") {
       await renderGuideAuditTab(tabContent);
     } else if (appState.adminTab === "curriculum") {

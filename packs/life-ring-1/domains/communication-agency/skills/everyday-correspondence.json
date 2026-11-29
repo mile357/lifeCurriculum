@@ -1,0 +1,87 @@
+{
+  "id": "communication-agency.everyday-correspondence",
+  "domain_id": "communication-agency",
+  "name": "Everyday Emails, Notes & Phone Calls",
+  "summary": "Send clear, courteous emails, texts, thank-you notes, and phone voicemails to coaches, teachers, neighbors, or businesses that get prompt answers.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.clear-explaining",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies the core parts of a clear message or email: specific subject line, greeting with the person's name, main question or ask up front, brief context, and clear sign-off.",
+        "Identifies the key elements of a clear phone call or voicemail (your name, brief reason for calling, and slowly repeating your callback number).",
+        "Recognizes common message pitfalls to catch before sending (wrong recipient or 'Reply All' mistake, missing attachment, overly abrupt tone, or oversharing private personal details)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Composes and sends (or delivers) two real-world outreach items across chosen formats—such as a clear email/text request or thank-you note AND a brief phone call or voicemail to a coach, neighbor, teacher, or local business (templates, spellcheck, speech-to-text, and written phone cue cards are fully allowed).",
+        "Runs a deliberate pre-send check on every written message—verifying the recipient address, subject line, attachment, tone, and privacy—before hitting send.",
+        "Communicates the main ask, thank-you, or scheduling detail clearly enough that the recipient has everything needed to respond without extra back-and-forth."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Handles a trickier real-world correspondence situation calmly and clearly—such as writing a polite follow-up after no reply, resolving a billing/order mix-up with customer support, or coordinating a multi-person schedule thread with zero confusion.",
+        "Coaches a peer or younger learner through drafting their first real email or phone-call cue card—helping them sharpen the subject line and clear ask using Active Listening and descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Email Etiquette and Safety",
+      "type": "guide",
+      "author_or_source": "GCFGlobal",
+      "url": "https://edu.gcfglobal.org/en/email101/email-etiquette-and-safety/1/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min illustrated guide",
+      "co_review_recommended": false,
+      "notes": "Visual, beginner-friendly walkthrough of informative subject lines, clear openings, reply-all safety, and pre-send checks."
+    },
+    {
+      "title": "Email Etiquette",
+      "type": "guide",
+      "author_or_source": "Purdue Online Writing Lab (OWL)",
+      "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/email_etiquette.html",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "8 min read",
+      "co_review_recommended": false,
+      "notes": "Practical checklist for writing direct, courteous emails to adults, teachers, coaches, and organizations."
+    },
+    {
+      "title": "Business Communication",
+      "type": "guide",
+      "author_or_source": "GCFGlobal",
+      "url": "https://edu.gcfglobal.org/en/business-communication/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10–15 min self-paced lessons",
+      "co_review_recommended": false,
+      "notes": "Free bite-sized modules covering clear written requests, polite follow-ups, and confident everyday phone outreach."
+    }
+  ]
+}

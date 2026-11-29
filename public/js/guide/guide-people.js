@@ -2,15 +2,15 @@
  * LifeCurriculum — Guide Hub: People & PINs
  */
 
-import { apiFetch } from "../api.js?v=20";
-import { appHooks, appState } from "../state.js?v=20";
+import { apiFetch } from "../api.js?v=27";
+import { appHooks, appState } from "../state.js?v=27";
 import {
   clear,
   confirmActionDialog,
   el,
   openDialogModal,
   showToast,
-} from "../ui-kit.js?v=20";
+} from "../ui-kit.js?v=27";
 
 export async function renderGuidePeopleTab(container, { onRefreshHub } = {}) {
   const users = appState.adminUsers || [];

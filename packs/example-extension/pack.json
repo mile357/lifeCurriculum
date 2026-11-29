@@ -4,7 +4,18 @@
   "version": "1.0.0",
   "description": "Sample third-party drop-in extension pack adding backcountry swimming safety, canoe craft, and cold-water river rescue awareness with zero core modifications.",
   "author": "LifeCurriculum Community",
-  "source_repo": "",
+  "source_repo": "https://github.com/mile357/lifeCurriculum",
   "source_branch": "main",
-  "source_path": "packs/example-extension"
+  "source_path": "packs/example-extension",
+  "tree_id": "life-curriculum",
+  "tree_name": "Life Curriculum",
+  "default_disabled": true,
+  "requires": [
+    {
+      "id": "life-ring-2",
+      "source_repo": "https://github.com/mile357/lifeCurriculum",
+      "source_branch": "main",
+      "source_path": "packs/life-ring-2"
+    }
+  ]
 }

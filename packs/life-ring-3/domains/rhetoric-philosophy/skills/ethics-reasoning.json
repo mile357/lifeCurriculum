@@ -1,0 +1,91 @@
+{
+  "id": "rhetoric-philosophy.ethics-reasoning",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Ethics & Moral Frameworks",
+  "summary": "Analyze real-world moral dilemmas using consequentialist, deontological, and virtue-ethics lenses to make principled choices.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "rhetoric-philosophy.argument-structure",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "rhetoric-philosophy.cognitive-biases",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the core logic and blind spots of three major frameworks: consequentialism (outcomes), deontology (duties/rights), and virtue ethics (character).",
+        "Distinguishes descriptive claims ('what people do') from normative claims ('what one ought to do').",
+        "Identifies conflicts between competing genuine goods (such as honesty vs. kindness, privacy vs. safety, or individual liberty vs. collective harm)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Analyzes a realistic ethical dilemma (school, workplace, civic, medical, or personal) systematically through all three moral lenses (written, spoken, or diagrammed).",
+        "Identifies common moral rationalizations (such as diffusion of responsibility or 'everyone does it') and states explicit principles guiding a choice.",
+        "Defends a concrete ethical decision in writing or discussion, openly acknowledging its hardest trade-offs and obligations."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Drafts a clear, actionable personal or team code of conduct grounded in consistent principles and stress-tested against at least three realistic edge cases.",
+        "Facilitates an ethics case-study discussion with peers, surfacing unexamined stakeholders and second-order consequences using Active Listening."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "A Framework for Ethical Decision Making",
+      "type": "guide",
+      "author_or_source": "Markkula Center for Applied Ethics — Santa Clara University",
+      "url": "https://www.scu.edu/ethics/ethics-resources/a-framework-for-ethical-decision-making/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Structured 6-lens framework (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Widely used university guide comparing Utilitarian, Rights/Duty, Justice, Common Good, Virtue, and Care ethics side-by-side."
+    },
+    {
+      "title": "Justice: What's the Right Thing to Do?",
+      "type": "book",
+      "author_or_source": "Michael J. Sandel",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 1–2 (Utilitarianism) & Ch. 5 (Kant/Duty, ~45 pages)",
+      "co_review_recommended": false,
+      "notes": "Engaging real-world case studies contrasting consequentialist, deontological, and virtue-based moral reasoning."
+    },
+    {
+      "title": "Internet Encyclopedia of Philosophy — Ethics",
+      "type": "guide",
+      "author_or_source": "Internet Encyclopedia of Philosophy (IEP)",
+      "url": "https://iep.utm.edu/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Normative ethics overview (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Peer-reviewed reference explaining descriptive vs. normative claims and major ethical traditions."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "science-world.earth-space",
+  "domain_id": "science-world",
+  "name": "Earth Systems & Astronomy Fundamentals",
+  "summary": "Understand plate tectonics, soils, seasons, lunar phases, orbital scales, and real night-sky orientation.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.everyday-physics",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains what actually causes Earth's seasons (axial tilt, not distance to the Sun) and lunar phases (Earth-Moon-Sun geometry).",
+        "Describes plate tectonics, earthquakes, volcanism, igneous/sedimentary/metamorphic rock cycles, and how topsoil forms over centuries.",
+        "Explains astronomical distance scales (Earth-Moon, Astronomical Unit, light-year) and why stars appear to rotate around celestial poles."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Locates Polaris (or the Southern Cross), at least three seasonal constellations, and any visible planets in the night sky using star-hopping or a paper star wheel rather than a phone AR app.",
+        "Reads local topographic and geologic hazard maps to identify floodplains, landslide zones, soil drainage, or nearby fault lines.",
+        "Estimates solar altitude and sun arc across solstices and equinoxes for practical garden sun mapping, passive-solar siting, or camp orientation."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Leads a night-sky observation session explaining planetary motion, lunar tides, and deep-sky objects using binoculars or a telescope.",
+        "Documents local geological formations and soil horizons in a field notebook or visual brief explaining the region's natural history."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "NASA Space Place — Earth & Solar System",
+      "type": "guide",
+      "author_or_source": "NASA",
+      "url": "https://spaceplace.nasa.gov/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Seasons, moon phases & scale guides (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Clear visual explanations of axial tilt, lunar phases, orbital distances, and Earth systems."
+    },
+    {
+      "title": "Astronomy 2e",
+      "type": "guide",
+      "author_or_source": "OpenStax (Rice University)",
+      "url": "https://openstax.org/subjects/science",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 4 ('Earth, Moon, and Sky', ~20 min)",
+      "co_review_recommended": false,
+      "notes": "Free peer-reviewed astronomy textbook covering celestial coordinates, solstices, lunar phases, and cosmic scales."
+    },
+    {
+      "title": "The Stars: A New Way to See Them",
+      "type": "book",
+      "author_or_source": "H. A. Rey",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Seasonal sky charts & star-hopping intro (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Beloved, intuitive star-chart classic that makes finding Polaris and seasonal constellations effortless without an app."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "self-leadership-habits.personal-routines",
+  "domain_id": "self-leadership-habits",
+  "name": "Designing Your Own Routines",
+  "summary": "Build a tiny 3-step morning or evening routine anchored to cues you choose so your days run smoothly on your terms.",
+  "order": 3,
+  "skill_type": "habit",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.mini-mission-planning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the Tiny Habits recipe (Anchor Moment → Tiny Behavior → Immediate Celebration / 'Shine') and why feeling a quick win wires a habit faster than willpower.",
+        "Identifies how reducing friction (such as staging gear the night before or posting a visible checklist) makes a routine easier to start.",
+        "Distinguishes a realistic 3-step anchored routine from an overloaded checklist, and explains why bouncing back after a missed day beats all-or-nothing quitting."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Designs a self-chosen 3-step morning or evening checklist where each step hooks onto an existing daily anchor cue (e.g., putting on shoes, brushing teeth, or setting down a backpack).",
+        "Runs a bounded 7-day routine experiment using self-chosen supports (visual checklist, phone alarm, or staged items), completing the routine on at least 5 of 7 days with an immediate personal celebration.",
+        "Recovers gracefully after any missed or messy day by identifying one friction point and adjusting the cue, order, or step size rather than abandoning the routine."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Adapts your personal routine smoothly during a real schedule disruption (travel, camp, illness, or weekend shift) by crafting a stripped-down 'minimum viable' version and noting what held up.",
+        "Guides a peer or younger learner in designing their own 3-step Tiny Habits anchor checklist using Active Listening and zero nagging."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Tiny Habits Method",
+      "type": "guide",
+      "author_or_source": "BJ Fogg / Tiny Habits",
+      "url": "https://tinyhabits.com/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "5–10 min read",
+      "co_review_recommended": false,
+      "notes": "Official overview of the Anchor → Tiny Behavior → Celebration method that turns small self-chosen routines into automatic wins."
+    },
+    {
+      "title": "ADHD and routines: How to build habits that stick",
+      "type": "guide",
+      "author_or_source": "Understood.org",
+      "url": "https://www.understood.org/en/articles/adhd-and-routines-how-to-build-habits-that-stick",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": false,
+      "notes": "Practical, neurodiversity-affirming guide to visual cues, friction reduction, and gentle resets after an off day."
+    },
+    {
+      "title": "Tiny Habits: The Small Changes That Change Everything",
+      "type": "book",
+      "author_or_source": "BJ Fogg",
+      "isbn": "978-0358362777",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 2–5: Anchors, Tiny Steps & Shine (~60 pages)",
+      "co_review_recommended": true,
+      "notes": "Best for teens or parent/learner co-reading; explains the science behind anchor moments, simplicity, and celebrating tiny wins."
+    }
+  ]
+}

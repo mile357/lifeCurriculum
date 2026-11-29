@@ -1,0 +1,91 @@
+{
+  "id": "science-world.energy-infrastructure",
+  "domain_id": "science-world",
+  "name": "Energy, Grid & Modern Infrastructure",
+  "summary": "Analyze power generation, storage, transmission, water treatment, and real engineering trade-offs across modern infrastructure.",
+  "order": 9,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.everyday-physics",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.weather-climate",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes power (kW) from energy (kWh) and explains grid baseload, dispatchable generation, intermittency, and frequency stability.",
+        "Compares energy density, capacity factor, land footprint, emissions, and storage needs across natural gas, coal, nuclear, hydro, wind, and solar.",
+        "Explains how municipal drinking water treatment, wastewater treatment, and stormwater systems protect public health."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads a real or realistic sample household utility bill accurately—calculating kWh rates, time-of-use peak charges, therms, and tiered water pricing (calculator welcome).",
+        "Evaluates an energy or electrification choice (such as heat pump vs. gas furnace, EV vs. hybrid, or rooftop solar + battery payback) using realistic lifecycle cost and emissions math.",
+        "Traces where your community's electricity, drinking water, wastewater, and solid waste actually come from and go."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Builds a quantitative household or local resilience plan accounting for peak winter/summer loads, backup power hours, and realistic payback periods.",
+        "Tours or researches a local utility facility (water treatment plant, substation, or recycling/MRF facility) and briefs peers on its key bottlenecks and trade-offs."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Energy Explained",
+      "type": "guide",
+      "author_or_source": "U.S. Energy Information Administration (EIA)",
+      "url": "https://www.eia.gov/energyexplained/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Electricity & energy sources modules (~20 min)",
+      "co_review_recommended": false,
+      "notes": "Objective, data-rich federal guide to kW vs. kWh, grid delivery, and comparing fossil, nuclear, hydro, wind, and solar."
+    },
+    {
+      "title": "Water Science School — Water Use & Treatment",
+      "type": "guide",
+      "author_or_source": "U.S. Geological Survey (USGS)",
+      "url": "https://www.usgs.gov/special-topics/water-science-school",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Drinking water & wastewater treatment overview (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Clear walkthrough of how municipal water supply, filtration, and wastewater treatment keep communities healthy."
+    },
+    {
+      "title": "Sustainable Energy — Without the Hot Air",
+      "type": "book",
+      "author_or_source": "David J. C. MacKay",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Part I intro on kWh/day arithmetic (~30 pages)",
+      "co_review_recommended": false,
+      "notes": "Classic, transparent back-of-the-envelope energy math comparing real consumption against generation sources."
+    }
+  ]
+}

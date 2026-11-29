@@ -120,16 +120,29 @@ class TestPacksAndGraph(unittest.TestCase):
         self.tmpdir.cleanup()
 
     def test_live_repo_catalog_loads_cleanly_and_validates(self) -> None:
-        catalog = packs.load_catalog(self.conn, packs_dir=REPO_PACKS_DIR, include_disabled=False)
-        self.assertIn("core", catalog["packs"])
-        self.assertIn("backcountry-aquatics", catalog["packs"])
-        self.assertEqual(len(catalog["domains"]), 16)
-        self.assertEqual(len(catalog["skills"]), 154)
-        self.assertEqual(len(catalog["quizzes"]), 16)
+        # Default boot: 3 Life Curriculum ring packs enabled; backcountry-aquatics installed & disabled by default
+        active_catalog = packs.load_catalog(self.conn, packs_dir=REPO_PACKS_DIR, include_disabled=False)
+        self.assertIn("life-ring-1", active_catalog["packs"])
+        self.assertIn("life-ring-2", active_catalog["packs"])
+        self.assertIn("life-ring-3", active_catalog["packs"])
+        self.assertNotIn("backcountry-aquatics", active_catalog["packs"])
+        self.assertIn("backcountry-aquatics", active_catalog["disabled_pack_ids"])
+        self.assertEqual(len(active_catalog["domains"]), 15)
+        self.assertEqual(len(active_catalog["skills"]), 151)
+        self.assertEqual(len(active_catalog["trees"]), 1)
+        self.assertEqual(active_catalog["trees"][0]["id"], "life-curriculum")
 
-        errors = graph.validate_catalog(catalog)
+        # Full catalog including disabled packs validates cleanly with 0 errors
+        full_catalog = packs.load_catalog(self.conn, packs_dir=REPO_PACKS_DIR, include_disabled=True)
+        self.assertIn("backcountry-aquatics", full_catalog["packs"])
+        self.assertTrue(full_catalog["packs"]["backcountry-aquatics"]["disabled"])
+        self.assertEqual(len(full_catalog["domains"]), 16)
+        self.assertEqual(len(full_catalog["skills"]), 154)
+        self.assertEqual(len(full_catalog["quizzes"]), 16)
+
+        errors = graph.validate_catalog(full_catalog)
         self.assertEqual(errors, [])
-        cycles = graph.detect_cycles(catalog)
+        cycles = graph.detect_cycles(full_catalog)
         self.assertEqual(cycles, [])
 
     def test_non_destructive_overrides_hide_toggle_and_disabled_prereq_bypass(self) -> None:
@@ -980,6 +993,131 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
         codes = {w["code"] for w in cat_resilient.get("warnings", [])}
         self.assertIn("pack_load_error", codes)
         self.assertIn("domain_id_collision", codes)
+
+    def test_soft_and_hard_dependencies_multi_tree_and_github_install_remove(self) -> None:
+        # 1. Soft dependency: disabling life-ring-1 lets life-ring-3 run standalone cleanly
+        res_dis = packs.set_pack_disabled(
+            self.conn, "life-ring-1", disabled=True, cascade=False, packs_dir=REPO_PACKS_DIR
+        )
+        self.assertTrue(res_dis["ok"])
+        self.assertIn("life-ring-3", {p["id"] for p in res_dis["soft_dependents"]})
+
+        cat_no_r1 = packs.load_catalog(self.conn, packs_dir=REPO_PACKS_DIR, include_disabled=False)
+        self.assertNotIn("life-ring-1", cat_no_r1["packs"])
+        self.assertIn("life-ring-3", cat_no_r1["packs"])
+        # Ring 2 and Ring 3 still share the Life Curriculum tree via tree_id
+        self.assertEqual(len(cat_no_r1["trees"]), 1)
+        self.assertEqual(cat_no_r1["trees"][0]["id"], "life-curriculum")
+        # Personal Finance soft prerequisites auto-satisfy when Ring 1 is disabled
+        ev_no_r1 = graph.evaluate_learner_graph(cat_no_r1, {})
+        self.assertTrue(ev_no_r1["domains"]["personal-finance"]["unlocked"])
+
+        # 2. Hard dependency: enabling backcountry-aquatics when life-ring-2 is disabled requires confirmation
+        packs.set_pack_disabled(
+            self.conn, "life-ring-2", disabled=True, cascade=False, packs_dir=REPO_PACKS_DIR
+        )
+        en_confirm = packs.set_pack_disabled(
+            self.conn, "backcountry-aquatics", disabled=False, cascade=False, packs_dir=REPO_PACKS_DIR
+        )
+        self.assertFalse(en_confirm["ok"])
+        self.assertTrue(en_confirm["requires_confirmation"])
+        self.assertEqual([p["id"] for p in en_confirm["affected_packs"]], ["life-ring-2"])
+
+        en_cascade = packs.set_pack_disabled(
+            self.conn, "backcountry-aquatics", disabled=False, cascade=True, packs_dir=REPO_PACKS_DIR
+        )
+        self.assertTrue(en_cascade["ok"])
+        self.assertEqual(set(en_cascade["updated_pack_ids"]), {"backcountry-aquatics", "life-ring-2"})
+
+        # Disabling life-ring-2 while backcountry-aquatics is enabled requires confirmation
+        dis_confirm = packs.set_pack_disabled(
+            self.conn, "life-ring-2", disabled=True, cascade=False, packs_dir=REPO_PACKS_DIR
+        )
+        self.assertFalse(dis_confirm["ok"])
+        self.assertTrue(dis_confirm["requires_confirmation"])
+        self.assertEqual([p["id"] for p in dis_confirm["affected_packs"]], ["backcountry-aquatics"])
+
+        # 3. Inspect & install an independent pack from a mock GitHub repo -> creates a 2nd tree!
+        mock_repo = Path(self.tmpdir.name) / "mock_it_repo"
+        it_dir = mock_repo / "packs" / "it-support"
+        (it_dir / "domains" / "helpdesk" / "skills").mkdir(parents=True, exist_ok=True)
+        (it_dir / "pack.json").write_text(
+            json.dumps(
+                {
+                    "id": "it-support",
+                    "name": "IT Support Technician",
+                    "version": "1.0.0",
+                    "description": "Independent workplace IT track.",
+                    "ring_titles": {"1": "TIER 1 · HELPDESK"},
+                }
+            ),
+            encoding="utf-8",
+        )
+        (it_dir / "domains" / "helpdesk" / "domain.json").write_text(
+            json.dumps(
+                {
+                    "id": "helpdesk",
+                    "name": "Helpdesk Fundamentals",
+                    "short_name": "Helpdesk",
+                    "ring": 1,
+                    "order": 1,
+                    "description": "Triage and resolve common tickets.",
+                    "unlock_rules": None,
+                }
+            ),
+            encoding="utf-8",
+        )
+        (it_dir / "domains" / "helpdesk" / "skills" / "ticket-triage.json").write_text(
+            json.dumps(
+                {
+                    "id": "helpdesk.ticket-triage",
+                    "domain_id": "helpdesk",
+                    "name": "Ticket Triage",
+                    "summary": "Prioritize and route incoming support requests.",
+                    "order": 1,
+                    "unlock_rules": None,
+                    "scale": {
+                        "2.0": {"label": "Foundational", "criteria": ["Classifies severity accurately."]},
+                        "3.0": {"label": "Mastery", "criteria": ["Triages a full queue independently."]},
+                        "4.0": {"label": "Above", "criteria": ["Coaches a teammate on triage."]},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        inspected = sync.inspect_github_repo(
+            self.conn,
+            repo_url="https://github.com/example/it-curriculum",
+            branch="main",
+            packs_dir=self.local_packs,
+            fetcher=lambda r, b, s: mock_repo,
+        )
+        self.assertEqual(len(inspected["packs"]), 1)
+        self.assertEqual(inspected["packs"][0]["pack_id"], "it-support")
+        self.assertTrue(inspected["packs"][0]["valid"])
+
+        installed = sync.install_packs_from_session(
+            self.conn,
+            session_token=inspected["session_token"],
+            pack_ids=["it-support"],
+            packs_dir=self.local_packs,
+        )
+        self.assertTrue(installed["ok"])
+        self.assertEqual(installed["installed_pack_ids"], ["it-support"])
+
+        cat_two_trees = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
+        tree_ids = [t["id"] for t in cat_two_trees["trees"]]
+        self.assertEqual(len(tree_ids), 2)
+        self.assertIn("it-support", tree_ids)
+        self.assertIn("demo", tree_ids)
+
+        # 4. Removing it-support cleans up files & pack_sources cleanly
+        rem = sync.remove_pack(self.conn, "it-support", cascade=False, packs_dir=self.local_packs)
+        self.assertTrue(rem["ok"])
+        self.assertFalse((self.local_packs / "it-support").exists())
+        cat_after_rem = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
+        self.assertEqual(len(cat_after_rem["trees"]), 1)
 
 
 if __name__ == "__main__":

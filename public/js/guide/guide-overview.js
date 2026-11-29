@@ -2,14 +2,115 @@
  * LifeCurriculum — Guide Hub: Team Overview
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=20";
-import { apiFetch } from "../api.js?v=20";
-import { formatLevel } from "../constants.js?v=20";
-import { openSignoffModal, openSkillModal } from "../modals.js?v=20";
-import { appHooks, appState } from "../state.js?v=20";
-import { clear, el } from "../ui-kit.js?v=20";
+import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=27";
+import { apiFetch } from "../api.js?v=27";
+import { formatLevel } from "../constants.js?v=27";
+import { openSignoffModal, openSkillModal } from "../modals.js?v=27";
+import { appHooks, appState } from "../state.js?v=27";
+import { clear, el, openDialogModal } from "../ui-kit.js?v=27";
+import { openPlacementReviewModal } from "./guide-placements.js?v=27";
 
 let overviewLoadSeq = 0;
+
+function openQuickSkillPicker(learner, data) {
+  const domainsById = new Map((data.domains || []).map((d) => [d.id, d]));
+  const unlockedSkills = (data.skills || [])
+    .filter((s) => s.status !== "locked")
+    .sort((a, b) => {
+      if (Boolean(a.is_active) !== Boolean(b.is_active)) return a.is_active ? -1 : 1;
+      return String(a.name || a.id).localeCompare(String(b.name || b.id));
+    });
+
+  openDialogModal({
+    eyebrow: `Sign Off · ${learner.name}`,
+    title: "Choose a Skill",
+    renderBody: (body, close) => {
+      const searchInput = el("input", {
+        type: "search",
+        class: "metro-input",
+        placeholder: "Search unlocked skills or domains…",
+      });
+      const listWrap = el("div", {
+        class: "slot-body",
+        style: { padding: "10px 0 0", maxHeight: "52vh", overflowY: "auto" },
+      });
+
+      const renderList = () => {
+        clear(listWrap);
+        const q = searchInput.value.trim().toLowerCase();
+        const matches = unlockedSkills.filter((s) => {
+          if (!q) return true;
+          const dom = domainsById.get(s.domain_id);
+          const domName = dom ? dom.name.toLowerCase() : "";
+          return (
+            String(s.name || "").toLowerCase().includes(q) ||
+            domName.includes(q)
+          );
+        });
+
+        if (matches.length === 0) {
+          listWrap.appendChild(
+            el("p", {
+              class: "muted-copy",
+              text: q ? "No matching unlocked skills." : "No unlocked skills available yet.",
+            })
+          );
+          return;
+        }
+
+        matches.slice(0, 40).forEach((skill) => {
+          const dom = domainsById.get(skill.domain_id);
+          listWrap.appendChild(
+            el(
+              "button",
+              {
+                type: "button",
+                class: "metro-list-item",
+                style: {
+                  width: "100%",
+                  textAlign: "left",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "12px",
+                  cursor: "pointer",
+                },
+                onClick: () => {
+                  close();
+                  appState.inspectingLearnerId = learner.id;
+                  appState.learnerState = data;
+                  openSignoffModal(skill.id);
+                },
+              },
+              [
+                el("div", {}, [
+                  el("div", { class: "chip-list", style: { alignItems: "center" } }, [
+                    el("strong", { text: skill.name }),
+                    skill.is_active ? el("span", { class: "badge accent", text: "Active" }) : null,
+                  ]),
+                  el("div", {
+                    class: "muted-copy",
+                    text: dom ? dom.name : skill.domain_id,
+                  }),
+                ]),
+                el("span", {
+                  class: "badge tabular",
+                  text: formatLevel(skill.effective_level),
+                }),
+              ]
+            )
+          );
+        });
+      };
+
+      searchInput.addEventListener("input", renderList);
+      body.appendChild(searchInput);
+      body.appendChild(listWrap);
+      renderList();
+      requestAnimationFrame(() => searchInput.focus());
+    },
+  });
+}
 
 export async function renderGuideOverviewTab(container, { switchTab } = {}) {
   const reqId = ++overviewLoadSeq;
@@ -72,15 +173,52 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
 
   const submissions = placementsRes.submissions || placementsRes.placements || [];
   const pendingByLearnerId = new Map();
+  const learnerIdSet = new Set(learners.map((l) => Number(l.id)));
+  const otherPending = [];
   submissions.forEach((sub) => {
     const lid = Number(sub.learner_id);
-    pendingByLearnerId.set(lid, (pendingByLearnerId.get(lid) || 0) + 1);
+    if (!pendingByLearnerId.has(lid)) pendingByLearnerId.set(lid, []);
+    pendingByLearnerId.get(lid).push(sub);
+    if (!learnerIdSet.has(lid)) otherPending.push(sub);
   });
+
+  if (otherPending.length > 0) {
+    container.appendChild(
+      el(
+        "div",
+        {
+          class: "callout-banner info",
+          style: {
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+          },
+        },
+        [
+          el("strong", {
+            text: `${otherPending.length} pending Level Check${otherPending.length === 1 ? "" : "s"} awaiting review.`,
+          }),
+          el("button", {
+            type: "button",
+            class: "metro-btn accent sm",
+            text: "Review Now",
+            onClick: () =>
+              openPlacementReviewModal(otherPending, {
+                onReviewed: () => renderGuideOverviewTab(container, { switchTab }),
+              }),
+          }),
+        ]
+      )
+    );
+  }
 
   const grid = el("div", { class: "cards-grid" });
 
   learnerResults.forEach(({ learner, data, error }) => {
-    const pendingCount = pendingByLearnerId.get(Number(learner.id)) || 0;
+    const learnerSubs = pendingByLearnerId.get(Number(learner.id)) || [];
+    const pendingCount = learnerSubs.length;
     const rpg = (data && data.rpg) || {};
     const level = rpg.level || learner.level || 1;
     const totalXp = rpg.total_xp ?? learner.total_xp ?? 0;
@@ -97,7 +235,11 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
             type: "button",
             class: "metro-btn accent sm",
             text: `${pendingCount} Level Check${pendingCount === 1 ? "" : "s"} Pending`,
-            onClick: () => goToTab("placements"),
+            onClick: () =>
+              openPlacementReviewModal(learnerSubs, {
+                learnerName: learner.name,
+                onReviewed: () => renderGuideOverviewTab(container, { switchTab }),
+              }),
           })
         : null,
     ]);
@@ -248,12 +390,22 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
             el("h3", { class: "slot-title", text: learner.name }),
             headerBadges,
           ]),
-          el("button", {
-            type: "button",
-            class: "metro-btn subtle sm",
-            text: "Open Skill Tree",
-            onClick: () => appHooks.openTreeView(learner.id),
-          }),
+          el("div", { class: "card-actions-row" }, [
+            data
+              ? el("button", {
+                  type: "button",
+                  class: "metro-btn accent sm",
+                  text: "+ Sign Off",
+                  onClick: () => openQuickSkillPicker(learner, data),
+                })
+              : null,
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle sm",
+              text: "Open Skill Tree",
+              onClick: () => appHooks.openTreeView(learner.id),
+            }),
+          ]),
         ]),
         el("div", { class: "slot-body" }, bodyNodes),
       ])

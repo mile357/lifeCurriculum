@@ -1,0 +1,78 @@
+{
+  "id": "home-maintenance-trades.vehicle-basics",
+  "domain_id": "home-maintenance-trades",
+  "name": "Vehicle Inspection, Tires, Fluids & Jump-Starting",
+  "summary": "Perform pre-trip car checks, safely change a flat tire, jump-start a dead battery, and interpret dashboard alerts.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.hand-power-tools",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.plumbing-electrical-safety",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains where to find a vehicle's recommended cold tire PSI (driver door-jamb placard, NOT max sidewall PSI), manufacturer pinch-weld jack points, and under-hood fluid reservoirs.",
+        "States the exact safe jumper-cable clamp sequence (Red dead → Red donor → Black donor → Black unpainted metal ground on dead car; reverse to remove) and why sparks near a battery are hazardous.",
+        "Distinguishes urgent red or flashing dashboard lights (pull over safely immediately: oil pressure, coolant overheat, brake failure) from amber advisories (steady check engine, TPMS, low washer)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Checks tire tread depth (quarter/penny test or wear bars) and inflates tires — including the spare — to the door-jamb cold PSI safely (with a Guide/adult supervising).",
+        "Safely changes a tire on level ground (with a Guide/adult present): sets parking brake, chocks opposite wheel, loosens lug nuts slightly before lifting, jacks at the pinch-weld point, installs spare, and tightens lugs in a star pattern.",
+        "Checks engine oil on the dipstick cleanly, tops up windshield washer fluid, inspects wiper blades and lights, and walks through or executes the safe jump-start connection sequence with zero safety violations."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Completes a routine vehicle maintenance task cleanly with adult supervision (replacing wiper blades, engine/cabin air filters, headlight bulbs, or an oil and filter change with proper fluid recycling).",
+        "Assembles a practical roadside emergency kit and coaches a beginner or new driver through flat-tire and jump-start drills (with a Guide/adult present) using descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Tire Safety — Door-Jamb PSI, Tread Depth & Maintenance",
+      "type": "guide",
+      "author_or_source": "National Highway Traffic Safety Administration (NHTSA)",
+      "url": "https://www.nhtsa.gov/equipment/tires",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min official safety guide",
+      "co_review_recommended": false,
+      "notes": "Authoritative guide to checking cold tire pressure via the door-jamb sticker and testing tread depth."
+    },
+    {
+      "title": "How to Jump-Start a Car & Change a Flat Tire Safely",
+      "type": "guide",
+      "author_or_source": "AAA (American Automobile Association)",
+      "url": "https://exchange.aaa.com/automotive/roadside-assistance/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10–15 min step-by-step guides",
+      "co_review_recommended": true,
+      "notes": "Clear roadside safety procedures for jumper-cable order, wheel chocking, pinch-weld jacking, and star-pattern lug tightening."
+    }
+  ]
+}

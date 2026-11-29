@@ -27,6 +27,12 @@
   - Pay close attention to optical sizing, baseline alignment, and grid alignment across columns and internal panes. If two elements sit across from each other in a header or multi-column grid, their sizes and baselines must intentionally match.
 - **Respect the Physical Form Factor**:
   - Always consider the physical device context (e.g., wall-mounted touchscreen vs. desktop vs. mobile) when designing hit targets, accidental-tap prevention, and input flows.
+- **Direct Manipulation & UI Reduction (Pre-Code Mechanical Test)**:
+  - **Never Mirror Backend Endpoints/Enums 1-to-1 in the UI**: If an API has a `preview` endpoint or a `single | pair` enum, don't reflexively build a "Preview" button or a "Single / Pair" toggle. Ask: *what is the user's actual mental action?*
+  - **One Surface, Not Two**: Don't create a parallel "builder" card or modal that repeats filtering/navigation the main screen already shows. Operate directly on the live list (e.g., inline accordion editing inside *Installed Packs*; live filtering + checkboxes directly on the *Sign-Off Ledger*).
+  - **Selection IS Preview**: When users filter a live table and check rows (with *Select All*), the visible checked set *is* the dry-run preview — it eliminates redundant preview chrome and naturally prevents accidental bulk actions before a concise final confirmation (`"Rollback X sign-offs affecting Y learners?"`).
+  - **Data Shape Over Artificial Modes**: Replace mode toggles with natural multi-value inputs (e.g., a single dropdown selecting up to 2 approvers; infer `single` vs. `pair` from selection count).
+  - **Quiet Until Triggered + Iconic Controls**: Keep default views calm (no permanent checkboxes, filter trays, or empty-state history cards). Reveal editing/filtering/bulk controls via a single contextual trigger (`Filter`, `✎ Edit`), and use crisp iconic controls with tooltips over wide text-button bars.
 
 ---
 

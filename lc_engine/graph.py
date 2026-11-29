@@ -151,12 +151,16 @@ def _select_ring_domains(
     ring: int,
     core_only: bool,
     has_core_pack: bool,
+    pack_id: Optional[str] = None,
 ) -> list[dict[str, Any]]:
-    """Select enabled domains in `ring`, filtering to core pack when core_only and core exists."""
-    use_core = bool(core_only) and has_core_pack
+    """Select enabled domains in `ring`, filtering by explicit pack_id or legacy core_only."""
+    target_pack = str(pack_id).strip() if isinstance(pack_id, str) and pack_id.strip() else None
+    use_core = (target_pack is None) and bool(core_only) and has_core_pack
     selected: list[dict[str, Any]] = []
     for did, dom in enabled_domains.items():
         if dom.get("ring") != ring:
+            continue
+        if target_pack is not None and dom.get("pack_id") != target_pack:
             continue
         if use_core and dom.get("pack_id") != "core":
             continue
@@ -259,6 +263,7 @@ def _eval_rule_node(
         return False, ["Unmet alternative requirement"]
 
     rtype = rule.get("type")
+    is_soft = bool(rule.get("soft", False))
     if rtype == "skill_min":
         sid = str(rule.get("skill_id") or "")
         try:
@@ -268,6 +273,8 @@ def _eval_rule_node(
         if sid in disabled_skills:
             return True, []
         if sid not in enabled_skills:
+            if is_soft:
+                return True, []
             return False, [f"Missing prerequisite skill: {sid} (Level {min_lvl:.1f}+)"]
         cur = effective_level.get(sid, 0.0)
         if cur >= min_lvl:
@@ -285,6 +292,8 @@ def _eval_rule_node(
         if did in disabled_domains:
             return True, []
         if did not in enabled_domains:
+            if is_soft:
+                return True, []
             return False, [f"Missing prerequisite domain: {did}"]
         cur_count = sum(
             1
@@ -302,6 +311,9 @@ def _eval_rule_node(
         did = str(rule.get("domain_id") or "")
         if did in disabled_domains:
             return True, []
+        if did not in enabled_domains:
+            if is_soft:
+                return True, []
         if did in unlocked_domains:
             return True, []
         dom_name = enabled_domains.get(did, {}).get("name") or did
@@ -319,8 +331,13 @@ def _eval_rule_node(
         core_only = rule.get("core_only", True)
         if core_only is None:
             core_only = True
+        rule_pack_id = rule.get("pack_id")
         target_domains = _select_ring_domains(
-            enabled_domains, ring_val, bool(core_only), has_core_pack
+            enabled_domains,
+            ring_val,
+            bool(core_only),
+            has_core_pack,
+            pack_id=rule_pack_id if isinstance(rule_pack_id, str) else None,
         )
         if not target_domains:
             return True, []
@@ -718,12 +735,17 @@ def _validate_rule_schema(
         return
 
     rtype = rule.get("type")
+    soft_val = rule.get("soft")
+    if soft_val is not None and not isinstance(soft_val, bool):
+        errors.append(f"{context_label}: 'soft' must be a boolean when present (got {soft_val!r}).")
+    is_soft = bool(soft_val)
+
     if rtype == "skill_min":
         sid = rule.get("skill_id")
         min_lvl = rule.get("min_level")
         if not isinstance(sid, str) or not sid.strip():
             errors.append(f"{context_label}: skill_min requires non-empty 'skill_id'.")
-        elif sid not in skills:
+        elif sid not in skills and not is_soft:
             errors.append(f"{context_label}: dangling skill_id '{sid}' in skill_min.")
         if not _is_number(min_lvl) or float(min_lvl) not in _VALID_HALF_STEPS:
             errors.append(
@@ -735,7 +757,7 @@ def _validate_rule_schema(
         count = rule.get("count")
         if not isinstance(did, str) or not did.strip():
             errors.append(f"{context_label}: domain_count requires non-empty 'domain_id'.")
-        elif did not in domains:
+        elif did not in domains and not is_soft:
             errors.append(f"{context_label}: dangling domain_id '{did}' in domain_count.")
         if not _is_number(min_lvl) or float(min_lvl) not in _VALID_HALF_STEPS:
             errors.append(
@@ -751,13 +773,14 @@ def _validate_rule_schema(
         did = rule.get("domain_id")
         if not isinstance(did, str) or not did.strip():
             errors.append(f"{context_label}: domain_unlocked requires non-empty 'domain_id'.")
-        elif did not in domains:
+        elif did not in domains and not is_soft:
             errors.append(f"{context_label}: dangling domain_id '{did}' in domain_unlocked.")
     elif rtype == "ring_breadth":
         ring_val = rule.get("ring")
         min_lvl = rule.get("min_level")
         count_per = rule.get("count_per_domain")
         core_only = rule.get("core_only", True)
+        pack_id_val = rule.get("pack_id")
         if isinstance(ring_val, bool) or not isinstance(ring_val, int) or ring_val not in (1, 2, 3):
             errors.append(
                 f"{context_label}: ring_breadth 'ring' must be integer 1, 2, or 3 (got {ring_val!r})."
@@ -773,6 +796,10 @@ def _validate_rule_schema(
         if core_only is not None and not isinstance(core_only, bool):
             errors.append(
                 f"{context_label}: ring_breadth 'core_only' must be a boolean (got {core_only!r})."
+            )
+        if pack_id_val is not None and (not isinstance(pack_id_val, str) or not pack_id_val.strip()):
+            errors.append(
+                f"{context_label}: ring_breadth 'pack_id' must be a non-empty string when present (got {pack_id_val!r})."
             )
     else:
         errors.append(f"{context_label}: unknown unlock rule {rule!r}.")

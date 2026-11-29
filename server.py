@@ -56,11 +56,14 @@ from lc_engine.ledger import (
     toggle_active_skill,
     undo_rollback,
 )
-from lc_engine.packs import create_custom_skill, load_catalog, save_override
+from lc_engine.packs import create_custom_skill, load_catalog, save_override, set_pack_disabled
 from lc_engine.sync import (
     apply_github_sync,
     check_github_sync,
+    inspect_github_repo,
+    install_packs_from_session,
     list_pack_sources,
+    remove_pack,
     save_pack_source,
 )
 
@@ -784,6 +787,7 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 since_ts=body.get("since_ts"),
                 until_ts=body.get("until_ts"),
                 reason=body.get("reason", ""),
+                endorsement_ids=body.get("endorsement_ids"),
             )
             self._send_json(201, res)
             return
@@ -890,6 +894,56 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 packs_dir=packs_dir,
             )
             self._send_json(200, res)
+            return
+
+        if method == "POST" and path == "/api/admin/packs/toggle":
+            self._require_admin()
+            body = self._read_json_body()
+            res = set_pack_disabled(
+                conn,
+                pack_id=body.get("pack_id", ""),
+                disabled=bool(body.get("disabled", False)),
+                cascade=bool(body.get("cascade", False)),
+                packs_dir=packs_dir,
+            )
+            self._send_json(200, res)
+            return
+
+        if method == "POST" and path == "/api/admin/packs/remove":
+            self._require_admin()
+            body = self._read_json_body()
+            res = remove_pack(
+                conn,
+                pack_id=body.get("pack_id", ""),
+                cascade=bool(body.get("cascade", False)),
+                packs_dir=packs_dir,
+            )
+            self._send_json(200, res)
+            return
+
+        if method == "POST" and path == "/api/admin/sync/inspect-repo":
+            self._require_admin()
+            body = self._read_json_body()
+            res = inspect_github_repo(
+                conn,
+                repo_url=body.get("repo_url", ""),
+                branch=body.get("branch", "main"),
+                subpath=body.get("subpath", ""),
+                packs_dir=packs_dir,
+            )
+            self._send_json(200, res)
+            return
+
+        if method == "POST" and path == "/api/admin/sync/install-packs":
+            self._require_admin()
+            body = self._read_json_body()
+            res = install_packs_from_session(
+                conn,
+                session_token=body.get("session_token", ""),
+                pack_ids=body.get("pack_ids") or [],
+                packs_dir=packs_dir,
+            )
+            self._send_json(201, res)
             return
 
         self._send_json(404, {"error": f"Unknown API route: {method} {path}"})

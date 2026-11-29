@@ -6,7 +6,7 @@ import {
   CANONICAL_THEME_ID,
   DEFAULT_ACCENT_HEX,
   applyThemeAndAccent,
-} from "../theme-engine.js?v=20";
+} from "../theme-engine.js?v=27";
 
 export const appState = {
   user: null,
@@ -17,6 +17,7 @@ export const appState = {
   inspectingLearnerId: null,
   learnerState: null,
   adminUsers: [],
+  activeTreeId: null,
   treeController: null,
   activePinHandler: null,
   themeSettings: {
@@ -127,6 +128,7 @@ export function resetSessionState() {
   appState.learnerState = null;
   appState.inspectingLearnerId = null;
   appState.adminUsers = [];
+  appState.activeTreeId = null;
   appState.adminTab = "overview";
   appState.adminCurriculumDomainId = "";
   appState.curriculumData = null;

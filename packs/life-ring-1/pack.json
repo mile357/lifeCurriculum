@@ -1,0 +1,17 @@
+{
+  "id": "life-ring-1",
+  "name": "Life Foundations (Ring 1)",
+  "version": "1.0.0",
+  "description": "Foundational everyday life skills: communication, craft & home, math & money, safety readiness, and self-leadership.",
+  "author": "LifeCurriculum",
+  "tree_id": "life-curriculum",
+  "tree_name": "Life Curriculum",
+  "ring_titles": {
+    "1": "RING 1 · ROOTS",
+    "2": "RING 2 · PRACTICAL INDEPENDENCE",
+    "3": "RING 3 · ADULTHOOD & MASTERY"
+  },
+  "source_repo": "https://github.com/mile357/lifeCurriculum",
+  "source_branch": "main",
+  "source_path": "packs/life-ring-1"
+}

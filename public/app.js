@@ -6,23 +6,23 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=20";
-import { createSkillTree } from "./tree.js?v=20";
-import { printProficiencyScale } from "./print.js?v=20";
-import { renderGuideHub } from "./js/guide/guide-hub.js?v=20";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=20";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=20";
+} from "./theme-engine.js?v=27";
+import { createSkillTree } from "./tree.js?v=27";
+import { printProficiencyScale } from "./print.js?v=27";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=27";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=27";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=27";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=20";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=20";
-import { openQuizModal } from "./js/quiz-modal.js?v=20";
+} from "./js/home-view.js?v=27";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=27";
+import { openQuizModal } from "./js/quiz-modal.js?v=27";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=20";
+} from "./js/settings-flyout.js?v=27";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -30,14 +30,14 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=20";
+} from "./js/state.js?v=27";
 import {
   clear,
   closeModal,
   el,
   modalStack,
   showToast,
-} from "./js/ui-kit.js?v=20";
+} from "./js/ui-kit.js?v=27";
 
 void printProficiencyScale;
 
@@ -97,6 +97,87 @@ function maybePlayMapCelebration(sourceSkillIds = null, replayMap = null) {
   });
 }
 
+function resolveTreesAndScope(state) {
+  const rawTrees = Array.isArray(state && state.trees) ? state.trees : [];
+  if (rawTrees.length === 0) {
+    return { trees: [], activeTree: null, scopedState: state };
+  }
+  let activeTree = rawTrees.find((t) => t.id === appState.activeTreeId) || rawTrees[0];
+  appState.activeTreeId = activeTree.id;
+
+  if (rawTrees.length === 1) {
+    return {
+      trees: rawTrees,
+      activeTree,
+      scopedState: {
+        ...state,
+        ring_titles: activeTree.ring_titles || {},
+      },
+    };
+  }
+
+  const domSet = new Set(activeTree.domain_ids || []);
+  const scopedDomains = (state.domains || []).filter((d) => domSet.has(d.id));
+  const scopedSkills = (state.skills || []).filter((s) => domSet.has(s.domain_id));
+  const scopedActiveIds = (state.active_skill_ids || []).filter((sid) =>
+    scopedSkills.some((s) => s.id === sid)
+  );
+  return {
+    trees: rawTrees,
+    activeTree,
+    scopedState: {
+      ...state,
+      domains: scopedDomains,
+      skills: scopedSkills,
+      active_skill_ids: scopedActiveIds,
+      ring_titles: activeTree.ring_titles || {},
+    },
+  };
+}
+
+function renderTreeSwitcher(trees, activeTree) {
+  const bar = document.getElementById("treeSwitcherBar");
+  if (!bar) return;
+  clear(bar);
+
+  if (!trees || trees.length === 0) {
+    bar.hidden = true;
+    return;
+  }
+
+  bar.hidden = false;
+  if (trees.length === 1) {
+    bar.appendChild(
+      el("h2", { class: "tree-switcher-title", text: activeTree.name || "Skill Tree" })
+    );
+    return;
+  }
+
+  const pivot = el("nav", {
+    class: "tree-switcher-pivot",
+    role: "tablist",
+    "aria-label": "Skill trees",
+  });
+  for (const tree of trees) {
+    const isActive = activeTree && tree.id === activeTree.id;
+    pivot.appendChild(
+      el("button", {
+        type: "button",
+        role: "tab",
+        "aria-selected": isActive ? "true" : "false",
+        class: `tree-switcher-tab${isActive ? " active" : ""}`,
+        text: tree.name || tree.id,
+        onClick: () => {
+          if (appState.activeTreeId === tree.id) return;
+          appState.activeTreeId = tree.id;
+          renderTreeView({ resetView: true });
+        },
+      })
+    );
+  }
+  bar.appendChild(pivot);
+}
+
 function renderTreeView(opts = {}) {
   const banner = document.getElementById("inspectBanner");
   const mount = document.getElementById("skillTreeMount");
@@ -146,17 +227,64 @@ function renderTreeView(opts = {}) {
     banner.hidden = true;
   }
 
+  const { trees, activeTree, scopedState } = resolveTreesAndScope(state);
+  renderTreeSwitcher(trees, activeTree);
+
+  const hasDomains = scopedState && Array.isArray(scopedState.domains) && scopedState.domains.length > 0;
+  if (state && !hasDomains) {
+    destroyTreeIfMounted();
+    clear(mount);
+    const isAdmin = appState.user && appState.user.role === "admin";
+    mount.appendChild(
+      el("div", { class: "metro-slot tree-empty-state" }, [
+        el("h3", { class: "slot-title", text: "No Active Curriculum Packs" }),
+        el("p", {
+          class: "muted-copy",
+          text: isAdmin
+            ? "Enable an installed pack or install one from GitHub in Guide Hub → Curriculum & Sync."
+            : "No curriculum packs are enabled right now. Ask a Guide to enable or install a pack.",
+        }),
+        isAdmin
+          ? el("button", {
+              type: "button",
+              class: "metro-btn accent",
+              text: "Open Curriculum & Sync",
+              onClick: () => {
+                appState.adminTab = "curriculum";
+                navigateTo("admin");
+              },
+            })
+          : null,
+      ])
+    );
+    return;
+  }
+
   if (!appState.treeController) {
     clear(mount);
-    appState.treeController = createSkillTree(mount, {
+    const rawCtrl = createSkillTree(mount, {
       onSelectSkill: (skillId) => openSkillModal(skillId),
       onSelectDomain: (domainId) => openDomainModal(domainId),
       onTakeQuiz: (domainId) => openQuizModal(domainId),
       onToggleActive: (skillId) => toggleActiveSkill(skillId),
     });
+    const rawFocusDomain = rawCtrl.focusDomain;
+    rawCtrl.focusDomain = (domainId) => {
+      const fullTrees = (appState.learnerState && appState.learnerState.trees) || [];
+      const ownerTree = fullTrees.find((t) => (t.domain_ids || []).includes(domainId));
+      if (ownerTree && ownerTree.id !== appState.activeTreeId) {
+        appState.activeTreeId = ownerTree.id;
+        renderTreeView({ resetView: false });
+      }
+      return rawFocusDomain(domainId);
+    };
+    appState.treeController = rawCtrl;
   }
-  if (state) {
-    appState.treeController.update(state);
+  if (scopedState) {
+    appState.treeController.update(scopedState);
+    if (opts.resetView && typeof appState.treeController.resetView === "function") {
+      appState.treeController.resetView();
+    }
     maybePlayMapCelebration(opts.sourceSkillIds || null, opts.replayMap || null);
   }
 }

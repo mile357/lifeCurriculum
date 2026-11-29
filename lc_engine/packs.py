@@ -124,6 +124,184 @@ def _load_overrides_map(conn: Optional[sqlite3.Connection]) -> dict[tuple[str, s
     return overrides
 
 
+def _load_pack_settings_map(conn: Optional[sqlite3.Connection]) -> dict[str, bool]:
+    if conn is None:
+        return {}
+    try:
+        with DB_LOCK:
+            rows = conn.execute(
+                "SELECT pack_id, disabled FROM pack_settings"
+            ).fetchall()
+    except sqlite3.OperationalError:
+        return {}
+    return {str(row[0]): bool(row[1]) for row in rows}
+
+
+def normalize_pack_deps(raw_list: Any) -> list[dict[str, str]]:
+    """Normalize pack.json requires/recommends entries into {id, source_repo, source_branch, source_path}."""
+    if not isinstance(raw_list, list):
+        return []
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for item in raw_list:
+        if isinstance(item, str):
+            pid = item.strip()
+            if pid and pid not in seen:
+                seen.add(pid)
+                out.append({"id": pid, "source_repo": "", "source_branch": "main", "source_path": ""})
+        elif isinstance(item, dict):
+            pid = str(item.get("id") or "").strip()
+            if pid and pid not in seen:
+                seen.add(pid)
+                out.append(
+                    {
+                        "id": pid,
+                        "source_repo": str(item.get("source_repo") or "").strip(),
+                        "source_branch": str(item.get("source_branch") or "main").strip() or "main",
+                        "source_path": str(item.get("source_path") or "").strip(),
+                    }
+                )
+    return out
+
+
+def compute_pack_dependencies(
+    packs: dict[str, dict[str, Any]],
+    domains: dict[str, dict[str, Any]],
+    skills: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Compute hard (requires/required_by) and soft (recommends/recommended_by) relationships."""
+    deps: dict[str, dict[str, Any]] = {}
+    for pid, pmeta in packs.items():
+        reqs = normalize_pack_deps(pmeta.get("requires"))
+        recs = normalize_pack_deps(pmeta.get("recommends"))
+        deps[pid] = {
+            "requires": reqs,
+            "recommends": recs,
+            "required_by": [],
+            "recommended_by": [],
+            "missing_requires": [],
+        }
+
+    # Implicit hard dependency: if a pack injects skills into a domain owned by another pack
+    domain_owner = {did: str(d.get("pack_id") or "") for did, d in domains.items()}
+    for sk in skills.values():
+        spack = str(sk.get("pack_id") or "")
+        if not spack or spack == "local-custom" or spack not in deps:
+            continue
+        owner = domain_owner.get(str(sk.get("domain_id") or ""), "")
+        if owner and owner != spack and owner in deps:
+            existing_ids = {r["id"] for r in deps[spack]["requires"]}
+            if owner not in existing_ids:
+                deps[spack]["requires"].append(
+                    {"id": owner, "source_repo": "", "source_branch": "main", "source_path": ""}
+                )
+
+    for pid, info in deps.items():
+        for req in info["requires"]:
+            rid = req["id"]
+            if rid in deps:
+                if pid not in deps[rid]["required_by"]:
+                    deps[rid]["required_by"].append(pid)
+                if packs[rid].get("disabled") and not packs[pid].get("disabled"):
+                    info["missing_requires"].append(rid)
+            else:
+                info["missing_requires"].append(rid)
+        for rec in info["recommends"]:
+            rid = rec["id"]
+            if rid in deps and pid not in deps[rid]["recommended_by"]:
+                deps[rid]["recommended_by"].append(pid)
+
+    for info in deps.values():
+        info["required_by"].sort()
+        info["recommended_by"].sort()
+        info["missing_requires"] = sorted(set(info["missing_requires"]))
+
+    return deps
+
+
+def compute_trees(
+    packs: dict[str, dict[str, Any]],
+    domains: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Group enabled packs into independent skill trees via tree_id and dependency links."""
+    enabled_pack_ids = [
+        pid for pid, p in packs.items() if not p.get("disabled") and pid != "local-custom"
+    ]
+    if not enabled_pack_ids:
+        return []
+
+    parent: dict[str, str] = {pid: pid for pid in enabled_pack_ids}
+
+    def find(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: str, b: str) -> None:
+        if a in parent and b in parent:
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[rb] = ra
+
+    # 1. Union packs sharing explicit tree_id
+    by_tree_id: dict[str, list[str]] = {}
+    for pid in enabled_pack_ids:
+        tid = str(packs[pid].get("tree_id") or "").strip()
+        if tid:
+            by_tree_id.setdefault(tid, []).append(pid)
+    for group in by_tree_id.values():
+        for other in group[1:]:
+            union(group[0], other)
+
+    # 2. Union packs linked by requires or recommends
+    for pid in enabled_pack_ids:
+        pmeta = packs[pid]
+        for dep in normalize_pack_deps(pmeta.get("requires")) + normalize_pack_deps(pmeta.get("recommends")):
+            if dep["id"] in parent:
+                union(pid, dep["id"])
+
+    components: dict[str, list[str]] = {}
+    for pid in enabled_pack_ids:
+        components.setdefault(find(pid), []).append(pid)
+
+    trees: list[dict[str, Any]] = []
+    for root, member_pids in components.items():
+        member_pids.sort()
+        explicit_tid = ""
+        explicit_tname = ""
+        ring_titles: dict[str, str] = {}
+        for pid in member_pids:
+            pm = packs[pid]
+            if not explicit_tid and str(pm.get("tree_id") or "").strip():
+                explicit_tid = str(pm["tree_id"]).strip()
+            if not explicit_tname and str(pm.get("tree_name") or "").strip():
+                explicit_tname = str(pm["tree_name"]).strip()
+            if not ring_titles and isinstance(pm.get("ring_titles"), dict):
+                ring_titles = {str(k): str(v) for k, v in pm["ring_titles"].items() if str(v).strip()}
+
+        tree_id = explicit_tid or member_pids[0]
+        tree_name = explicit_tname or str(packs[member_pids[0]].get("name") or tree_id)
+        member_set = set(member_pids)
+        tree_domain_ids = [
+            did for did, dom in domains.items() if str(dom.get("pack_id") or "") in member_set
+        ]
+        if not tree_domain_ids:
+            continue
+        trees.append(
+            {
+                "id": tree_id,
+                "name": tree_name,
+                "pack_ids": member_pids,
+                "domain_ids": tree_domain_ids,
+                "ring_titles": ring_titles,
+            }
+        )
+
+    trees.sort(key=lambda t: (0 if t["id"] == "life-curriculum" else 1, t["name"].lower(), t["id"]))
+    return trees
+
+
 def _iter_pack_dirs(base_dir: Path) -> list[Path]:
     if not base_dir.is_dir():
         return []
@@ -134,8 +312,6 @@ def _iter_pack_dirs(base_dir: Path) -> list[Path]:
     ]
 
     def _sort_key(p: Path) -> tuple[int, str]:
-        if p.name == "core":
-            return (0, p.name)
         if p.name == "local-custom":
             return (2, p.name)
         return (1, p.name)
@@ -202,22 +378,24 @@ def load_catalog(
     """Auto-discover packs, domains, skills, and quizzes, merging SQLite overrides."""
     base_dir = get_packs_dir(packs_dir)
     overrides = _load_overrides_map(conn)
+    pack_settings = _load_pack_settings_map(conn)
 
-    packs: dict[str, dict[str, Any]] = {}
+    packs_all: dict[str, dict[str, Any]] = {}
     domains_raw: dict[str, dict[str, Any]] = {}
     skills_raw: dict[str, dict[str, Any]] = {}
     quizzes_raw: dict[str, dict[str, Any]] = {}
     warnings: list[dict[str, Any]] = []
 
     for pdir in _iter_pack_dirs(base_dir):
-        is_core_dir = pdir.name == "core"
         try:
             pack_raw = _read_json_file(pdir / "pack.json")
             if not isinstance(pack_raw, dict):
                 raise ValueError("pack.json must be a JSON object.")
             pack_id = str(pack_raw.get("id") or pdir.name)
+            default_disabled = bool(pack_raw.get("default_disabled", False))
+            pack_disabled = pack_settings.get(pack_id, default_disabled)
 
-            # Stage pack items first so a malformed optional pack never leaves partial data
+            # Stage pack items first so a malformed pack never leaves partial data
             staged_domains: dict[str, dict[str, Any]] = {}
             staged_quizzes: dict[str, dict[str, Any]] = {}
             staged_skills: dict[str, dict[str, Any]] = {}
@@ -261,7 +439,8 @@ def load_catalog(
                                 merged_domain.update(copy.deepcopy(override_data))
                             merged_domain["id"] = domain_id
                             merged_domain["pack_id"] = pack_id
-                            merged_domain["disabled"] = disabled
+                            merged_domain["pack_disabled"] = pack_disabled
+                            merged_domain["disabled"] = disabled or pack_disabled
                             merged_domain["is_overridden"] = is_overridden
                             merged_domain["base_hash"] = disk_hash
                             staged_domains[domain_id] = merged_domain
@@ -336,19 +515,18 @@ def load_catalog(
                             if "resources" not in merged_skill or merged_skill["resources"] is None:
                                 merged_skill["resources"] = []
                             merged_skill["pack_id"] = pack_id
-                            merged_skill["disabled"] = disabled
+                            merged_skill["pack_disabled"] = pack_disabled
+                            merged_skill["disabled"] = disabled or pack_disabled
                             merged_skill["is_overridden"] = is_overridden
                             merged_skill["base_hash"] = disk_hash
                             staged_skills[skill_id] = merged_skill
         except (OSError, json.JSONDecodeError, ValueError) as exc:
-            if is_core_dir:
-                raise
             warnings.append(
                 {
                     "code": "pack_load_error",
                     "pack_id": pdir.name,
                     "entity_id": pdir.name,
-                    "message": f"Skipped malformed drop-in pack '{pdir.name}': {exc}",
+                    "message": f"Skipped malformed pack '{pdir.name}': {exc}",
                 }
             )
             continue
@@ -356,12 +534,38 @@ def load_catalog(
         pack_entry = copy.deepcopy(pack_raw)
         pack_entry["id"] = pack_id
         pack_entry["pack_id"] = pack_id
+        pack_entry["dir_name"] = pdir.name
+        pack_entry["default_disabled"] = default_disabled
+        pack_entry["disabled"] = pack_disabled
+        pack_entry["requires"] = normalize_pack_deps(pack_raw.get("requires"))
+        pack_entry["recommends"] = normalize_pack_deps(pack_raw.get("recommends"))
+        pack_entry["tree_id"] = str(pack_raw.get("tree_id") or "").strip()
+        pack_entry["tree_name"] = str(pack_raw.get("tree_name") or "").strip()
+        pack_entry["ring_titles"] = (
+            {str(k): str(v) for k, v in pack_raw["ring_titles"].items()}
+            if isinstance(pack_raw.get("ring_titles"), dict)
+            else {}
+        )
+        pack_entry["domain_count"] = len(staged_domains)
+        pack_entry["skill_count"] = len(staged_skills)
         pack_entry["base_hash"] = compute_content_hash(pack_raw)
-        packs[pack_id] = pack_entry
+        packs_all[pack_id] = pack_entry
         domains_raw.update(staged_domains)
         quizzes_raw.update(staged_quizzes)
         skills_raw.update(staged_skills)
         warnings.extend(pack_warnings)
+
+    dep_map = compute_pack_dependencies(packs_all, domains_raw, skills_raw)
+    for pid, info in dep_map.items():
+        packs_all[pid]["requires"] = info["requires"]
+        packs_all[pid]["recommends"] = info["recommends"]
+        packs_all[pid]["required_by"] = info["required_by"]
+        packs_all[pid]["recommended_by"] = info["recommended_by"]
+        packs_all[pid]["missing_requires"] = info["missing_requires"]
+
+    disabled_pack_ids = sorted(
+        pid for pid, p in packs_all.items() if p.get("disabled")
+    )
 
     disabled_domain_ids = sorted(
         did for did, dom in domains_raw.items() if dom.get("disabled")
@@ -406,10 +610,12 @@ def load_catalog(
         return (str(sk.get("domain_id", "")), order, sid)
 
     if include_disabled:
+        packs = dict(packs_all)
         domains = dict(sorted(domains_raw.items(), key=_domain_sort_key))
         skills = dict(sorted(skills_raw.items(), key=_skill_sort_key))
         quizzes = dict(sorted(quizzes_raw.items()))
     else:
+        packs = {pid: p for pid, p in packs_all.items() if not p.get("disabled")}
         domains = dict(
             sorted(
                 ((did, d) for did, d in domains_raw.items() if did not in disabled_domain_set),
@@ -441,11 +647,18 @@ def load_catalog(
                 ]
             quizzes[did] = q_copy
 
+    enabled_domains_for_trees = {
+        did: d for did, d in domains_raw.items() if did not in disabled_domain_set
+    }
+    trees = compute_trees(packs_all, enabled_domains_for_trees)
+
     return {
         "packs": packs,
         "domains": domains,
         "skills": skills,
         "quizzes": quizzes,
+        "trees": trees,
+        "disabled_pack_ids": disabled_pack_ids,
         "disabled_domain_ids": disabled_domain_ids,
         "disabled_skill_ids": disabled_skill_ids,
         "warnings": warnings,
@@ -721,3 +934,98 @@ def create_custom_skill(
     result["is_overridden"] = False
     result["base_hash"] = compute_content_hash(skill_disk_obj)
     return result
+
+
+def set_pack_disabled(
+    conn: sqlite3.Connection,
+    pack_id: str,
+    disabled: bool,
+    cascade: bool = False,
+    packs_dir: Optional[Union[str, Path]] = None,
+) -> dict[str, Any]:
+    """Enable or disable an installed pack, honoring hard dependencies (requires/required_by)."""
+    pid = str(pack_id or "").strip()
+    if not pid:
+        raise ValueError("pack_id is required.")
+
+    catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=True)
+    packs = catalog["packs"]
+    if pid not in packs:
+        raise ValueError(f"Pack '{pid}' is not installed.")
+
+    target_ids: list[str] = [pid]
+    seen: set[str] = {pid}
+
+    if disabled:
+        # Walk transitive enabled required_by dependents
+        queue = [pid]
+        while queue:
+            cur = queue.pop(0)
+            for dep_id in packs[cur].get("required_by", []):
+                if dep_id in packs and not packs[dep_id].get("disabled") and dep_id not in seen:
+                    seen.add(dep_id)
+                    target_ids.append(dep_id)
+                    queue.append(dep_id)
+    else:
+        # Walk transitive requires dependencies
+        missing: list[str] = []
+        queue = [pid]
+        while queue:
+            cur = queue.pop(0)
+            for req in packs[cur].get("requires", []):
+                rid = req["id"]
+                if rid not in packs:
+                    if rid not in missing:
+                        missing.append(rid)
+                elif packs[rid].get("disabled") and rid not in seen:
+                    seen.add(rid)
+                    target_ids.append(rid)
+                    queue.append(rid)
+        if missing:
+            raise ValueError(
+                f"Cannot enable '{packs[pid].get('name', pid)}': required pack(s) not installed: {', '.join(missing)}."
+            )
+
+    extra_ids = [x for x in target_ids if x != pid]
+    if extra_ids and not cascade:
+        return {
+            "ok": False,
+            "requires_confirmation": True,
+            "action": "disable" if disabled else "enable",
+            "pack_id": pid,
+            "affected_packs": [
+                {"id": x, "name": str(packs[x].get("name") or x)} for x in extra_ids
+            ],
+        }
+
+    now = _utc_now_iso()
+    with DB_LOCK:
+        with conn:
+            for tid in target_ids:
+                conn.execute(
+                    """
+                    INSERT INTO pack_settings (pack_id, disabled, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(pack_id) DO UPDATE SET
+                      disabled = excluded.disabled,
+                      updated_at = excluded.updated_at
+                    """,
+                    (tid, 1 if disabled else 0, now),
+                )
+
+    soft_dependents = (
+        [
+            {"id": x, "name": str(packs[x].get("name") or x)}
+            for x in packs[pid].get("recommended_by", [])
+            if x in packs and not packs[x].get("disabled")
+        ]
+        if disabled
+        else []
+    )
+    return {
+        "ok": True,
+        "pack_id": pid,
+        "disabled": bool(disabled),
+        "updated_pack_ids": target_ids,
+        "soft_dependents": soft_dependents,
+    }

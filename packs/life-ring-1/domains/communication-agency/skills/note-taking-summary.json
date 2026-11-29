@@ -1,0 +1,87 @@
+{
+  "id": "communication-agency.note-taking-summary",
+  "domain_id": "communication-agency",
+  "name": "Note-Taking & Key-Point Summaries",
+  "summary": "Capture the ideas, questions, and action items that actually matter from a talk, video, or guide using outlines, bullets, or visual mind-maps.",
+  "order": 8,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.active-listening",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why capturing key ideas, open questions, and action items in your own short phrases works far better than copying every word verbatim.",
+        "Describes at least two structured note-taking formats (such as bullet outlines, Cornell notes, or visual mind-maps/sketchnotes) and when each fits best.",
+        "Identifies simple visual hierarchy tools (headings, bullet indents, boxes, arrows, or short abbreviations) that make notes easy to scan later."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Takes organized, scannable notes from a real 5–15 minute talk, instructional video, or guide using a self-chosen format (bullet outline, Cornell page, or visual mind-map/sketchnote—handwritten, drawn, or typed).",
+        "Captures main points plus at least one concrete question or action item without getting bogged down in word-for-word transcription.",
+        "Distills the raw notes right afterward into a crisp 3–5 bullet takeaway summary (or clear visual recap) that accurately reflects the source."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Combines notes from two or more separate talks, videos, or guides on the same topic into one clean, unified cheat-sheet or project decision brief with clear next steps.",
+        "Serves as note-taker for a family planning session, club meeting, or group project and shares clear, accurate decisions and action owners—or coaches a beginner on choosing a note style that fits how their brain works."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Taking Notes: Crash Course Study Skills #1",
+      "type": "video",
+      "author_or_source": "CrashCourse",
+      "url": "https://www.youtube.com/watch?v=E7CwqNHn_Ns",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "9 min (captioned)",
+      "co_review_recommended": false,
+      "notes": "Fast, engaging overview of outline notes, Cornell notes, and mind-mapping so learners can pick the method that clicks for them."
+    },
+    {
+      "title": "The Cornell Note-Taking System",
+      "type": "guide",
+      "author_or_source": "Cornell Learning Strategies Center",
+      "url": "https://lsc.cornell.edu/how-to-study/note-taking-strategies/the-cornell-note-taking-system/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "5 min visual guide",
+      "co_review_recommended": false,
+      "notes": "Official one-page guide to dividing notes into main points, cue questions, and a concise bottom summary."
+    },
+    {
+      "title": "The Sketchnote Handbook: The Illustrated Guide to Visual Note Taking",
+      "type": "book",
+      "author_or_source": "Mike Rohde",
+      "isbn": "978-0321857897",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 1–4 (~35 illustrated pages)",
+      "co_review_recommended": false,
+      "notes": "Highly visual, neurodiversity-friendly guide to capturing talks with simple shapes, icons, arrows, and short phrases."
+    }
+  ]
+}

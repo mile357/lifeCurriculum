@@ -1,0 +1,26 @@
+{
+  "id": "science-world",
+  "name": "Science & How the World Works",
+  "short_name": "Science",
+  "ring": 3,
+  "order": 11,
+  "icon": "atom",
+  "accent_hint": "#1BA1E2",
+  "description": "Experimental design, everyday physics and chemistry, human biology, ecology, weather/climate, energy infrastructure, earth/space, and evaluating scientific claims.",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.measurement-estimation",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.reading-charts-data",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  }
+}

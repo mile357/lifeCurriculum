@@ -1,0 +1,78 @@
+{
+  "id": "cooking-nutrition.breakfast-eggs-grains",
+  "domain_id": "cooking-nutrition",
+  "name": "Eggs, Grains & Everyday Staples",
+  "summary": "Cook tender eggs, fluffy rice, al dente pasta, and hot breakfasts with clean timing so everything hits the plate warm.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.food-safety",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.knife-skills",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "States standard water-to-grain ratios and resting/absorption rules for white or brown rice, rolled oats, and dry pasta.",
+        "Explains how pan heat and stirring technique change texture in scrambled, fried, and boiled eggs.",
+        "Explains how to stage two or three breakfast components by cook time so everything finishes warm together."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Cooks tender, non-rubbery eggs in two different styles (such as scrambled, fried, or boiled) without sticking or scorching.",
+        "Prepares fluffy stovetop rice (no mush or scorched bottom) and al dente pasta cooked in properly salted water.",
+        "Serves a complete two-part hot breakfast (such as eggs with toast, oats, or pan potatoes) warm at the same time and washes/cleans the cookware afterward."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Executes a folded French or stuffed omelet cleanly, or poaches eggs with tender whites and intact yolks.",
+        "Prepares a multi-person weekend breakfast (eggs, toasted or griddled item, and fruit/side) on schedule using a self-made timing plan, or coaches a beginner through cooking their first eggs using descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "The Complete Cookbook for Young Chefs",
+      "type": "book",
+      "author_or_source": "America's Test Kitchen",
+      "isbn": "978-1492670025",
+      "age_band": "8-12",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Breakfast & Everyday Staples (~20 pages)",
+      "co_review_recommended": false,
+      "notes": "Kid-tested recipes and clear heat-control photos for scrambled/fried eggs, oats, and pasta."
+    },
+    {
+      "title": "How to Cook Eggs — Scrambled, Fried & Boiled",
+      "type": "guide",
+      "author_or_source": "Serious Eats",
+      "url": "https://www.seriouseats.com/egg-guides-5117983",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min illustrated technique guide",
+      "co_review_recommended": false,
+      "notes": "Explains temperature control for tender eggs plus step-up techniques for omelets and poaching."
+    }
+  ]
+}

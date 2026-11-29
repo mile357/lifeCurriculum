@@ -1,0 +1,93 @@
+{
+  "id": "career-tech-logistics.driving-travel-logistics",
+  "domain_id": "career-tech-logistics",
+  "name": "Driving, DMV & Travel Logistics",
+  "summary": "Manage licensing, registration, and insurance compliance, plan trips smoothly, and handle travel disruptions calmly.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.time-calendars",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.digital-file-hygiene",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists required vehicle and driver documents (valid permit/license or REAL ID, registration, proof of insurance, emergency roadside contacts) and DMV renewal rules.",
+        "Explains core defensive-driving habits (safe following distance, blind-spot checks, weather adjustments, zero phone distraction) and accident-scene safety steps.",
+        "Identifies key travel logistics checks (ID/passport validity, baggage and transit buffers, confirmation numbers, emergency contact sharing)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares a complete real or practice DMV permit, license, or renewal folder (identifying documents, proof of residency, fee schedule, required forms) with zero missing items.",
+        "Plans a multi-day road trip or transit/flight itinerary (real or realistic practice) end-to-end with realistic timing buffers, budget, lodging confirmations, and offline maps or passes.",
+        "Demonstrates a calm disruption plan in a realistic scenario (missed connection, flat tire, or fender-bender exchange checklist) with zero road-safety violations."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Plans and coordinates logistics for a family or group trip (routes, transit/drivers, bookings, gear manifest, emergency contingency) cleanly from departure to return.",
+        "Builds a complete international or complex multi-leg travel plan covering passport/entry rules, currency and connectivity prep, and travel-insurance trade-offs."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Teen Driving Safety & Graduated Driver Licensing",
+      "type": "guide",
+      "author_or_source": "National Highway Traffic Safety Administration (NHTSA)",
+      "url": "https://www.nhtsa.gov/road-safety/teen-driving",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min safety guide & parent-teen agreement",
+      "co_review_recommended": true,
+      "notes": "Evidence-based NHTSA resource on defensive driving, distracted-driving risks, and state GDL permit/license rules."
+    },
+    {
+      "title": "Distracted Driving Safety",
+      "type": "guide",
+      "author_or_source": "National Highway Traffic Safety Administration (NHTSA)",
+      "url": "https://www.nhtsa.gov/risky-driving/distracted-driving",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "6 min safety brief",
+      "co_review_recommended": false,
+      "notes": "Explains the 5-second rule and why zero phone distraction behind the wheel is non-negotiable for drivers and passengers."
+    },
+    {
+      "title": "Travel.State.Gov — U.S. Passports & International Travel Checklist",
+      "type": "guide",
+      "author_or_source": "U.S. Department of State",
+      "url": "https://travel.state.gov/content/travel/en/international-travel/before-you-go/travelers-checklist.html",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min official checklist",
+      "co_review_recommended": false,
+      "notes": "Official federal checklist for ID/passport validity, travel documents, emergency contacts, and international entry prep."
+    }
+  ]
+}

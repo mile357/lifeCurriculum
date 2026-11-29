@@ -28,6 +28,12 @@ Before non-trivial changes:
 - **Subtle Visual Encoding Over Verbose Labels**: Encode information via typography, scale, proximity, and meaningful thresholds rather than cluttered captions.
 - **Strict Visual & Typographic Alignment**: Match optical sizing, baselines, and grid alignment across headers, cards, columns, and panes.
 - **Physical Form Factor First**: Design for the target device context (phone, tablet, desktop, or touchscreen) — generous tap targets, accidental-tap prevention, and low-friction input flows.
+- **Direct Manipulation Over Parallel Control Panels ("One Surface, Not Two")**:
+  - Never mirror backend APIs, endpoints, or enums 1-to-1 as separate UI forms, modals, or mode toggles when the primary view already shows the data.
+  - **Operate in place**: Edit, expand, filter, and act directly on the live list/table (e.g., expanding packs → domains → skills inline, or filtering the live ledger directly rather than opening a second "builder" modal that duplicates filters).
+  - **Selection IS Preview**: Prefer live filtering + checkboxes + Select All over separate "Dry-Run Preview" forms — seeing the exact checked rows *is* the preview and provides natural deliberate confirmation before a brief final confirmation dialog.
+  - **Data Shape Over Mode Toggles**: Collapse artificial mode switches into natural inputs (e.g., a single "up to 2 approvers" multi-select instead of a `Single | Pair` mode toggle; infer the backend mode from the data).
+  - **Quiet Until Needed**: Hide bulk checkboxes, filter trays, and empty history sections until a single contextual trigger (like `Filter` or `Edit`) is toggled, and favor compact iconic buttons (`✎`, `🗑`, `↻`, toggle switches) with accessible tooltips over verbose text-button rows.
 
 ---
 

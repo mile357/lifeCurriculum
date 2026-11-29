@@ -1,0 +1,77 @@
+{
+  "id": "home-maintenance-trades.woodworking-joinery",
+  "domain_id": "home-maintenance-trades",
+  "name": "Basic Carpentry & Square Joinery",
+  "summary": "Measure to 1/16 inch, account for blade kerf, cut square, and build sturdy functional wooden projects.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.hand-power-tools",
+        "min_level": 2.5
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "home-maintenance-trades.fasteners-wall-mounting",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains how to read a tape measure to 1/16 inch, 'measure twice, cut once,' and why you cut on the waste side of the line to account for saw-blade kerf.",
+        "Explains wood grain direction, checking a frame for square (equal diagonals, speed square, or 3-4-5 triangle), and why pilot holes and countersinking prevent splitting.",
+        "Identifies common nominal vs. actual lumber dimensions (such as a 2x4 measuring 1.5\" x 3.5\", and standard 4x8 plywood sheets) plus basic wood glue and clamping rules."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Drafts a simple cut list with dimensions and builds a square, sturdy functional item (such as a toolbox, birdhouse, step stool, planter box, or garage shelf) with zero shop-safety violations.",
+        "Cuts parts within 1/16 inch of target, dry-fits joints, drills countersunk pilot holes, glues and clamps cleanly, and wipes excess squeeze-out.",
+        "Sands progressively through grits along the wood grain and applies an even protective finish (paint, stain, or oil)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Builds a piece of furniture or outdoor structure using pocket holes, lap joints, or dowel/mortise joinery with tight, gap-free seams.",
+        "Plans an optimized cut diagram on a 4x8 plywood sheet or lumber run to minimize offcut waste, or coaches a younger builder through safe measuring, clamping, and assembly (with a Guide/adult present)."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Woodworking Basics — Measuring, Saw Kerf & Square Cuts",
+      "type": "guide",
+      "author_or_source": "This Old House",
+      "url": "https://www.thisoldhouse.com/woodworking",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "15 min illustrated carpentry guides",
+      "co_review_recommended": true,
+      "notes": "Covers reading tape measures, kerf allowance, checking diagonals for square, and beginner shop builds."
+    },
+    {
+      "title": "Woodworking for Kids: 40 Fun, Easy Projects",
+      "type": "book",
+      "author_or_source": "Kevin McGuire",
+      "isbn": "978-1638077848",
+      "age_band": "8-12",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Tool Safety, Measuring & Starter Builds (~25 pages)",
+      "co_review_recommended": true,
+      "notes": "Youth-facing project book teaching measuring, clamping, pilot holes, and sanding with real hand tools."
+    }
+  ]
+}

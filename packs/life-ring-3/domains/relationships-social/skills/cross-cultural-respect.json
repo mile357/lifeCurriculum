@@ -1,0 +1,72 @@
+{
+  "id": "relationships-social.cross-cultural-respect",
+  "domain_id": "relationships-social",
+  "name": "Cross-Cultural Respect & Curiosity",
+  "summary": "Engage thoughtfully across cultural, linguistic, and generational differences with humility and genuine curiosity.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.hospitality-etiquette",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how cultural norms vary around personal space, directness vs. indirectness, hospitality, time, and family roles.",
+        "Distinguishes genuine cultural curiosity from stereotyping, tokenizing, or treating one's own habits as the universal default.",
+        "Identifies considerate ways to ask about name pronunciation, customs, dietary practices, or traditions."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Learns and uses people's preferred names and pronunciations accurately and accommodates stated dietary or cultural practices in a real or planned gathering.",
+        "Adapts communication pacing and clarity (avoiding heavy idioms or slang, checking shared understanding with open questions) when speaking across language or cultural differences.",
+        "Handles a real or simulated cultural misstep with quick humility—apologizing briefly, adjusting behavior, and moving forward without centering their own embarrassment."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Prepares a practical cultural-etiquette briefing before travel, hosting international guests, or collaborating with a new community.",
+        "Helps bridge two groups with different cultural or generational expectations during a shared project, event, or trip using Active Listening."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "The Culture Map: Breaking Through the Invisible Boundaries of Global Business",
+      "type": "book",
+      "author_or_source": "Erin Meyer",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 1–2: Communicating & Evaluating Across Cultures (~40 pages)",
+      "co_review_recommended": false,
+      "notes": "Eye-opening, concrete framework showing how high-context vs. low-context communication and feedback norms differ worldwide."
+    },
+    {
+      "title": "Peace Corps — Culture Matters Workbook",
+      "type": "guide",
+      "author_or_source": "Peace Corps",
+      "url": "https://www.peacecorps.gov/educators-and-students/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "15 min cross-cultural scenarios & reflection prompts",
+      "co_review_recommended": false,
+      "notes": "Free cross-cultural education resources developed from decades of international community exchange."
+    }
+  ]
+}

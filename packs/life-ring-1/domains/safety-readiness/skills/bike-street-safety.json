@@ -1,0 +1,87 @@
+{
+  "id": "safety-readiness.bike-street-safety",
+  "domain_id": "safety-readiness",
+  "name": "Bike & Street Safety",
+  "summary": "Fit your helmet right, use clear hand signals, stay visible, and navigate intersections and vehicle blind spots with street-smart confidence.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.situational-awareness",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains the 3-step helmet fit check (Eyes: level and 1–2 fingers above eyebrows; Ears: side straps form a snug V just below each ear; Mouth: chin strap allows 1–2 fingers underneath and pulls snugly when yawning).",
+        "Identifies standard bike and scooter hand signals (left turn, right turn, stop/slow) and explains why riders travel with traffic on the right while pedestrians without a sidewalk walk facing oncoming traffic.",
+        "Explains vehicle blind spots, right-hook turning hazards, parked-car door zones, left-right-left crosswalk scanning (confirming drivers stop before stepping out), and low-light visibility gear (bright/reflective wear, white front light, red rear light/reflector)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Adjusts and secures their own helmet cleanly using the Eyes-Ears-Mouth fit check (and performs a quick brake, tire, and reflector check if riding a bicycle or scooter).",
+        "Demonstrates clear left, right, and stop hand signals and completes a real neighborhood route (by bike, scooter, or on foot) with zero safety violations — obeying traffic signs, scanning left-right-left at driveways and intersections, staying clear of blind spots and door zones, and keeping phones/headphones stowed while crossing.",
+        "Selects proper visibility gear for dusk or cloudy conditions and maps a safe, well-lit route between two local destinations (sketched, digital map, or walked orally)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Evaluates a complex neighborhood travel corridor (such as a multi-lane crossing, bike lane alongside parked cars, or busy driveway strip), identifies specific blind-spot and turning hazards, and designs a safer optimized route with clear reasoning.",
+        "Coaches a younger sibling or peer through fitting their helmet, practicing hand signals, and scanning intersections safely using supportive, descriptive feedback and zero lecturing."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Bicycle Safety & Helmet Fit Guide",
+      "type": "guide",
+      "author_or_source": "National Highway Traffic Safety Administration (NHTSA)",
+      "url": "https://www.nhtsa.gov/road-safety/bicycle-safety",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min guide + 2-finger helmet fit check",
+      "co_review_recommended": false,
+      "notes": "Official step-by-step helmet fit rules, visibility gear checklist, and road-sharing fundamentals."
+    },
+    {
+      "title": "Smart Cycling Learning Center",
+      "type": "guide",
+      "author_or_source": "League of American Bicyclists",
+      "url": "https://learn.bikeleague.org",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10–15 min visual guides on hand signals & intersections",
+      "co_review_recommended": false,
+      "notes": "Clear illustrations of standard hand signals, riding predictably with traffic, and avoiding door zones and blind spots."
+    },
+    {
+      "title": "Safe Kids Worldwide — Bike & Pedestrian Safety",
+      "type": "guide",
+      "author_or_source": "Safe Kids Worldwide",
+      "url": "https://www.safekids.org",
+      "age_band": "8-12",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min family tip sheets",
+      "co_review_recommended": false,
+      "notes": "Accessible walking and biking checklists covering crosswalk scanning, driveway awareness, and helmet habits."
+    }
+  ]
+}

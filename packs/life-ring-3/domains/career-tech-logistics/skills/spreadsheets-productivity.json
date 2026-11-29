@@ -1,0 +1,79 @@
+{
+  "id": "career-tech-logistics.spreadsheets-productivity",
+  "domain_id": "career-tech-logistics",
+  "name": "Spreadsheets & Productivity Tools",
+  "summary": "Structure clean tabular data, write reliable formulas, and build practical budgets, schedules, or trackers.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "career-tech-logistics.digital-file-hygiene",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.reading-charts-data",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains tidy-data spreadsheet rules (one header row, consistent column types, raw inputs separated from calculated outputs).",
+        "Describes when to use core functions (`SUM`, `AVERAGE`, `COUNT`, `IF`, `SUMIF`) and absolute (`$A$1`) vs. relative cell references.",
+        "Identifies appropriate chart types and print/PDF formatting settings for sharing reports cleanly."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Builds a clean, formula-driven spreadsheet (e.g., trip budget, inventory tracker, hours log, or comparison matrix) with zero hardcoded totals.",
+        "Uses sorting, filtering, conditional formatting, and lookup or summary formulas (`SUMIF`/`COUNTIF`/`XLOOKUP` or pivot summary) accurately on a multi-row dataset.",
+        "Produces a readable chart and formatted summary tab suitable for printing or presenting to a group."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Designs a reusable multi-tab spreadsheet tool with data validation dropdowns and clear instructions used by a household, club, or workplace.",
+        "Audits and repairs a broken spreadsheet containing reference errors, mixed formats, or brittle manual formulas."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Excel Formulas & Spreadsheet Tutorials",
+      "type": "interactive",
+      "author_or_source": "GCFGlobal (GCFLearnFree.org)",
+      "url": "https://edu.gcfglobal.org/en/excelformulas/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "15–20 min interactive lessons with practice workbooks",
+      "co_review_recommended": false,
+      "notes": "Step-by-step visual lessons on relative vs. absolute references, SUM/IF/SUMIF formulas, and avoiding hardcoded totals."
+    },
+    {
+      "title": "Google Sheets Tutorial",
+      "type": "interactive",
+      "author_or_source": "GCFGlobal (GCFLearnFree.org)",
+      "url": "https://edu.gcfglobal.org/en/googlespreadsheets/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "15 min modular guides (sorting, filtering, charts)",
+      "co_review_recommended": false,
+      "notes": "Free walkthrough for Google Sheets covering sorting, filtering, formulas, charts, and clean PDF export."
+    }
+  ]
+}

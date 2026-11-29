@@ -1,0 +1,79 @@
+{
+  "id": "cooking-nutrition.heat-methods",
+  "domain_id": "cooking-nutrition",
+  "name": "Dry & Moist Heat Cooking Methods",
+  "summary": "Control pan temperature, cooking fats, and dry or moist heat methods for predictable browning, texture, and flavor.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.food-safety",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.knife-skills",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Distinguishes dry-heat methods (sautéing, searing, roasting, broiling) from moist-heat methods (simmering, boiling, steaming, braising).",
+        "Explains oil smoke points, why overcrowding a pan causes steaming instead of browning, and the visual difference between a gentle simmer and a rolling boil.",
+        "Matches common cookware (cast iron, stainless steel, nonstick, sheet pan, Dutch oven) to the cooking methods each handles best."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Preheats cookware safely, selects an appropriate cooking oil, and achieves golden-brown sear or roast without scorching or steaming.",
+        "Maintains a steady gentle simmer without boiling over when cooking soups, sauces, or grains.",
+        "Adjusts burner or oven heat proactively based on sizzle sound, aroma, and visual browning cues."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Combines searing and braising cleanly in one pot to build fond, deglaze, and tenderize a tough cut of meat or hearty vegetable dish.",
+        "Adapts heat control cleanly on an unfamiliar stove or cookware type (such as cast iron, gas, or induction) and coaches another learner on reading pan cues using descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Salt, Fat, Acid, Heat: Mastering the Elements of Good Cooking",
+      "type": "book",
+      "author_or_source": "Samin Nosrat",
+      "isbn": "978-1476753836",
+      "url": "https://www.saltfatacidheat.com/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Part 1: Heat (~30 pages, illustrated)",
+      "co_review_recommended": false,
+      "notes": "Joyful, illustrated explanation of dry vs. moist heat, browning, and reading sensory stove cues."
+    },
+    {
+      "title": "Cooking Oils & Smoke Points Guide",
+      "type": "guide",
+      "author_or_source": "Serious Eats",
+      "url": "https://www.seriouseats.com/cooking-fats-101-whats-a-smoke-point-and-why-does-it-matter",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min guide",
+      "co_review_recommended": false,
+      "notes": "Explains smoke points and how to match oils to high-heat searing vs. low-heat sautéing."
+    }
+  ]
+}

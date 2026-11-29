@@ -1,0 +1,86 @@
+{
+  "id": "science-world.human-biology",
+  "domain_id": "science-world",
+  "name": "Human Biology & Nutrition Science",
+  "summary": "Understand metabolism, macronutrients and micronutrients, circadian sleep biology, and exercise physiology from evidence.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "science-world.scientific-method",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how carbohydrates, proteins, fats, fiber, and key micronutrients function in digestion, tissue repair, and cellular ATP energy.",
+        "Describes blood glucose/insulin regulation, hydration and electrolyte balance, and aerobic vs. anaerobic exercise physiology.",
+        "Explains circadian rhythm biology (morning light exposure, melatonin, adenosine and caffeine half-life, and REM/deep sleep roles)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Interprets nutrition facts labels, ingredient lists, and serving-size math accurately on at least three packaged foods without relying on front-of-pack marketing buzzwords.",
+        "Applies evidence-based nutrition, hydration, and circadian principles to design a realistic 1-week personal energy, meal-balance, and sleep-recovery plan (focused on nourishment and performance—zero restrictive diet culture).",
+        "Evaluates two popular supplement or energy-drink claims against human physiology, explaining when medical testing actually justifies supplementation."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Reads and summarizes a peer-reviewed human nutrition, exercise, or sleep-physiology paper accurately (written or spoken), noting sample limits and practical takeaways.",
+        "Creates a clear, evidence-based explainer (guide, diagram, or short talk) on circadian biology or macronutrient metabolism and shares it with a peer or family member."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Biology 2e — Animal Nutrition & Digestive System",
+      "type": "guide",
+      "author_or_source": "OpenStax (Rice University)",
+      "url": "https://openstax.org/details/books/biology-2e",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Ch. 34 (Animal Nutrition & Digestive System, ~20 min)",
+      "co_review_recommended": false,
+      "notes": "Peer-reviewed biology reference explaining macronutrients, micronutrients, digestion, and ATP energy pathways."
+    },
+    {
+      "title": "Why We Sleep: Unlocking the Power of Sleep and Dreams",
+      "type": "book",
+      "author_or_source": "Matthew Walker",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 2 ('Caffeine, Jet Lag, and Melatonin', ~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Clear explanation of circadian rhythm, adenosine sleep pressure, caffeine half-life, and REM/deep sleep."
+    },
+    {
+      "title": "Nutrition Facts Label — Interactive Guide",
+      "type": "guide",
+      "author_or_source": "U.S. Food and Drug Administration (FDA)",
+      "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Label walkthrough (~10 min)",
+      "co_review_recommended": false,
+      "notes": "Official federal guide to reading serving sizes, added sugars, fiber, sodium, and % Daily Values accurately."
+    }
+  ]
+}

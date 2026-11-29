@@ -1,0 +1,79 @@
+{
+  "id": "cooking-nutrition.baking-bread",
+  "domain_id": "cooking-nutrition",
+  "name": "Baking & Yeast Bread Fundamentals",
+  "summary": "Measure accurately, understand leavening, and bake reliable quick breads and yeast loaves.",
+  "order": 9,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "cooking-nutrition.heat-methods",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "everyday-math-money.fractions-ratios",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains the difference between chemical leaveners (baking powder, baking soda + acid) and biological leavening (yeast).",
+        "Explains accurate dry measuring (spoon-and-level or kitchen scale) versus liquid measuring and why scooped, packed flour makes baked goods dry.",
+        "Explains gluten development, kneading, yeast proofing temperatures (warm, not scalding), and visual or internal-temperature cues that baked goods are done."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Measures dry and liquid ingredients accurately (by scale or spoon-and-level) and bakes a consistent quick bread, biscuit, or muffin batch without tunneling or dry crumbs.",
+        "Mixes, kneads, proofs, shapes, and bakes a yeast dough (such as a sandwich loaf, dinner rolls, or pizza dough) with clean rise and crumb.",
+        "Verifies doneness cleanly using crust color, hollow tap, toothpick test, or internal temperature (~190°F–205°F for yeast bread)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Calculates baker's percentages by weight on a kitchen scale and adjusts hydration cleanly for different flours or humidity.",
+        "Maintains an active sourdough starter to bake a naturally leavened loaf, or coaches a beginner through their first yeast dough using Active Listening and descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Baking Guides: Measuring Flour, Yeast & Bread Basics",
+      "type": "guide",
+      "author_or_source": "King Arthur Baking",
+      "url": "https://www.kingarthurbaking.com/learn/guides",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10–15 min illustrated baking guides",
+      "co_review_recommended": false,
+      "notes": "Trusted step-by-step guides to measuring flour by weight/spoon-and-level, yeast temperatures, kneading, and baker's percentages."
+    },
+    {
+      "title": "The Complete Baking Book for Young Chefs",
+      "type": "book",
+      "author_or_source": "America's Test Kitchen",
+      "isbn": "978-1492677697",
+      "age_band": "8-12",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Baking Basics, Quick Breads & Yeast Dough (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Youth-facing, photo-illustrated introduction to leavening, measuring, muffins, and first yeast breads."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "outdoors-wilderness.fire-craft",
+  "domain_id": "outdoors-wilderness",
+  "name": "Fire Craft, Woods Tools & Stove Safety",
+  "summary": "Build, tend, and dead-out extinguish campfires responsibly, and operate camp stoves and woods tools safely.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "outdoors-wilderness.leave-no-trace",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "outdoors-wilderness.outdoor-clothing-gear",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "criteria": [
+        "Explains the fire triangle (heat, fuel, oxygen), stages of fuel (tinder, kindling, fuelwood), and how to check local fire restrictions and burn bans.",
+        "Identifies teepee, log-cabin, and lean-to fire lays and states proper overhead/ground clearance, mineral-soil or established fire-ring siting, and cold-to-the-touch dead-out extinguishment.",
+        "Explains safe blade circles ('blood circles'), safe passing protocols, cutting away from the body, and safe storage rules for pocketknives, folding saws, and camp stoves."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Gathers dead-and-down wood sustainably, processes feather sticks or kindling safely with a knife or folding saw (zero safety violations), and lights a fire cleanly with one or two matches or a ferro rod.",
+        "Builds and tends a controlled cooking or warming fire without stray embers, then douses, stirs, and verifies cold-to-the-touch ash with the back of the hand.",
+        "Sets up, lights, adjusts, and packs a backpacking or car-camping stove safely on a stable, non-flammable surface with zero fuel spills."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Starts and sustains a clean, controlled fire in damp or windy conditions using natural tinder and split dry core wood.",
+        "Coaches a beginner through pocketknife/folding-saw safety circles and dead-out fire stewardship (with a Guide/adult present) using Active Listening and descriptive feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "How to Build a Campfire & Put It Out Dead Out",
+      "type": "guide",
+      "author_or_source": "Smokey Bear (U.S. Forest Service)",
+      "url": "https://smokeybear.com/en/prevention-how-tos/campfire-safety",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min illustrated safety guide",
+      "co_review_recommended": true,
+      "notes": "Official U.S. Forest Service guide to siting a fire, fire lays, burn bans, and douse-stir-feel extinguishment."
+    },
+    {
+      "title": "Camp Stoves & Backcountry Fire Safety",
+      "type": "guide",
+      "author_or_source": "REI Co-op Expert Advice",
+      "url": "https://www.rei.com/learn/expert-advice/campfire-basics.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min guide",
+      "co_review_recommended": true,
+      "notes": "Covers tinder/kindling/fuelwood sizing, teepee and log-cabin lays, and Leave No Trace fire rings."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "life-ring-3",
+  "name": "Life Independence (Ring 3)",
+  "version": "1.0.0",
+  "description": "Adulthood & mastery skills: career & tech logistics, civics & law, personal finance, relationships, rhetoric & philosophy, and science.",
+  "author": "LifeCurriculum",
+  "tree_id": "life-curriculum",
+  "tree_name": "Life Curriculum",
+  "ring_titles": {
+    "1": "RING 1 · ROOTS",
+    "2": "RING 2 · PRACTICAL INDEPENDENCE",
+    "3": "RING 3 · ADULTHOOD & MASTERY"
+  },
+  "recommends": [
+    {
+      "id": "life-ring-1",
+      "source_repo": "https://github.com/mile357/lifeCurriculum",
+      "source_branch": "main",
+      "source_path": "packs/life-ring-1"
+    }
+  ],
+  "source_repo": "https://github.com/mile357/lifeCurriculum",
+  "source_branch": "main",
+  "source_path": "packs/life-ring-3"
+}

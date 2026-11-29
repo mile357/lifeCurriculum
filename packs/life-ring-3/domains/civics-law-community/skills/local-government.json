@@ -1,0 +1,72 @@
+{
+  "id": "civics-law-community.local-government",
+  "domain_id": "civics-law-community",
+  "name": "Local Government & Public Meetings",
+  "summary": "Read municipal agendas, attend public meetings, and deliver clear, constructive public comment.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "civics-law-community.government-voting",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies local governing bodies (city or town council, county commission, school board, planning/zoning board) and what each decides.",
+        "Explains how to locate published meeting agendas, minutes, and open-meetings (sunshine) rules for a municipality.",
+        "Explains standard public-comment rules including time limits, sign-up procedures, and meeting decorum."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Attends (in person or via live stream/recording) a full local government or school board meeting and produces an accurate written or oral summary of key votes and next steps.",
+        "Drafts and delivers a 2-to-3-minute public comment (live, recorded practice, or formal constituent email) citing a specific agenda item, observable facts, and a concrete request.",
+        "Identifies the right local department or representative to contact for a neighborhood issue (e.g., crosswalk safety, park maintenance, zoning notice)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Follows a local policy or zoning issue across multiple public hearings, submits a formal written record, and briefs neighbors accurately on outcomes.",
+        "Serves on a youth advisory council, student council, neighborhood association committee, or civic task force and contributes documented deliverables."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "State and Local Governments",
+      "type": "guide",
+      "author_or_source": "USA.gov",
+      "url": "https://www.usa.gov/state-local-governments",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min lookup & overview",
+      "co_review_recommended": false,
+      "notes": "Direct directory for finding city councils, county offices, school boards, and local public-meeting portals."
+    },
+    {
+      "title": "iCivics — State and Local Government",
+      "type": "interactive",
+      "author_or_source": "iCivics",
+      "url": "https://www.icivics.org/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "15–20 min interactive game (Counties Work)",
+      "co_review_recommended": false,
+      "notes": "Interactive simulation showing how local departments, budgets, and resident requests operate day to day."
+    }
+  ]
+}

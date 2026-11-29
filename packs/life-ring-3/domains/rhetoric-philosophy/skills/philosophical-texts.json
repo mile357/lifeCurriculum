@@ -1,0 +1,91 @@
+{
+  "id": "rhetoric-philosophy.philosophical-texts",
+  "domain_id": "rhetoric-philosophy",
+  "name": "Reading Classic & Philosophical Texts",
+  "summary": "Read primary philosophical works closely, track specialized terms, and connect enduring ideas to modern life.",
+  "order": 9,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "rhetoric-philosophy.argument-structure",
+        "min_level": 3.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "rhetoric-philosophy.ethics-reasoning",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes primary philosophical texts from modern summaries, podcasts, or textbook paraphrases.",
+        "Explains why historical context and author-specific definitions (such as Aristotle's 'eudaimonia', Stoic 'indifferents', or Mill's 'harm principle') matter.",
+        "Identifies major philosophical traditions (Stoicism, Aristotelian virtue ethics, Enlightenment empiricism/rationalism, existentialism, and pragmatism)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Reads (or listens alongside print text) a primary philosophical essay, dialogue, or chapter (such as Plato, Marcus Aurelius, Mill, Hume, or Arendt) with structured margin or digital notes.",
+        "Produces a concise, accurate summary (written, spoken, or diagrammed) reconstructing the author's core thesis, key definitions, and main chain of reasoning.",
+        "Connects an insight from the text to a concrete modern habit, dilemma, or institutional question—noting both where the author holds up and where they fall short."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Compares two primary thinkers (written or spoken) across a shared question—such as justice, freedom, or the good life—using direct textual evidence.",
+        "Leads a slow-reading seminar on a short primary philosophical passage, guiding peers through difficult terms and competing interpretations via Socratic questions."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Stanford Encyclopedia of Philosophy (SEP)",
+      "type": "guide",
+      "author_or_source": "Stanford University",
+      "url": "https://plato.stanford.edu/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Look up 1 thinker or tradition (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Gold-standard, peer-reviewed encyclopedia for historical context and precise definitions before reading a primary text."
+    },
+    {
+      "title": "Internet Encyclopedia of Philosophy (IEP)",
+      "type": "guide",
+      "author_or_source": "University of Tennessee at Martin",
+      "url": "https://iep.utm.edu/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "Introductory thinker overview (~15 min)",
+      "co_review_recommended": false,
+      "notes": "Accessible academic introductions to Stoicism, Aristotle, Mill, Hume, and existentialism ideal for teen readers."
+    },
+    {
+      "title": "Meditations",
+      "type": "book",
+      "author_or_source": "Marcus Aurelius (trans. Gregory Hays)",
+      "age_band": "12-18",
+      "covers_levels": [
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Book 2 & Book 4 (~25 pages)",
+      "co_review_recommended": false,
+      "notes": "Short, direct primary Stoic entries that make an approachable first primary philosophical text for close annotation."
+    }
+  ]
+}
