@@ -2,8 +2,8 @@
  * LifeCurriculum — Guide Hub: Unified Installed Packs, Inline Domain/Skill Editor & GitHub Sync
  */
 
-import { apiFetch } from "../api.js?v=31";
-import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=31";
+import { apiFetch } from "../api.js?v=32";
+import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=32";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -543,6 +543,190 @@ function buildSkillInlineEditor(skill, onRefresh) {
     value: ((skill.scale && skill.scale["4.0"] && skill.scale["4.0"].criteria) || []).join("\n"),
   });
 
+  // Editable local copy of study resources
+  const resources = (Array.isArray(skill.resources) ? skill.resources : []).map((r) => ({
+    title: r.title || "",
+    type: r.type || "guide",
+    author_or_source: r.author_or_source || "",
+    url: r.url || "",
+    isbn: r.isbn || "",
+    age_band: r.age_band || "all-ages",
+    covers_levels: Array.isArray(r.covers_levels) && r.covers_levels.length ? [...r.covers_levels] : ["2.0", "3.0"],
+    duration_or_scope: r.duration_or_scope || "",
+    notes: r.notes || "",
+    co_review_recommended: Boolean(r.co_review_recommended),
+  }));
+
+  const resourcesListWrap = el("div", {
+    style: { display: "flex", flexDirection: "column", gap: "8px" },
+  });
+  const resourcesCountLabel = el("label", { class: "field-label" });
+
+  const renderResourcesList = () => {
+    clear(resourcesListWrap);
+    resourcesCountLabel.textContent = `Study Resources (${resources.length})`;
+    if (resources.length === 0) {
+      resourcesListWrap.appendChild(
+        el("p", { class: "muted-copy", text: "No study resources attached yet." })
+      );
+      return;
+    }
+
+    resources.forEach((res, idx) => {
+      const typeSelect = el(
+        "select",
+        {
+          class: "metro-select",
+          onChange: (e) => {
+            res.type = e.target.value;
+            renderResourcesList();
+          },
+        },
+        [
+          ["guide", "Guide / Article"],
+          ["video", "Video"],
+          ["book", "Book"],
+          ["interactive", "Interactive"],
+        ].map(([val, label]) => {
+          const opt = el("option", { value: val, text: label });
+          if (res.type === val) opt.selected = true;
+          return opt;
+        })
+      );
+
+      const ageSelect = el(
+        "select",
+        {
+          class: "metro-select",
+          onChange: (e) => {
+            res.age_band = e.target.value;
+          },
+        },
+        [
+          ["all-ages", "All Ages"],
+          ["8-12", "Ages 8–12"],
+          ["12-18", "Ages 12–18"],
+        ].map(([val, label]) => {
+          const opt = el("option", { value: val, text: label });
+          if (res.age_band === val) opt.selected = true;
+          return opt;
+        })
+      );
+
+      const levelPills = el("div", { class: "chip-list", style: { alignItems: "center" } });
+      ["2.0", "3.0", "4.0"].forEach((lvl) => {
+        const active = res.covers_levels.includes(lvl);
+        levelPills.appendChild(
+          el("button", {
+            type: "button",
+            class: `metro-btn sm${active ? " active" : " subtle"}`,
+            style: { minHeight: "34px", padding: "4px 10px" },
+            text: lvl,
+            onClick: () => {
+              if (res.covers_levels.includes(lvl)) {
+                if (res.covers_levels.length > 1) {
+                  res.covers_levels = res.covers_levels.filter((x) => x !== lvl);
+                }
+              } else {
+                res.covers_levels = [...res.covers_levels, lvl].sort();
+              }
+              renderResourcesList();
+            },
+          })
+        );
+      });
+
+      resourcesListWrap.appendChild(
+        el("div", { class: "metro-list-item", style: { display: "flex", flexDirection: "column", gap: "8px" } }, [
+          el(
+            "div",
+            { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" } },
+            [
+              el("input", {
+                type: "text",
+                class: "metro-input",
+                value: res.title,
+                placeholder: "Resource title",
+                onInput: (e) => {
+                  res.title = e.target.value;
+                },
+              }),
+              iconBtn({
+                icon: "trash",
+                label: "Remove resource",
+                danger: true,
+                onClick: () => {
+                  resources.splice(idx, 1);
+                  renderResourcesList();
+                },
+              }),
+            ]
+          ),
+          el("div", { class: "form-grid" }, [
+            typeSelect,
+            ageSelect,
+            el("input", {
+              type: "text",
+              class: "metro-input",
+              value: res.author_or_source,
+              placeholder: "Author or source (e.g., NFPA)",
+              onInput: (e) => {
+                res.author_or_source = e.target.value;
+              },
+            }),
+            el("input", {
+              type: "text",
+              class: "metro-input",
+              value: res.duration_or_scope,
+              placeholder: "Length / scope (e.g., 8 min video)",
+              onInput: (e) => {
+                res.duration_or_scope = e.target.value;
+              },
+            }),
+          ]),
+          el("div", { class: "form-grid" }, [
+            el("input", {
+              type: "url",
+              class: "metro-input",
+              value: res.url,
+              placeholder: res.type === "book" ? "Optional https:// link" : "https://...",
+              onInput: (e) => {
+                res.url = e.target.value;
+              },
+            }),
+            res.type === "book"
+              ? el("input", {
+                  type: "text",
+                  class: "metro-input",
+                  value: res.isbn,
+                  placeholder: "ISBN (optional)",
+                  onInput: (e) => {
+                    res.isbn = e.target.value;
+                  },
+                })
+              : null,
+          ]),
+          el("input", {
+            type: "text",
+            class: "metro-input",
+            value: res.notes,
+            placeholder: "Why this resource helps",
+            onInput: (e) => {
+              res.notes = e.target.value;
+            },
+          }),
+          el(
+            "div",
+            { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } },
+            [el("span", { class: "muted-copy", text: "Covers:" }), levelPills]
+          ),
+        ])
+      );
+    });
+  };
+
+  renderResourcesList();
+
   const toLines = (txt) =>
     txt
       .split("\n")
@@ -570,6 +754,21 @@ function buildSkillInlineEditor(skill, onRefresh) {
               criteria: toLines(c40.value),
             },
           };
+          const cleanResources = resources.map((r) => {
+            const out = {
+              title: r.title.trim(),
+              type: r.type || "guide",
+              author_or_source: r.author_or_source.trim() || "Team Resource",
+              age_band: r.age_band || "all-ages",
+              covers_levels: r.covers_levels && r.covers_levels.length ? r.covers_levels : ["2.0", "3.0"],
+              duration_or_scope: r.duration_or_scope.trim() || "Self-paced",
+              notes: r.notes.trim() || "Recommended study resource.",
+              co_review_recommended: Boolean(r.co_review_recommended),
+            };
+            if (r.url && r.url.trim()) out.url = r.url.trim();
+            if (r.type === "book" && r.isbn && r.isbn.trim()) out.isbn = r.isbn.trim();
+            return out;
+          });
           await apiFetch("/api/admin/curriculum/override", {
             method: "PUT",
             body: {
@@ -580,6 +779,7 @@ function buildSkillInlineEditor(skill, onRefresh) {
                 name: nameInput.value.trim(),
                 summary: summaryInput.value.trim(),
                 scale: nextScale,
+                resources: cleanResources,
               },
             },
           });
@@ -626,6 +826,36 @@ function buildSkillInlineEditor(skill, onRefresh) {
     el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "2.0 Foundational Criteria (one per line)" }), c20]),
     el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "3.0 Target Mastery Criteria (one per line)" }), c30]),
     el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "4.0 Above & Beyond Criteria (one per line)" }), c40]),
+    el("div", { class: "field-group" }, [
+      el(
+        "div",
+        { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" } },
+        [
+          resourcesCountLabel,
+          el("button", {
+            type: "button",
+            class: "metro-btn subtle sm",
+            text: "+ Add Resource",
+            onClick: () => {
+              resources.push({
+                title: "",
+                type: "guide",
+                author_or_source: "",
+                url: "",
+                isbn: "",
+                age_band: "all-ages",
+                covers_levels: ["2.0", "3.0"],
+                duration_or_scope: "",
+                notes: "",
+                co_review_recommended: false,
+              });
+              renderResourcesList();
+            },
+          }),
+        ]
+      ),
+      resourcesListWrap,
+    ]),
     el("div", { class: "card-actions-row" }, actions),
   ]);
 }

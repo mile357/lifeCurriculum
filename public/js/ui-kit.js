@@ -2,7 +2,7 @@
  * LifeCurriculum — DOM Primitives, Modals, Confirmation Dialogs & PIN Pad
  */
 
-import { appState, registerSessionResetHook } from "./state.js?v=31";
+import { appState, registerSessionResetHook } from "./state.js?v=32";
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -12,6 +12,8 @@ export function el(tag, attrs = {}, children = []) {
       node.className = String(val);
     } else if (key === "text") {
       node.textContent = String(val);
+    } else if (key === "value" && (tag === "textarea" || tag === "input" || tag === "select")) {
+      node.value = String(val);
     } else if (key === "style" && typeof val === "object") {
       Object.assign(node.style, val);
     } else if (key.startsWith("on") && typeof val === "function") {

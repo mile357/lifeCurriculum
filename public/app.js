@@ -6,23 +6,23 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=31";
-import { createSkillTree } from "./tree.js?v=31";
-import { printProficiencyScale } from "./print.js?v=31";
-import { renderGuideHub } from "./js/guide/guide-hub.js?v=31";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=31";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=31";
+} from "./theme-engine.js?v=32";
+import { createSkillTree } from "./tree.js?v=32";
+import { printProficiencyScale } from "./print.js?v=32";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=32";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=32";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=32";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=31";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=31";
-import { openQuizModal } from "./js/quiz-modal.js?v=31";
+} from "./js/home-view.js?v=32";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=32";
+import { openQuizModal } from "./js/quiz-modal.js?v=32";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=31";
+} from "./js/settings-flyout.js?v=32";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -30,14 +30,14 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=31";
+} from "./js/state.js?v=32";
 import {
   clear,
   closeModal,
   el,
   modalStack,
   showToast,
-} from "./js/ui-kit.js?v=31";
+} from "./js/ui-kit.js?v=32";
 
 void printProficiencyScale;
 

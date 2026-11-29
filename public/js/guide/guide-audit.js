@@ -2,10 +2,10 @@
  * LifeCurriculum — Guide Hub: Direct-Manipulation Sign-Off Ledger & Inline Rollback
  */
 
-import { apiFetch } from "../api.js?v=31";
-import { formatDate, formatLevel } from "../constants.js?v=31";
-import { appState } from "../state.js?v=31";
-import { clear, confirmActionDialog, el, showToast } from "../ui-kit.js?v=31";
+import { apiFetch } from "../api.js?v=32";
+import { formatDate, formatLevel } from "../constants.js?v=32";
+import { appState } from "../state.js?v=32";
+import { clear, confirmActionDialog, el, showToast } from "../ui-kit.js?v=32";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

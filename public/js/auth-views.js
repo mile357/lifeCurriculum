@@ -2,10 +2,10 @@
  * LifeCurriculum — First-Run Setup, Profile Login & Guide Profile Lookup
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=31";
-import { apiFetch } from "./api.js?v=31";
-import { appHooks, appState, syncThemeFromUser } from "./state.js?v=31";
-import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=31";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=32";
+import { apiFetch } from "./api.js?v=32";
+import { appHooks, appState, syncThemeFromUser } from "./state.js?v=32";
+import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=32";
 
 export async function getGuideProfiles() {
   const byId = new Map();

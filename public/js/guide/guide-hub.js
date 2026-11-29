@@ -2,13 +2,13 @@
  * LifeCurriculum — Guide Hub Orchestrator & Team Launch Card
  */
 
-import { apiFetch } from "../api.js?v=31";
-import { appHooks, appState } from "../state.js?v=31";
-import { clear, el } from "../ui-kit.js?v=31";
-import { renderGuideAuditTab } from "./guide-audit.js?v=31";
-import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=31";
-import { renderGuideOverviewTab } from "./guide-overview.js?v=31";
-import { openPersonDialog } from "./guide-people.js?v=31";
+import { apiFetch } from "../api.js?v=32";
+import { appHooks, appState } from "../state.js?v=32";
+import { clear, el } from "../ui-kit.js?v=32";
+import { renderGuideAuditTab } from "./guide-audit.js?v=32";
+import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=32";
+import { renderGuideOverviewTab } from "./guide-overview.js?v=32";
+import { openPersonDialog } from "./guide-people.js?v=32";
 
 const LAUNCH_CARD_DISMISSED_KEY = "lc_launch_card_dismissed_v1";
 
