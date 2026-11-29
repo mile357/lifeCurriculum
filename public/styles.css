@@ -1770,6 +1770,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .focus-relation-line {
@@ -1789,6 +1790,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .focus-next-box.is-mastered {
@@ -1832,6 +1834,7 @@ a {
   gap: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--border-color);
+  min-width: 0;
 }
 
 .focus-resource-link {
@@ -1839,20 +1842,32 @@ a {
   align-items: center;
   gap: 5px;
   min-height: 44px;
+  max-width: 100%;
   padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: min(22px, var(--radius-pill));
   border: 1px solid var(--border-color);
   background: var(--bg-tile);
   color: var(--accent-text);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.35;
   text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .focus-resource-link:hover {
   border-color: var(--accent);
   background: var(--bg-tile-hover);
+}
+
+.focus-resources-row .badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding: 5px 10px;
 }
 
 .home-empty-focus {
