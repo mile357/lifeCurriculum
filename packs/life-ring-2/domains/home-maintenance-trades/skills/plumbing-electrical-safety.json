@@ -10,13 +10,13 @@
       {
         "type": "skill_min",
         "skill_id": "home-maintenance-trades.hand-power-tools",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Identifies the purpose and typical locations of a home's main water shutoff valve, under-sink/toilet angle stops, gas shutoff (if present), and main electrical breaker panel.",
         "Explains how a sink P-trap blocks sewer gas and catches debris, how a toilet flapper and fill valve work, and the difference between a cup sink plunger and a flange toilet plunger.",

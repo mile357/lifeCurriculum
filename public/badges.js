@@ -110,12 +110,18 @@ export const ICON_NAME_PATHS = {
   mountain: [
     "M3 19 9.5 7l4.5 7 2.5-3.5L21 19H3Z",
   ],
+  cpu: [
+    "M7 7h10v10H7V7Z",
+    "M10 10h4v4h-4v-4Z",
+    "M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+  ],
 };
 
 /**
- * Distinct domain badge emblems for all 15 core domains.
+ * Distinct domain badge emblems for all 17 core domains (plus legacy aliases).
  */
 export const DOMAIN_ICON_PATHS = {
+  "career-adult-logistics": ICON_NAME_PATHS.briefcase,
   "career-tech-logistics": ICON_NAME_PATHS.briefcase,
   "civics-law-community": ICON_NAME_PATHS.landmark,
   "communication-agency": [
@@ -124,10 +130,13 @@ export const DOMAIN_ICON_PATHS = {
     "M7 8h2.5M14.5 8H17",
   ],
   "cooking-nutrition": ICON_NAME_PATHS.flame,
+  "digital-life-tech": ICON_NAME_PATHS.cpu,
   "everyday-craft-home": ICON_NAME_PATHS.home,
   "everyday-math-money": ICON_NAME_PATHS.calculator,
   "first-aid-health": ICON_NAME_PATHS["heart-pulse"],
+  "first-aid-response": ICON_NAME_PATHS["heart-pulse"],
   "home-maintenance-trades": ICON_NAME_PATHS.wrench,
+  "movement-body-health": ICON_NAME_PATHS.activity,
   "outdoors-wilderness": [
     "M3 19 9 8l4 6.5 2.8-3.8L21 19H3Z",
     "M17.5 6.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z",
@@ -145,7 +154,67 @@ export const DOMAIN_ICON_PATHS = {
  * Designed in a crisp 24x24 single-stroke National Park / Field Atlas grammar.
  */
 export const SKILL_ICON_PATHS = {
-  // === 1. Career, Tech & Life Logistics (10) ===
+  // === 1. Career & Adult Logistics (7) + Digital Life & Tech (6) ===
+  "career-adult-logistics.workplace-professionalism": [
+    "M12 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
+    "M6 20v-2a6 6 0 0 1 12 0v2",
+    "M12 12v4.5M10.5 14l1.5 2.5 1.5-2.5",
+  ],
+  "career-adult-logistics.resumes-interviews": [
+    "M6 3h9l4 4v14H6V3Z",
+    "M10 10a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z",
+    "M8.5 14h7M8.5 17h5",
+  ],
+  "career-adult-logistics.project-planning": [
+    "M4 6h16M4 12h16M4 18h16",
+    "M6 4.5h5v3H6v-3ZM10 10.5h7v3h-7v-3ZM13 16.5h6v3h-6v-3Z",
+  ],
+  "career-adult-logistics.driving-dmv-readiness": [
+    "M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z",
+    "M12 12a2 2 0 1 0 0-.01",
+    "M4.5 11h5.5M14 11h5.5M12 14v6",
+  ],
+  "career-adult-logistics.trip-travel-planning": [
+    "M6 8h12a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 6 8Z",
+    "M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M9 12v5M15 12v5",
+  ],
+  "career-adult-logistics.adult-paperwork": [
+    "M4 9l8-4 8 4v9l-8 3-8-3V9Z",
+    "M12 5v16M4 9l8 3 8-3",
+  ],
+  "career-adult-logistics.lifelong-learning": [
+    "M4 18V7l8-3 8 3v11",
+    "M12 4v16M7 10.5l2.5-1M14.5 9.5l2.5 1M8 17c1.3-.8 2.6-1 4-1s2.7.2 4 1",
+  ],
+  "digital-life-tech.online-scam-privacy-defense": [
+    "M7 11V8a5 5 0 0 1 10 0v3",
+    "M5 11h14v9H5v-9Z",
+    "M12 14.5v2.5",
+  ],
+  "digital-life-tech.digital-file-hygiene": [
+    "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z",
+    "M9 13.5 11.2 15.5 15.5 11",
+  ],
+  "digital-life-tech.digital-balance": [
+    "M6 4h12M6 20h12",
+    "M8 4v3.5l4 4.5 4-4.5V4",
+    "M8 20v-3.5l4-4.5 4 4.5V20",
+  ],
+  "digital-life-tech.tech-troubleshooting": [
+    "M4 6h16v10H4V6Z",
+    "M9 20h6M12 16v4",
+    "M10 10.5 12 8.5l2 2M12 8.5V13",
+  ],
+  "digital-life-tech.spreadsheets-productivity": [
+    "M4 5h16v14H4V5Z",
+    "M4 10h16M4 14.5h16M10 5v14M15.5 5v14",
+  ],
+  "digital-life-tech.digital-citizenship-ai-literacy": [
+    "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z",
+    "M5 17.5h14M8 20.5h8",
+  ],
+
+  // Legacy aliases for Career, Tech & Life Logistics
   "career-tech-logistics.digital-file-hygiene": [
     "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z",
     "M9 13.5 11.2 15.5 15.5 11",
@@ -413,7 +482,70 @@ export const SKILL_ICON_PATHS = {
     "M10 9.5h2v-3h2M10 9.5h2v8h2",
   ],
 
-  // === 7. First Aid & Personal Health (10) ===
+  // === 7. First Aid & Emergency Response (8) + Movement & Body Health (6) ===
+  "first-aid-response.scene-assessment": [
+    "M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z",
+    "M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z",
+  ],
+  "first-aid-response.wound-care": [
+    "M6 14 14 6a3.5 3.5 0 0 1 5 5l-8 8a3.5 3.5 0 0 1-5-5Z",
+    "M10 10l4 4M11.5 12.5h.01M12.5 11.5h.01",
+  ],
+  "first-aid-response.choking-airway-response": [
+    "M12 4v8",
+    "M8.5 12c-2.5 0-4.5 2-4.5 4.5S6 20 8.5 20c1.8 0 3.5-1.2 3.5-3.2",
+    "M15.5 12c2.5 0 4.5 2 4.5 4.5S18 20 15.5 20c-1.8 0-3.5-1.2-3.5-3.2",
+    "M9.5 7 12 4.5 14.5 7",
+  ],
+  "first-aid-response.cpr-aed-basics": [
+    "M12 20s-7-4.5-8.5-9A4.8 4.8 0 0 1 12 6.8 4.8 4.8 0 0 1 20.5 11c-1.5 4.5-8.5 9-8.5 9Z",
+    "M12.5 9 10 12.5h3L11.5 16",
+  ],
+  "first-aid-response.sprains-splinting": [
+    "M6 19 18 7",
+    "M8 14l2 2M11 11l2 2M14 8l2 2",
+    "M5 16l3 3M16 5l3 3",
+  ],
+  "first-aid-response.environmental-emergencies": [
+    "M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9",
+    "M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5",
+  ],
+  "first-aid-response.medical-emergencies": [
+    "M4 9h16v10H4V9Z",
+    "M9 9V6h6v3",
+    "M12 11.5v5M9.5 14h5",
+  ],
+  "first-aid-response.wilderness-first-aid": [
+    "M3 19 9 9l4 6 2.5-3.5L21 19H3Z",
+    "M12 4v4M10 6h4",
+  ],
+  "movement-body-health.fitness-fundamentals": [
+    "M4 10v4M7 7v10M17 7v10M20 10v4M7 12h10",
+  ],
+  "movement-body-health.sleep-recovery": [
+    "M18 14.5A7 7 0 0 1 9.5 6a7 7 0 1 0 8.5 8.5Z",
+    "M16 5l.8 1.8 1.8.8-1.8.8L16 10l-.8-1.6-1.8-.8 1.8-.8L16 5Z",
+  ],
+  "movement-body-health.personal-hygiene-self-care": [
+    "M12 3.5c2.8 3.6 5.2 6.8 5.2 9.7a5.2 5.2 0 1 1-10.4 0c0-2.9 2.4-6.1 5.2-9.7Z",
+    "M9.8 14a2.2 2.2 0 0 0 2.2 2.2",
+  ],
+  "movement-body-health.water-pool-safety": [
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+    "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+    "M5.6 5.6 9.2 9.2M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6",
+  ],
+  "movement-body-health.medical-navigation-otc": [
+    "M7 4h10v3H7V4Z",
+    "M6 7h12v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7Z",
+    "M12 11v6M9 14h6",
+  ],
+  "movement-body-health.personal-training-plan": [
+    "M12 20a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z",
+    "M12 9v4l2.5 1.5M9.5 3h5M17.5 6.5l1.5-1.5",
+  ],
+
+  // Legacy aliases for First Aid & Personal Health
   "first-aid-health.scene-assessment": [
     "M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z",
     "M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z",
@@ -648,6 +780,12 @@ export const SKILL_ICON_PATHS = {
   "relationships-social.negotiation-compromise": [
     "M3 12 7 8l4 3 4-3 6 4-4 5-5-2-4 2-5-5Z",
     "M9 13l3 2 3-2",
+  ],
+  "relationships-social.mentoring-youth": [
+    "M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+    "M4 19v-2.5A4 4 0 0 1 12 16.5V19",
+    "M16.5 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+    "M14 19v-1.5a2.8 2.8 0 0 1 5.5 0V19",
   ],
   "relationships-social.caregiving-intergenerational": [
     "M12 19V9",

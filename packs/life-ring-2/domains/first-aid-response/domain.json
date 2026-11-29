@@ -1,0 +1,20 @@
+{
+  "id": "first-aid-response",
+  "name": "First Aid & Emergency Response",
+  "short_name": "First Aid",
+  "ring": 2,
+  "order": 7,
+  "icon": "heart-pulse",
+  "accent_hint": "#E51400",
+  "description": "Scene safety, bleeding & wound care, airway choking relief, CPR & AED basics, splinting, sudden illness, and wilderness medical response.",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.emergency-call-readiness",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  }
+}

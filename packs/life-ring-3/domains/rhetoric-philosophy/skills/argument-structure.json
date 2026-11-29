@@ -38,7 +38,10 @@
       "author_or_source": "Purdue Online Writing Lab (OWL)",
       "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/logic_in_argumentative_writing/index.html",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Logic & syllogism guides (~15 min)",
       "co_review_recommended": false,
       "notes": "Clear academic walkthrough of premises, conclusions, deductive vs. inductive reasoning, and Toulmin argument mapping."
@@ -49,7 +52,10 @@
       "author_or_source": "Purdue Online Writing Lab (OWL)",
       "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/establishing_arguments/organizing_your_argument.html",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Argument structure reference (~10 min)",
       "co_review_recommended": false,
       "notes": "Shows how to structure claims, evidence, counterarguments, and rebuttals cleanly without hand-waving."
@@ -58,8 +64,13 @@
       "title": "A Rulebook for Arguments",
       "type": "book",
       "author_or_source": "Anthony Weston",
+      "isbn": "978-1624666544",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Ch. 1–2 ('Composing a Short Argument' & 'Arguments by Example', ~20 pages)",
       "co_review_recommended": false,
       "notes": "Concise, punchy classic on building tight, honest arguments and spotting hidden assumptions."

@@ -80,13 +80,13 @@ A domain with 10 skills × 3 questions = 30 questions. Forcing an 8-year-old thr
 ```json
 {
   "schema_version": 2,
-  "domain_id": "safety-home-basics",
-  "title": "Safety & Home Basics — Fast-Forward Check",
+  "domain_id": "safety-readiness",
+  "title": "Safety & Readiness — Fast-Forward Check",
   "description": "See which Level 2.0 foundations you already know so you can jump straight to hands-on 3.0 practice!",
   "max_level": 2.0,
   "skill_checks": [
     {
-      "skill_id": "safety-home-basics.kitchen-safety",
+      "skill_id": "safety-readiness.kitchen-safety",
       "questions": [
         {
           "id": "kitchen-safety-q1",

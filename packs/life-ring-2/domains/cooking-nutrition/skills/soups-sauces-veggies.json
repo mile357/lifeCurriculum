@@ -15,13 +15,13 @@
       {
         "type": "skill_min",
         "skill_id": "cooking-nutrition.heat-methods",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Identifies classic aromatic bases (mirepoix, soffritto, onion-garlic-ginger) and explains when to add delicate herbs versus woody herbs.",
         "Explains the mechanics of a roux, a vinaigrette emulsion, and why high heat with sheet-pan spacing produces caramelized roasted vegetables.",

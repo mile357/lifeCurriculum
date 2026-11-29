@@ -2,7 +2,7 @@
   "id": "life-ring-3",
   "name": "Life Independence (Ring 3)",
   "version": "1.0.0",
-  "description": "Adulthood & mastery skills: career & tech logistics, civics & law, personal finance, relationships, rhetoric & philosophy, and science.",
+  "description": "Adulthood & mastery skills: personal finance, rhetoric & philosophy, science & how the world works, civics & law, and career & adult logistics.",
   "author": "LifeCurriculum",
   "tree_id": "life-curriculum",
   "tree_name": "Life Curriculum",
@@ -11,6 +11,7 @@
     "2": "RING 2 · PRACTICAL INDEPENDENCE",
     "3": "RING 3 · ADULTHOOD & MASTERY"
   },
+  "ring_horizon_label": "Adulthood Domains Ahead",
   "recommends": [
     {
       "id": "life-ring-1",

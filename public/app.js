@@ -6,23 +6,22 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=32";
-import { createSkillTree } from "./tree.js?v=32";
-import { printProficiencyScale } from "./print.js?v=32";
-import { renderGuideHub } from "./js/guide/guide-hub.js?v=32";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=32";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=32";
+} from "./theme-engine.js?v=36";
+import { createSkillTree } from "./tree.js?v=36";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=36";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=36";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=36";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=32";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=32";
-import { openQuizModal } from "./js/quiz-modal.js?v=32";
+} from "./js/home-view.js?v=36";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=36";
+import { openQuizModal } from "./js/quiz-modal.js?v=36";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=32";
+} from "./js/settings-flyout.js?v=36";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -30,16 +29,15 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=32";
+} from "./js/state.js?v=36";
+import { maybeLaunchFirstTimeTour } from "./js/tour-and-help.js?v=36";
 import {
   clear,
   closeModal,
   el,
   modalStack,
   showToast,
-} from "./js/ui-kit.js?v=32";
-
-void printProficiencyScale;
+} from "./js/ui-kit.js?v=36";
 
 // ============================================================================
 // Learner State & Tree Lifecycle
@@ -112,6 +110,7 @@ function resolveTreesAndScope(state) {
       scopedState: {
         ...state,
         ring_titles: activeTree.ring_titles || {},
+        ring_horizon_label: activeTree.ring_horizon_label || "",
       },
     };
   }
@@ -131,6 +130,7 @@ function resolveTreesAndScope(state) {
       skills: scopedSkills,
       active_skill_ids: scopedActiveIds,
       ring_titles: activeTree.ring_titles || {},
+      ring_horizon_label: activeTree.ring_horizon_label || "",
     },
   };
 }
@@ -248,7 +248,7 @@ function renderTreeView(opts = {}) {
         el("p", {
           class: "muted-copy",
           text: isAdmin
-            ? "Enable an installed pack or install one from GitHub in Guide Hub → Curriculum & Sync."
+            ? "Enable an installed pack or install one from GitHub in Administration → Curriculum & Sync."
             : "No curriculum packs are enabled right now. Ask a Guide to enable or install a pack.",
         }),
         isAdmin
@@ -344,16 +344,19 @@ function headerIconBtn({ icon, label, active = false, onClick }) {
 function renderHeader() {
   const nav = document.getElementById("headerNav");
   const ctx = document.getElementById("headerContext");
+  const logoutBtn = document.getElementById("headerLogoutBtn");
   clear(nav);
 
   if (!appState.user) {
     nav.hidden = true;
     ctx.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = true;
     return;
   }
 
   nav.hidden = false;
   ctx.hidden = false;
+  if (logoutBtn) logoutBtn.hidden = false;
   ctx.textContent = `${appState.user.name} · ${appState.user.role === "admin" ? "Guide" : "Learner"}`;
 
   const isOwnTree =
@@ -463,6 +466,23 @@ async function openTreeView(learnerId = null) {
   }
 }
 
+async function performLogout() {
+  closeSettingsFlyout({ restoreFocus: false });
+  try {
+    await apiFetch("/api/auth/logout", { method: "POST" });
+  } catch {
+    // ignore
+  }
+  resetSessionState();
+  try {
+    const bs = await apiFetch("/api/auth/bootstrap-status");
+    appState.profiles = bs.profiles || [];
+  } catch (err) {
+    showToast(err.message || "Could not refresh profiles.", "error");
+  }
+  await navigateTo("login");
+}
+
 async function routeAfterAuth(authRes) {
   const user = authRes.user || appState.user;
   if (!user) return navigateTo("login");
@@ -475,6 +495,7 @@ async function routeAfterAuth(authRes) {
   } else {
     await openTreeView(null);
   }
+  maybeLaunchFirstTimeTour(user);
 }
 
 // ============================================================================
@@ -491,6 +512,8 @@ registerAppHooks({
   showSection,
   maybePlayMapCelebration,
   destroyTreeIfMounted,
+  refreshGuideHub: renderGuideHub,
+  logout: performLogout,
 });
 
 setSessionExpiredHandler(async () => {
@@ -507,6 +530,12 @@ setSessionExpiredHandler(async () => {
 });
 
 function bindChromeEvents() {
+  const headerLogoutBtn = document.getElementById("headerLogoutBtn");
+  if (headerLogoutBtn) {
+    headerLogoutBtn.addEventListener("click", () => {
+      performLogout();
+    });
+  }
   document.getElementById("settingsToggleBtn").addEventListener("click", () => {
     const flyout = document.getElementById("settingsFlyout");
     if (flyout.classList.contains("open")) closeSettingsFlyout();
@@ -545,27 +574,7 @@ function bindChromeEvents() {
   });
 }
 
-async function boot() {
-  bindChromeEvents();
-  try {
-    const rawCache = localStorage.getItem(THEME_CACHE_KEY);
-    if (rawCache) {
-      const cached = JSON.parse(rawCache);
-      if (cached && typeof cached === "object") {
-        if (cached.mode === "light" || cached.mode === "dark") {
-          appState.themeSettings.theme = cached.mode;
-        }
-        if (cached.accent && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cached.accent)) {
-          appState.themeSettings.accentColor = cached.accent;
-        }
-      }
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  await discoverAndLoadThemes();
-  applyThemeAndAccent(appState.themeSettings);
-
+async function connectAndRoute() {
   try {
     const status = await apiFetch("/api/auth/bootstrap-status");
     appState.needsSetup = Boolean(status.needs_setup);
@@ -592,8 +601,44 @@ async function boot() {
       loadingCard.appendChild(
         el("p", { class: "form-error", text: `Unable to reach server: ${err.message}` })
       );
+      loadingCard.appendChild(
+        el("button", {
+          type: "button",
+          class: "metro-btn accent sm",
+          text: "Retry Connection",
+          onClick: async (evt) => {
+            const btn = evt.currentTarget;
+            btn.disabled = true;
+            btn.textContent = "Connecting…";
+            await connectAndRoute();
+          },
+        })
+      );
     }
   }
+}
+
+async function boot() {
+  bindChromeEvents();
+  try {
+    const rawCache = localStorage.getItem(THEME_CACHE_KEY);
+    if (rawCache) {
+      const cached = JSON.parse(rawCache);
+      if (cached && typeof cached === "object") {
+        if (cached.mode === "light" || cached.mode === "dark") {
+          appState.themeSettings.theme = cached.mode;
+        }
+        if (cached.accent && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cached.accent)) {
+          appState.themeSettings.accentColor = cached.accent;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  await discoverAndLoadThemes();
+  applyThemeAndAccent(appState.themeSettings);
+  await connectAndRoute();
 }
 
 boot();

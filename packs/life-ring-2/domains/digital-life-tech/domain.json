@@ -1,0 +1,26 @@
+{
+  "id": "digital-life-tech",
+  "name": "Digital Life & Tech",
+  "short_name": "Digital Life",
+  "ring": 2,
+  "order": 12,
+  "icon": "cpu",
+  "accent_hint": "#0050EF",
+  "description": "Online scam & privacy defense, clean file & backup hygiene, owning your screen attention, tech troubleshooting, spreadsheets, and AI/digital citizenship.",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.personal-boundaries",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.emergency-call-readiness",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  }
+}

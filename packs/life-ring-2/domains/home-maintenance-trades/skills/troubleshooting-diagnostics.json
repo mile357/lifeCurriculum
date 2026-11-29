@@ -15,7 +15,7 @@
       {
         "type": "skill_min",
         "skill_id": "home-maintenance-trades.woodworking-joinery",
-        "min_level": 2.5
+        "min_level": 2.0
       },
       {
         "type": "domain_count",
@@ -27,7 +27,7 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains systematic fault isolation: reproduce and verify symptoms, check simplest power/fuel/supply inputs first, test one variable at a time, and look up exact model numbers and manuals.",
         "Identifies core multimeter settings for DC voltage (batteries), AC voltage, and continuity/resistance (on unpowered circuits only), plus safe probe handling limits.",

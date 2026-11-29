@@ -610,7 +610,14 @@ def _collect_rule_deps(
             core_only = rule.get("core_only", True)
             if core_only is None:
                 core_only = True
-            for dom in _select_ring_domains(domains, ring_val, bool(core_only), has_core_pack):
+            rule_pack_id = rule.get("pack_id")
+            for dom in _select_ring_domains(
+                domains,
+                ring_val,
+                bool(core_only),
+                has_core_pack,
+                pack_id=rule_pack_id if isinstance(rule_pack_id, str) else None,
+            ):
                 did = str(dom.get("id") or "")
                 if did:
                     deps.append(("domain", did))

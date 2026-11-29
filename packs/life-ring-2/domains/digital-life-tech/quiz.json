@@ -1,0 +1,579 @@
+{
+  "schema_version": 2,
+  "domain_id": "digital-life-tech",
+  "title": "Digital Life & Tech — Placement Check (Up to 2.0)",
+  "max_level": 2.0,
+  "instructions": "Answer honestly! Pick 'I'm not sure yet' whenever you haven't learned a topic—it keeps your map accurate. Safety-critical questions require accuracy before clearing Level 2.0.",
+  "skill_checks": [
+    {
+      "skill_id": "digital-life-tech.online-scam-privacy-defense",
+      "questions": [
+        {
+          "id": "cybersecurity-privacy-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why does using a password manager with unique passwords plus MFA stop 'credential stuffing' attacks?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A leaked password from one breached site cannot unlock any other account",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "It makes all your passwords shorter and easier to type quickly",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "It hides your email address so websites never know who is logging in",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Attackers test breached passwords across other sites; unique random passwords plus MFA or passkeys block them completely."
+        },
+        {
+          "id": "cybersecurity-privacy-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "You get an urgent text claiming your bank account is locked, with a shortened link and a warning to act in 10 minutes. What should you do?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Click the shortened link immediately and sign in before the 10 minutes run out",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ignore the link and check your account via the official app or phone",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Reply to the text with your username so they can verify you",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Artificial urgency and unverified login links are classic phishing signs; always navigate independently to the official site or number."
+        },
+        {
+          "id": "cybersecurity-privacy-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why is installing operating-system and browser updates promptly a core cybersecurity habit?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Updates patch known security flaws before attackers can exploit them",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Updates automatically freeze your credit report at all bureaus",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Updates only change wallpaper colors and emoji styles",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Software updates routinely close actively exploited vulnerabilities that antivirus tools alone cannot always stop."
+        }
+      ]
+    },
+    {
+      "skill_id": "digital-life-tech.digital-file-hygiene",
+      "questions": [
+        {
+          "id": "digital-file-hygiene-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why does the 3-2-1 backup rule say cloud folder sync alone is NOT a complete backup?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Accidental deletions or ransomware sync immediately to the cloud too",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Cloud folders can only store plain text files, never photos or PDFs",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Cloud sync deletes every file automatically after 30 days",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "The 3-2-1 rule (3 copies, 2 media types, 1 off-site/versioned backup) protects you when a synced deletion or malware corrupts your live folder."
+        },
+        {
+          "id": "digital-file-hygiene-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which filename sorts cleanly in chronological order across every computer system?",
+          "options": [
+            {
+              "id": "a",
+              "label": "2026-04-15_biology-lab-report.pdf",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "lab_report_FINAL_final_v2_REALLYFINAL.pdf",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "April 15th Report (2).pdf",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "ISO dates (YYYY-MM-DD) followed by a clear descriptive slug always sort chronologically and prevent confusing duplicate versions."
+        },
+        {
+          "id": "digital-file-hygiene-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You accidentally overwrote a paragraph in a cloud document yesterday. Which feature helps you recover the earlier draft?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Version history",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Clearing your browser cache",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Renaming the folder on your Desktop",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Version history keeps dated snapshots of past edits so you can restore an earlier copy without losing your work."
+        }
+      ]
+    },
+    {
+      "skill_id": "digital-life-tech.digital-balance",
+      "questions": [
+        {
+          "id": "digital-balance-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why do apps use autoplay, infinite scroll, and red notification badges?",
+          "options": [
+            {
+              "id": "a",
+              "label": "They remove natural stopping cues to keep your attention hooked longer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "They are designed to save your device battery and reduce screen time",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "They guarantee every video or post shown next is factually verified",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Persuasive design features remove stopping cues and use variable rewards so you keep scrolling automatically."
+        },
+        {
+          "id": "digital-balance-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which strategy reduces mindless phone pickups most reliably?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Turning off non-human notifications and charging your phone across the room",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Keeping all alerts loud and trying harder to resist checking them",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Installing five new social apps so no single app gets all your clicks",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Adding small physical and digital friction beats relying on constant willpower."
+        },
+        {
+          "id": "digital-balance-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What makes a household screen agreement work smoothly when schedules change?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Co-creating clear norms together and renegotiating changes ahead of time",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Waiting until an argument starts before discussing any expectations",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Making secret rules that nobody writes down or agrees to",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Method III agreements work because everyone understands the mutual needs and updates the plan proactively when schedules shift."
+        }
+      ]
+    },
+    {
+      "skill_id": "digital-life-tech.tech-troubleshooting",
+      "questions": [
+        {
+          "id": "tech-troubleshooting-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "In a divide-and-conquer troubleshooting loop, why should you change only ONE variable at a time?",
+          "options": [
+            {
+              "id": "a",
+              "label": "So you can tell which exact change fixed—or broke—the problem",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Because changing two settings at once voids your computer's warranty",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Because you should never read the error message before changing settings",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Isolating one variable at a time lets you pinpoint the real root cause instead of guessing blindly."
+        },
+        {
+          "id": "tech-troubleshooting-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Your laptop cannot load any websites, so you test a phone on the same Wi-Fi and it works fine. What did you just learn?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The issue is likely on your laptop, not the home router or ISP",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "The entire internet service provider is definitely down",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "You need to replace the home Wi-Fi router immediately",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Testing a second device on the same network quickly separates a device-specific problem from a network-wide outage."
+        },
+        {
+          "id": "tech-troubleshooting-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "A loud browser pop-up flashes 'VIRUS DETECTED! Call 1-800-555-0199 now and install our PC Cleaner!' What is the safe move?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Call the number and grant them remote access to clean your device",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Close the browser tab without clicking or calling—it is a scam",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Download the advertised cleaner and disable your firewall permanently",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Legitimate OS security alerts never demand you call a pop-up phone number or install random cleaners from a webpage."
+        }
+      ]
+    },
+    {
+      "skill_id": "digital-life-tech.spreadsheets-productivity",
+      "questions": [
+        {
+          "id": "spreadsheets-productivity-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which layout follows 'tidy data' rules in a spreadsheet?",
+          "options": [
+            {
+              "id": "a",
+              "label": "One clear header row, consistent data types per column, and formula totals",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Mixing text notes and dollar numbers inside the same total column",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Typing calculated totals by hand so they never change automatically",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Consistent columns and formula-driven totals let you sort, filter, and chart data without breaking calculations."
+        },
+        {
+          "id": "spreadsheets-productivity-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "You write `=B2*$E$1` in cell C2 and copy it down to C3. Why are dollar signs around `$E$1`?",
+          "options": [
+            {
+              "id": "a",
+              "label": "To lock cell E1 (like a tax rate) while B2 shifts to B3",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "To format the formula's output automatically as U.S. dollars",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "To keep cell B2 locked while E1 shifts down to E2",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "An absolute reference (`$E$1`) stays pinned to one fixed cell when copied across rows or columns."
+        },
+        {
+          "id": "spreadsheets-productivity-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Which chart type best compares how a budget's monthly spending changed over 12 months?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A line chart or column chart with clear axis labels and units",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "A 3D pie chart with 12 unlabeled slices",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "A screenshot of raw formulas with no titles or headings",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Line and column charts show trends over time cleanly, while clear labels and PDF print settings make reports easy to read."
+        }
+      ]
+    },
+    {
+      "skill_id": "digital-life-tech.digital-citizenship-ai-literacy",
+      "questions": [
+        {
+          "id": "digital-ai-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "You see a shocking viral post from an unfamiliar account. What is the best first step in lateral reading?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Open a new tab to check what independent, reliable sources say about it",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Read the account's own bio and share it if it has thousands of likes",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Assume it must be true because the algorithm put it at the top of your feed",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Algorithms reward engagement, not truth. Lateral reading leaves the page to verify the claim and source independently."
+        },
+        {
+          "id": "digital-ai-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "What is a major safety and accuracy rule when using public generative AI chatbots?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Never paste private personal data, and always verify factual claims",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Trust every citation an AI gives because it checks libraries live",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Share your home address and passwords so the AI can personalize advice",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "AI tools can confidently invent plausible-sounding facts or citations, and public chats are not private vaults for sensitive info."
+        },
+        {
+          "id": "digital-ai-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Before posting a photo or video that includes a friend or family member online, what is the respectful standard?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ask their consent first and respect a 'no' without pressure",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Post it right away and delete it later only if they happen to notice",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Tag their full name and location so strangers can find them easily",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Online posts can be screenshotted permanently; asking consent protects everyone's privacy and trust."
+        }
+      ]
+    }
+  ]
+}

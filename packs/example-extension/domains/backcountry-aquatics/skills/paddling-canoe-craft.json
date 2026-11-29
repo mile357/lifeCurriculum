@@ -16,7 +16,7 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Names core canoe parts (bow, stern, gunwale, thwart, yoke, keel), explains paddle sizing rules, and explains weight trim and low-center-of-gravity loading.",
         "Explains waterproof dry-bag packing, painter-line stowage (avoiding loose entanglement loops), and balanced portage carry mechanics.",
@@ -46,7 +46,10 @@
       "author_or_source": "REI Co-op Expert Advice",
       "url": "https://www.rei.com/learn/expert-advice/canoeing-basics.html",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min illustrated guide",
       "co_review_recommended": false,
       "notes": "Clear visual breakdown of canoe anatomy, paddle sizing, trim, and core flatwater strokes."
@@ -57,7 +60,11 @@
       "author_or_source": "American Canoe Association (ACA)",
       "url": "https://americancanoe.org/education/",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "15 min reference & safety checklists",
       "co_review_recommended": false,
       "notes": "National paddlesports authority covering safe launching, boat trim, and deep-water canoe recovery."
@@ -68,7 +75,11 @@
       "author_or_source": "Bill Mason",
       "isbn": "978-1552093283",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Ch. 1–4: Flatwater Strokes & Trim (~40 pages)",
       "co_review_recommended": false,
       "notes": "Classic photo-illustrated canoeing manual teaching J-strokes, draws, pries, and reading wind and water."

@@ -6,7 +6,7 @@ import {
   CANONICAL_THEME_ID,
   DEFAULT_ACCENT_HEX,
   applyThemeAndAccent,
-} from "../theme-engine.js?v=32";
+} from "../theme-engine.js?v=36";
 
 export const appState = {
   user: null,
@@ -25,15 +25,6 @@ export const appState = {
     theme: "dark",
     accentColor: DEFAULT_ACCENT_HEX,
   },
-  auditFilters: {
-    approver_id: "",
-    learner_id: "",
-    skill_id: "",
-    include_revoked: true,
-  },
-  rollbackPreview: null,
-  syncReport: null,
-  syncResolutions: {},
   curriculumData: null,
   syncSources: [],
 };
@@ -55,6 +46,8 @@ export const appHooks = {
   showSection: () => {},
   maybePlayMapCelebration: () => false,
   destroyTreeIfMounted: () => {},
+  refreshGuideHub: async () => {},
+  logout: async () => {},
 };
 
 export function registerAppHooks(hooks) {
@@ -108,7 +101,7 @@ export function getDownstreamUnlocks(skillId) {
   const list = [];
   for (const s of skills) {
     if (s.id === skillId) continue;
-    const ruleStr = JSON.stringify(s.unlock_rule || {});
+    const ruleStr = JSON.stringify(s.unlock_rules || {});
     if (ruleStr.includes(`"${skillId}"`)) {
       list.push(s);
     }
@@ -130,16 +123,6 @@ export function resetSessionState() {
   appState.adminUsers = [];
   appState.activeTreeId = null;
   appState.adminTab = "overview";
-  appState.adminCurriculumDomainId = "";
   appState.curriculumData = null;
   appState.syncSources = [];
-  appState.syncReport = null;
-  appState.syncResolutions = {};
-  appState.rollbackPreview = null;
-  appState.auditFilters = {
-    approver_id: "",
-    learner_id: "",
-    skill_id: "",
-    include_revoked: true,
-  };
 }

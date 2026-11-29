@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains the three-layer clothing system (moisture-wicking base, insulating mid-layer, wind/rain outer shell) and why wet cotton causes rapid heat loss.",
         "Identifies all Ten Essentials systems (navigation, headlamp, sun protection, first aid, knife/repair, fire, shelter, extra food, extra water, extra clothes).",
@@ -38,7 +38,10 @@
       "author_or_source": "National Park Service (NPS)",
       "url": "https://www.nps.gov/articles/10essentials.htm",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min checklist & guide",
       "co_review_recommended": false,
       "notes": "Clear breakdown of the modern ten essential systems and how to adapt them for day hikes."
@@ -49,7 +52,10 @@
       "author_or_source": "REI Co-op Expert Advice",
       "url": "https://www.rei.com/learn/expert-advice/layering-basics.html",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min illustrated guide",
       "co_review_recommended": false,
       "notes": "Explains base, mid, and shell layers and why merino wool and synthetics outperform cotton when wet."

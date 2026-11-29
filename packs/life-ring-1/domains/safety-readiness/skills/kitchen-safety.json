@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains why water must never be poured on a grease fire and identifies the safe smothering response (turn off heat, slide a metal lid or baking sheet over the pan; leave covered to cool, or evacuate and call 911 if flames spread).",
         "Identifies core stove, oven, and sharp-blade safety rules (pot handles turned inward, dry oven mitts only, towels/sleeves clear of burners, never leave active heat unattended, carry knives blade-down at your side, and never soak sharp knives hidden in soapy water).",
@@ -38,7 +38,10 @@
       "author_or_source": "National Fire Protection Association (NFPA)",
       "url": "https://www.nfpa.org/en/education-and-research/home-fire-safety/cooking",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "5–10 min visual guide + printable tip sheet",
       "co_review_recommended": false,
       "notes": "Clear, fast-ramp breakdown of stovetop fire prevention, burner clearance, and smothering a pan fire safely."
@@ -49,7 +52,10 @@
       "author_or_source": "USDA FoodSafety.gov",
       "url": "https://www.foodsafety.gov/keep-food-safe/4-simple-steps",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "5 min illustrated reference",
       "co_review_recommended": false,
       "notes": "Directly teaches cross-contamination prevention, hand-washing, and safe cold/hot food holding basics."
@@ -60,7 +66,10 @@
       "author_or_source": "America's Test Kitchen",
       "isbn": "978-1492670025",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Kitchen Basics & Safety intro (~10 pages)",
       "co_review_recommended": false,
       "notes": "Youth-facing, photo-illustrated guide to safe stove setup, dry mitts, and basic blade handling before you start cooking."

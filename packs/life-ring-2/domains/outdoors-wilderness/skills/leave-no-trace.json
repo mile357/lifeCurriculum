@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Identifies and explains all seven Leave No Trace principles in plain language.",
         "Distinguishes durable surfaces (rock, gravel, dry grass, snow, established trails) from fragile surfaces (alpine tundra, cryptobiotic soil crust, muddy trail edges).",
@@ -38,7 +38,10 @@
       "author_or_source": "Leave No Trace Center for Outdoor Ethics",
       "url": "https://lnt.org/why/7-principles/",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min illustrated overview",
       "co_review_recommended": false,
       "notes": "Official, plain-language guide to all seven principles, durable surfaces, and 200-foot setbacks."
@@ -49,7 +52,11 @@
       "author_or_source": "National Park Service (NPS)",
       "url": "https://www.nps.gov/articles/leave-no-trace-seven-principles.htm",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "10 min field guide",
       "co_review_recommended": false,
       "notes": "Practical park-tested examples of protecting wildlife, trails, and fragile soils."

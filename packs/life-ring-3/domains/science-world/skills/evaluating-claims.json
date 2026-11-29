@@ -50,6 +50,7 @@
       "title": "The Demon-Haunted World: Science as a Candle in the Dark",
       "type": "book",
       "author_or_source": "Carl Sagan",
+      "isbn": "978-0345409461",
       "age_band": "12-18",
       "covers_levels": [
         "2.0",
@@ -78,6 +79,7 @@
       "title": "Bad Science",
       "type": "book",
       "author_or_source": "Ben Goldacre",
+      "isbn": "978-0865479180",
       "age_band": "12-18",
       "covers_levels": [
         "2.0",

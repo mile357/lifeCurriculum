@@ -9,16 +9,17 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "../theme-engine.js?v=32";
-import { apiFetch } from "./api.js?v=32";
-import { renderHomeView } from "./home-view.js?v=32";
+} from "../theme-engine.js?v=36";
+import { apiFetch } from "./api.js?v=36";
+import { renderHomeView } from "./home-view.js?v=36";
 import {
   appHooks,
   appState,
   isViewingOwnLearnerState,
-  resetSessionState,
-} from "./state.js?v=32";
-import { clear, el, showToast } from "./ui-kit.js?v=32";
+  registerSessionResetHook,
+} from "./state.js?v=36";
+import { openHelpModal, openTourModal } from "./tour-and-help.js?v=36";
+import { clear, el } from "./ui-kit.js?v=36";
 
 async function persistThemeSettings(nextSettings) {
   const normalized = {
@@ -189,6 +190,32 @@ export function renderSettingsFlyout() {
     );
   }
 
+  body.appendChild(
+    el("div", {}, [
+      el("h3", { class: "flyout-section-title", text: "Guide & Help" }),
+      el("div", { class: "flyout-help-row" }, [
+        el("button", {
+          type: "button",
+          class: "metro-btn subtle flyout-help-btn",
+          text: "Quick Tour",
+          onClick: () => {
+            closeSettingsFlyout({ restoreFocus: false });
+            openTourModal({ manual: true });
+          },
+        }),
+        el("button", {
+          type: "button",
+          class: "metro-btn subtle flyout-help-btn",
+          text: "Help",
+          onClick: () => {
+            closeSettingsFlyout({ restoreFocus: false });
+            openHelpModal();
+          },
+        }),
+      ]),
+    ])
+  );
+
   if (appState.user) {
     body.appendChild(
       el("div", {}, [
@@ -200,23 +227,11 @@ export function renderSettingsFlyout() {
           }),
           el("button", {
             type: "button",
-            class: "metro-btn danger",
-            text: "Switch User / Lock",
+            class: "metro-btn subtle",
+            text: "Switch User / Log Out",
             onClick: async () => {
-              closeSettingsFlyout();
-              try {
-                await apiFetch("/api/auth/logout", { method: "POST" });
-              } catch {
-                // ignore
-              }
-              resetSessionState();
-              try {
-                const bs = await apiFetch("/api/auth/bootstrap-status");
-                appState.profiles = bs.profiles || [];
-              } catch (err) {
-                showToast(err.message || "Could not refresh profiles.", "error");
-              }
-              await appHooks.navigateTo("login");
+              closeSettingsFlyout({ restoreFocus: false });
+              await appHooks.logout();
             },
           }),
         ]),
@@ -232,12 +247,25 @@ export function openSettingsFlyout() {
   flyout.classList.add("open");
   flyout.setAttribute("aria-hidden", "false");
   document.getElementById("settingsToggleBtn").setAttribute("aria-expanded", "true");
+  const closeBtn = document.getElementById("settingsCloseBtn");
+  if (closeBtn instanceof HTMLElement) {
+    requestAnimationFrame(() => {
+      if (flyout.classList.contains("open")) closeBtn.focus();
+    });
+  }
 }
 
-export function closeSettingsFlyout() {
-  document.getElementById("settingsBackdrop").hidden = true;
+export function closeSettingsFlyout({ restoreFocus = true } = {}) {
   const flyout = document.getElementById("settingsFlyout");
+  const wasOpen = flyout.classList.contains("open");
+  document.getElementById("settingsBackdrop").hidden = true;
   flyout.classList.remove("open");
   flyout.setAttribute("aria-hidden", "true");
-  document.getElementById("settingsToggleBtn").setAttribute("aria-expanded", "false");
+  const toggleBtn = document.getElementById("settingsToggleBtn");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  if (restoreFocus && wasOpen && toggleBtn instanceof HTMLElement) {
+    toggleBtn.focus();
+  }
 }
+
+registerSessionResetHook(() => closeSettingsFlyout({ restoreFocus: false }));

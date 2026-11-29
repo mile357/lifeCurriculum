@@ -1,0 +1,73 @@
+{
+  "id": "relationships-social.difficult-conversations",
+  "domain_id": "relationships-social",
+  "name": "Navigating Difficult Conversations",
+  "summary": "Prepare calmly for high-stakes talks, separate observable facts from assumptions, and stay focused on shared solutions.",
+  "order": 7,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.healthy-boundaries",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes observable facts from inferred motives or assumptions we tell ourselves.",
+        "Identifies the three dimensions of a difficult conversation (what happened, feelings and impact, and identity or trust).",
+        "Explains why choosing the right time, privacy, and a non-blaming I-message opening ('When X happened, the effect was Y, and I want to understand...') shapes the outcome."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Prepares brief written, outlined, or audio notes before a tough conversation separating observable facts, personal impact, desired outcome, and genuine open questions.",
+        "Conducts a tense real or roleplayed conversation (shared-space issue, missed commitment, boundary reset) using calm tone, non-blaming I-messages, and Active Listening without stonewalling or yelling.",
+        "Pauses and sets a clear return time if emotions spike ('Let's take 15 minutes and come back to this at 4:00') rather than walking away permanently or escalating."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Initiates and lands a high-stakes conversation with an authority figure, coach, employer, or close family member that preserves mutual dignity and produces clear written or verbal agreements.",
+        "Helps a peer rehearse and reframe an upcoming difficult conversation from blame to curiosity using Active Listening."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Difficult Conversations: How to Discuss What Matters Most",
+      "type": "book",
+      "author_or_source": "Douglas Stone, Bruce Patton & Sheila Heen",
+      "isbn": "978-0143137597",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 1–3: The Three Conversations & Moving to Learning (~45 pages)",
+      "co_review_recommended": false,
+      "notes": "Harvard Negotiation Project classic breaking tough talks into what happened, feelings, and identity—with concrete phrasing."
+    },
+    {
+      "title": "Confrontive I-Messages — When Someone's Behavior Causes a Problem",
+      "type": "guide",
+      "author_or_source": "Gordon Training International",
+      "url": "https://www.gordontraining.com/free-parenting-articles/how-to-confront-kids-without-blame/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": true,
+      "notes": "Direct breakdown of Gordon's three-part I-Message formula (behavior + tangible effect + feeling); great for co-reading."
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "order": 6,
   "icon": "compass",
   "accent_hint": "#008A00",
-  "description": "Human Scouts outdoor craft: navigation, Leave No Trace, fire, shelter, knots, weather, and backcountry travel.",
+  "description": "Practical outdoor craft: navigation, Leave No Trace, fire, shelter, knots, weather, and backcountry travel.",
   "unlock_rules": {
     "all_of": [
       {

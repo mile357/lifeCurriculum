@@ -1,0 +1,26 @@
+{
+  "id": "movement-body-health",
+  "name": "Movement, Body & Preventive Health",
+  "short_name": "Body & Health",
+  "ring": 2,
+  "order": 8,
+  "icon": "activity",
+  "accent_hint": "#008A00",
+  "description": "Joyful physical literacy, sleep & recovery, personal hygiene, water & pool safety, navigating OTC medicine & doctors, and sustainable fitness plans.",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.stress-reset-tools",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "safety-readiness.emergency-call-readiness",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  }
+}

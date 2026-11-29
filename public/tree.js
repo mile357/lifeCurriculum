@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=32";
+} from "./badges.js?v=36";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -32,11 +32,58 @@ const BLOOM_DURATION_MS = 2600;
 
 let instanceCounter = 0;
 
-const RING_TITLES = {
-  1: "RING 1 · ROOTS",
-  2: "RING 2 · PRACTICAL INDEPENDENCE",
-  3: "RING 3 · ADULTHOOD & MASTERY",
+const DEFAULT_RING_TITLES = {
+  1: "RING 1",
+  2: "RING 2",
+  3: "RING 3",
 };
+
+const DEFAULT_RING_HORIZON_LABEL = "Outer Ring Domains Ahead";
+
+function toTitleCaseIfAllCaps(text) {
+  const s = String(text || "").trim();
+  if (!s) return "";
+  if (s === s.toUpperCase() && /[A-Z]/.test(s)) {
+    return s
+      .toLowerCase()
+      .replace(/(^|[\s·:/–—-])([a-z])/g, (_, sep, ch) => `${sep}${ch.toUpperCase()}`);
+  }
+  return s;
+}
+
+function getRingOrbitTitle(state, ringNum) {
+  const raw = state && state.ring_titles && state.ring_titles[String(ringNum)];
+  const clean = String(raw || "").trim();
+  return clean || DEFAULT_RING_TITLES[ringNum] || `RING ${ringNum}`;
+}
+
+function getRingDisplayTitle(state, ringNum) {
+  const raw = state && state.ring_titles && state.ring_titles[String(ringNum)];
+  const clean = String(raw || "").trim();
+  if (!clean) return `Ring ${ringNum}`;
+  return toTitleCaseIfAllCaps(clean);
+}
+
+function getRingPillName(state, ringNum) {
+  const raw = state && state.ring_titles && state.ring_titles[String(ringNum)];
+  const clean = String(raw || "").trim();
+  if (!clean) return `Ring ${ringNum}`;
+  const stripped = clean.replace(/^ring\s+\d+\s*[·:\-–—]\s*/i, "").trim();
+  const base = toTitleCaseIfAllCaps(stripped || clean);
+  if (base.length <= 16) return base;
+  if (base.includes(" & ")) {
+    const firstPart = base.split(" & ")[0].trim();
+    if (firstPart) return firstPart;
+  }
+  const firstWord = base.split(/\s+/)[0];
+  return firstWord && firstWord.length >= 3 ? firstWord : truncateText(base, 16);
+}
+
+function getRingHorizonLabel(state) {
+  const raw = state && state.ring_horizon_label;
+  const clean = String(raw || "").trim();
+  return clean || DEFAULT_RING_HORIZON_LABEL;
+}
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -225,9 +272,9 @@ function truncateText(text, maxChars = 24) {
 
 /**
  * Distills a locked domain's unmet_requirements[0] into a crisp 1-line portal teaser
- * (e.g., "Kitchen Safety 2.0", "Roots Ready 3/5").
+ * (e.g., "Kitchen Safety 2.0", "Ring 1 Ready 3/5").
  */
-function formatPortalTeaser(domain) {
+function formatPortalTeaser(domain, ring1Name = "Ring 1") {
   const reqs = Array.isArray(domain?.unmet_requirements) ? domain.unmet_requirements : [];
   if (reqs.length === 0) return "Locked Portal";
   const first = String(reqs[0] || "").trim();
@@ -243,12 +290,12 @@ function formatPortalTeaser(domain) {
     return `${truncateText(name, maxName)} ${lvl}${extra}`;
   }
 
-  // Pattern: "Ring 1 Foundations (...): 3/5 ready ..." -> "Roots Ready 3/5"
+  // Pattern: "Ring 1 Foundations (...): 3/5 ready ..." -> "<Ring 1 Name> Ready 3/5"
   const rootsMatch = first.match(/Ring\s+1[^:]*:\s*(\d+\s*\/\s*\d+)/i);
   if (rootsMatch) {
     const ratio = rootsMatch[1].replace(/\s+/g, "");
     const extra = reqs.length > 1 ? ` +${reqs.length - 1}` : "";
-    return `Roots Ready ${ratio}${extra}`;
+    return `${ring1Name} Ready ${ratio}${extra}`;
   }
 
   // Pattern: "2 skills in Everyday Math at Level 2.0+ (0/2)" -> "2 in Everyday Math 2.0+"
@@ -1767,8 +1814,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
         });
         return {
           ring: 1,
-          name: "Roots",
-          title: "Ring 1 · Roots",
+          name: getRingPillName(currentState, 1),
+          title: getRingDisplayTitle(currentState, 1),
           total,
           at2,
           at3: Number(r1.domains_at_3) || 0,
@@ -1802,16 +1849,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
       if (countAt2 >= 2) at2 += 1;
       return { domain: d, countAt2, proficient, total: domTotal, met };
     });
-    const labelMap = { 1: "Roots", 2: "Practical", 3: "Adulthood" };
-    const titleMap = {
-      1: "Ring 1 · Roots",
-      2: "Ring 2 · Practical Independence",
-      3: "Ring 3 · Adulthood & Mastery",
-    };
     return {
       ring: ringNum,
-      name: labelMap[ringNum] || `Ring ${ringNum}`,
-      title: titleMap[ringNum] || `Ring ${ringNum}`,
+      name: getRingPillName(currentState, ringNum),
+      title: getRingDisplayTitle(currentState, ringNum),
       total,
       at2,
       at3: 0,
@@ -1835,7 +1876,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
 
       const info = getRingMetricsSummary(r);
-      // Roots always shows; Practical & Adulthood appear once unlocked or when Full Map (Globe) is active
+      // Ring 1 always shows; outer rings appear once unlocked or when Full Map (Globe) is active
       const shouldShow = r === 1 || info.hasUnlocked || viewMode === "full";
       btn.hidden = !shouldShow;
       if (!shouldShow) continue;
@@ -1845,7 +1886,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       btn.innerHTML = "";
 
       if (r === 1) {
-        const labelText = info.isReady ? "★ Roots Ready" : "Roots";
+        const labelText = info.isReady ? `★ ${info.name} Ready` : info.name;
         btn.append(
           el("span", { class: "lc-tree-ring-pill-label" }, labelText),
           el("span", { class: "lc-tree-ring-pill-count" }, `${info.at2}/${info.total}`)
@@ -1859,7 +1900,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         btn.appendChild(pips);
         btn.setAttribute(
           "aria-label",
-          `Focus Roots ring (${info.at2} of ${info.total} domains 2+ Ready)`
+          `Focus ${info.name} ring (${info.at2} of ${info.total} domains 2+ Ready)`
         );
       } else {
         btn.append(
@@ -1940,8 +1981,10 @@ export function createSkillTree(containerEl, callbacks = {}) {
   function updateSearchHighlight() {
     const btns = searchResultsEl.querySelectorAll(".lc-tree-search-item");
     btns.forEach((b, idx) => {
-      b.classList.toggle("is-highlighted", idx === searchHighlightedIdx);
-      if (idx === searchHighlightedIdx) {
+      const isHighlighted = idx === searchHighlightedIdx;
+      b.classList.toggle("is-highlighted", isHighlighted);
+      b.setAttribute("aria-selected", isHighlighted ? "true" : "false");
+      if (isHighlighted) {
         b.scrollIntoView({ block: "nearest" });
       }
     });
@@ -1964,7 +2007,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
       ...layout.domainsByRing[3],
     ];
 
-    const ringNames = { 1: "Roots", 2: "Practical", 3: "Adulthood" };
+    const ringNames = {
+      1: getRingPillName(currentState, 1),
+      2: getRingPillName(currentState, 2),
+      3: getRingPillName(currentState, 3),
+    };
 
     if (!rawQ) {
       // Default view before typing (Option A): unlocked domains in Frontier, all domains in Full Map
@@ -2206,7 +2253,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
             startOffset: "50%",
             "text-anchor": "middle",
           },
-          "ADULTHOOD DOMAINS AHEAD"
+          getRingHorizonLabel(currentState).toUpperCase()
         );
         arcText.appendChild(tp);
         guidesLayer.appendChild(arcText);
@@ -2242,8 +2289,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         );
       }
 
-      const ringLabel =
-        (currentState && currentState.ring_titles && currentState.ring_titles[String(r)]) || RING_TITLES[r];
+      const ringLabel = getRingOrbitTitle(currentState, r);
       guidesLayer.appendChild(
         svgEl("text", { class: "lc-tree-ring-label", x: 0, y: -m.labelR }, ringLabel)
       );
@@ -2527,7 +2573,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
       const d = dLayout.domain;
       const isBlooming = bloomDomainIds.has(d.id);
       const hasSuspended = (visibility.suspendedCountByDomain.get(d.id) || 0) > 0;
-      const teaser = formatPortalTeaser(d);
+      const teaser = formatPortalTeaser(d, getRingPillName(currentState, 1));
       const shortName = truncateText(d.short_name || d.name || d.id, 17);
 
       const g = svgEl("g", {
@@ -3109,12 +3155,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
         ringNum === 1 ? "Ring 1 Breadth Milestone" : `Ring ${ringNum} Progress`
       )
     );
+    const ring3Name = getRingPillName(currentState, 3);
     tooltipEl.appendChild(
       el(
         "div",
         { class: "lc-tree-tooltip-title" },
         ringNum === 1 && info.isReady
-          ? `Roots Ready (${info.at2}/${info.total})`
+          ? `${info.name} Ready (${info.at2}/${info.total})`
           : `${info.title} (${info.at2}/${info.total})`
       )
     );
@@ -3126,9 +3173,9 @@ export function createSkillTree(containerEl, callbacks = {}) {
         },
         ringNum === 1
           ? info.isProven
-            ? `Proven Roots · ${info.at3}/${info.total} at 3.0+`
+            ? `Proven ${info.name} · ${info.at3}/${info.total} at 3.0+`
             : info.isReady
-              ? "Adulthood & Capstone Gates Ready"
+              ? `${ring3Name} & Capstone Gates Ready`
               : "2+ skills at 2.0 in each Ring 1 domain"
           : `${info.totalProficient || 0}/${info.totalSkills || 0} badges · ${info.at2} of ${info.total} domains 2+ Ready`
       )
@@ -3138,7 +3185,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         el(
           "p",
           { class: "lc-tree-tooltip-summary" },
-          "Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and Adulthood domains."
+          `Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and ${ring3Name} domains.`
         )
       );
     }
@@ -3491,6 +3538,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
   function onKeyDown(e) {
     if (destroyed || !root.isConnected || root.offsetParent === null) return;
+    // Do not intercept shortcuts while a modal dialog or Settings flyout is open above the map
+    if (document.querySelector(".modal-backdrop:not([hidden]), .metro-flyout.open")) return;
     if (e.key === "/" && !searchOpen) {
       const active = document.activeElement;
       const tag = active ? active.tagName : "";

@@ -112,7 +112,7 @@ Even perfect scales fail if adults or peers wield them coercively. Author copy a
 
 ---
 
-## 4. Concrete Before / After Rewrites (From Current `packs/core`)
+## 4. Concrete Before / After Rewrites (From Historical `packs/core` Baseline → Current `life-ring-1/2/3`)
 
 ### Example 1 — Splitting a Multidimensional Day-1 Boulder (`safety-home-basics.cleaning-laundry`)
 - **Before (Violates Marzano Unidimensionality + Fogg Simplicity Chain)**:

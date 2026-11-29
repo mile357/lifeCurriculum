@@ -1,0 +1,65 @@
+{
+  "id": "relationships-social.healthy-boundaries",
+  "domain_id": "relationships-social",
+  "name": "Relational Boundaries & Healthy Dynamics",
+  "summary": "Navigate ongoing relational boundaries, protect emotional bandwidth, recognize controlling dynamics, and renegotiate expectations calmly.",
+  "order": 1,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes healthy relational boundaries (protecting your own time, emotional energy, and commitments across close relationships) from enmeshment, guilt-tripping, or controlling rules.",
+        "Identifies early signs of boundary erosion or unhealthy relationship dynamics (repeated testing after a clear 'no', silent treatment, scorekeeping, or pressure to isolate from support).",
+        "Explains how to restate a boundary calmly with a clear personal follow-through (what you will do to protect your limit) rather than arguing or trying to control the other person."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Audits your current commitments or close-relationship bandwidth and renegotiates at least one overloaded expectation or recurring boundary clearly and calmly before resentment builds.",
+        "Holds a stated boundary calmly across a realistic or role-played pushback scenario (guilt-tripping, repeated asking, or moving goalposts) by restating the limit and following through without escalating.",
+        "Evaluates two realistic friendship, group, or dating scenarios to separate healthy mutual compromise from controlling pressure, naming a concrete protective next step."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Maintains firm, calm boundaries across a sustained difficult dynamic with a persistent peer or group—protecting your wellbeing and seeking adult/mentor backup when appropriate without escalating.",
+        "Facilitates a group or household expectations reset before a shared trip, project, or living arrangement using Active Listening so everyone's limits are honored."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Set Boundaries, Find Peace: A Guide to Reclaiming Yourself",
+      "type": "book",
+      "author_or_source": "Nedra Glover Tawwab",
+      "isbn": "978-0593192092",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Ch. 1–3: What Boundaries Are & How to Express Them (~45 pages)",
+      "co_review_recommended": false,
+      "notes": "Clear, direct scripts for naming time, digital, and emotional limits without guilt or aggression."
+    },
+    {
+      "title": "Teaching Kids About Boundaries and Empathy",
+      "type": "guide",
+      "author_or_source": "Child Mind Institute",
+      "url": "https://childmind.org/article/teaching-kids-boundaries-empathy/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "6 min read",
+      "co_review_recommended": true,
+      "notes": "Evidence-based overview of recognizing discomfort signals, asserting limits early, and honoring consent."
+    }
+  ]
+}

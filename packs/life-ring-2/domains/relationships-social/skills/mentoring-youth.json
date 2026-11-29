@@ -1,0 +1,79 @@
+{
+  "id": "relationships-social.mentoring-youth",
+  "domain_id": "relationships-social",
+  "name": "Mentoring Younger Learners",
+  "summary": "Teach and coach younger learners safely using demonstration, scaffolding, encouragement, and clear criteria.",
+  "order": 12,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.teamwork-feedback",
+        "min_level": 2.0
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "relationships-social",
+        "min_level": 2.0,
+        "count": 3
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the I-Do / We-Do / You-Do scaffolding model and why letting learners struggle safely beats taking over.",
+        "Describes age-appropriate safety boundaries, two-deep/transparent supervision norms, and mandatory care standards.",
+        "Distinguishes specific, observable coaching cues and criterion-based encouragement from vague labels or criticism."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Plans and teaches a 20-to-30-minute hands-on skill session for a younger learner or beginner using clear criteria, live demonstration, and guided practice (with an adult present for any safety-critical activity).",
+        "Adapts pacing and explanations calmly when a learner gets frustrated or stuck—using Active Listening and small hints without doing the task for them.",
+        "Gives specific, descriptive feedback tied directly to observable proficiency criteria and verifies safe cleanup and wrap-up."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Designs a reusable beginner workshop guide or peer-coaching checklist adopted by a family, troop, or community group.",
+        "Mentors a younger learner across multiple sessions until they independently achieve proficiency (Level 3.0) on a real skill."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "MENTOR — Elements of Effective Practice for Mentoring",
+      "type": "guide",
+      "author_or_source": "MENTOR National",
+      "url": "https://www.mentoring.org/resource/elements-of-effective-practice-for-mentoring/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "15 min evidence-based practice summary",
+      "co_review_recommended": false,
+      "notes": "Research-backed youth mentoring standards covering safety boundaries, clear goals, and supportive coaching habits."
+    },
+    {
+      "title": "Scouting America — EDGE Method & Youth Leadership",
+      "type": "guide",
+      "author_or_source": "Scouting America",
+      "url": "https://www.scouting.org/training/youth/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min overview (Explain, Demonstrate, Guide, Enable)",
+      "co_review_recommended": false,
+      "notes": "Practical youth-tested teaching progression (Explain, Demonstrate, Guide, Enable) plus transparent youth-protection norms."
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains the roles of protein, carbohydrates, dietary fiber, healthy fats, and hydration in daily energy, focus, and physical recovery.",
         "Identifies serving size, servings per container, added sugars, sodium, and descending ingredient order on a Nutrition Facts panel.",
@@ -38,7 +38,10 @@
       "author_or_source": "U.S. Food & Drug Administration (FDA)",
       "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min illustrated label walkthrough",
       "co_review_recommended": false,
       "notes": "Clear visual breakdown of serving sizes, % Daily Value, added sugars, and sodium on real labels."
@@ -49,7 +52,10 @@
       "author_or_source": "USDA MyPlate",
       "url": "https://www.myplate.gov/",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min interactive food-group guide",
       "co_review_recommended": false,
       "notes": "Practical, non-restrictive overview of balancing protein, whole grains, fruits, vegetables, and hydration."

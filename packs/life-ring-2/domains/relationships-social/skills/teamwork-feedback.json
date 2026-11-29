@@ -1,0 +1,73 @@
+{
+  "id": "relationships-social.teamwork-feedback",
+  "domain_id": "relationships-social",
+  "name": "Teamwork & Giving/Receiving Feedback",
+  "summary": "Pull your weight on teams, deliver specific behavior-focused feedback, and absorb critique constructively.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "relationships-social.healthy-boundaries",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains the Situation-Behavior-Impact (SBI) framework for giving concrete, non-personal feedback.",
+        "Distinguishes actionable critique from vague praise, character attacks, or unsolicited lecturing.",
+        "Lists constructive responses to receiving tough feedback (listening fully, asking clarifying questions, thanking the giver, deciding what to adjust)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Delivers constructive feedback privately to a teammate (real or simulated) using specific observed behaviors and measurable impact without sarcasm or blame.",
+        "Listens fully to critical feedback on their own work without interrupting or retaliating, asks a clarifying question to confirm the specific point, and implements a concrete improvement.",
+        "Shares credit visibly in team settings and flags personal blockers early before missing a group handoff."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Runs a candid, psychologically safe team retrospective after a project where everyone surfaces lessons and concrete adjustments without finger-pointing.",
+        "Coaches peers on using the SBI framework to give honest, kind feedback using Active Listening and safe-struggle practice."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Thanks for the Feedback: The Science and Art of Receiving Feedback Well",
+      "type": "book",
+      "author_or_source": "Douglas Stone & Sheila Heen",
+      "isbn": "978-0143127130",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "Part 1: The Three Feedback Triggers (~35 pages)",
+      "co_review_recommended": false,
+      "notes": "Practical playbook for separating useful coaching from emotional triggers so feedback accelerates growth."
+    },
+    {
+      "title": "Use Situation-Behavior-Impact (SBI) to Understand Intent",
+      "type": "guide",
+      "author_or_source": "Center for Creative Leadership",
+      "url": "https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-and-impact-sbii/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min guide & examples",
+      "co_review_recommended": false,
+      "notes": "Clear step-by-step introduction to the SBI feedback model with concrete before-and-after examples."
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains the calm Quick Scan when entering a new building, park, or venue: spot two exits, memorable landmarks, and common physical hazards (wet floors, trip cords, backing cars in parking lots, or uneven steps).",
         "Describes a calm Lost-in-Public plan: pause and stay visible inside the venue near a landmark, ask a uniformed employee or a parent with children for help, never leave the building or parking lot with an unfamiliar adult, and know a trusted contact's name and phone number.",
@@ -38,7 +38,10 @@
       "author_or_source": "National Center for Missing & Exploited Children (NCMEC)",
       "url": "https://www.kidsmartz.org",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min videos & calm practice tips",
       "co_review_recommended": false,
       "notes": "Replaces outdated 'stranger danger' fear with four clear, empowering personal-safety habits (Check First, Take a Friend, Tell People No, Tell a Trusted Adult)."
@@ -49,7 +52,10 @@
       "author_or_source": "Julie Beer",
       "isbn": "978-1426375750",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Staying aware & getting lost sections (~15 pages)",
       "co_review_recommended": false,
       "notes": "Upbeat, illustrated youth book teaching calm landmark scanning and what to do if separated in public or outdoors."
@@ -60,7 +66,11 @@
       "author_or_source": "Gavin de Becker",
       "isbn": "978-0440509004",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Selected chapters on trusting intuition & lost-in-public scripts (~25 pages)",
       "co_review_recommended": true,
       "notes": "Best for parent/teen co-reading; explains calm intuition, choosing safe helpers, and real awareness without fear-mongering."

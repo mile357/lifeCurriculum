@@ -2,8 +2,8 @@
  * LifeCurriculum — Guide Hub: Unified Installed Packs, Inline Domain/Skill Editor & GitHub Sync
  */
 
-import { apiFetch } from "../api.js?v=32";
-import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=32";
+import { apiFetch } from "../api.js?v=36";
+import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=36";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -45,14 +45,18 @@ function svgIcon(name) {
   return svg;
 }
 
-function iconBtn({ icon, label, active = false, danger = false, onClick }) {
-  const btn = el("button", {
+function iconBtn({ icon, label, active = false, danger = false, expanded = null, onClick }) {
+  const attrs = {
     type: "button",
     class: `icon-action-btn${active ? " active" : ""}${danger ? " danger" : ""}`,
     title: label,
     "aria-label": label,
     onClick,
-  });
+  };
+  if (expanded !== null) {
+    attrs["aria-expanded"] = String(Boolean(expanded));
+  }
+  const btn = el("button", attrs);
   btn.appendChild(svgIcon(icon));
   return btn;
 }
@@ -492,7 +496,9 @@ function openCreateCustomSkillDialog(domain, onCreated) {
           type: "button",
           class: "metro-btn accent",
           text: "Create Custom Skill",
-          onClick: async () => {
+          onClick: async (evt) => {
+            const btn = evt.currentTarget;
+            if (btn.disabled) return;
             try {
               const l2 = toLines(c20.value);
               const l3 = toLines(c30.value);
@@ -501,6 +507,8 @@ function openCreateCustomSkillDialog(domain, onCreated) {
                 showToast("Provide name and at least one criterion for 2.0, 3.0, and 4.0.", "error");
                 return;
               }
+              btn.disabled = true;
+              btn.textContent = "Creating…";
               await apiFetch("/api/admin/curriculum/custom-skill", {
                 method: "POST",
                 body: {
@@ -518,6 +526,8 @@ function openCreateCustomSkillDialog(domain, onCreated) {
               close();
               if (typeof onCreated === "function") await onCreated();
             } catch (err) {
+              btn.disabled = false;
+              btn.textContent = "Create Custom Skill";
               showToast(err.message, "error");
             }
           },
@@ -620,7 +630,8 @@ function buildSkillInlineEditor(skill, onRefresh) {
           el("button", {
             type: "button",
             class: `metro-btn sm${active ? " active" : " subtle"}`,
-            style: { minHeight: "34px", padding: "4px 10px" },
+            "aria-pressed": String(active),
+            style: { minHeight: "44px", padding: "4px 12px" },
             text: lvl,
             onClick: () => {
               if (res.covers_levels.includes(lvl)) {
@@ -738,7 +749,11 @@ function buildSkillInlineEditor(skill, onRefresh) {
       type: "button",
       class: "metro-btn accent sm",
       text: "Save Changes",
-      onClick: async () => {
+      onClick: async (evt) => {
+        const btn = evt.currentTarget;
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = "Saving…";
         try {
           const nextScale = {
             "2.0": {
@@ -786,6 +801,8 @@ function buildSkillInlineEditor(skill, onRefresh) {
           showToast(`Saved "${nameInput.value.trim() || skill.name}".`);
           if (typeof onRefresh === "function") await onRefresh();
         } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Save Changes";
           showToast(err.message || "Could not save skill changes.", "error");
         }
       },
@@ -798,7 +815,10 @@ function buildSkillInlineEditor(skill, onRefresh) {
         type: "button",
         class: "metro-btn subtle sm",
         text: "Reset to Default",
-        onClick: async () => {
+        onClick: async (evt) => {
+          const btn = evt.currentTarget;
+          if (btn.disabled) return;
+          btn.disabled = true;
           try {
             await apiFetch("/api/admin/curriculum/override", {
               method: "PUT",
@@ -813,6 +833,7 @@ function buildSkillInlineEditor(skill, onRefresh) {
             showToast("Skill reset to pack default.");
             if (typeof onRefresh === "function") await onRefresh();
           } catch (err) {
+            btn.disabled = false;
             showToast(err.message || "Could not reset skill.", "error");
           }
         },
@@ -869,7 +890,11 @@ function buildDomainInlineEditor(domain, onRefresh) {
       type: "button",
       class: "metro-btn accent sm",
       text: "Save Domain",
-      onClick: async () => {
+      onClick: async (evt) => {
+        const btn = evt.currentTarget;
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = "Saving…";
         try {
           await apiFetch("/api/admin/curriculum/override", {
             method: "PUT",
@@ -887,6 +912,8 @@ function buildDomainInlineEditor(domain, onRefresh) {
           showToast(`Saved domain "${nameInput.value.trim() || domain.name}".`);
           if (typeof onRefresh === "function") await onRefresh();
         } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Save Domain";
           showToast(err.message || "Could not save domain.", "error");
         }
       },
@@ -899,7 +926,10 @@ function buildDomainInlineEditor(domain, onRefresh) {
         type: "button",
         class: "metro-btn subtle sm",
         text: "Reset to Default",
-        onClick: async () => {
+        onClick: async (evt) => {
+          const btn = evt.currentTarget;
+          if (btn.disabled) return;
+          btn.disabled = true;
           try {
             await apiFetch("/api/admin/curriculum/override", {
               method: "PUT",
@@ -915,6 +945,7 @@ function buildDomainInlineEditor(domain, onRefresh) {
             showToast("Domain reset to pack default.");
             if (typeof onRefresh === "function") await onRefresh();
           } catch (err) {
+            btn.disabled = false;
             showToast(err.message || "Could not reset domain.", "error");
           }
         },
@@ -1039,13 +1070,20 @@ export function renderInstalledPacksSection({
       const actionsBar = el("div", { class: "pack-actions-bar" });
 
       // 1. Enabled Toggle Switch
-      actionsBar.appendChild(
-        toggleSwitch({
-          checked: !pack.disabled,
-          label: pack.disabled ? `Enable ${pack.name}` : `Disable ${pack.name}`,
-          onToggle: () => togglePack(pack, !pack.disabled, false),
-        })
-      );
+      const packSwitch = toggleSwitch({
+        checked: !pack.disabled,
+        label: pack.disabled ? `Enable ${pack.name}` : `Disable ${pack.name}`,
+        onToggle: async () => {
+          if (packSwitch.disabled) return;
+          packSwitch.disabled = true;
+          try {
+            await togglePack(pack, !pack.disabled, false);
+          } finally {
+            packSwitch.disabled = false;
+          }
+        },
+      });
+      actionsBar.appendChild(packSwitch);
 
       // 2. Check for Updates (Refresh Icon)
       if (repoUrl) {
@@ -1083,6 +1121,7 @@ export function renderInstalledPacksSection({
           icon: "pencil",
           label: isPackExpanded ? `Close ${pack.name} editor` : `Edit ${pack.name}`,
           active: isPackExpanded,
+          expanded: isPackExpanded,
           onClick: () => {
             if (expandedPacks.has(pack.id)) expandedPacks.delete(pack.id);
             else expandedPacks.add(pack.id);
@@ -1151,6 +1190,7 @@ export function renderInstalledPacksSection({
                 icon: isDomainExpanded ? "chevronDown" : "chevronRight",
                 label: isDomainExpanded ? `Collapse ${domain.name} skills` : `Show ${domain.name} skills`,
                 active: isDomainExpanded,
+                expanded: isDomainExpanded,
                 onClick: () => {
                   if (expandedDomains.has(domain.id)) expandedDomains.delete(domain.id);
                   else expandedDomains.add(domain.id);
@@ -1161,6 +1201,7 @@ export function renderInstalledPacksSection({
                 icon: "pencil",
                 label: isDomainEditing ? `Close ${domain.name} editor` : `Edit ${domain.name}`,
                 active: isDomainEditing,
+                expanded: isDomainEditing,
                 onClick: () => {
                   if (editingDomains.has(domain.id)) {
                     editingDomains.delete(domain.id);
@@ -1175,7 +1216,10 @@ export function renderInstalledPacksSection({
                 icon: isDomainHidden ? "restore" : "trash",
                 label: isDomainHidden ? `Restore ${domain.name}` : `Hide ${domain.name}`,
                 danger: !isDomainHidden,
-                onClick: async () => {
+                onClick: async (evt) => {
+                  const btn = evt.currentTarget;
+                  if (btn.disabled) return;
+                  btn.disabled = true;
                   try {
                     await apiFetch("/api/admin/curriculum/override", {
                       method: "PUT",
@@ -1189,6 +1233,7 @@ export function renderInstalledPacksSection({
                     showToast(isDomainHidden ? `Restored "${domain.name}".` : `Hidden "${domain.name}".`);
                     if (typeof onRefresh === "function") await onRefresh();
                   } catch (err) {
+                    btn.disabled = false;
                     showToast(err.message || "Could not update domain.", "error");
                   }
                 },
@@ -1250,6 +1295,7 @@ export function renderInstalledPacksSection({
                     icon: "pencil",
                     label: isSkillExpanded ? `Close ${skill.name} editor` : `Edit ${skill.name}`,
                     active: isSkillExpanded,
+                    expanded: isSkillExpanded,
                     onClick: () => {
                       if (expandedSkills.has(skill.id)) expandedSkills.delete(skill.id);
                       else expandedSkills.add(skill.id);
@@ -1260,7 +1306,10 @@ export function renderInstalledPacksSection({
                     icon: isSkillHidden ? "restore" : "trash",
                     label: isSkillHidden ? `Restore ${skill.name}` : `Hide ${skill.name}`,
                     danger: !isSkillHidden,
-                    onClick: async () => {
+                    onClick: async (evt) => {
+                      const btn = evt.currentTarget;
+                      if (btn.disabled) return;
+                      btn.disabled = true;
                       try {
                         await apiFetch("/api/admin/curriculum/override", {
                           method: "PUT",
@@ -1274,6 +1323,7 @@ export function renderInstalledPacksSection({
                         showToast(isSkillHidden ? `Restored "${skill.name}".` : `Hidden "${skill.name}".`);
                         if (typeof onRefresh === "function") await onRefresh();
                       } catch (err) {
+                        btn.disabled = false;
                         showToast(err.message || "Could not update skill.", "error");
                       }
                     },

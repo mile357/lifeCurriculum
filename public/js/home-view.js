@@ -2,11 +2,11 @@
  * LifeCurriculum — Learner Home Dashboard, Focus Slots & Celebrations
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=32";
-import { apiFetch } from "./api.js?v=32";
-import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=32";
-import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=32";
-import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=32";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=36";
+import { apiFetch } from "./api.js?v=36";
+import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=36";
+import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=36";
+import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=36";
 import {
   appHooks,
   appState,
@@ -16,8 +16,8 @@ import {
   isViewingOwnLearnerState,
   prefersReducedMotion,
   registerSessionResetHook,
-} from "./state.js?v=32";
-import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=32";
+} from "./state.js?v=36";
+import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=36";
 
 export async function acknowledgeCelebrations(scope, sourceSkillIds = null) {
   if (!isViewingOwnLearnerState()) return;
@@ -46,6 +46,7 @@ export function showShineToast(badgeObj, headline, subline = "") {
     "div",
     {
       class: `toast-banner toast-banner--shine toast-banner--shine-${tier}`,
+      role: "status",
     },
     [
       badgeObj
@@ -328,7 +329,7 @@ async function refreshAfterFocusChange(toastMsg, refreshSkillId = null) {
   if (appState.view === "home") {
     renderHomeView();
   } else if (appState.view === "tree" && appState.treeController) {
-    appState.treeController.update(appState.learnerState);
+    appHooks.renderTreeView();
   }
   const skillBackdrop = document.getElementById("skillModalBackdrop");
   if (refreshSkillId && skillBackdrop && !skillBackdrop.hidden) {
@@ -342,7 +343,7 @@ export async function toggleActiveSkill(skillId) {
     appState.user &&
     appState.user.role === "admin" &&
     appState.inspectingLearnerId &&
-    appState.inspectingLearnerId !== appState.user.id
+    Number(appState.inspectingLearnerId) !== Number(appState.user.id)
   ) {
     showToast("Current Focus pins are controlled by the signed-in learner.", "error");
     return;
@@ -356,7 +357,7 @@ export async function toggleActiveSkill(skillId) {
   if (targetSkill.is_active) {
     try {
       await commitToggleActiveSkill(skillId);
-      await refreshAfterFocusChange("Removed from Current Focus.");
+      await refreshAfterFocusChange("Removed from Current Focus.", skillId);
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -391,31 +392,42 @@ export async function toggleActiveSkill(skillId) {
           })
         );
         const list = el("div", { class: "slot-body" });
+        let swapping = false;
+        const swapBtns = [];
         currentInDomain.forEach((existing) => {
-          list.appendChild(
-            el(
-              "button",
-              {
-                type: "button",
-                class: "metro-btn",
-                style: { justifyContent: "space-between", width: "100%" },
-                onClick: async () => {
-                  try {
-                    await commitToggleActiveSkill(existing.id);
-                    await commitToggleActiveSkill(skillId);
-                    close();
-                    await refreshAfterFocusChange(`Swapped in “${targetSkill.name}”.`, skillId);
-                  } catch (err) {
-                    showToast(err.message, "error");
-                  }
-                },
+          const btn = el(
+            "button",
+            {
+              type: "button",
+              class: "metro-btn",
+              style: { justifyContent: "space-between", width: "100%" },
+              onClick: async () => {
+                if (swapping) return;
+                swapping = true;
+                swapBtns.forEach((b) => {
+                  b.disabled = true;
+                });
+                try {
+                  await commitToggleActiveSkill(existing.id);
+                  await commitToggleActiveSkill(skillId);
+                  close();
+                  await refreshAfterFocusChange(`Swapped in “${targetSkill.name}”.`, skillId);
+                } catch (err) {
+                  swapping = false;
+                  swapBtns.forEach((b) => {
+                    b.disabled = false;
+                  });
+                  showToast(err.message, "error");
+                }
               },
-              [
-                el("span", { text: `Swap out: ${existing.name}` }),
-                el("span", { class: "badge tabular", text: `Lv ${formatLevel(existing.effective_level)}` }),
-              ]
-            )
+            },
+            [
+              el("span", { text: `Swap out: ${existing.name}` }),
+              el("span", { class: "badge tabular", text: `Lv ${formatLevel(existing.effective_level)}` }),
+            ]
           );
+          swapBtns.push(btn);
+          list.appendChild(btn);
         });
         body.appendChild(list);
         body.appendChild(
@@ -446,36 +458,47 @@ export async function toggleActiveSkill(skillId) {
           })
         );
         const list = el("div", { class: "slot-body" });
+        let swapping = false;
+        const swapBtns = [];
         for (const [domId, domSkills] of pinnedByDomain.entries()) {
           const dom = getDomainById(domId);
           const domLabel = (dom && dom.name) || domId;
           const skillNames = domSkills.map((s) => s.name).join(", ");
-          list.appendChild(
-            el(
-              "button",
-              {
-                type: "button",
-                class: "metro-btn",
-                style: { justifyContent: "space-between", width: "100%", textAlign: "left" },
-                onClick: async () => {
-                  try {
-                    for (const oldSkill of domSkills) {
-                      await commitToggleActiveSkill(oldSkill.id);
-                    }
-                    await commitToggleActiveSkill(skillId);
-                    close();
-                    await refreshAfterFocusChange(`Switched focus to ${targetDomName}.`, skillId);
-                  } catch (err) {
-                    showToast(err.message, "error");
+          const btn = el(
+            "button",
+            {
+              type: "button",
+              class: "metro-btn",
+              style: { justifyContent: "space-between", width: "100%", textAlign: "left" },
+              onClick: async () => {
+                if (swapping) return;
+                swapping = true;
+                swapBtns.forEach((b) => {
+                  b.disabled = true;
+                });
+                try {
+                  for (const oldSkill of domSkills) {
+                    await commitToggleActiveSkill(oldSkill.id);
                   }
-                },
+                  await commitToggleActiveSkill(skillId);
+                  close();
+                  await refreshAfterFocusChange(`Switched focus to ${targetDomName}.`, skillId);
+                } catch (err) {
+                  swapping = false;
+                  swapBtns.forEach((b) => {
+                    b.disabled = false;
+                  });
+                  showToast(err.message, "error");
+                }
               },
-              [
-                el("span", { text: `Pause ${domLabel}` }),
-                el("span", { class: "muted-copy", text: skillNames }),
-              ]
-            )
+            },
+            [
+              el("span", { text: `Pause ${domLabel}` }),
+              el("span", { class: "muted-copy", text: skillNames }),
+            ]
           );
+          swapBtns.push(btn);
+          list.appendChild(btn);
         }
         body.appendChild(list);
         body.appendChild(
@@ -496,7 +519,7 @@ export async function toggleActiveSkill(skillId) {
   // Within WIP limits -> pin directly
   try {
     await commitToggleActiveSkill(skillId);
-    await refreshAfterFocusChange("Added to Current Focus.");
+    await refreshAfterFocusChange("Added to Current Focus.", skillId);
   } catch (err) {
     showToast(err.message, "error");
   }

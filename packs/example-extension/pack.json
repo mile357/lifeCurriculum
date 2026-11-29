@@ -9,6 +9,12 @@
   "source_path": "packs/example-extension",
   "tree_id": "life-curriculum",
   "tree_name": "Life Curriculum",
+  "ring_titles": {
+    "1": "RING 1 · ROOTS",
+    "2": "RING 2 · PRACTICAL INDEPENDENCE",
+    "3": "RING 3 · ADULTHOOD & MASTERY"
+  },
+  "ring_horizon_label": "Adulthood Domains Ahead",
   "default_disabled": true,
   "requires": [
     {

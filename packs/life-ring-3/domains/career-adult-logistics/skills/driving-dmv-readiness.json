@@ -1,0 +1,65 @@
+{
+  "id": "career-adult-logistics.driving-dmv-readiness",
+  "domain_id": "career-adult-logistics",
+  "name": "Driving & DMV Readiness",
+  "summary": "Manage licensing, registration, and insurance compliance, practice defensive driving habits, and handle roadside incidents safely.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Lists required vehicle and driver documents (valid permit/license or REAL ID, registration, proof of insurance, emergency roadside contacts) and DMV renewal rules.",
+        "Explains core defensive-driving habits (safe following distance, blind-spot checks, weather adjustments, zero phone distraction) and how Graduated Driver Licensing (GDL) protects new drivers.",
+        "Explains calm accident-scene and roadside-breakdown safety steps (moving to safety, hazard lights, 911 when injured, photo/info exchange checklist)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Prepares a complete real or practice DMV permit, license, or renewal folder (identifying documents, proof of residency, fee schedule, required forms) with zero missing items.",
+        "Locates and verifies a real vehicle's glove-box essentials (current registration, insurance card, roadside contact, and emergency kit) with a Guide/adult.",
+        "Walks through a calm, safety-first response for two realistic scenarios (a roadside flat tire/breakdown and a minor fender-bender exchange checklist) with zero road-safety violations."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Builds a complete personal or household vehicle-compliance & glove-box binder (renewal reminders, insurance deductibles/coverage summary, and emergency exchange card).",
+        "Coaches a younger teen preparing for their learner's permit through the DMV document checklist and defensive-driving safety habits using Active Listening."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Teen Driving Safety & Graduated Driver Licensing",
+      "type": "guide",
+      "author_or_source": "National Highway Traffic Safety Administration (NHTSA)",
+      "url": "https://www.nhtsa.gov/road-safety/teen-driving",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min safety guide & parent-teen agreement",
+      "co_review_recommended": true,
+      "notes": "Evidence-based NHTSA resource on defensive driving, distracted-driving risks, and state GDL permit/license rules."
+    },
+    {
+      "title": "Distracted Driving Safety",
+      "type": "guide",
+      "author_or_source": "National Highway Traffic Safety Administration (NHTSA)",
+      "url": "https://www.nhtsa.gov/risky-driving/distracted-driving",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "6 min safety brief",
+      "co_review_recommended": false,
+      "notes": "Explains the 5-second rule and why zero phone distraction behind the wheel is non-negotiable."
+    }
+  ]
+}

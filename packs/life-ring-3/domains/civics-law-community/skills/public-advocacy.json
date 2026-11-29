@@ -10,12 +10,12 @@
       {
         "type": "skill_min",
         "skill_id": "civics-law-community.local-government",
-        "min_level": 2.5
+        "min_level": 2.0
       },
       {
         "type": "skill_min",
         "skill_id": "civics-law-community.media-policy-analysis",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },

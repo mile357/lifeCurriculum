@@ -158,9 +158,10 @@ Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all hal
 - `{"type": "skill_min", "skill_id": "<domain>.<slug>", "min_level": 3.0}`
 - `{"type": "domain_count", "domain_id": "<domain>", "min_level": 2.0, "count": 3}`
 - `{"type": "domain_unlocked", "domain_id": "<domain>"}`
-- `{"type": "ring_breadth", "ring": 1, "min_level": 2.0, "count_per_domain": 2, "core_only": true}` — passes iff every enabled domain in `ring` (`pack_id == "core"` when `core_only: true`, the default) has at least `count_per_domain` enabled skills at `>= min_level`.
+- `{"type": "ring_breadth", "ring": 1, "min_level": 2.0, "count_per_domain": 2, "pack_id": "life-ring-1", "soft": true}` — passes iff every enabled domain in `ring` matching `pack_id` (or `pack_id == "core"` when legacy `core_only: true` is used with a `core` pack) has at least `count_per_domain` enabled skills at `>= min_level`.
+- Optional `"soft": true` on any leaf rule (`skill_min`, `domain_count`, `domain_unlocked`, `ring_breadth`) allows cross-pack references to degrade gracefully if the referenced pack is not installed (so standalone ring packs never fail validation or stay permanently locked).
 
-> Note: If an Admin disables a prerequisite skill or domain in SQLite overrides, `skill_min` automatically treats that prerequisite as satisfied and `domain_count`/`ring_breadth` ignore disabled items so hiding one item never bricks downstream branches. Because `core_only` defaults to `true`, adding optional extension packs never unexpectedly re-locks Ring 3 breadth checkpoints.
+> Note: If an Admin disables a prerequisite skill or domain in SQLite overrides, `skill_min` automatically treats that prerequisite as satisfied and `domain_count`/`ring_breadth` ignore disabled items so hiding one item never bricks downstream branches. Targeting an explicit `pack_id` (such as `"life-ring-1"`) or `core_only: true` ensures adding optional extension packs never unexpectedly re-locks Ring 3 breadth checkpoints.
 
 ---
 

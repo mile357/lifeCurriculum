@@ -39,7 +39,7 @@
     "4.0": {
       "label": "Above & Beyond (Complete at least one)",
       "criteria": [
-        "Keeps a bounded 14–30 day local weather log comparing barometric and cloud observations against official forecast models and tracks forecast error.",
+        "Keeps a bounded 14-to-21-day local weather log comparing barometric and cloud observations against official forecast models and tracks forecast error.",
         "Explains a regional climate driver (such as ENSO El Nino/La Nina, jet stream shifts, or ocean heat capacity) clearly using primary NOAA or NASA datasets."
       ]
     }
@@ -78,6 +78,7 @@
       "title": "The Cloudspotter's Guide",
       "type": "book",
       "author_or_source": "Gavin Pretor-Pinney",
+      "isbn": "978-0399533457",
       "age_band": "all-ages",
       "covers_levels": [
         "2.0",

@@ -15,7 +15,7 @@
       {
         "type": "skill_min",
         "skill_id": "cooking-nutrition.protein-cooking",
-        "min_level": 2.5
+        "min_level": 3.0
       },
       {
         "type": "domain_count",
@@ -27,7 +27,7 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains how to scale ingredient quantities, pan capacities, and seasoning adjustments accurately for 6–12 servings.",
         "Explains camp-stove fuel planning, Dutch oven charcoal temperature basics, and the backcountry three-bucket wash-rinse-sanitize dishwashing method.",

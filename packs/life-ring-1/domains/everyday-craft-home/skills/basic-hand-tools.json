@@ -16,7 +16,7 @@
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
         "Follows all hand-tool safety practices—wearing eye protection while striking, keeping hands clear of pinch and strike zones, and controlling tape retraction—with zero safety violations (any safety violation pauses at 2.5 for safe re-practice).",
         "Drives and removes both Phillips and flathead screws cleanly without stripping heads, grips and turns a nut or bolt with adjusted slip-joint pliers, and checks levelness accurately with a torpedo level.",
@@ -38,7 +38,10 @@
       "author_or_source": "This Old House",
       "url": "https://www.thisoldhouse.com/tools/21017326/the-best-tools-for-your-home-tool-kit",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "8 min illustrated starter toolkit guide",
       "co_review_recommended": false,
       "notes": "Clear pro overview of what each core household hand tool does and how to choose a sturdy, well-fitting tool."
@@ -49,7 +52,11 @@
       "author_or_source": "Margaret Larson",
       "isbn": "978-1612129426",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Tool Safety & Hand-Tool Basics chapters (~20 illustrated pages)",
       "co_review_recommended": false,
       "notes": "Youth-facing photo guide to safe hammering, measuring, screwdriving, and eye-protection habits on real starter projects."
@@ -60,7 +67,10 @@
       "author_or_source": "Rob Kenney",
       "isbn": "978-0063074996",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Starter Tool Kit & Hand-Tool Basics section (~15 pages)",
       "co_review_recommended": false,
       "notes": "Warm, practical teen-friendly walkthrough of essential hand tools, grips, and everyday household tool habits."

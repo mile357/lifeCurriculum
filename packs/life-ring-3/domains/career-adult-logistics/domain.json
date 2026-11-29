@@ -1,0 +1,35 @@
+{
+  "id": "career-adult-logistics",
+  "name": "Career & Adult Logistics",
+  "short_name": "Career & Logistics",
+  "ring": 3,
+  "order": 17,
+  "icon": "briefcase",
+  "accent_hint": "#647687",
+  "description": "Workplace communication, resumes & interviews, project execution, driving & DMV readiness, trip planning, adult paperwork, and lifelong learning.",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.everyday-correspondence",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "domain_count",
+        "domain_id": "digital-life-tech",
+        "min_level": 2.0,
+        "count": 2,
+        "soft": true
+      },
+      {
+        "type": "ring_breadth",
+        "ring": 1,
+        "min_level": 2.0,
+        "count_per_domain": 2,
+        "pack_id": "life-ring-1",
+        "soft": true
+      }
+    ]
+  }
+}

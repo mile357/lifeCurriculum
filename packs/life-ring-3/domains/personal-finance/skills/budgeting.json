@@ -19,7 +19,7 @@
       "label": "Independent Mastery (Target)",
       "criteria": [
         "Builds and balances a realistic zero-based monthly budget from real earnings/allowance or a realistic sample paycheck and expense set, with zero unplanned negative cash flow (spreadsheet or budgeting app welcome).",
-        "Tracks real or simulated spending across a 30-day cycle using a self-chosen weekly check-in cue, categorizing transactions accurately and resetting cleanly if a day is missed.",
+        "Tracks real or simulated spending across a bounded 21-day (3-week) cycle using a self-chosen weekly check-in cue, categorizing transactions accurately and resetting cleanly if a day is missed.",
         "Rebalances categories mid-month when an unexpected expense arises and allocates funds to at least two recurring sinking-fund categories."
       ]
     },
@@ -38,7 +38,10 @@
       "author_or_source": "Khan Academy — Personal Finance",
       "url": "https://www.khanacademy.org/college-careers-more/personal-finance",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Budgeting & saving unit (~20–30 min)",
       "co_review_recommended": false,
       "notes": "Free, self-paced video lessons and practice problems on net vs. gross income, zero-based budgeting, and emergency funds."
@@ -49,7 +52,10 @@
       "author_or_source": "Federal Deposit Insurance Corporation (FDIC)",
       "url": "https://www.fdic.gov/consumer-resource-center/money-smart",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Grades 9–12 budgeting module (~15 min)",
       "co_review_recommended": false,
       "notes": "Practical federal curriculum with realistic teen and young-adult cash-flow worksheets and sinking-fund exercises."
@@ -58,8 +64,13 @@
       "title": "The Psychology of Money",
       "type": "book",
       "author_or_source": "Morgan Housel",
+      "isbn": "978-0857197689",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Ch. 10 ('Save Money') & Ch. 13 ('Room for Error', ~25 pages)",
       "co_review_recommended": false,
       "notes": "Accessible, story-driven chapters explaining why cash buffers and room for error matter more than razor-thin forecasts."

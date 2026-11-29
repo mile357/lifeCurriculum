@@ -1,0 +1,80 @@
+{
+  "id": "career-adult-logistics.trip-travel-planning",
+  "domain_id": "career-adult-logistics",
+  "name": "Trip & Travel Planning",
+  "summary": "Plan road trips, transit routes, or flights smoothly with realistic buffers, offline backups, budgets, and calm disruption plans.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "self-leadership-habits.time-calendars",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "digital-life-tech.digital-file-hygiene",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies key pre-trip checks (REAL ID/passport validity, baggage rules, check-in deadlines, confirmation numbers, and sharing an itinerary with an emergency contact).",
+        "Explains how realistic transit buffers, offline maps/passes, and itemized travel budgets (lodging, food, fuel/fares, contingency) prevent costly surprises.",
+        "Describes calm step-by-step recovery moves for common travel disruptions (delayed or canceled flight/train, lost card/ID, or weather detour)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Plans a multi-day road trip or transit/flight itinerary (real or realistic practice) end-to-end with realistic timing buffers, itemized budget, and lodging or route confirmations.",
+        "Assembles a clean offline-accessible trip packet (downloaded maps, confirmation codes, emergency contacts, and packing checklist).",
+        "Demonstrates a calm backup plan for a realistic disruption scenario (missed connection, closed road, or canceled booking) without panic or overspending."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Plans and coordinates logistics for a real family or group trip (routes, transit/drivers, bookings, gear manifest, emergency contingency) cleanly from departure to return.",
+        "Builds a complete international or complex multi-leg travel plan covering passport/entry rules, currency and connectivity prep, and travel-insurance trade-offs."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Travel.State.Gov — U.S. Passports & International Travel Checklist",
+      "type": "guide",
+      "author_or_source": "U.S. Department of State",
+      "url": "https://travel.state.gov/content/travel/en/international-travel/before-you-go/travelers-checklist.html",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min official checklist",
+      "co_review_recommended": false,
+      "notes": "Official federal checklist for ID/passport validity, travel documents, emergency contacts, and international entry prep."
+    },
+    {
+      "title": "TSA — Travel Checklist & What Can I Bring?",
+      "type": "guide",
+      "author_or_source": "Transportation Security Administration (TSA)",
+      "url": "https://www.tsa.gov/travel/travel-tips/travel-checklist",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "6 min airport & ID prep guide",
+      "co_review_recommended": false,
+      "notes": "Clear rules for REAL ID, carry-on liquids, arrival buffers, and smooth airport security prep."
+    }
+  ]
+}

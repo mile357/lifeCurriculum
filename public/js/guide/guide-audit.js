@@ -2,10 +2,12 @@
  * LifeCurriculum — Guide Hub: Direct-Manipulation Sign-Off Ledger & Inline Rollback
  */
 
-import { apiFetch } from "../api.js?v=32";
-import { formatDate, formatLevel } from "../constants.js?v=32";
-import { appState } from "../state.js?v=32";
-import { clear, confirmActionDialog, el, showToast } from "../ui-kit.js?v=32";
+import { apiFetch } from "../api.js?v=36";
+import { formatDate, formatLevel } from "../constants.js?v=36";
+import { appState } from "../state.js?v=36";
+import { clear, confirmActionDialog, el, showToast } from "../ui-kit.js?v=36";
+
+let auditLoadSeq = 0;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -106,7 +108,7 @@ function buildApproverMultiSelect(users, onChange) {
                 ledgerUi.approverIds = [];
                 triggerBtn.textContent = summaryText();
                 triggerBtn.classList.toggle("has-value", false);
-                renderMenu();
+                closeMenu();
                 onChange();
               },
             })
@@ -132,7 +134,7 @@ function buildApproverMultiSelect(users, onChange) {
           }
           triggerBtn.textContent = summaryText();
           triggerBtn.classList.toggle("has-value", ledgerUi.approverIds.length > 0);
-          renderMenu();
+          closeMenu();
           onChange();
         },
       });
@@ -159,10 +161,22 @@ function buildApproverMultiSelect(users, onChange) {
     menu.hidden = true;
     triggerBtn.setAttribute("aria-expanded", "false");
     document.removeEventListener("click", handleDocClick);
+    document.removeEventListener("keydown", handleDocKeyDown);
   };
 
   const handleDocClick = (e) => {
-    if (!wrap.contains(e.target)) closeMenu();
+    if (!wrap.isConnected || !wrap.contains(e.target)) closeMenu();
+  };
+
+  const handleDocKeyDown = (e) => {
+    if (!wrap.isConnected) {
+      closeMenu();
+      return;
+    }
+    if (e.key === "Escape") {
+      closeMenu();
+      triggerBtn.focus();
+    }
   };
 
   triggerBtn.addEventListener("click", (e) => {
@@ -175,6 +189,7 @@ function buildApproverMultiSelect(users, onChange) {
       menu.hidden = false;
       triggerBtn.setAttribute("aria-expanded", "true");
       document.addEventListener("click", handleDocClick);
+      document.addEventListener("keydown", handleDocKeyDown);
     }
   });
 
@@ -184,6 +199,7 @@ function buildApproverMultiSelect(users, onChange) {
 }
 
 export async function renderGuideAuditTab(container) {
+  const reqId = ++auditLoadSeq;
   const users = appState.adminUsers || [];
 
   const [auditData, currData] = await Promise.all([
@@ -192,6 +208,7 @@ export async function renderGuideAuditTab(container) {
       ? Promise.resolve(appState.curriculumData)
       : apiFetch("/api/admin/curriculum").catch(() => null),
   ]);
+  if (reqId !== auditLoadSeq) return;
   if (currData && !appState.curriculumData) {
     appState.curriculumData = currData;
   }
@@ -267,6 +284,7 @@ export async function renderGuideAuditTab(container) {
       {
         type: "button",
         class: `metro-btn sm${ledgerUi.filterOpen ? " active" : " subtle"}`,
+        "aria-expanded": String(ledgerUi.filterOpen),
         style: { display: "inline-flex", alignItems: "center", gap: "6px" },
         onClick: () => {
           ledgerUi.filterOpen = !ledgerUi.filterOpen;

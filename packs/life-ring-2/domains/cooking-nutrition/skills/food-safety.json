@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "States the temperature danger zone (40°F–140°F / 4°C–60°C) and the two-hour rule (one hour above 90°F) for perishable foods.",
         "Identifies safe minimum internal cooking temperatures for poultry (165°F), ground meat (160°F), and whole cuts/fish (145°F).",
@@ -40,7 +40,10 @@
       "author_or_source": "USDA FoodSafety.gov",
       "url": "https://www.foodsafety.gov/keep-food-safe/4-simple-steps",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "5–10 min illustrated reference",
       "co_review_recommended": false,
       "notes": "Official USDA guide covering cross-contamination, safe thawing, and the two-hour chilling rule."
@@ -51,7 +54,10 @@
       "author_or_source": "USDA FoodSafety.gov",
       "url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "5 min printable chart",
       "co_review_recommended": false,
       "notes": "Quick-reference chart for poultry, ground meat, whole cuts, fish, and leftovers."
@@ -62,7 +68,10 @@
       "author_or_source": "America's Test Kitchen",
       "isbn": "978-1492670025",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Kitchen Basics & Food Safety (~10 pages)",
       "co_review_recommended": false,
       "notes": "Youth-facing, photo-illustrated introduction to handwashing, thermometer use, and clean kitchen habits."

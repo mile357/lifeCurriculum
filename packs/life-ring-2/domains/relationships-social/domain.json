@@ -1,0 +1,26 @@
+{
+  "id": "relationships-social",
+  "name": "Relationships & Social Craft",
+  "short_name": "Relationships",
+  "ring": 2,
+  "order": 11,
+  "icon": "users",
+  "accent_hint": "#D80073",
+  "description": "Healthy boundaries, conflict repair, feedback, empathy in crisis, hospitality, mentoring, negotiation, and durable friendships.",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.active-listening",
+        "min_level": 2.0,
+        "soft": true
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "communication-agency.personal-boundaries",
+        "min_level": 2.0,
+        "soft": true
+      }
+    ]
+  }
+}

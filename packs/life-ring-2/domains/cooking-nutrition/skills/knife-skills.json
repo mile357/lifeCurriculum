@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Names essential knife types (chef's, paring, serrated) and matches each to its intended food-prep task.",
         "Explains pinch grip, tucked-knuckle claw hand, and cutting-board stabilization mechanics — and why each prevents slips.",
@@ -38,7 +38,10 @@
       "author_or_source": "Serious Eats",
       "url": "https://www.seriouseats.com/knife-skills-5118015",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10–15 min illustrated guide",
       "co_review_recommended": false,
       "notes": "Step-by-step visual breakdown of pinch grip, claw hand, dicing an onion, and slicing safely."
@@ -49,7 +52,10 @@
       "author_or_source": "America's Test Kitchen",
       "isbn": "978-1492670025",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Knife Skills & Prep Techniques (~12 pages)",
       "co_review_recommended": false,
       "notes": "Clear kid-tested photos showing safe hand positioning, cutting-board setup, and basic cuts."

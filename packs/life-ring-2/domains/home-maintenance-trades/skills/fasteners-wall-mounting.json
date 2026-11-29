@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Distinguishes wood screws, machine bolts/nuts/washers, sheet-metal screws, and masonry fasteners by thread design and use.",
         "Explains how drywall anchors work (plastic expansion sleeve, self-drilling threaded anchor, toggle bolt) and when heavy loads require anchoring directly into a wall stud.",
@@ -38,7 +38,10 @@
       "author_or_source": "Family Handyman",
       "url": "https://www.familyhandyman.com/article/drywall-anchors/",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min illustrated chart & guide",
       "co_review_recommended": false,
       "notes": "Compares plastic plugs, threaded anchors, toggle bolts, and stud-mounted screws with weight ratings."
@@ -49,7 +52,10 @@
       "author_or_source": "This Old House",
       "url": "https://www.thisoldhouse.com/walls/21015226/how-to-find-a-wall-stud",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "8 min visual guide",
       "co_review_recommended": false,
       "notes": "Shows stud-finder calibration, magnet screw-finding, and 16-inch on-center spacing checks."

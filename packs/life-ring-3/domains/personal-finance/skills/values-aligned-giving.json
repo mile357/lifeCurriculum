@@ -29,7 +29,7 @@
       "criteria": [
         "Sets an annual or monthly giving allocation within a real or simulated balanced budget and logs contributions cleanly.",
         "Vets at least two charitable organizations using public Form 990 filings or independent evaluators (such as Charity Navigator or GiveWell), summarizing their impact and governance (written or spoken).",
-        "Audits personal spending from the past 30–60 days (or a realistic sample spending log) against stated top three life values and identifies at least one concrete realignment."
+        "Audits personal spending from the past 2–3 weeks (or a realistic sample spending log) against stated top three life values and identifies at least one concrete realignment."
       ]
     },
     "4.0": {
@@ -73,6 +73,7 @@
       "title": "Doing Good Better",
       "type": "book",
       "author_or_source": "William MacAskill",
+      "isbn": "978-1592409662",
       "age_band": "12-18",
       "covers_levels": [
         "2.0",

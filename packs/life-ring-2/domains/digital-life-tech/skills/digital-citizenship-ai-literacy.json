@@ -1,0 +1,74 @@
+{
+  "id": "digital-life-tech.digital-citizenship-ai-literacy",
+  "domain_id": "digital-life-tech",
+  "name": "Digital Citizenship & AI Literacy",
+  "summary": "Navigate recommendation algorithms, verify AI-generated claims and synthetic media, and leave a respectful, safe digital footprint.",
+  "order": 6,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "digital-life-tech.online-scam-privacy-defense",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how recommendation algorithms optimize for watch-time or outrage rather than accuracy, and why lateral reading beats trusting a viral post.",
+        "Explains how generative AI tools can hallucinate convincing false citations or produce deepfake images/audio, and why private personal info must never be pasted into public AI chats.",
+        "Identifies core digital citizenship norms: consent before posting photos of others, permanence of screenshots/messages, and how to disengage or report online harassment."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Verifies at least two viral claims, images, or AI-generated answers using lateral reading (checking independent primary sources, dates, and original context) and explains what held up or failed.",
+        "Uses an AI or search tool responsibly on a real learning or planning task—protecting private data, fact-checking every key claim, and clearly distinguishing your own thinking from tool output.",
+        "Audits your own public/semi-public online profile or messaging habits (privacy settings, photo consent, respectful tone) and fixes at least one real gap."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Creates a concise 'Spot the Synthetic / Verify Before Sharing' checklist with real examples and walks a peer or family member through testing a suspicious post or AI output.",
+        "Compares how two different platforms or AI tools answer the same contested question, documenting source quality, framing differences, and verification steps."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Common Sense Education — Digital Citizenship & AI Literacy",
+      "type": "guide",
+      "author_or_source": "Common Sense Media",
+      "url": "https://www.commonsense.org/education/digital-citizenship",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "15 min practical guides & scenarios",
+      "co_review_recommended": false,
+      "notes": "Age-appropriate lessons on privacy, digital footprint, algorithms, and responsible AI use."
+    },
+    {
+      "title": "Civic Online Reasoning — Lateral Reading & Fact-Checking",
+      "type": "guide",
+      "author_or_source": "Digital Inquiry Group (formerly Stanford History Education Group)",
+      "url": "https://cor.inquirygroup.org/",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "15 min interactive verification lessons",
+      "co_review_recommended": false,
+      "notes": "Research-backed lateral reading method for verifying unfamiliar websites, videos, and viral claims."
+    }
+  ]
+}

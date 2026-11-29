@@ -2,14 +2,14 @@
  * LifeCurriculum — Guide Hub: Team Overview (Uniform Person Cards, Iconic Actions & Level Checks)
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=32";
-import { apiFetch } from "../api.js?v=32";
-import { formatLevel } from "../constants.js?v=32";
-import { openSignoffModal, openSkillModal } from "../modals.js?v=32";
-import { appHooks, appState } from "../state.js?v=32";
-import { clear, el, openDialogModal } from "../ui-kit.js?v=32";
-import { confirmDeletePerson, openPersonDialog, restorePerson } from "./guide-people.js?v=32";
-import { openPlacementReviewModal } from "./guide-placements.js?v=32";
+import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=36";
+import { apiFetch } from "../api.js?v=36";
+import { formatLevel } from "../constants.js?v=36";
+import { openSignoffModal, openSkillModal } from "../modals.js?v=36";
+import { appHooks, appState } from "../state.js?v=36";
+import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=36";
+import { confirmDeletePerson, openPersonDialog, restorePerson } from "./guide-people.js?v=36";
+import { openPlacementReviewModal } from "./guide-placements.js?v=36";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -194,11 +194,19 @@ function openArchivedPeopleModal(archivedUsers, onRestored) {
               iconBtn({
                 icon: "restore",
                 label: `Restore ${person.name}`,
-                onClick: async () => {
-                  await restorePerson(person, async () => {
-                    close();
-                    if (typeof onRestored === "function") await onRestored();
-                  });
+                onClick: async (evt) => {
+                  const btn = evt.currentTarget;
+                  if (btn.disabled) return;
+                  btn.disabled = true;
+                  try {
+                    await restorePerson(person, async () => {
+                      close();
+                      if (typeof onRestored === "function") await onRestored();
+                    });
+                  } catch (err) {
+                    btn.disabled = false;
+                    showToast((err && err.message) || `Could not restore ${person.name}.`, "error");
+                  }
                 },
               }),
             ]

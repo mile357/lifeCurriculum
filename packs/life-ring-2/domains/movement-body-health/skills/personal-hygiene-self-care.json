@@ -1,0 +1,65 @@
+{
+  "id": "movement-body-health.personal-hygiene-self-care",
+  "domain_id": "movement-body-health",
+  "name": "Personal Hygiene & Preventive Self-Care",
+  "summary": "Own your daily dental, skin, sun, hearing, and ergonomic self-care habits to feel comfortable and prevent avoidable issues.",
+  "order": 3,
+  "skill_type": "habit",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains core daily hygiene mechanics (2-minute fluoride brushing + flossing, 20-second soap handwashing, bathing/deodorant, and clean-clothes habits).",
+        "Identifies everyday preventive protections: broad-spectrum sunscreen/shade for UV exposure, ear protection around loud tools or concerts, and safe desk/lifting ergonomics.",
+        "Lists essential contents of a personal hygiene and home first-aid kit and explains how to check supply and product expiration dates."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Runs a self-chosen 14-day personal care checklist (dental care, showering/skin care, and clean-gear reset), hitting at least 10 of 14 days and resetting cleanly after a missed day.",
+        "Applies preventive protection proactively during a real outing or project (sunscreen/hat outdoors, hearing or eye protection around loud/dusty work, and safe lifting posture).",
+        "Audits and restocks your own toiletry kit or a household first-aid kit, replacing expired or empty items and organizing supplies for quick access."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Assembles a compact, weather-adapted travel or backcountry personal-care & first-aid kit tailored to a specific trip (camp, sports, or overnight travel) and refines it after use.",
+        "Helps a younger learner set up their own visual self-care checklist and toiletry shelf using clear cues and zero nagging."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "About Handwashing & Personal Hygiene",
+      "type": "guide",
+      "author_or_source": "Centers for Disease Control and Prevention (CDC)",
+      "url": "https://www.cdc.gov/clean-hands/about/index.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min public-health guide",
+      "co_review_recommended": false,
+      "notes": "Evidence-based guidance on handwashing, illness prevention, and everyday hygiene."
+    },
+    {
+      "title": "Anatomy of a First Aid Kit",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/anatomy-of-a-first-aid-kit.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "5 min printable checklist",
+      "co_review_recommended": false,
+      "notes": "Complete checklist for auditing, organizing, and restocking home and personal kits."
+    }
+  ]
+}

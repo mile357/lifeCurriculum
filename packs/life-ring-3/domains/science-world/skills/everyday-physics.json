@@ -38,7 +38,10 @@
       "author_or_source": "University of Colorado Boulder (PhET)",
       "url": "https://phet.colorado.edu/en/simulations/category/physics",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Try 'Circuit Construction Kit: DC' & 'Balancing Act' (~15 min)",
       "co_review_recommended": false,
       "notes": "Hands-on visual simulations of torque, leverage, voltage, current, and circuit overloads with zero shock risk."
@@ -49,7 +52,11 @@
       "author_or_source": "OpenStax (Rice University)",
       "url": "https://openstax.org/details/books/college-physics-2e",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Selected sections on torque, heat transfer & electric power (~20 min)",
       "co_review_recommended": false,
       "notes": "Free, clear reference with worked everyday examples of Watts = Volts × Amps, conduction/convection/radiation, and simple machines."
@@ -58,8 +65,13 @@
       "title": "How Things Work: The Physics of Everyday Life",
       "type": "book",
       "author_or_source": "Louis A. Bloomfield",
+      "isbn": "978-1119013846",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Pick 2 everyday object chapters (~30 pages)",
       "co_review_recommended": false,
       "notes": "Explains real household physics—ramps, wrenches, heaters, circuits, and insulation—without heavy calculus."

@@ -38,7 +38,10 @@
       "author_or_source": "OpenStax (Rice University)",
       "url": "https://openstax.org/details/books/biology-2e",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Ch. 1.1–1.2 (~15 min read)",
       "co_review_recommended": false,
       "notes": "Free, peer-reviewed textbook chapter clearly explaining falsifiable hypotheses, variables, control groups, and repeatability."
@@ -49,7 +52,10 @@
       "author_or_source": "University of Colorado Boulder (PhET)",
       "url": "https://phet.colorado.edu/",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Pick 1 lab sim to test isolating a single variable (~15 min)",
       "co_review_recommended": false,
       "notes": "Free interactive physics, chemistry, and biology labs ideal for practicing controlled experiments cleanly."
@@ -58,8 +64,13 @@
       "title": "The Demon-Haunted World: Science as a Candle in the Dark",
       "type": "book",
       "author_or_source": "Carl Sagan",
+      "isbn": "978-0345409461",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Ch. 12 ('The Fine Art of Baloney Detection', ~20 pages)",
       "co_review_recommended": false,
       "notes": "Timeless, accessible guide to falsifiability, control groups, independent confirmation, and scientific humility."

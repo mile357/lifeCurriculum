@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains the 911 (or local emergency number) call sequence: give exact location first, describe what happened clearly, answer dispatcher questions, and stay on the line until told to hang up — plus when to call vs. when not to.",
         "Identifies the essential emergency details every household member needs ready (full street address, nearest cross street, and trusted In-Case-of-Emergency [ICE] contacts) and explains why stating location first matters even on a cell phone.",
@@ -39,7 +39,10 @@
       "author_or_source": "Ready.gov (FEMA)",
       "url": "https://www.ready.gov/home-fires",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min action guide",
       "co_review_recommended": false,
       "notes": "Straightforward overview of smoke alarms, two-minute escape readiness, and calling for help from outside."
@@ -50,7 +53,11 @@
       "author_or_source": "U.S. Fire Administration (FEMA)",
       "url": "https://www.usfa.fema.gov/prevention/home-fires/create-a-fire-escape-plan/",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "10 min guide + printable escape grid",
       "co_review_recommended": true,
       "notes": "Includes a printable floor-plan grid for mapping two exits per room and choosing an outside meeting spot together."
@@ -61,7 +68,10 @@
       "author_or_source": "National Fire Protection Association (NFPA)",
       "url": "https://www.sparky.org",
       "age_band": "8-12",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10–15 min interactive activities & videos",
       "co_review_recommended": false,
       "notes": "Engaging, non-scary NFPA games and short clips that reinforce smoke alarms, two exits, and calling 911."

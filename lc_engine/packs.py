@@ -271,14 +271,21 @@ def compute_trees(
         explicit_tid = ""
         explicit_tname = ""
         ring_titles: dict[str, str] = {}
+        ring_horizon_label = ""
         for pid in member_pids:
             pm = packs[pid]
             if not explicit_tid and str(pm.get("tree_id") or "").strip():
                 explicit_tid = str(pm["tree_id"]).strip()
             if not explicit_tname and str(pm.get("tree_name") or "").strip():
                 explicit_tname = str(pm["tree_name"]).strip()
-            if not ring_titles and isinstance(pm.get("ring_titles"), dict):
-                ring_titles = {str(k): str(v) for k, v in pm["ring_titles"].items() if str(v).strip()}
+            if isinstance(pm.get("ring_titles"), dict):
+                for rk, rv in pm["ring_titles"].items():
+                    ks = str(rk).strip()
+                    vs = str(rv).strip()
+                    if ks and vs and ks not in ring_titles:
+                        ring_titles[ks] = vs
+            if not ring_horizon_label and str(pm.get("ring_horizon_label") or "").strip():
+                ring_horizon_label = str(pm["ring_horizon_label"]).strip()
 
         tree_id = explicit_tid or member_pids[0]
         tree_name = explicit_tname or str(packs[member_pids[0]].get("name") or tree_id)
@@ -295,6 +302,7 @@ def compute_trees(
                 "pack_ids": member_pids,
                 "domain_ids": tree_domain_ids,
                 "ring_titles": ring_titles,
+                "ring_horizon_label": ring_horizon_label,
             }
         )
 
@@ -370,21 +378,54 @@ def _safe_pack_id(pack_dir: Path) -> str:
         return pack_dir.name
 
 
-def load_catalog(
-    conn: Optional[sqlite3.Connection],
-    packs_dir: Optional[Union[str, Path]] = None,
-    include_disabled: bool = False,
-) -> dict[str, Any]:
-    """Auto-discover packs, domains, skills, and quizzes, merging SQLite overrides."""
-    base_dir = get_packs_dir(packs_dir)
-    overrides = _load_overrides_map(conn)
-    pack_settings = _load_pack_settings_map(conn)
+_RAW_CATALOG_CACHE_LOCK = threading.Lock()
+_RAW_CATALOG_CACHE: dict[str, tuple[tuple[tuple[str, int, int], ...], dict[str, Any]]] = {}
+_RAW_CATALOG_CACHE_MAX_DIRS = 16
 
-    packs_all: dict[str, dict[str, Any]] = {}
-    domains_raw: dict[str, dict[str, Any]] = {}
-    skills_raw: dict[str, dict[str, Any]] = {}
-    quizzes_raw: dict[str, dict[str, Any]] = {}
+
+def clear_catalog_cache() -> None:
+    """Clear the in-memory mtime-keyed raw pack catalog cache."""
+    with _RAW_CATALOG_CACHE_LOCK:
+        _RAW_CATALOG_CACHE.clear()
+
+
+def _compute_packs_fingerprint(base_dir: Path) -> tuple[tuple[str, int, int], ...]:
+    """Return a fast os.stat() fingerprint (path, mtime_ns, size) for all pack JSON files."""
+    entries: list[tuple[str, int, int]] = []
+    for pdir in _iter_pack_dirs(base_dir):
+        candidates: list[Path] = [pdir / "pack.json"]
+        domains_root = pdir / "domains"
+        if domains_root.is_dir():
+            for ddir in sorted(domains_root.iterdir()):
+                if not ddir.is_dir() or ddir.name.startswith("."):
+                    continue
+                dfile = ddir / "domain.json"
+                if dfile.is_file():
+                    candidates.append(dfile)
+                qfile = ddir / "quiz.json"
+                if qfile.is_file():
+                    candidates.append(qfile)
+                sdir = ddir / "skills"
+                if sdir.is_dir():
+                    for sfile in sorted(sdir.glob("*.json")):
+                        if not sfile.name.startswith("."):
+                            candidates.append(sfile)
+        for fpath in candidates:
+            try:
+                st = fpath.stat()
+            except OSError:
+                continue
+            entries.append((str(fpath.relative_to(base_dir)), st.st_mtime_ns, st.st_size))
+    return tuple(entries)
+
+
+def _scan_raw_packs_from_disk(base_dir: Path) -> dict[str, Any]:
+    """Read and parse all pack JSON files from disk once (no SQLite state)."""
+    parsed_packs: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
+    seen_domains: dict[str, str] = {}
+    seen_quizzes: dict[str, str] = {}
+    seen_skills: dict[str, str] = {}
 
     for pdir in _iter_pack_dirs(base_dir):
         try:
@@ -392,13 +433,15 @@ def load_catalog(
             if not isinstance(pack_raw, dict):
                 raise ValueError("pack.json must be a JSON object.")
             pack_id = str(pack_raw.get("id") or pdir.name)
-            default_disabled = bool(pack_raw.get("default_disabled", False))
-            pack_disabled = pack_settings.get(pack_id, default_disabled)
+            pack_hash = compute_content_hash(pack_raw)
 
             # Stage pack items first so a malformed pack never leaves partial data
-            staged_domains: dict[str, dict[str, Any]] = {}
-            staged_quizzes: dict[str, dict[str, Any]] = {}
-            staged_skills: dict[str, dict[str, Any]] = {}
+            staged_domains: list[tuple[str, dict[str, Any], str]] = []
+            staged_quizzes: list[tuple[str, dict[str, Any], str]] = []
+            staged_skills: list[tuple[str, str, dict[str, Any], str]] = []
+            staged_domain_ids: set[str] = set()
+            staged_quiz_ids: set[str] = set()
+            staged_skill_ids: set[str] = set()
             pack_warnings: list[dict[str, Any]] = []
 
             domains_root = pdir / "domains"
@@ -414,12 +457,8 @@ def load_catalog(
                             raise ValueError(f"{domain_file.name} must be a JSON object.")
                         disk_hash = compute_content_hash(d_raw)
                         domain_id = str(d_raw.get("id") or ddir.name)
-                        if domain_id in domains_raw or domain_id in staged_domains:
-                            existing_pack = (
-                                domains_raw[domain_id]["pack_id"]
-                                if domain_id in domains_raw
-                                else pack_id
-                            )
+                        if domain_id in seen_domains or domain_id in staged_domain_ids:
+                            existing_pack = seen_domains.get(domain_id, pack_id)
                             pack_warnings.append(
                                 {
                                     "code": "domain_id_collision",
@@ -429,21 +468,8 @@ def load_catalog(
                                 }
                             )
                         else:
-                            ov = overrides.get(("domain", domain_id))
-                            disabled = bool(ov["disabled"]) if ov else False
-                            override_data = ov["override_data"] if ov else None
-                            is_overridden = override_data is not None
-
-                            merged_domain = copy.deepcopy(d_raw)
-                            if isinstance(override_data, dict):
-                                merged_domain.update(copy.deepcopy(override_data))
-                            merged_domain["id"] = domain_id
-                            merged_domain["pack_id"] = pack_id
-                            merged_domain["pack_disabled"] = pack_disabled
-                            merged_domain["disabled"] = disabled or pack_disabled
-                            merged_domain["is_overridden"] = is_overridden
-                            merged_domain["base_hash"] = disk_hash
-                            staged_domains[domain_id] = merged_domain
+                            staged_domain_ids.add(domain_id)
+                            staged_domains.append((domain_id, d_raw, disk_hash))
 
                     quiz_file = ddir / "quiz.json"
                     if quiz_file.is_file():
@@ -451,12 +477,8 @@ def load_catalog(
                         if not isinstance(q_raw, dict):
                             raise ValueError(f"{quiz_file.name} must be a JSON object.")
                         q_domain_id = str(q_raw.get("domain_id") or ddir.name)
-                        if q_domain_id in quizzes_raw or q_domain_id in staged_quizzes:
-                            existing_pack = (
-                                quizzes_raw[q_domain_id]["pack_id"]
-                                if q_domain_id in quizzes_raw
-                                else pack_id
-                            )
+                        if q_domain_id in seen_quizzes or q_domain_id in staged_quiz_ids:
+                            existing_pack = seen_quizzes.get(q_domain_id, pack_id)
                             pack_warnings.append(
                                 {
                                     "code": "quiz_id_collision",
@@ -466,11 +488,8 @@ def load_catalog(
                                 }
                             )
                         else:
-                            quiz_entry = copy.deepcopy(q_raw)
-                            quiz_entry["domain_id"] = q_domain_id
-                            quiz_entry["pack_id"] = pack_id
-                            quiz_entry["base_hash"] = compute_content_hash(q_raw)
-                            staged_quizzes[q_domain_id] = quiz_entry
+                            staged_quiz_ids.add(q_domain_id)
+                            staged_quizzes.append((q_domain_id, q_raw, compute_content_hash(q_raw)))
 
                     skills_dir = ddir / "skills"
                     if skills_dir.is_dir():
@@ -482,12 +501,8 @@ def load_catalog(
                                 raise ValueError(f"{sfile.name} must be a JSON object.")
                             disk_hash = compute_content_hash(s_raw)
                             skill_id = str(s_raw.get("id") or f"{ddir.name}.{sfile.stem}")
-                            if skill_id in skills_raw or skill_id in staged_skills:
-                                existing_pack = (
-                                    skills_raw[skill_id]["pack_id"]
-                                    if skill_id in skills_raw
-                                    else pack_id
-                                )
+                            if skill_id in seen_skills or skill_id in staged_skill_ids:
+                                existing_pack = seen_skills.get(skill_id, pack_id)
                                 pack_warnings.append(
                                     {
                                         "code": "skill_id_collision",
@@ -498,28 +513,8 @@ def load_catalog(
                                 )
                                 continue
                             skill_domain_id = str(s_raw.get("domain_id") or ddir.name)
-                            ov = overrides.get(("skill", skill_id))
-                            disabled = bool(ov["disabled"]) if ov else False
-                            override_data = ov["override_data"] if ov else None
-                            is_overridden = override_data is not None
-
-                            merged_skill = copy.deepcopy(s_raw)
-                            if isinstance(override_data, dict):
-                                merged_skill.update(copy.deepcopy(override_data))
-                            merged_skill["id"] = skill_id
-                            merged_skill["domain_id"] = str(
-                                merged_skill.get("domain_id") or skill_domain_id
-                            )
-                            if "skill_type" not in merged_skill or merged_skill["skill_type"] is None:
-                                merged_skill["skill_type"] = "capability"
-                            if "resources" not in merged_skill or merged_skill["resources"] is None:
-                                merged_skill["resources"] = []
-                            merged_skill["pack_id"] = pack_id
-                            merged_skill["pack_disabled"] = pack_disabled
-                            merged_skill["disabled"] = disabled or pack_disabled
-                            merged_skill["is_overridden"] = is_overridden
-                            merged_skill["base_hash"] = disk_hash
-                            staged_skills[skill_id] = merged_skill
+                            staged_skill_ids.add(skill_id)
+                            staged_skills.append((skill_id, skill_domain_id, s_raw, disk_hash))
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             warnings.append(
                 {
@@ -531,10 +526,117 @@ def load_catalog(
             )
             continue
 
+        for did in staged_domain_ids:
+            seen_domains[did] = pack_id
+        for qid in staged_quiz_ids:
+            seen_quizzes[qid] = pack_id
+        for sid in staged_skill_ids:
+            seen_skills[sid] = pack_id
+        warnings.extend(pack_warnings)
+        parsed_packs.append(
+            {
+                "pack_id": pack_id,
+                "dir_name": pdir.name,
+                "pack_raw": pack_raw,
+                "pack_hash": pack_hash,
+                "domains": staged_domains,
+                "quizzes": staged_quizzes,
+                "skills": staged_skills,
+            }
+        )
+
+    return {"packs": parsed_packs, "warnings": warnings}
+
+
+def _load_raw_packs_cached(base_dir: Path) -> dict[str, Any]:
+    """Return cached parsed pack JSONs when filesystem mtime/size fingerprint is unchanged."""
+    cache_key = str(base_dir.resolve())
+    fingerprint = _compute_packs_fingerprint(base_dir)
+    with _RAW_CATALOG_CACHE_LOCK:
+        cached = _RAW_CATALOG_CACHE.get(cache_key)
+        if cached is not None and cached[0] == fingerprint:
+            return cached[1]
+    raw_data = _scan_raw_packs_from_disk(base_dir)
+    with _RAW_CATALOG_CACHE_LOCK:
+        if len(_RAW_CATALOG_CACHE) >= _RAW_CATALOG_CACHE_MAX_DIRS and cache_key not in _RAW_CATALOG_CACHE:
+            _RAW_CATALOG_CACHE.pop(next(iter(_RAW_CATALOG_CACHE)))
+        _RAW_CATALOG_CACHE[cache_key] = (fingerprint, raw_data)
+    return raw_data
+
+
+def load_catalog(
+    conn: Optional[sqlite3.Connection],
+    packs_dir: Optional[Union[str, Path]] = None,
+    include_disabled: bool = False,
+) -> dict[str, Any]:
+    """Auto-discover packs, domains, skills, and quizzes, merging SQLite overrides."""
+    base_dir = get_packs_dir(packs_dir)
+    overrides = _load_overrides_map(conn)
+    pack_settings = _load_pack_settings_map(conn)
+
+    raw_data = _load_raw_packs_cached(base_dir)
+    packs_all: dict[str, dict[str, Any]] = {}
+    domains_raw: dict[str, dict[str, Any]] = {}
+    skills_raw: dict[str, dict[str, Any]] = {}
+    quizzes_raw: dict[str, dict[str, Any]] = {}
+    warnings: list[dict[str, Any]] = copy.deepcopy(raw_data["warnings"])
+
+    for pinfo in raw_data["packs"]:
+        pack_id = pinfo["pack_id"]
+        pack_raw = pinfo["pack_raw"]
+        default_disabled = bool(pack_raw.get("default_disabled", False))
+        pack_disabled = pack_settings.get(pack_id, default_disabled)
+
+        for domain_id, d_raw, disk_hash in pinfo["domains"]:
+            ov = overrides.get(("domain", domain_id))
+            disabled = bool(ov["disabled"]) if ov else False
+            override_data = ov["override_data"] if ov else None
+            is_overridden = override_data is not None
+
+            merged_domain = copy.deepcopy(d_raw)
+            if isinstance(override_data, dict):
+                merged_domain.update(copy.deepcopy(override_data))
+            merged_domain["id"] = domain_id
+            merged_domain["pack_id"] = pack_id
+            merged_domain["pack_disabled"] = pack_disabled
+            merged_domain["disabled"] = disabled or pack_disabled
+            merged_domain["is_overridden"] = is_overridden
+            merged_domain["base_hash"] = disk_hash
+            domains_raw[domain_id] = merged_domain
+
+        for q_domain_id, q_raw, q_hash in pinfo["quizzes"]:
+            quiz_entry = copy.deepcopy(q_raw)
+            quiz_entry["domain_id"] = q_domain_id
+            quiz_entry["pack_id"] = pack_id
+            quiz_entry["base_hash"] = q_hash
+            quizzes_raw[q_domain_id] = quiz_entry
+
+        for skill_id, skill_domain_id, s_raw, disk_hash in pinfo["skills"]:
+            ov = overrides.get(("skill", skill_id))
+            disabled = bool(ov["disabled"]) if ov else False
+            override_data = ov["override_data"] if ov else None
+            is_overridden = override_data is not None
+
+            merged_skill = copy.deepcopy(s_raw)
+            if isinstance(override_data, dict):
+                merged_skill.update(copy.deepcopy(override_data))
+            merged_skill["id"] = skill_id
+            merged_skill["domain_id"] = str(merged_skill.get("domain_id") or skill_domain_id)
+            if "skill_type" not in merged_skill or merged_skill["skill_type"] is None:
+                merged_skill["skill_type"] = "capability"
+            if "resources" not in merged_skill or merged_skill["resources"] is None:
+                merged_skill["resources"] = []
+            merged_skill["pack_id"] = pack_id
+            merged_skill["pack_disabled"] = pack_disabled
+            merged_skill["disabled"] = disabled or pack_disabled
+            merged_skill["is_overridden"] = is_overridden
+            merged_skill["base_hash"] = disk_hash
+            skills_raw[skill_id] = merged_skill
+
         pack_entry = copy.deepcopy(pack_raw)
         pack_entry["id"] = pack_id
         pack_entry["pack_id"] = pack_id
-        pack_entry["dir_name"] = pdir.name
+        pack_entry["dir_name"] = pinfo["dir_name"]
         pack_entry["default_disabled"] = default_disabled
         pack_entry["disabled"] = pack_disabled
         pack_entry["requires"] = normalize_pack_deps(pack_raw.get("requires"))
@@ -542,18 +644,19 @@ def load_catalog(
         pack_entry["tree_id"] = str(pack_raw.get("tree_id") or "").strip()
         pack_entry["tree_name"] = str(pack_raw.get("tree_name") or "").strip()
         pack_entry["ring_titles"] = (
-            {str(k): str(v) for k, v in pack_raw["ring_titles"].items()}
+            {
+                str(k).strip(): str(v).strip()
+                for k, v in pack_raw["ring_titles"].items()
+                if str(k).strip() and str(v).strip()
+            }
             if isinstance(pack_raw.get("ring_titles"), dict)
             else {}
         )
-        pack_entry["domain_count"] = len(staged_domains)
-        pack_entry["skill_count"] = len(staged_skills)
-        pack_entry["base_hash"] = compute_content_hash(pack_raw)
+        pack_entry["ring_horizon_label"] = str(pack_raw.get("ring_horizon_label") or "").strip()
+        pack_entry["domain_count"] = len(pinfo["domains"])
+        pack_entry["skill_count"] = len(pinfo["skills"])
+        pack_entry["base_hash"] = pinfo["pack_hash"]
         packs_all[pack_id] = pack_entry
-        domains_raw.update(staged_domains)
-        quizzes_raw.update(staged_quizzes)
-        skills_raw.update(staged_skills)
-        warnings.extend(pack_warnings)
 
     dep_map = compute_pack_dependencies(packs_all, domains_raw, skills_raw)
     for pid, info in dep_map.items():
@@ -869,9 +972,10 @@ def create_custom_skill(
     catalog = load_catalog(conn, packs_dir=base_dir, include_disabled=True)
 
     dom_obj = catalog["domains"].get(domain_id_clean)
+    if not isinstance(dom_obj, dict):
+        raise ValueError(f"Domain '{domain_id_clean}' not found.")
     if (
-        isinstance(dom_obj, dict)
-        and dom_obj.get("ring") == 1
+        dom_obj.get("ring") == 1
         and is_empty_unlock_rule(unlock_rules)
         and clean_skill_type == "habit"
     ):

@@ -2,8 +2,8 @@
  * LifeCurriculum — Domain Placement Check & Instant Shine Modal
  */
 
-import { apiFetch } from "./api.js?v=32";
-import { getGuideProfiles } from "./auth-views.js?v=32";
+import { apiFetch } from "./api.js?v=36";
+import { getGuideProfiles } from "./auth-views.js?v=36";
 import {
   QUIZ_LEVELS,
   clampQuizLevel,
@@ -12,16 +12,16 @@ import {
   scoreSkillCheck,
   shuffleQuestionOptions,
   xpForLevel,
-} from "./constants.js?v=32";
-import { renderHomeView } from "./home-view.js?v=32";
-import { openSkillModal } from "./modals.js?v=32";
+} from "./constants.js?v=36";
+import { renderHomeView } from "./home-view.js?v=36";
+import { openSkillModal } from "./modals.js?v=36";
 import {
   appHooks,
   appState,
   getDomainById,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=32";
+} from "./state.js?v=36";
 import {
   clear,
   closeModal,
@@ -29,7 +29,7 @@ import {
   el,
   openModal,
   showToast,
-} from "./ui-kit.js?v=32";
+} from "./ui-kit.js?v=36";
 
 export function getShineTierLabel(level) {
   const lvl = clampQuizLevel(level);
@@ -192,7 +192,7 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     await appHooks.refreshLearnerState();
     if (appState.view === "home") renderHomeView();
     if (appState.view === "tree" && appState.treeController) {
-      appState.treeController.update(appState.learnerState);
+      appHooks.renderTreeView();
       if (confirmed && isViewingOwnLearnerState()) {
         if (!document.getElementById("skillModalBackdrop").hidden) {
           closeModal("skillModalBackdrop");
@@ -259,20 +259,22 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     const isLoggedInAdmin = Boolean(appState.user && appState.user.role === "admin");
 
     if (isLoggedInAdmin) {
-      container.appendChild(
-        el("button", {
-          type: "button",
-          class: "metro-btn accent",
-          text: `Confirm Now as ${appState.user.name} (1-Click)`,
-          onClick: async () => {
-            try {
-              await submitQuizProposals(proposals, { confirmImmediately: true });
-            } catch (err) {
-              showToast(err.message, "error");
-            }
-          },
-        })
-      );
+      const confirmBtn = el("button", {
+        type: "button",
+        class: "metro-btn accent",
+        text: `Confirm Now as ${appState.user.name} (1-Click)`,
+        onClick: async () => {
+          if (confirmBtn.disabled) return;
+          confirmBtn.disabled = true;
+          try {
+            await submitQuizProposals(proposals, { confirmImmediately: true });
+          } catch (err) {
+            confirmBtn.disabled = false;
+            showToast(err.message, "error");
+          }
+        },
+      });
+      container.appendChild(confirmBtn);
       return container;
     }
 
@@ -289,6 +291,8 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
       if (guides.length === 0) {
         panelSlot.appendChild(el("p", { class: "muted-copy", text: "Loading Guides…" }));
         guides = await getGuideProfiles();
+        const backdrop = document.getElementById("quizModalBackdrop");
+        if (!expanded || !backdrop || backdrop.hidden) return;
         clear(panelSlot);
       }
 
@@ -1133,10 +1137,14 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
               type: "button",
               class: "metro-btn",
               text: "Submit for Guide Review",
-              onClick: async () => {
+              onClick: async (evt) => {
+                const btn = evt.currentTarget;
+                if (btn.disabled) return;
+                btn.disabled = true;
                 try {
                   await submitQuizProposals(submittableProposals);
                 } catch (err) {
+                  btn.disabled = false;
                   showToast(err.message, "error");
                 }
               },
@@ -1423,10 +1431,14 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
           class: "metro-btn",
           disabled: proposals.length === 0,
           text: latestSub && latestSub.status === "pending" ? "Update for Guide Review" : "Submit for Guide Review",
-          onClick: async () => {
+          onClick: async (evt) => {
+            const btn = evt.currentTarget;
+            if (btn.disabled) return;
+            btn.disabled = true;
             try {
               await submitQuizProposals(proposals);
             } catch (err) {
+              btn.disabled = false;
               showToast(err.message, "error");
             }
           },

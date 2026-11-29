@@ -10,18 +10,18 @@
       {
         "type": "skill_min",
         "skill_id": "outdoors-wilderness.map-compass",
-        "min_level": 2.5
+        "min_level": 2.0
       },
       {
         "type": "skill_min",
         "skill_id": "outdoors-wilderness.outdoor-clothing-gear",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains how to estimate hiking time using distance plus elevation gain (such as Naismith's rule: ~2–3 mph plus 1 hour per 1,500–2,000 ft of climb).",
         "Identifies the essential elements of a trip plan left with a trusted contact (route, trailhead, vehicle, headcount, turnaround time, and overdue escalation time).",

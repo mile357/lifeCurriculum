@@ -2,8 +2,8 @@
  * LifeCurriculum — Guide Hub: Person & PIN Dialog Helpers
  */
 
-import { apiFetch } from "../api.js?v=32";
-import { confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=32";
+import { apiFetch } from "../api.js?v=36";
+import { confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=36";
 
 export function confirmDeletePerson(user, onDeleted) {
   confirmActionDialog({
@@ -28,39 +28,57 @@ export async function restorePerson(user, onRestored) {
 
 export function openPersonDialog(user, onSaved) {
   const isEdit = Boolean(user);
-  const nameInput = el("input", { type: "text", class: "metro-input", value: (user && user.name) || "" });
-  const roleSelect = el("select", { class: "metro-select" }, [
+  const nameInput = el("input", {
+    id: "personNameInput",
+    type: "text",
+    class: "metro-input",
+    value: (user && user.name) || "",
+    maxlength: "64",
+    autocomplete: "off",
+  });
+  const roleSelect = el("select", { id: "personRoleSelect", class: "metro-select" }, [
     el("option", { value: "learner", text: "Learner" }),
     el("option", { value: "admin", text: "Guide (Full Access)" }),
   ]);
   if (user && user.role) roleSelect.value = user.role;
 
   const pinInput = el("input", {
+    id: "personPinInput",
     type: "password",
     class: "metro-input tabular",
     maxlength: "4",
     inputmode: "numeric",
     placeholder: isEdit ? "Leave blank to keep existing PIN" : "4-digit PIN (e.g., 1234)",
   });
-  const errEl = el("p", { class: "form-error", hidden: true });
+  const errEl = el("p", { class: "form-error", role: "alert", hidden: true });
+  const submitBtn = el("button", {
+    type: "submit",
+    class: "metro-btn accent",
+    text: isEdit ? "Save Changes" : "Create Profile",
+  });
 
   openDialogModal({
     eyebrow: isEdit ? `Profile #${user.id}` : "New Profile",
     title: isEdit ? `Edit ${user.name}` : "Add Person",
     renderBody: (body, close) => {
-      body.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "Name" }), nameInput]));
-      body.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "Role" }), roleSelect]));
-      body.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: "4-Digit PIN" }), pinInput]));
-      body.appendChild(errEl);
-      body.appendChild(
-        el("button", {
-          type: "button",
-          class: "metro-btn accent",
-          text: isEdit ? "Save Changes" : "Create Profile",
-          onClick: async () => {
+      const form = el(
+        "form",
+        {
+          class: "slot-body",
+          style: { padding: "0" },
+          onSubmit: async (evt) => {
+            evt.preventDefault();
+            if (submitBtn.disabled) return;
             errEl.hidden = true;
+            const name = nameInput.value.trim();
+            if (!name) {
+              errEl.textContent = "Please enter a name.";
+              errEl.hidden = false;
+              nameInput.focus();
+              return;
+            }
             const payload = {
-              name: nameInput.value.trim(),
+              name,
               role: roleSelect.value,
             };
             const pin = pinInput.value.trim();
@@ -68,10 +86,13 @@ export function openPersonDialog(user, onSaved) {
               if (!/^\d{4}$/.test(pin)) {
                 errEl.textContent = "PIN must be exactly 4 digits.";
                 errEl.hidden = false;
+                pinInput.focus();
                 return;
               }
               payload.pin = pin;
             }
+            submitBtn.disabled = true;
+            submitBtn.textContent = isEdit ? "Saving…" : "Creating…";
             try {
               if (isEdit) {
                 await apiFetch(`/api/admin/users/${user.id}`, { method: "PUT", body: payload });
@@ -85,10 +106,29 @@ export function openPersonDialog(user, onSaved) {
             } catch (err) {
               errEl.textContent = err.message;
               errEl.hidden = false;
+              submitBtn.disabled = false;
+              submitBtn.textContent = isEdit ? "Save Changes" : "Create Profile";
             }
           },
-        })
+        },
+        [
+          el("div", { class: "field-group" }, [
+            el("label", { class: "field-label", for: "personNameInput", text: "Name" }),
+            nameInput,
+          ]),
+          el("div", { class: "field-group" }, [
+            el("label", { class: "field-label", for: "personRoleSelect", text: "Role" }),
+            roleSelect,
+          ]),
+          el("div", { class: "field-group" }, [
+            el("label", { class: "field-label", for: "personPinInput", text: "4-Digit PIN" }),
+            pinInput,
+          ]),
+          errEl,
+          submitBtn,
+        ]
       );
+      body.appendChild(form);
       requestAnimationFrame(() => nameInput.focus());
     },
   });

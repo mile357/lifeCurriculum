@@ -1,0 +1,65 @@
+{
+  "id": "digital-life-tech.digital-balance",
+  "domain_id": "digital-life-tech",
+  "name": "Owning Your Attention & Screens",
+  "summary": "Understand how apps and feeds compete for your attention and design your own screen habits so you stay in the driver's seat.",
+  "order": 3,
+  "skill_type": "habit",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies persuasive design hooks (autoplay, infinite scroll, variable notifications, streaks) and explains how they pull attention automatically.",
+        "Describes at least three practical personal friction tools (grayscale, timers, charging dock outside the bedroom, notification pruning, or app limits).",
+        "Explains how co-created Method III household screen agreements prevent daily conflict better than willpower alone."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Co-creates a personal or shared household screen agreement and configures at least two self-chosen friction tweaks (such as turning off non-human push alerts or setting a charging spot).",
+        "Follows your screen agreement across a bounded 14-day experiment (hitting at least 10 of 14 days), using a self-chosen transition cue and resetting cleanly after an off day.",
+        "Renegotiates a schedule adjustment ahead of time when plans shift rather than ignoring the agreement."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Runs a 7-day deliberate attention experiment (such as a notification audit or single-screen challenge), tracks before/after focus and mood notes, and refines your personal setup.",
+        "Facilitates a collaborative family or peer conversation on healthy tech norms using Active Listening and zero lecturing."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Center for Humane Technology — Youth & Attention Toolkit",
+      "type": "guide",
+      "author_or_source": "Center for Humane Technology",
+      "url": "https://www.humanetech.com/youth",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min overview of persuasive design & practical resets",
+      "co_review_recommended": false,
+      "notes": "Explains how feeds, streaks, and notifications capture attention—and concrete ways to take back control."
+    },
+    {
+      "title": "Family Media Plan",
+      "type": "guide",
+      "author_or_source": "American Academy of Pediatrics (HealthyChildren.org)",
+      "url": "https://www.healthychildren.org/English/fmp/Pages/MediaPlan.aspx",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min interactive family agreement tool",
+      "co_review_recommended": true,
+      "notes": "Interactive builder for co-creating realistic household screen norms and device-free zones."
+    }
+  ]
+}

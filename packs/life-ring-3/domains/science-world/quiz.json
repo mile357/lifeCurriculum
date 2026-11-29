@@ -14,9 +14,9 @@
           "critical_safety": false,
           "prompt": "What makes a scientific hypothesis 'falsifiable'?",
           "options": [
-            { "id": "a", "label": "It has already been proven completely false", "correct": false },
-            { "id": "b", "label": "There is a clear, observable test outcome that could prove the hypothesis wrong if it is untrue", "correct": true },
-            { "id": "c", "label": "It uses complicated scientific vocabulary", "correct": false },
+            { "id": "a", "label": "It has already been proven completely false by prior lab experiments", "correct": false },
+            { "id": "b", "label": "An observable test outcome exists that could prove it wrong", "correct": true },
+            { "id": "c", "label": "It uses formal Latin terminology and specialized laboratory jargon", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "A falsifiable hypothesis makes a specific prediction that can actually fail an experiment—otherwise no evidence could ever test it."
@@ -40,9 +40,9 @@
           "critical_safety": false,
           "prompt": "Why are negative results (when an experiment does NOT find an expected effect) valuable in science?",
           "options": [
-            { "id": "a", "label": "They rule out explanations that don't work and prevent other researchers from repeating dead ends or skewing the evidence", "correct": true },
-            { "id": "b", "label": "They mean the scientist broke the lab equipment", "correct": false },
-            { "id": "c", "label": "They are never useful and should always be deleted from lab notes", "correct": false },
+            { "id": "a", "label": "They rule out failed ideas and keep others from repeating dead ends", "correct": true },
+            { "id": "b", "label": "They indicate that the researcher broke or miscalibrated the equipment", "correct": false },
+            { "id": "c", "label": "They have no scientific value and should be deleted from lab notebooks", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Recording and sharing negative results keeps scientific knowledge honest and avoids publication bias where only flashy positive outcomes are seen."
@@ -84,9 +84,9 @@
           "critical_safety": true,
           "prompt": "A standard U.S. 120-volt bedroom circuit has a 15-amp breaker (max 1,800 watts). What happens if you plug two 1,500-watt space heaters into outlets on that same circuit?",
           "options": [
-            { "id": "a", "label": "They draw 3,000 watts (25 amps), overloading the circuit and tripping the breaker—or risking overheated wiring", "correct": true },
-            { "id": "b", "label": "Each heater automatically runs at 750 watts with zero safety risk", "correct": false },
-            { "id": "c", "label": "Nothing happens because voltage stays at 120 volts", "correct": false },
+            { "id": "a", "label": "They draw 3,000 W (25 A), overloading the circuit and tripping the breaker", "correct": true },
+            { "id": "b", "label": "Each space heater automatically scales down to 750 watts with zero fire risk", "correct": false },
+            { "id": "c", "label": "Nothing happens because household wall voltage remains constant at 120 volts", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Since Amps = Watts ÷ Volts, two 1,500W heaters demand 25A on a 15A circuit, creating an electrical overload and fire hazard."
@@ -102,9 +102,9 @@
           "critical_safety": false,
           "prompt": "What is a 'keystone species' in an ecosystem?",
           "options": [
-            { "id": "a", "label": "A species whose presence has an outsized effect on maintaining the entire ecosystem's structure and biodiversity (like sea otters or beavers)", "correct": true },
-            { "id": "b", "label": "Any invasive plant that spreads rapidly across a region", "correct": false },
-            { "id": "c", "label": "The single most numerous insect in a meadow", "correct": false },
+            { "id": "a", "label": "A species with an outsized role in ecosystem structure and biodiversity", "correct": true },
+            { "id": "b", "label": "Any fast-spreading invasive plant that crowds out native regional flora", "correct": false },
+            { "id": "c", "label": "The single most abundant insect population living inside a local meadow", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Removing a keystone species triggers a cascading collapse across many other species in the food web, even if its population is relatively small."
@@ -115,9 +115,9 @@
           "critical_safety": false,
           "prompt": "How do healthy topsoil and wetlands protect local creeks and rivers during heavy rainstorms?",
           "options": [
-            { "id": "a", "label": "They act like natural sponges—absorbing stormwater, slowing flooding, and filtering sediment and pollutants before runoff reaches streams", "correct": true },
-            { "id": "b", "label": "They speed up runoff like paved parking lots so water leaves faster", "correct": false },
-            { "id": "c", "label": "They stop water from ever entering the underground water table", "correct": false },
+            { "id": "a", "label": "They absorb stormwater, slow flooding, and filter pollutants from runoff", "correct": true },
+            { "id": "b", "label": "They accelerate runoff like paved parking lots so floodwater leaves faster", "correct": false },
+            { "id": "c", "label": "They seal the ground so rainwater never enters the underground water table", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Intact wetlands and organic-rich soil absorb heavy rain, recharge groundwater, and trap pollutants that paved surfaces wash straight into waterways."
@@ -128,9 +128,9 @@
           "critical_safety": false,
           "prompt": "Why does planting a single-crop monoculture reduce ecological resilience compared with diverse native habitats?",
           "options": [
-            { "id": "a", "label": "A single pest, blight, or drought can wipe out the entire uniform stand, and it supports far fewer pollinators and natural predators", "correct": true },
-            { "id": "b", "label": "Monocultures cannot perform photosynthesis", "correct": false },
-            { "id": "c", "label": "Native plants never experience weather changes", "correct": false },
+            { "id": "a", "label": "One pest or drought can wipe out the uniform stand and hurt pollinators", "correct": true },
+            { "id": "b", "label": "Single-crop monocultures are biologically unable to perform photosynthesis", "correct": false },
+            { "id": "c", "label": "Diverse native plant communities are immune to seasonal weather extremes", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Biodiversity acts as ecological insurance, supporting beneficial insects and preventing one disease or weather event from wiping out everything."
@@ -159,9 +159,9 @@
           "critical_safety": true,
           "prompt": "Why must you NEVER mix household bleach with ammonia, vinegar, or acidic toilet-bowl cleaners?",
           "options": [
-            { "id": "a", "label": "They merely cancel each other out into plain salt water", "correct": false },
-            { "id": "b", "label": "They react to release toxic chlorine or chloramine gas that can severely damage your lungs and be fatal", "correct": true },
-            { "id": "c", "label": "They only stain stainless steel sinks", "correct": false },
+            { "id": "a", "label": "They simply neutralize each other into harmless table salt and plain water", "correct": false },
+            { "id": "b", "label": "They react to release toxic chlorine or chloramine gas that damages lungs", "correct": true },
+            { "id": "c", "label": "They only cause cosmetic surface stains on stainless steel kitchen sinks", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Mixing bleach with acids releases deadly chlorine gas, and mixing bleach with ammonia releases toxic chloramine vapors."
@@ -172,9 +172,9 @@
           "critical_safety": true,
           "prompt": "Why is running a fuel-burning generator, camp stove, or charcoal grill indoors or inside a closed garage life-threatening?",
           "options": [
-            { "id": "a", "label": "Incomplete combustion produces carbon monoxide (CO), a colorless, odorless gas that starves your blood of oxygen", "correct": true },
-            { "id": "b", "label": "It only produces harmless water vapor and oxygen", "correct": false },
-            { "id": "c", "label": "It makes the room too humid for electronics", "correct": false },
+            { "id": "a", "label": "Incomplete combustion releases odorless carbon monoxide that blocks oxygen", "correct": true },
+            { "id": "b", "label": "Fuel-burning engines indoors only release harmless water vapor and oxygen", "correct": false },
+            { "id": "c", "label": "Exhaust heat raises indoor humidity too high for household electronics", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Carbon monoxide has no smell or color and builds up rapidly in enclosed spaces, so fuel-burning equipment must stay outdoors far from windows and vents."
@@ -203,9 +203,9 @@
           "critical_safety": false,
           "prompt": "What is the main difference between aerobic exercise (like steady jogging) and anaerobic bursts (like a 10-second all-out sprint)?",
           "options": [
-            { "id": "a", "label": "Aerobic activity relies on oxygen to sustain longer-duration energy; anaerobic bursts produce fast short-term energy without waiting for oxygen delivery", "correct": true },
-            { "id": "b", "label": "Anaerobic exercise never uses muscles", "correct": false },
-            { "id": "c", "label": "Aerobic exercise does not use oxygen at all", "correct": false },
+            { "id": "a", "label": "Aerobic uses oxygen for sustained effort; anaerobic powers brief all-out bursts", "correct": true },
+            { "id": "b", "label": "Anaerobic sprints rely strictly on tendons and never recruit skeletal muscles", "correct": false },
+            { "id": "c", "label": "Steady aerobic jogging produces all of its energy without using oxygen at all", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Your body uses aerobic pathways for steady endurance and anaerobic pathways for brief, high-power bursts."
@@ -216,9 +216,9 @@
           "critical_safety": false,
           "prompt": "How does caffeine keep you feeling alert—and why can an afternoon energy drink still disrupt deep sleep at 11 p.m.?",
           "options": [
-            { "id": "a", "label": "Caffeine blocks adenosine sleep-pressure receptors and has a ~5–6 hour half-life, so significant caffeine remains in your system hours later", "correct": true },
-            { "id": "b", "label": "Caffeine replaces melatonin completely and disappears from the body in 30 minutes", "correct": false },
-            { "id": "c", "label": "Caffeine only affects people who sleep less than 4 hours", "correct": false },
+            { "id": "a", "label": "It blocks adenosine receptors and has a 5–6 hour half-life, lingering late", "correct": true },
+            { "id": "b", "label": "It permanently destroys natural melatonin and clears the bloodstream in 30 minutes", "correct": false },
+            { "id": "c", "label": "It only disrupts sleep cycles in people who average under four hours per night", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Caffeine temporarily masks sleep pressure by blocking adenosine receptors, and because its half-life is roughly 5–6 hours, late-day doses still fragment night sleep."
@@ -247,9 +247,9 @@
           "critical_safety": false,
           "prompt": "How does ordinary soap and water deactivate many viruses and lift germs off your hands?",
           "options": [
-            { "id": "a", "label": "Soap molecules disrupt fatty lipid membranes around many microbes and lift dirt and germs off skin to rinse away", "correct": true },
-            { "id": "b", "label": "Soap works only if the water is boiling hot", "correct": false },
-            { "id": "c", "label": "Soap acts as an antibiotic that only kills bacteria", "correct": false },
+            { "id": "a", "label": "Soap breaks lipid coats on many microbes and lifts germs to rinse away", "correct": true },
+            { "id": "b", "label": "Ordinary soap only removes germs if the rinse water is near boiling hot", "correct": false },
+            { "id": "c", "label": "Soap works as a chemical antibiotic that kills only bacterial infections", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Soap's surfactant molecules break apart viral lipid coats and suspend microbes in lather so thorough rinsing removes them physically."
@@ -260,9 +260,9 @@
           "critical_safety": false,
           "prompt": "How does antibiotic resistance evolve when antibiotics are overused or stopped early without medical guidance?",
           "options": [
-            { "id": "a", "label": "The human body becomes allergic to the antibiotic pill", "correct": false },
-            { "id": "b", "label": "Susceptible bacteria die off while naturally hardier mutant bacteria survive and multiply through natural selection", "correct": true },
-            { "id": "c", "label": "The antibiotic expires inside the bloodstream after 24 hours", "correct": false },
+            { "id": "a", "label": "The human immune system develops a permanent allergy to the antibiotic pill", "correct": false },
+            { "id": "b", "label": "Susceptible bacteria die while hardier mutants survive and multiply", "correct": true },
+            { "id": "c", "label": "The antibiotic molecule expires inside the bloodstream after 24 hours", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Selective pressure kills sensitive bacteria and leaves resistant strains behind to reproduce, making future bacterial infections harder to treat."
@@ -291,9 +291,9 @@
           "critical_safety": true,
           "prompt": "On an afternoon hike, you see a tall, dark, anvil-topped cumulonimbus cloud building rapidly overhead. What hazard does it signal?",
           "options": [
-            { "id": "a", "label": "A severe thunderstorm capable of lightning, heavy downpours, hail, and sudden gust fronts", "correct": true },
-            { "id": "b", "label": "Mild fair weather with no chance of rain", "correct": false },
-            { "id": "c", "label": "Calm morning fog that burns off by noon", "correct": false },
+            { "id": "a", "label": "A severe thunderstorm with lightning, heavy rain, hail, or gust fronts", "correct": true },
+            { "id": "b", "label": "Mild, stable fair weather with light winds and zero chance of rainfall", "correct": false },
+            { "id": "c", "label": "Calm radiation morning fog that typically burns off safely before noon", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Cumulonimbus clouds are active thunderstorm engines; spotting one building means getting off exposed ridges and seeking safe shelter before lightning strikes."
@@ -304,9 +304,9 @@
           "critical_safety": false,
           "prompt": "What is the accurate difference between 'weather' and 'climate'?",
           "options": [
-            { "id": "a", "label": "Weather is short-term day-to-day atmospheric conditions; climate is the long-term statistical pattern of temperature and precipitation over decades", "correct": true },
-            { "id": "b", "label": "Weather only happens in winter, while climate only happens in summer", "correct": false },
-            { "id": "c", "label": "One unusually cold week proves a region's long-term climate has cooled", "correct": false },
+            { "id": "a", "label": "Weather is day-to-day conditions; climate is multi-decade statistical patterns", "correct": true },
+            { "id": "b", "label": "Weather describes cold winter storms, whereas climate describes summer heat", "correct": false },
+            { "id": "c", "label": "One unusually cold week proves a region's long-term climate has cooled down", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Weather is what you get on a given day or week, whereas climate is the multi-decade average and distribution of weather patterns."
@@ -335,9 +335,9 @@
           "critical_safety": false,
           "prompt": "Why are most major earthquakes and volcanic chains concentrated along tectonic plate boundaries?",
           "options": [
-            { "id": "a", "label": "Because rigid crustal plates collide, pull apart, or grind past one another there, building and releasing immense stress and magma", "correct": true },
-            { "id": "b", "label": "Because ocean tides pull rocks upward only near coastlines", "correct": false },
-            { "id": "c", "label": "Because tectonic plates never move in the interior of oceans", "correct": false },
+            { "id": "a", "label": "Crustal plates collide, separate, or grind there, releasing stress and magma", "correct": true },
+            { "id": "b", "label": "Strong ocean tides pull crustal rock upward exclusively near coastlines", "correct": false },
+            { "id": "c", "label": "Tectonic plates stay completely stationary beneath the interiors of oceans", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Plate boundaries are where Earth's moving lithospheric plates interact, generating fault slip (earthquakes) and subduction or rifting (volcanoes)."
@@ -348,9 +348,9 @@
           "critical_safety": false,
           "prompt": "What does a 'light-year' measure in astronomy?",
           "options": [
-            { "id": "a", "label": "The time it takes Earth to orbit the Sun once", "correct": false },
-            { "id": "b", "label": "The distance light travels through space in one year (about 9.46 trillion kilometers)", "correct": true },
-            { "id": "c", "label": "The brightness of a star compared to the Sun", "correct": false },
+            { "id": "a", "label": "The time required for Earth to complete one full orbit around the Sun", "correct": false },
+            { "id": "b", "label": "The distance light travels through space in one year (~9.46 trillion km)", "correct": true },
+            { "id": "c", "label": "The apparent brightness of a distant star compared with our own Sun", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Despite containing the word 'year,' a light-year is a unit of vast astronomical distance—not time."
@@ -366,9 +366,9 @@
           "critical_safety": false,
           "prompt": "On an electric bill, how does power (kilowatts, kW) differ from energy (kilowatt-hours, kWh)?",
           "options": [
-            { "id": "a", "label": "kW is the rate of power draw at a given instant; kWh is the total energy used over time (power × hours)", "correct": true },
-            { "id": "b", "label": "kW measures natural gas, while kWh measures water", "correct": false },
-            { "id": "c", "label": "kW and kWh are identical units with different spellings", "correct": false },
+            { "id": "a", "label": "kW is instantaneous power draw; kWh is total energy used over time", "correct": true },
+            { "id": "b", "label": "kW measures residential natural gas flow, while kWh measures tap water", "correct": false },
+            { "id": "c", "label": "kW and kWh are interchangeable units with slightly different spellings", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Running a 1 kW appliance for 3 hours consumes 3 kWh of total electrical energy—just like speed (mph) times time equals distance (miles)."
@@ -379,9 +379,9 @@
           "critical_safety": false,
           "prompt": "Why does an electrical grid with a large share of wind and solar power also need energy storage, long-distance transmission, or dispatchable backup?",
           "options": [
-            { "id": "a", "label": "Because wind and solar output fluctuate with weather and daylight, while grid supply must match demand every second", "correct": true },
-            { "id": "b", "label": "Because solar panels only produce AC power at night", "correct": false },
-            { "id": "c", "label": "Because transmission lines cannot carry renewable electricity", "correct": false },
+            { "id": "a", "label": "Wind and solar vary with weather and daylight while grid supply must match demand", "correct": true },
+            { "id": "b", "label": "Photovoltaic solar panels only generate alternating-current electricity at night", "correct": false },
+            { "id": "c", "label": "High-voltage transmission lines are physically unable to carry renewable power", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Electric grids must balance generation and load continuously; intermittent sources require batteries, transmission, or dispatchable plants to keep lights on during calm nights."
@@ -392,9 +392,9 @@
           "critical_safety": false,
           "prompt": "Why do modern cities separate sanitary wastewater treatment from drinking-water treatment and disinfect tap water before distribution?",
           "options": [
-            { "id": "a", "label": "To remove pathogens and contaminants so waterborne diseases like cholera and typhoid cannot spread through the community", "correct": true },
-            { "id": "b", "label": "Only to make tap water taste sweeter", "correct": false },
-            { "id": "c", "label": "Because stormwater drains always run directly into kitchen faucets", "correct": false },
+            { "id": "a", "label": "To remove pathogens so waterborne diseases like cholera cannot spread", "correct": true },
+            { "id": "b", "label": "Solely to improve the mineral flavor and clarity of residential tap water", "correct": false },
+            { "id": "c", "label": "Because municipal stormwater drains always pipe directly to kitchen faucets", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Municipal drinking-water filtration/disinfection and sewage treatment are two of the biggest public-health breakthroughs in history."
@@ -423,9 +423,9 @@
           "critical_safety": false,
           "prompt": "A headline screams: 'Daily Habit X DOUBLES Your Risk of Condition Y!' You check the study and find the risk rose from 1 in 10,000 to 2 in 10,000. What is the difference between the two numbers?",
           "options": [
-            { "id": "a", "label": "100% increase is the dramatic RELATIVE risk, while +0.01% (1 extra case per 10,000 people) is the tiny ABSOLUTE risk change", "correct": true },
-            { "id": "b", "label": "Both numbers mean half of all people will get Condition Y", "correct": false },
-            { "id": "c", "label": "The absolute risk is 100%, and the relative risk is 0.01%", "correct": false },
+            { "id": "a", "label": "100% is the relative risk jump; +0.01% (1 in 10,000) is the absolute change", "correct": true },
+            { "id": "b", "label": "Both figures indicate that half of all adults will develop Condition Y", "correct": false },
+            { "id": "c", "label": "The absolute risk increase is 100%, whereas the relative risk is 0.01%", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Relative risk headlines can sound terrifying when the baseline risk is tiny; always check the absolute baseline and absolute change."
@@ -436,9 +436,9 @@
           "critical_safety": false,
           "prompt": "An observational study finds that people who buy expensive running shoes live longer. Why might this NOT mean the shoes themselves extend life?",
           "options": [
-            { "id": "a", "label": "Confounding variables / healthy-user bias: people buying running shoes also tend to exercise more and have higher incomes and healthcare access", "correct": true },
-            { "id": "b", "label": "Because observational studies never include enough people", "correct": false },
-            { "id": "c", "label": "Because running shoes are never tested in laboratories", "correct": false },
+            { "id": "a", "label": "Confounding: shoe buyers also tend to exercise more and have better healthcare", "correct": true },
+            { "id": "b", "label": "Observational studies never enroll enough participants to measure lifespan", "correct": false },
+            { "id": "c", "label": "Commercial running shoes are never evaluated in biomechanics laboratories", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Confounders—hidden third factors like exercise habits and income—often explain correlations in observational studies."
@@ -454,9 +454,9 @@
           "critical_safety": false,
           "prompt": "A wellness ad claims a $90 bracelet 'harmonizes your quantum bio-toxins—and mainstream doctors don't want you to know!' Which red flags of pseudoscience appear here?",
           "options": [
-            { "id": "a", "label": "Vague sciency buzzwords ('quantum', 'toxins'), unfalsifiable claims, and conspiracy framing instead of testable clinical evidence", "correct": true },
-            { "id": "b", "label": "Too many randomized controlled trials cited on the label", "correct": false },
-            { "id": "c", "label": "Publishing raw data in an open-access peer-reviewed journal", "correct": false },
+            { "id": "a", "label": "Vague buzzwords, unfalsifiable claims, and conspiracy framing without evidence", "correct": true },
+            { "id": "b", "label": "Citing too many independent randomized controlled trials on the product label", "correct": false },
+            { "id": "c", "label": "Publishing complete raw clinical data in an open-access peer-reviewed journal", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Misused physics jargon, vague 'toxin' claims, and 'they don't want you to know' conspiracy framing are classic pseudoscience warning signs."
@@ -467,9 +467,9 @@
           "critical_safety": false,
           "prompt": "Why is a single peer-reviewed paper considered a starting filter rather than final scientific proof?",
           "options": [
-            { "id": "a", "label": "Peer reviewers cannot re-run the experiment themselves—true confidence requires independent replication and consistent evidence across multiple labs", "correct": true },
-            { "id": "b", "label": "Because peer-reviewed papers are never read by scientists", "correct": false },
-            { "id": "c", "label": "Because peer review only checks spelling and grammar", "correct": false },
+            { "id": "a", "label": "Reviewers don't re-run the experiment; true confidence needs independent replication", "correct": true },
+            { "id": "b", "label": "Articles published in peer-reviewed journals are rarely read by working scientists", "correct": false },
+            { "id": "c", "label": "Scientific peer review only checks manuscripts for basic spelling and grammar errors", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Peer review catches obvious methodological flaws, but independent replication is what verifies that a finding is real and not a fluke."
@@ -480,9 +480,9 @@
           "critical_safety": false,
           "prompt": "A study concluding 'Energy Drink Z boosts test scores' was funded entirely by Energy Drink Z's maker and published in a pay-to-publish journal with no peer review. What should you do?",
           "options": [
-            { "id": "a", "label": "Trust it completely because it uses the word 'study'", "correct": false },
-            { "id": "b", "label": "Flag the severe financial conflict of interest and predatory journal, and wait for independent replicated research", "correct": true },
-            { "id": "c", "label": "Assume every study ever funded by any organization is fake", "correct": false },
+            { "id": "a", "label": "Trust the conclusion completely because the headline uses the word 'study'", "correct": false },
+            { "id": "b", "label": "Flag the funding conflict and predatory journal, and wait for replication", "correct": true },
+            { "id": "c", "label": "Assume automatically that every study funded by any organization is fraudulent", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Checking funding disclosures and journal credibility exposes conflicts of interest and pay-to-publish hype masquerading as science."

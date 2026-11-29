@@ -2,18 +2,24 @@
  * LifeCurriculum — DOM Primitives, Modals, Confirmation Dialogs & PIN Pad
  */
 
-import { appState, registerSessionResetHook } from "./state.js?v=32";
+import { appState, registerSessionResetHook } from "./state.js?v=36";
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
+  let deferredSelectValue = null;
   for (const [key, val] of Object.entries(attrs || {})) {
     if (val === undefined || val === null || val === false) continue;
     if (key === "class" || key === "className") {
       node.className = String(val);
     } else if (key === "text") {
       node.textContent = String(val);
-    } else if (key === "value" && (tag === "textarea" || tag === "input" || tag === "select")) {
+    } else if (key === "value" && (tag === "textarea" || tag === "input")) {
       node.value = String(val);
+    } else if (key === "value" && tag === "select") {
+      deferredSelectValue = String(val);
     } else if (key === "style" && typeof val === "object") {
       Object.assign(node.style, val);
     } else if (key.startsWith("on") && typeof val === "function") {
@@ -33,6 +39,9 @@ export function el(tag, attrs = {}, children = []) {
       node.appendChild(child);
     }
   }
+  if (deferredSelectValue !== null) {
+    node.value = deferredSelectValue;
+  }
   return node;
 }
 
@@ -46,6 +55,7 @@ export function showToast(message, type = "info") {
   if (!container) return;
   const banner = el("div", {
     class: `toast-banner${type === "error" ? " error" : ""}`,
+    role: type === "error" ? "alert" : "status",
     text: message,
   });
   container.appendChild(banner);
@@ -55,10 +65,34 @@ export function showToast(message, type = "info") {
 }
 
 // ============================================================================
-// Modal Management
+// Modal Management (with Tab Focus Trap & Nested Focus Restoration)
 // ============================================================================
 
 export const modalStack = [];
+
+function trapModalTabKey(evt) {
+  if (evt.key !== "Tab" || modalStack.length === 0) return;
+  const top = modalStack[modalStack.length - 1];
+  const backdrop = document.getElementById(top.backdropId);
+  if (!backdrop || backdrop.hidden) return;
+  const focusables = Array.from(backdrop.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (node) => node instanceof HTMLElement && node.offsetParent !== null
+  );
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (evt.shiftKey) {
+    if (document.activeElement === first || !backdrop.contains(document.activeElement)) {
+      evt.preventDefault();
+      last.focus();
+    }
+  } else if (document.activeElement === last || !backdrop.contains(document.activeElement)) {
+    evt.preventDefault();
+    first.focus();
+  }
+}
+
+document.addEventListener("keydown", trapModalTabKey);
 
 export function openModal(backdropId, onClose) {
   const backdrop = document.getElementById(backdropId);
@@ -72,9 +106,7 @@ export function openModal(backdropId, onClose) {
   } else {
     modalStack.push({ backdropId, onClose, previouslyFocused });
   }
-  const focusTarget = backdrop.querySelector(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-  );
+  const focusTarget = backdrop.querySelector(FOCUSABLE_SELECTOR);
   if (focusTarget instanceof HTMLElement) {
     requestAnimationFrame(() => {
       if (!backdrop.hidden) focusTarget.focus();
@@ -91,7 +123,7 @@ export function closeModal(backdropId) {
     if (entry && typeof entry.onClose === "function") {
       entry.onClose();
     }
-    if (entry && entry.previouslyFocused && entry.previouslyFocused.isConnected && modalStack.length === 0) {
+    if (entry && entry.previouslyFocused && entry.previouslyFocused.isConnected) {
       entry.previouslyFocused.focus();
     }
   }
@@ -187,7 +219,7 @@ export function createPinPad({ submitLabel = "Unlock", autoSubmit = false, onSub
   const dotEls = [0, 1, 2, 3].map(() => el("span", { class: "pin-dot" }));
   dotEls.forEach((d) => dotsRow.appendChild(d));
 
-  const errorEl = el("p", { class: "form-error", hidden: true });
+  const errorEl = el("p", { class: "form-error", role: "alert", hidden: true });
   let busy = false;
 
   function renderDots() {

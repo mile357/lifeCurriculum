@@ -16,7 +16,7 @@
       },
       {
         "type": "skill_min",
-        "skill_id": "first-aid-health.cpr-choking",
+        "skill_id": "movement-body-health.water-pool-safety",
         "min_level": 2.0
       }
     ]

@@ -15,7 +15,7 @@
       {
         "type": "skill_min",
         "skill_id": "outdoors-wilderness.water-purification",
-        "min_level": 2.5
+        "min_level": 3.0
       },
       {
         "type": "skill_min",
@@ -32,7 +32,7 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains backpack weight distribution (heavy items close to the spine/mid-back), safe target pack weight (~20% of body weight or less), and multi-day food and stove-fuel rationing.",
         "Explains the STOP lost-person protocol (Stop, Think, Observe, Plan) and prioritizes survival needs (shelter/warmth, signaling, water, food).",

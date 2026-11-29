@@ -10,7 +10,7 @@
       {
         "type": "skill_min",
         "skill_id": "home-maintenance-trades.hand-power-tools",
-        "min_level": 2.5
+        "min_level": 3.0
       },
       {
         "type": "skill_min",
@@ -21,7 +21,7 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains how to read a tape measure to 1/16 inch, 'measure twice, cut once,' and why you cut on the waste side of the line to account for saw-blade kerf.",
         "Explains wood grain direction, checking a frame for square (equal diagonals, speed square, or 3-4-5 triangle), and why pilot holes and countersinking prevent splitting.",

@@ -2,7 +2,7 @@
   "id": "life-ring-2",
   "name": "Life Craft & Outdoors (Ring 2)",
   "version": "1.0.0",
-  "description": "Practical independence skills: cooking & nutrition, first aid & health, home maintenance & trades, and outdoors & wilderness.",
+  "description": "Practical independence skills: cooking & nutrition, outdoors & wilderness, first aid response, movement & body health, home maintenance & trades, relationships & social craft, and digital life & tech.",
   "author": "LifeCurriculum",
   "tree_id": "life-curriculum",
   "tree_name": "Life Curriculum",
@@ -11,6 +11,7 @@
     "2": "RING 2 · PRACTICAL INDEPENDENCE",
     "3": "RING 3 · ADULTHOOD & MASTERY"
   },
+  "ring_horizon_label": "Adulthood Domains Ahead",
   "recommends": [
     {
       "id": "life-ring-1",

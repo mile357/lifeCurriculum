@@ -10,7 +10,7 @@
       {
         "type": "skill_min",
         "skill_id": "civics-law-community.community-service",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
@@ -44,6 +44,7 @@
       "title": "Facilitator's Guide to Participatory Decision-Making",
       "type": "book",
       "author_or_source": "Sam Kaner",
+      "isbn": "978-1118404959",
       "age_band": "12-18",
       "covers_levels": [
         "2.0",

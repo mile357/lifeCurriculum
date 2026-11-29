@@ -903,7 +903,11 @@ def grant_endorsement(
     now = utc_now_iso()
     with DB_LOCK:
         learner = get_user_by_id(conn, int(learner_id))
+        if learner.get("archived_at") is not None:
+            raise ConflictError("Cannot endorse an archived user.")
         approver = get_user_by_id(conn, int(approver_id))
+        if approver.get("archived_at") is not None:
+            raise ForbiddenError("Archived accounts cannot grant endorsements.")
 
         if approver["role"] == "admin":
             approver_was_admin = 1
@@ -1222,10 +1226,14 @@ def submit_placement_quiz(
     if not isinstance(proposals, list) or len(proposals) == 0:
         raise ValidationError("proposals must be a non-empty list.")
 
+    learner = get_user_by_id(conn, int(learner_id))
+    if learner.get("archived_at") is not None:
+        raise ConflictError("Cannot submit placement quizzes for an archived user.")
+
     confirmed_admin: Optional[Dict[str, Any]] = None
     if confirmed_by_admin_id is not None:
         confirmed_admin = get_user_by_id(conn, int(confirmed_by_admin_id))
-        if confirmed_admin["role"] != "admin":
+        if confirmed_admin.get("archived_at") is not None or confirmed_admin["role"] != "admin":
             raise ForbiddenError("Only an Admin Guide can immediately confirm placement quizzes.")
 
     skills_map = catalog.get("skills", {})
@@ -1351,7 +1359,12 @@ def list_pending_placements(conn: sqlite3.Connection, catalog: Dict[str, Any]) -
         if lid not in achieved_cache:
             achieved_cache[lid] = get_learner_achieved_levels(conn, lid)
         achieved_map = achieved_cache[lid]
-        raw_proposals = json.loads(r["proposals_json"])
+        try:
+            raw_proposals = json.loads(r["proposals_json"])
+        except (TypeError, ValueError):
+            raw_proposals = []
+        if not isinstance(raw_proposals, list):
+            raw_proposals = []
         enriched = []
         for p in raw_proposals:
             sid = p["skill_id"]
@@ -1827,16 +1840,34 @@ def commit_rollback(
 
             target_ids = [r["id"] for r in found_rows]
             unique_approvers = sorted({int(r["approver_id"]) for r in found_rows})
-            app_a = int(target_approver_a) if target_approver_a else unique_approvers[0]
-            if target_approver_b and int(target_approver_b) != app_a:
-                app_b: Optional[int] = int(target_approver_b)
+            if target_approver_a is not None and str(target_approver_a).strip() != "":
+                try:
+                    app_a = int(target_approver_a)
+                except (TypeError, ValueError) as exc:
+                    raise ValidationError("Invalid target_approver_a.") from exc
+                get_user_by_id(conn, app_a)
+            else:
+                app_a = unique_approvers[0]
+
+            if target_approver_b is not None and str(target_approver_b).strip() != "":
+                try:
+                    parsed_b = int(target_approver_b)
+                except (TypeError, ValueError) as exc:
+                    raise ValidationError("Invalid target_approver_b.") from exc
+                if parsed_b != app_a:
+                    get_user_by_id(conn, parsed_b)
+                    app_b: Optional[int] = parsed_b
+                else:
+                    app_b = None
             elif len(unique_approvers) > 1:
                 app_b = next((a for a in unique_approvers if a != app_a), None)
             else:
                 app_b = None
             eff_mode = "pair" if app_b is not None else "single"
-            norm_since = _normalize_iso_ts(since_ts, "since_ts") if since_ts else None
-            norm_until = _normalize_iso_ts(until_ts, "until_ts") if until_ts else None
+            since_dt = _parse_iso_dt(since_ts, "since_ts")
+            until_dt = _parse_iso_dt(until_ts, "until_ts")
+            norm_since = since_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if since_dt else None
+            norm_until = until_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if until_dt else None
         else:
             targets, norm_since, norm_until = _select_rollback_endorsements(
                 conn, mode, target_approver_a, target_approver_b, clean_skill, since_ts, until_ts

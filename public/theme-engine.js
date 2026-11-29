@@ -6,7 +6,7 @@
  *   - Curated per-learner explorer accents + invariant semantic status colors
  */
 
-export const ASSET_VERSION = "32";
+export const ASSET_VERSION = "36";
 export const THEME_CACHE_KEY = "lifecurriculum_active_theme_cache_v1";
 export const CANONICAL_THEME_ID = "atlas";
 export const DEFAULT_ACCENT_HEX = "#1F8A88";
@@ -213,10 +213,11 @@ export function applyThemeAndAccent(settings) {
   const themeDef = getActiveThemeDef(settings);
   const mode = getEffectiveThemeMode(settings, themeDef);
   const accentHex = getEffectiveThemeAccent(settings, themeDef);
-  const surfaceHex = getEffectiveSurfaceHex(themeDef, mode);
-
+  // Apply data-theme attributes first so getEffectiveSurfaceHex reads the target mode's --bg-tile
   document.documentElement.setAttribute("data-theme-id", themeDef.id);
   document.documentElement.setAttribute("data-theme", mode);
+  const surfaceHex = getEffectiveSurfaceHex(themeDef, mode);
+
   document.documentElement.style.setProperty("--accent", accentHex);
   document.documentElement.style.setProperty("--accent-fg", getContrastColor(accentHex));
   document.documentElement.style.setProperty("--accent-text", ensureReadableOnSurface(accentHex, surfaceHex));

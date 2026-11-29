@@ -8,7 +8,7 @@
   "unlock_rules": null,
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Identifies core hand tools (Phillips/flat/Torx drivers, adjustable/socket/Allen wrenches, slip-joint/needle-nose pliers, claw hammer, utility knife, tape measure, spirit level) and matches each to its intended job.",
         "Identifies required workshop PPE (ANSI safety glasses, hearing protection, dust mask, closed-toe shoes) and core shop hazards (loose hair/clothing, jewelry, cutting toward the body, unclamped workpieces).",
@@ -38,7 +38,10 @@
       "author_or_source": "This Old House",
       "url": "https://www.thisoldhouse.com/tools",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10–15 min illustrated tool guides",
       "co_review_recommended": true,
       "notes": "Clear visual introductions to hand tools, cordless drill clutch settings, clamping, and workshop PPE."
@@ -49,7 +52,11 @@
       "author_or_source": "Editors of The Family Handyman",
       "isbn": "978-1621452010",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Tools & Fasteners intro (~20 pages)",
       "co_review_recommended": false,
       "notes": "Photo-rich practical manual covering tool selection, drill bits, and safe home workshop setup."

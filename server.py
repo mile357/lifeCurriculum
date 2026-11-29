@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import io
 import json
 import mimetypes
 import os
+import shutil
 import signal
 import sqlite3
 import sys
+import tempfile
 import threading
 import traceback
 import urllib.error
 import urllib.parse
+import zipfile
+from datetime import datetime, timezone
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -39,7 +44,7 @@ from lc_engine.auth import (
     update_user_preferences,
     verify_user_pin,
 )
-from lc_engine.db import get_connection, init_db
+from lc_engine.db import DB_LOCK, get_connection, init_db
 from lc_engine.graph import get_quiz_schema_version
 from lc_engine.ledger import (
     acknowledge_celebrations,
@@ -57,7 +62,7 @@ from lc_engine.ledger import (
     toggle_active_skill,
     undo_rollback,
 )
-from lc_engine.packs import create_custom_skill, load_catalog, save_override, set_pack_disabled
+from lc_engine.packs import create_custom_skill, get_packs_dir, load_catalog, save_override, set_pack_disabled
 from lc_engine.sync import (
     apply_github_sync,
     check_github_sync,
@@ -175,6 +180,7 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
     """REST API + CSP-safe static file handler."""
 
     server: LifeCurriculumServer
+    timeout = 30
 
     def _conn(self) -> sqlite3.Connection:
         return self.server.conn
@@ -274,6 +280,65 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
             except (BrokenPipeError, ConnectionResetError):
                 pass
+
+    def _send_binary(
+        self,
+        status: int,
+        data: bytes,
+        content_type: str,
+        extra_headers: Optional[List[Tuple[str, str]]] = None,
+    ) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "same-origin")
+        if extra_headers:
+            for k, v in extra_headers:
+                self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    def _build_admin_backup_zip(self) -> Tuple[bytes, str]:
+        """Create a consistent SQLite backup + optional packs/local-custom/ zip archive."""
+        conn = self._conn()
+        packs_root = get_packs_dir(self._packs_dir())
+        tmp_dir = Path(tempfile.mkdtemp(prefix="lc_backup_"))
+        try:
+            backup_db_path = tmp_dir / "lifecurriculum.db"
+            with DB_LOCK:
+                dest_conn = sqlite3.connect(str(backup_db_path))
+                try:
+                    conn.backup(dest_conn)
+                finally:
+                    dest_conn.close()
+
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.write(backup_db_path, arcname="lifecurriculum.db")
+                local_custom = packs_root / "local-custom"
+                if local_custom.is_dir():
+                    local_custom_resolved = local_custom.resolve()
+                    for item in sorted(local_custom.rglob("*")):
+                        if not item.is_file() or item.is_symlink():
+                            continue
+                        try:
+                            rel = item.resolve().relative_to(local_custom_resolved)
+                        except ValueError:
+                            continue
+                        zf.write(item, arcname=f"packs/local-custom/{rel.as_posix()}")
+
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+            filename = f"lifecurriculum-backup-{stamp}.zip"
+            return buf.getvalue(), filename
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
 
     def _use_secure_cookie(self) -> bool:
         if os.environ.get("LC_SECURE_COOKIES", "").strip().lower() in ("1", "true", "yes"):
@@ -409,7 +474,13 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
         packs_dir = self._packs_dir()
         qs = urllib.parse.parse_qs(query_str, keep_blank_values=False)
 
-        # --- Auth & Themes ---
+        # --- Health, Auth & Themes ---
+        if method == "GET" and path == "/api/health":
+            with DB_LOCK:
+                conn.execute("SELECT 1").fetchone()
+            self._send_json(200, {"ok": True})
+            return
+
         if method == "GET" and path == "/api/themes":
             themes = discover_themes(self._public_dir() / "themes")
             self._send_json(200, {"themes": themes})
@@ -707,6 +778,20 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
             self._send_json(200, res)
             return
 
+        # --- Admin: Backup ---
+        if method == "GET" and path == "/api/admin/backup":
+            self._require_admin()
+            zip_bytes, filename = self._build_admin_backup_zip()
+            self._send_binary(
+                200,
+                zip_bytes,
+                "application/zip",
+                extra_headers=[
+                    ("Content-Disposition", f'attachment; filename="{filename}"'),
+                ],
+            )
+            return
+
         # --- Admin: Users ---
         if method == "GET" and path == "/api/admin/users":
             self._require_admin()
@@ -902,10 +987,17 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/api/admin/sync/apply":
             self._require_admin()
             body = self._read_json_body()
+            raw_resolutions = body.get("resolutions")
+            if raw_resolutions is None:
+                resolutions: Dict[str, str] = {}
+            elif isinstance(raw_resolutions, dict):
+                resolutions = raw_resolutions
+            else:
+                raise ValidationError("resolutions must be an object.")
             res = apply_github_sync(
                 conn,
                 sync_token=body.get("sync_token", ""),
-                resolutions=body.get("resolutions") or {},
+                resolutions=resolutions,
                 packs_dir=packs_dir,
             )
             self._send_json(200, res)
@@ -998,7 +1090,12 @@ def run_server(
         if prev_sigterm is not None:
             signal.signal(signal.SIGTERM, prev_sigterm)
         httpd.server_close()
-        conn.close()
+        with DB_LOCK:
+            try:
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            except sqlite3.Error:
+                pass
+            conn.close()
 
 
 if __name__ == "__main__":

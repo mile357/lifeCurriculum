@@ -7,15 +7,15 @@
 
 ## 1. Tech Stack & Runtime Invariants
 
-- **Backend**: Python 3.11+ standard library only (`http.server.ThreadingHTTPServer`, `sqlite3`, `hashlib`, `hmac`, `secrets`, `urllib.request`, `zipfile`, `json`, `pathlib`, `threading`). Zero third-party pip packages.
+- **Backend**: Python 3.9+ standard library only (`http.server.ThreadingHTTPServer`, `sqlite3`, `hashlib`, `hmac`, `secrets`, `urllib.request`, `zipfile`, `json`, `pathlib`, `threading`). Zero third-party pip packages.
 - **Database**: SQLite in WAL mode (`data/lifecurriculum.db`, configurable via `LC_DB_PATH` env var for tests/Docker). Guard writes with a module-level `DB_LOCK = threading.RLock()`. Keep PBKDF2 PIN hashing **outside** `DB_LOCK`.
 - **Frontend**: Vanilla ES modules (`type="module"`), vanilla CSS & SVG, zero bundler.
 - **Security & Caching**:
   - Strict CSP header on HTML responses: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'` (no inline `<script>` tags or `onclick=` handlers anywhere!).
   - Mutating API requests (`POST`, `PUT`, `DELETE`) enforce same-origin `Origin` checks (when `Origin` header is present) and `Content-Type: application/json` for non-empty bodies (`415 Unsupported Media Type` otherwise).
-  - PIN verification (`/api/auth/login`, inline sign-off, inline Guide quiz confirm) enforces an escalating per-user cooldown: 5 consecutive wrong PINs trigger a 1-minute cooldown (`429 Too Many Requests` + `Retry-After`), adding +1 minute for each additional 5-error streak up to a 10-minute cap, resetting immediately on a valid PIN.
+  - PIN verification (`/api/auth/login`, inline sign-off, inline Guide quiz confirm) enforces an escalating per-user cooldown persisted in SQLite (`pin_rate_limits`, surviving restarts): 5 consecutive wrong PINs trigger a 1-minute cooldown (`429 Too Many Requests` + `Retry-After`), adding +1 minute for each additional 5-error streak up to a 10-minute cap, resetting immediately on a valid PIN, Admin PIN reset, CLI PIN reset, or user archive.
   - All `/api/*` responses MUST include `Cache-Control: no-store`.
-  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `js/guide/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=19` matching `ASSET_VERSION = "19"` in `public/theme-engine.js`.
+  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `js/guide/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=36` matching `ASSET_VERSION = "36"` in `public/theme-engine.js`.
 - **Target Form Factors**: Desktop browsers, tablets, and shared wall touchscreens (minimum `44px` touch targets for PIN keys, skill actions, and nav buttons). No offline queue; every skill provides a **Print Proficiency Scale** button (`public/print.js`) that renders a clean printable Marzano 0–4 sheet with paper sign-off lines.
 
 ---
@@ -167,16 +167,25 @@ packs/
 ### 5.2 `pack.json`
 ```json
 {
-  "id": "core",
-  "name": "LifeCurriculum Core",
+  "id": "life-ring-1",
+  "name": "Life Foundations (Ring 1)",
   "version": "1.0.0",
-  "description": "Comprehensive 14-domain adulthood & Human Scouts curriculum.",
+  "description": "Foundational everyday life skills.",
   "author": "LifeCurriculum",
+  "tree_id": "life-curriculum",
+  "tree_name": "Life Curriculum",
+  "ring_titles": {
+    "1": "RING 1 · ROOTS",
+    "2": "RING 2 · PRACTICAL INDEPENDENCE",
+    "3": "RING 3 · ADULTHOOD & MASTERY"
+  },
+  "ring_horizon_label": "Adulthood Domains Ahead",
   "source_repo": "",
   "source_branch": "main",
-  "source_path": "packs/core"
+  "source_path": "packs/life-ring-1"
 }
 ```
+- Optional **`ring_titles`** (`{"1": "...", "2": "...", "3": "..."}`) and **`ring_horizon_label`** (string) customize ring banners and the Day-1 Frontier outer horizon label per skill tree. When multiple enabled packs share a `tree_id`, `compute_trees()` merges `ring_titles` across member packs (first non-empty value per ring key in sorted `pack_id` order wins) and takes the first non-empty `ring_horizon_label` (default `""`).
 
 ### 5.3 `domain.json`
 ```json
@@ -293,10 +302,10 @@ Placement quizzes are **objective, criterion-referenced checks of Level `2.0` ON
 
 ---
 
-## 6. Production Curriculum Registry (`packs/core` — 15 Domains · 151 Skills + Extension Pack)
+## 6. Production Curriculum Registry (`packs/life-ring-1..3` — 15 Domains · 151 Skills + Optional Extension Pack)
 
 > **Live Production Catalog** (`python3 scripts/validate_packs.py --strict-v2` & `python3 -m unittest tests/test_curriculum_quality.py`):
-> - **15 Core Domains** (`5` Ring 1 · `4` Ring 2 · `6` Ring 3; `151` skills) + **1 First-Party Extension** (`backcountry-aquatics`, Ring 2, `3` skills) = **16 domains, 154 skills** total.
+> - **3 Modular Ring Packs** (`life-ring-1`: 5 Ring 1 domains, `life-ring-2`: 4 Ring 2 domains, `life-ring-3`: 6 Ring 3 domains; `15` domains / `151` skills enabled by default) + **1 Optional First-Party Extension** (`packs/example-extension/`, `id: "backcountry-aquatics"`, Ring 2, `3` skills, `default_disabled: true`) = **16 domains, 154 skills** total on disk.
 > - **100% Phase 4 Compliant**: All 16 domains ship with Schema v2 `quiz.json` (`max_level: 2.0`, 100% skill coverage), explicit `skill_type`, 4-lens rubrics (`2.0` declarative / `3.0` observable target / `4.0` `"Above & Beyond (Complete at least one)"`), and verified real-world `resources`.
 > - **Root Frontier Rule**: Exactly **13 Day-1 unlocked Type-A (`"skill_type": "capability"`) root skills** across the 5 Ring 1 domains (zero Type-B habits on Day 1), with 4 *"15-Minute First Wins"* spotlights (`essential-knots`, `kitchen-safety`, `basic-hand-tools`, `measurement-estimation`).
 > - **T-Shaped Breadth Progression (`ring_breadth`, `core_only: true`)**: Ring 2 entry stays open via direct 1-hop `2.0` prerequisites, while Ring 1 breadth checkpoints (`2+` skills at `2.0` per Ring 1 core domain for Checkpoint A; `1+` skill at `3.0` per Ring 1 core domain for Checkpoint B) gate capstones and adulthood Ring 3 domains.
@@ -339,6 +348,7 @@ users (
   theme_mode TEXT DEFAULT 'dark',
   accent_color TEXT DEFAULT '#1F8A88',
   celebrations_json TEXT DEFAULT NULL,
+  archived_at TEXT DEFAULT NULL,
   created_at TEXT NOT NULL
 )
 
@@ -347,6 +357,12 @@ sessions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL
+)
+
+pin_rate_limits (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  failures INTEGER NOT NULL DEFAULT 0,
+  locked_until REAL NOT NULL DEFAULT 0
 )
 
 revocation_batches (
@@ -413,6 +429,12 @@ pack_sources (
   last_commit_sha TEXT,
   file_hashes_json TEXT NOT NULL DEFAULT '{}'
 )
+
+pack_settings (
+  pack_id TEXT PRIMARY KEY,
+  disabled INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+)
 ```
 
 ---
@@ -421,8 +443,9 @@ pack_sources (
 
 All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error": "<message>"}` with appropriate HTTP status (`400`, `401`, `403`, `404`, `409`).
 
-### Auth & Profiles
-- `GET /api/auth/bootstrap-status` → `{"needs_setup": bool, "profiles": [{"id", "name", "role"}]}`
+### Health, Auth & Profiles
+- `GET /api/health` → lightweight liveness/DB check (`{"ok": true}`, no catalog scan)
+- `GET /api/auth/bootstrap-status` → `{"needs_setup": bool, "profiles": [{"id", "name", "role", "recent_badges", "total_badge_count"}]}`
 - `POST /api/auth/bootstrap` `{name, pin}` → creates first Admin & sets session cookie → `{"user": {...}}`
 - `POST /api/auth/login` `{user_id, pin}` (or `{name, pin}`) → sets session cookie → `{"user": {...}, "active_skill_count": int, "default_view": "admin"|"home"|"tree"}`
 - `POST /api/auth/logout` → clears session cookie
@@ -447,6 +470,7 @@ All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error
       }
     },
     "active_skill_ids": ["safety-readiness.kitchen-safety"],
+    "trees": [ { "id": "life-curriculum", "name": "Life Curriculum", "pack_ids": ["life-ring-1", "life-ring-2", "life-ring-3"], "domain_ids": [...], "ring_titles": {"1": "...", "2": "...", "3": "..."}, "ring_horizon_label": "Adulthood Domains Ahead" } ],
     "domains": [ { "id", "name", "short_name", "ring", "order", "icon", "accent_hint", "description", "pack_id", "unlocked", "unmet_requirements", "stats": {"total", "unlocked", "proficient", "mastered"}, "has_quiz", "quiz_schema_version", "pending_quiz_submission_id" } ],
     "skills": [ { "id", "domain_id", "pack_id", "name", "summary", "order", "skill_type", "scale", "resources", "has_quiz_check", "unlock_rules", "status": "unlocked"|"locked"|"locked_suspended", "achieved_level", "effective_level", "xp_earned", "unmet_requirements", "pending_peer_endorsement", "endorsements": [{"id","level","approver_id","approver_name","approver_was_admin","created_at"}], "is_active": bool, "is_overridden": bool } ],
     "eligible_approvers_by_skill": { "<skill_id>": [{"id", "name", "role"}] }
@@ -468,22 +492,28 @@ All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error
 - `GET /api/admin/placements` → lists pending placement submissions with learner name, domain name, and proposals (including `score` and `safety_review_required` when present).
 - `POST /api/admin/placements/<id>/review` `{decisions: [{"skill_id", "approved_level"}]}` (`approved_level: 0` skips/rejects) → writes Admin endorsement events for approved items and marks submission `"reviewed"`. Learner-submitted proposals remain strictly hard-clamped to `<= 2.0`, while Guides may intentionally select a **Direct Guide Override (`2.5–4.0`)** during review when they have already observed live mastery.
 
-### Admin: Users, Audit & Rollbacks
-- `GET /api/admin/users` → all users + summary stats (XP, level, L4 count, endorsements granted)
+### Admin: Users, Backup, Audit & Rollbacks
+- `GET /api/admin/backup` → Admin-only one-click backup download: takes a consistent live SQLite snapshot via `sqlite3.Connection.backup()` under `DB_LOCK`, bundles `lifecurriculum.db` plus `packs/local-custom/` (if present) into a `.zip`, and returns `200 application/zip` with `Content-Disposition: attachment; filename="lifecurriculum-backup-YYYYMMDD-HHMMSS.zip"` and `Cache-Control: no-store`
+- `GET /api/admin/users` → all users (active + archived) + summary stats (XP, level, L4 count, endorsements granted)
 - `POST /api/admin/users` `{name, role, pin}` → creates user
-- `PUT /api/admin/users/<id>` `{name?, role?, pin?}` → updates user (prevents removing the last Admin!)
-- `DELETE /api/admin/users/<id>` → deletes user (prevents deleting last Admin or self)
+- `PUT /api/admin/users/<id>` `{name?, role?, pin?}` → updates user (prevents demoting the last active Admin; invalidates sessions on PIN change or Admin demotion)
+- `DELETE /api/admin/users/<id>` → soft-archives user (`archived_at`, preserving historical ledger; prevents archiving last active Admin or self)
+- `POST /api/admin/users/<id>/restore` → restores an archived user back to active status
 - `GET /api/admin/audit` `?approver_id=&learner_id=&skill_id=&include_revoked=1` → full endorsement ledger log + `revocation_batches`
 - `POST /api/admin/rollbacks/preview` `{mode, target_approver_a, target_approver_b?, skill_id?, since_ts?, until_ts?}` → dry-run impact summary
-- `POST /api/admin/rollbacks` `{mode, target_approver_a, target_approver_b?, skill_id?, since_ts?, until_ts?, reason}` → commits rollback batch
+- `POST /api/admin/rollbacks` `{mode?, target_approver_a?, target_approver_b?, skill_id?, since_ts?, until_ts?, reason, endorsement_ids?}` → commits rollback batch (by criteria or explicit `endorsement_ids`)
 - `POST /api/admin/rollbacks/<batch_id>/undo` → reverses rollback batch
 
 ### Admin: Curriculum Customization & 3-Way GitHub Sync
 - `GET /api/admin/curriculum` → all packs, domains, and skills including disabled & local overrides
 - `PUT /api/admin/curriculum/override` `{entity_type, entity_id, pack_id, disabled?, override_data?}` → saves/clears local override or hide toggle
 - `POST /api/admin/curriculum/custom-skill` `{domain_id, name, summary, skill_type?, unlock_rules, scale, resources?}` → creates a local team skill inside `packs/local-custom/`
+- `POST /api/admin/packs/toggle` `{pack_id, disabled, cascade?}` → enables/disables an installed pack (honoring hard `requires`/`required_by` dependencies)
+- `POST /api/admin/packs/remove` `{pack_id, cascade?}` → removes an installed pack from disk without touching learner endorsement history
 - `GET /api/admin/sync/sources` → configured GitHub pack sources
 - `POST /api/admin/sync/sources` `{pack_id, repo_url, branch, subpath}` → saves/updates GitHub repo source
+- `POST /api/admin/sync/inspect-repo` `{repo_url, branch?, subpath?}` → inspects a public GitHub repo for installable packs and stages an install session
+- `POST /api/admin/sync/install-packs` `{session_token, pack_ids}` → validates and installs selected packs (plus same-repo hard dependencies) from a staged inspect session
 - `POST /api/admin/sync/check` `{pack_id}` (or `{repo_url, branch, subpath}`) → fetches GitHub zipball/files into temp staging, runs 3-way hash diff against `pack_sources.file_hashes_json` + `curriculum_overrides`, returns structured conflict report:
   ```json
   {

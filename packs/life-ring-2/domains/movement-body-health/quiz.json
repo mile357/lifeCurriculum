@@ -1,0 +1,579 @@
+{
+  "schema_version": 2,
+  "domain_id": "movement-body-health",
+  "title": "Movement, Body & Preventive Health — Placement Check (Up to 2.0)",
+  "max_level": 2.0,
+  "instructions": "Answer honestly! Pick 'I'm not sure yet' whenever you haven't learned a topic—it keeps your map accurate. Safety-critical questions require accuracy before clearing Level 2.0.",
+  "skill_checks": [
+    {
+      "skill_id": "movement-body-health.fitness-fundamentals",
+      "questions": [
+        {
+          "id": "fitness-fundamentals-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why is a 5–10 minute dynamic warm-up (like leg swings, arm circles, and brisk walking) better before sports or strength work than jumping straight into maximum effort?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It raises heart rate, warms muscles, and lowers strain risk",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "It tires your muscles early so the main workout feels shorter",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Warm-ups are only needed by competitive athletes over age 30",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Dynamic warm-ups prepare your nervous system, joints, and muscles smoothly for active movement."
+        },
+        {
+          "id": "fitness-fundamentals-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When performing a squat or hip hinge (like picking up a weighted backpack), how should your spine be positioned?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neutral and braced, hinging cleanly at the hips and knees",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Heavily rounded forward like a C-shape with locked straight knees",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Twisted sideways at the waist while looking straight down at your toes",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "A braced, neutral spine lets your strong leg and hip muscles carry the load while protecting your lower back."
+        },
+        {
+          "id": "fitness-fundamentals-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "During a workout, what is the difference between normal constructive muscle fatigue and a warning sign to stop?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gradual muscle burn is normal; sharp or sudden joint pain means stop",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sharp knee or shoulder pain means you should add more weight immediately",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Any slight sweating or heavy breathing means you should stop all exercise",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Listening to sharp joint pain prevents preventable overuse or acute injuries, whereas steady muscle effort builds strength."
+        }
+      ]
+    },
+    {
+      "skill_id": "movement-body-health.sleep-recovery",
+      "questions": [
+        {
+          "id": "sleep-recovery-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Which daily cue most strongly helps anchor your body's circadian rhythm?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Getting natural morning daylight and keeping a steady wake cue",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sleeping four extra hours on weekends to erase weekday fatigue",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Keeping bedroom lights bright until the exact minute you fall asleep",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Morning daylight and a consistent wake rhythm signal your brain's internal clock when to stay alert and when to release melatonin at night."
+        },
+        {
+          "id": "sleep-recovery-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "Which evening adjustment is a practical, low-friction fix for falling asleep faster?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Charging your phone across the room and dimming screens before bed",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Drinking an iced coffee or energy drink two hours before sleep",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Turning the bedroom heater up high so the room stays very warm",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "A cool, dark room and parking screens away from bed reduce stimulating light and notifications without relying on willpower."
+        },
+        {
+          "id": "sleep-recovery-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why are rest days and active recovery essential when training or staying busy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Muscles and energy systems rebuild and strengthen during recovery",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Pushing through chronic exhaustion always builds stamina faster",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rest days erase all progress made earlier in the week",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Training creates the stimulus, while sleep and recovery do the actual tissue repair and strength adaptation."
+        }
+      ]
+    },
+    {
+      "skill_id": "movement-body-health.personal-hygiene-self-care",
+      "questions": [
+        {
+          "id": "hygiene-self-care-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "How long should you scrub with soap and water for effective everyday handwashing?",
+          "options": [
+            {
+              "id": "a",
+              "label": "At least 20 seconds covering palms, backs, fingers, and nails",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "About 3–5 seconds under hot water without needing soap",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Only after visibly muddy tasks, not before cooking or eating",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Scrubbing with soap for at least 20 seconds lifts oils and germs from skin folds and under fingernails."
+        },
+        {
+          "id": "hygiene-self-care-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "When should you wear ear protection during everyday activities?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Around loud power tools, lawnmowers, or high-volume concerts",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Only after your ears already start ringing painfully",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Never—young ears automatically recover from loud noise damage",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Noise-induced hearing loss is permanent and cumulative; wearing earplugs or earmuffs around loud machinery or music prevents damage early."
+        },
+        {
+          "id": "hygiene-self-care-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "Why should you audit a household or personal first-aid kit periodically?",
+          "options": [
+            {
+              "id": "a",
+              "label": "To replace used supplies and swap out expired ointments or meds",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Because sealed bandages expire and become toxic after 30 days",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "So you can remove all adhesive tape and tweezers from the kit",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Routine audits ensure essentials haven't been used up and medications or sterile seals are still effective when needed."
+        }
+      ]
+    },
+    {
+      "skill_id": "movement-body-health.water-pool-safety",
+      "questions": [
+        {
+          "id": "water-pool-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "A friend is struggling in deep water near the edge of a dock. What does 'Reach or Throw, Don't Go' mean?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stay braced on shore and extend a pole or toss a float instead of jumping in",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Jump in immediately and swim straight toward them without a float",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wait quietly until they shout loudly and wave both arms overhead",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "A panicked swimmer can accidentally pull a rescuer underwater. Reaching or throwing from a braced position keeps you safe while helping them."
+        },
+        {
+          "id": "water-pool-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "How do you check whether a USCG-approved life jacket (PFD) fits properly?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fasten all straps snugly and tug the shoulders—it shouldn't rise past the chin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Leave straps loose so you can slip out easily if you fall overboard",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Use inflatable arm floaties instead—they provide equal lifesaving support",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "A properly fitted USCG-approved PFD stays snug below the chin and ears during a shoulder tug test; inflatable toys are not safety devices."
+        },
+        {
+          "id": "water-pool-q3",
+          "criterion_index": 2,
+          "critical_safety": true,
+          "prompt": "If you get caught in an ocean rip current pulling you away from shore, what should you do?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stay calm, float, and swim parallel to the shoreline until free of the pull",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sprint straight back toward the beach directly against the current",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dive underwater and try to crawl along the sandy ocean floor",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Fighting a rip current head-on causes rapid exhaustion. Swimming parallel to shore exits the narrow channel so you can angle safely back in."
+        }
+      ]
+    },
+    {
+      "skill_id": "movement-body-health.medical-navigation-otc",
+      "questions": [
+        {
+          "id": "med-nav-otc-q1",
+          "criterion_index": 0,
+          "critical_safety": true,
+          "prompt": "Why must you check the 'Active Ingredient' line on an OTC Drug Facts label before taking two different cold or pain medicines?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Different brands can contain the same active drug, risking an overdose",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Active ingredients only tell you the flavor and color of the tablet",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "OTC medicines never interact because they do not need a prescription",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Many multi-symptom cold and pain products share ingredients like acetaminophen or ibuprofen; checking active ingredients prevents accidental double-dosing."
+        },
+        {
+          "id": "med-nav-otc-q2",
+          "criterion_index": 1,
+          "critical_safety": true,
+          "prompt": "Which situation requires calling 911 or going to an Emergency Room right away rather than waiting for a routine clinic visit?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sudden trouble breathing, chest pain, or facial drooping",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "A mild runny nose and low fatigue that started this morning",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Needing a routine sports physical form signed for next month",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Life-threatening symptoms like breathing trouble, chest pain, severe bleeding, or stroke signs always need immediate emergency care."
+        },
+        {
+          "id": "med-nav-otc-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "What key personal health information is most useful to bring to a clinic or pharmacy visit?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Known allergies, current medications, emergency contacts, and questions",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Only your first name—clinics automatically know every allergy worldwide",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "A list of every meal you ate during the previous six months",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Having allergies, current meds, symptom timing, and 2–3 written questions ready helps clinicians give safe, accurate care."
+        }
+      ]
+    },
+    {
+      "skill_id": "movement-body-health.personal-training-plan",
+      "questions": [
+        {
+          "id": "personal-training-plan-q1",
+          "criterion_index": 0,
+          "critical_safety": false,
+          "prompt": "Why are scheduled rest or lighter recovery days essential inside a multi-week strength and cardio plan?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tissues repair and grow stronger during recovery, preventing overuse injury",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Skipping workouts for a single rest day causes you to lose your weekly gains",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Scheduled rest days are only necessary if you catch a cold or sprain a joint",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Training provides the stimulus, while sleep and rest days drive adaptation and keep joints healthy."
+        },
+        {
+          "id": "personal-training-plan-q2",
+          "criterion_index": 1,
+          "critical_safety": false,
+          "prompt": "What does 'progressive overload' mean in a safe personal training plan?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gradually increasing reps, distance, or weight over weeks with clean form",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Doubling your weight or mileage every single workout until you're exhausted",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Doing the exact same easy reps forever without tracking your progress",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Small, steady increases in challenge build fitness safely without triggering burnout or injury."
+        },
+        {
+          "id": "personal-training-plan-q3",
+          "criterion_index": 2,
+          "critical_safety": false,
+          "prompt": "You planned a 45-minute workout on Wednesday, but homework and a family event leave you only 15 minutes. What is the best move?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Scale down to a focused 15-minute mini-session to keep momentum",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Decide the whole week is ruined and quit your plan until next month",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Skip sleep at midnight to force a full two-hour makeup workout",
+              "correct": false
+            },
+            {
+              "id": "u",
+              "label": "I'm not sure yet",
+              "correct": false,
+              "is_unsure": true
+            }
+          ],
+          "explanation": "Flexible scaling beats all-or-nothing perfectionism and keeps your fitness habit durable in real life."
+        }
+      ]
+    }
+  ]
+}

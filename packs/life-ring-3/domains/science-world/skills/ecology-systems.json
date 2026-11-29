@@ -38,7 +38,10 @@
       "author_or_source": "U.S. Geological Survey (USGS)",
       "url": "https://www.usgs.gov/special-topics/water-science-school",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Water cycle & watershed sections (~15 min)",
       "co_review_recommended": false,
       "notes": "Clear, illustrated federal resource explaining watersheds, groundwater, runoff filtration, and local water stewardship."
@@ -49,7 +52,10 @@
       "author_or_source": "OpenStax (Rice University)",
       "url": "https://openstax.org/details/books/biology-2e",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Ch. 46 (Ecosystems — trophic levels & biogeochemical cycles, ~20 min)",
       "co_review_recommended": false,
       "notes": "Free peer-reviewed overview of food webs, energy pyramids, carbon/nitrogen cycles, and biodiversity."
@@ -58,8 +64,13 @@
       "title": "Nature's Best Hope: A New Approach to Conservation That Starts in Your Yard",
       "type": "book",
       "author_or_source": "Douglas W. Tallamy",
+      "isbn": "978-1604699005",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Ch. 1–3 on native plants, keystone species & food webs (~35 pages)",
       "co_review_recommended": false,
       "notes": "Inspiring, science-backed guide showing why native species and local stewardship matter in every neighborhood."

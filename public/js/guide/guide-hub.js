@@ -2,13 +2,55 @@
  * LifeCurriculum — Guide Hub Orchestrator & Team Launch Card
  */
 
-import { apiFetch } from "../api.js?v=32";
-import { appHooks, appState } from "../state.js?v=32";
-import { clear, el } from "../ui-kit.js?v=32";
-import { renderGuideAuditTab } from "./guide-audit.js?v=32";
-import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=32";
-import { renderGuideOverviewTab } from "./guide-overview.js?v=32";
-import { openPersonDialog } from "./guide-people.js?v=32";
+import { apiFetch } from "../api.js?v=36";
+import { appHooks, appState } from "../state.js?v=36";
+import { clear, el, showToast } from "../ui-kit.js?v=36";
+import { renderGuideAuditTab } from "./guide-audit.js?v=36";
+import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=36";
+import { renderGuideOverviewTab } from "./guide-overview.js?v=36";
+import { openPersonDialog } from "./guide-people.js?v=36";
+
+async function downloadAdminBackup(btn) {
+  if (!btn || btn.disabled) return;
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Preparing Backup…";
+  try {
+    const res = await fetch("/api/admin/backup", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let msg = `Backup failed (${res.status})`;
+      try {
+        const errData = await res.json();
+        if (errData && errData.error) msg = errData.error;
+      } catch {
+        // non-JSON error body
+      }
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const disp = res.headers.get("Content-Disposition") || "";
+    const match = disp.match(/filename="?([^";]+)"?/i);
+    const filename = (match && match[1]) || "lifecurriculum-backup.zip";
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    showToast(`Downloaded ${filename}`, "info");
+  } catch (err) {
+    showToast((err && err.message) || "Could not download backup.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
 
 const LAUNCH_CARD_DISMISSED_KEY = "lc_launch_card_dismissed_v1";
 
@@ -195,8 +237,21 @@ export async function renderGuideHub() {
     );
   });
 
+  const isAdmin = Boolean(appState.user && appState.user.role === "admin");
+  const backupBtn = isAdmin
+    ? el("button", {
+        type: "button",
+        class: "metro-btn subtle sm",
+        style: { minHeight: "44px" },
+        text: "Download Backup (.zip)",
+        title: "Download a snapshot of the database and local custom packs",
+        onClick: (evt) => downloadAdminBackup(evt.currentTarget),
+      })
+    : null;
+
   const toolbar = el("div", { class: "admin-toolbar" }, [
     el("h2", { class: "section-title", text: "Administration" }),
+    backupBtn,
   ]);
 
   const activeUsers = (appState.adminUsers || []).filter((u) => !u.archived_at);

@@ -127,8 +127,15 @@ class TestPacksAndGraph(unittest.TestCase):
         self.assertIn("life-ring-3", active_catalog["packs"])
         self.assertNotIn("backcountry-aquatics", active_catalog["packs"])
         self.assertIn("backcountry-aquatics", active_catalog["disabled_pack_ids"])
-        self.assertEqual(len(active_catalog["domains"]), 15)
-        self.assertEqual(len(active_catalog["skills"]), 151)
+        self.assertGreaterEqual(len(active_catalog["domains"]), 15)
+        self.assertEqual(
+            len(active_catalog["domains"]),
+            sum(p["domain_count"] for p in active_catalog["packs"].values()),
+        )
+        self.assertEqual(
+            len(active_catalog["skills"]),
+            sum(p["skill_count"] for p in active_catalog["packs"].values()),
+        )
         self.assertEqual(len(active_catalog["trees"]), 1)
         self.assertEqual(active_catalog["trees"][0]["id"], "life-curriculum")
 
@@ -136,14 +143,100 @@ class TestPacksAndGraph(unittest.TestCase):
         full_catalog = packs.load_catalog(self.conn, packs_dir=REPO_PACKS_DIR, include_disabled=True)
         self.assertIn("backcountry-aquatics", full_catalog["packs"])
         self.assertTrue(full_catalog["packs"]["backcountry-aquatics"]["disabled"])
-        self.assertEqual(len(full_catalog["domains"]), 16)
-        self.assertEqual(len(full_catalog["skills"]), 154)
-        self.assertEqual(len(full_catalog["quizzes"]), 16)
+        self.assertEqual(
+            len(full_catalog["domains"]),
+            sum(p["domain_count"] for p in full_catalog["packs"].values()),
+        )
+        self.assertEqual(
+            len(full_catalog["skills"]),
+            sum(p["skill_count"] for p in full_catalog["packs"].values()),
+        )
+        self.assertEqual(len(full_catalog["quizzes"]), len(full_catalog["domains"]))
 
         errors = graph.validate_catalog(full_catalog)
         self.assertEqual(errors, [])
         cycles = graph.detect_cycles(full_catalog)
         self.assertEqual(cycles, [])
+
+    def test_tree_ring_titles_merge_and_horizon_label_propagation(self) -> None:
+        from lc_engine import auth, ledger
+
+        temp_packs = Path(self.tmpdir.name) / "ring_meta_packs"
+        _build_pack_tree(temp_packs / "pack-a", pack_id="pack-a")
+        # Customize pack-a with tree_id, partial ring_titles (Ring 1 & 2), and no horizon label
+        _write_json(
+            temp_packs / "pack-a" / "pack.json",
+            {
+                "id": "pack-a",
+                "name": "Trail Ring 1",
+                "version": "1.0.0",
+                "tree_id": "trail-craft",
+                "tree_name": "Trail Craft",
+                "ring_titles": {"1": "RING 1 · BASE CAMP", "2": "RING 2 · BACKCOUNTRY"},
+            },
+        )
+        # Second pack sharing tree_id defines Ring 3 title and ring_horizon_label
+        _write_json(
+            temp_packs / "pack-b" / "pack.json",
+            {
+                "id": "pack-b",
+                "name": "Trail Ring 3",
+                "version": "1.0.0",
+                "tree_id": "trail-craft",
+                "tree_name": "Trail Craft",
+                "ring_titles": {
+                    "2": "SHOULD NOT OVERRIDE PACK-A",
+                    "3": "RING 3 · EXPEDITION LEAD",
+                },
+                "ring_horizon_label": "Expedition Domains Ahead",
+            },
+        )
+        _write_json(
+            temp_packs / "pack-b" / "domains" / "d-beta" / "domain.json",
+            {
+                "id": "d-beta",
+                "name": "Beta",
+                "short_name": "Beta",
+                "ring": 3,
+                "order": 1,
+                "icon": "compass",
+                "accent_hint": "#00ABA9",
+                "description": "Expedition domain",
+                "unlock_rules": None,
+            },
+        )
+        _write_json(
+            temp_packs / "pack-b" / "domains" / "d-beta" / "skills" / "lead.json",
+            {
+                "id": "d-beta.lead",
+                "domain_id": "d-beta",
+                "name": "Lead Trip",
+                "summary": "Lead an expedition.",
+                "order": 1,
+                "unlock_rules": None,
+                "scale": _sample_scale("Lead"),
+            },
+        )
+
+        cat = packs.load_catalog(self.conn, packs_dir=temp_packs, include_disabled=False)
+        self.assertEqual(len(cat["trees"]), 1)
+        tree = cat["trees"][0]
+        self.assertEqual(tree["id"], "trail-craft")
+        self.assertEqual(
+            tree["ring_titles"],
+            {
+                "1": "RING 1 · BASE CAMP",
+                "2": "RING 2 · BACKCOUNTRY",
+                "3": "RING 3 · EXPEDITION LEAD",
+            },
+        )
+        self.assertEqual(tree["ring_horizon_label"], "Expedition Domains Ahead")
+
+        # Verify build_learner_state propagates trees with ring_titles & ring_horizon_label
+        admin, _ = auth.bootstrap_admin(self.conn, "Guide", "1234")
+        state = ledger.build_learner_state(self.conn, admin["id"], cat)
+        self.assertEqual(state["trees"][0]["ring_titles"], tree["ring_titles"])
+        self.assertEqual(state["trees"][0]["ring_horizon_label"], "Expedition Domains Ahead")
 
     def test_non_destructive_overrides_hide_toggle_and_disabled_prereq_bypass(self) -> None:
         temp_packs = Path(self.tmpdir.name) / "packs"
@@ -240,6 +333,18 @@ class TestPacksAndGraph(unittest.TestCase):
         cat = packs.load_catalog(self.conn, packs_dir=temp_packs, include_disabled=False)
         self.assertIn("d-alpha.campfire-cooking", cat["skills"])
         self.assertIn("d-alpha.campfire-cooking-2", cat["skills"])
+
+        # Unknown domain_id is rejected rather than writing an orphaned skill file
+        with self.assertRaises(ValueError):
+            packs.create_custom_skill(
+                self.conn,
+                domain_id="nonexistent-domain",
+                name="Orphan Skill",
+                summary="Should fail.",
+                unlock_rules=None,
+                scale=_sample_scale("Orphan"),
+                packs_dir=temp_packs,
+            )
 
     def test_fixed_point_dag_rules_and_conditional_lockout(self) -> None:
         synthetic = {
@@ -1097,6 +1202,15 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
         self.assertEqual(inspected["packs"][0]["pack_id"], "it-support")
         self.assertTrue(inspected["packs"][0]["valid"])
 
+        # Passing a repo_install session_token to apply_github_sync must fail cleanly with ValueError
+        with self.assertRaises(ValueError):
+            sync.apply_github_sync(
+                self.conn,
+                sync_token=inspected["session_token"],
+                resolutions={},
+                packs_dir=self.local_packs,
+            )
+
         installed = sync.install_packs_from_session(
             self.conn,
             session_token=inspected["session_token"],
@@ -1118,6 +1232,34 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
         self.assertFalse((self.local_packs / "it-support").exists())
         cat_after_rem = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
         self.assertEqual(len(cat_after_rem["trees"]), 1)
+
+    def test_catalog_mtime_cache_hits_and_invalidates_on_edit(self) -> None:
+        from unittest import mock
+
+        packs.clear_catalog_cache()
+        with mock.patch("lc_engine.packs._scan_raw_packs_from_disk", wraps=packs._scan_raw_packs_from_disk) as spy:
+            cat1 = packs.load_catalog(self.conn, packs_dir=self.local_packs)
+            cat2 = packs.load_catalog(self.conn, packs_dir=self.local_packs)
+            self.assertEqual(spy.call_count, 1)
+            first_sid = next(iter(cat1["skills"]))
+            self.assertEqual(cat1["skills"][first_sid]["name"], cat2["skills"][first_sid]["name"])
+
+            # Mutating returned dict must not pollute cached raw catalog
+            cat1["skills"][first_sid]["name"] = "MUTATED"
+            cat3 = packs.load_catalog(self.conn, packs_dir=self.local_packs)
+            self.assertEqual(spy.call_count, 1)
+            self.assertNotEqual(cat3["skills"][first_sid]["name"], "MUTATED")
+
+            # Editing a skill JSON file on disk invalidates cache automatically
+            sfile = next(self.local_packs.rglob("skills/*.json"))
+            raw = json.loads(sfile.read_text(encoding="utf-8"))
+            target_sid = raw.get("id") or f"{sfile.parent.parent.name}.{sfile.stem}"
+            raw["name"] = "Skill One Updated"
+            sfile.write_text(json.dumps(raw), encoding="utf-8")
+
+            cat4 = packs.load_catalog(self.conn, packs_dir=self.local_packs)
+            self.assertEqual(spy.call_count, 2)
+            self.assertEqual(cat4["skills"][target_sid]["name"], "Skill One Updated")
 
 
 if __name__ == "__main__":

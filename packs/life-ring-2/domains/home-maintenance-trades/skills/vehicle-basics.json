@@ -10,7 +10,7 @@
       {
         "type": "skill_min",
         "skill_id": "home-maintenance-trades.hand-power-tools",
-        "min_level": 2.5
+        "min_level": 2.0
       },
       {
         "type": "skill_min",
@@ -21,7 +21,7 @@
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains where to find a vehicle's recommended cold tire PSI (driver door-jamb placard, NOT max sidewall PSI), manufacturer pinch-weld jack points, and under-hood fluid reservoirs.",
         "States the exact safe jumper-cable clamp sequence (Red dead → Red donor → Black donor → Black unpainted metal ground on dead car; reverse to remove) and why sparks near a battery are hazardous.",

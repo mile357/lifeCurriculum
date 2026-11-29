@@ -2,10 +2,10 @@
  * LifeCurriculum — First-Run Setup, Profile Login & Guide Profile Lookup
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=32";
-import { apiFetch } from "./api.js?v=32";
-import { appHooks, appState, syncThemeFromUser } from "./state.js?v=32";
-import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=32";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=36";
+import { apiFetch } from "./api.js?v=36";
+import { appHooks, appState, syncThemeFromUser } from "./state.js?v=36";
+import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=36";
 
 export async function getGuideProfiles() {
   const byId = new Map();
@@ -38,6 +38,7 @@ export function renderSetupView() {
   clear(container);
 
   const nameInput = el("input", {
+    id: "setupNameInput",
     type: "text",
     class: "metro-input",
     placeholder: "e.g., Alex or Mom",
@@ -45,6 +46,7 @@ export function renderSetupView() {
     autocomplete: "off",
   });
   const pinInput = el("input", {
+    id: "setupPinInput",
     type: "password",
     class: "metro-input tabular",
     placeholder: "4-digit PIN (e.g., 1234)",
@@ -52,7 +54,12 @@ export function renderSetupView() {
     inputmode: "numeric",
     pattern: "\\d{4}",
   });
-  const errorEl = el("p", { class: "form-error", hidden: true });
+  const errorEl = el("p", { class: "form-error", role: "alert", hidden: true });
+  const submitBtn = el("button", {
+    type: "submit",
+    class: "metro-btn accent",
+    text: "Create First Guide",
+  });
 
   const form = el(
     "form",
@@ -60,6 +67,7 @@ export function renderSetupView() {
       class: "slot-body",
       onSubmit: async (evt) => {
         evt.preventDefault();
+        if (submitBtn.disabled) return;
         errorEl.hidden = true;
         const name = nameInput.value.trim();
         const pin = pinInput.value.trim();
@@ -73,6 +81,8 @@ export function renderSetupView() {
           errorEl.hidden = false;
           return;
         }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating…";
         try {
           const data = await apiFetch("/api/auth/bootstrap", {
             method: "POST",
@@ -86,6 +96,8 @@ export function renderSetupView() {
         } catch (err) {
           errorEl.textContent = err.message;
           errorEl.hidden = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create First Guide";
         }
       },
     },
@@ -95,19 +107,15 @@ export function renderSetupView() {
         text: "Create the first Guide account to add learners, review Level Checks, and sign off mastery.",
       }),
       el("div", { class: "field-group" }, [
-        el("label", { class: "field-label", text: "Your Name" }),
+        el("label", { class: "field-label", for: "setupNameInput", text: "Your Name" }),
         nameInput,
       ]),
       el("div", { class: "field-group" }, [
-        el("label", { class: "field-label", text: "4-Digit PIN" }),
+        el("label", { class: "field-label", for: "setupPinInput", text: "4-Digit PIN" }),
         pinInput,
       ]),
       errorEl,
-      el("button", {
-        type: "submit",
-        class: "metro-btn accent",
-        text: "Create First Guide",
-      }),
+      submitBtn,
     ]
   );
 
@@ -165,7 +173,9 @@ export function renderLoginView() {
     pinPad.clearPin();
     pinPad.setError("");
     tileButtons.forEach(({ id, btn }) => {
-      btn.classList.toggle("selected", id === selectedId);
+      const isSelected = id === selectedId;
+      btn.classList.toggle("selected", isSelected);
+      btn.setAttribute("aria-pressed", String(isSelected));
     });
   }
 
@@ -201,6 +211,7 @@ export function renderLoginView() {
         {
           type: "button",
           class: `profile-tile profile-tile--sash${p.id === selectedId ? " selected" : ""}`,
+          "aria-pressed": String(p.id === selectedId),
           onClick: () => selectProfile(p),
         },
         [

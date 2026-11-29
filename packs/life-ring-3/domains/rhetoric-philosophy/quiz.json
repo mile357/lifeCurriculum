@@ -14,9 +14,9 @@
           "critical_safety": false,
           "prompt": "Which of the following is an actual argument rather than a bare assertion?",
           "options": [
-            { "id": "a", "label": "Year-round school is clearly the worst idea anyone has ever had.", "correct": false },
-            { "id": "b", "label": "Shortening summer break reduces learning loss over the summer, so districts should test balanced calendars.", "correct": true },
-            { "id": "c", "label": "Nobody I know likes going to school in July.", "correct": false },
+            { "id": "a", "label": "Year-round school is clearly the worst educational idea anyone has ever proposed.", "correct": false },
+            { "id": "b", "label": "Shorter summer breaks cut learning loss, so districts should test balanced calendars.", "correct": true },
+            { "id": "c", "label": "Nobody in my entire neighborhood enjoys sitting inside a classroom during July.", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "An argument offers one or more premises (reasons/evidence) intended to support a conclusion, rather than just stating an opinion."
@@ -40,9 +40,9 @@
           "critical_safety": false,
           "prompt": "Someone argues: 'That bridge was built in 1955, so we should replace it.' What is the unstated assumption (enthymeme)?",
           "options": [
-            { "id": "a", "label": "Bridges built in 1955 are no longer safe or cost-effective to keep", "correct": true },
-            { "id": "b", "label": "All bridges are made of steel", "correct": false },
-            { "id": "c", "label": "The bridge carries trains instead of cars", "correct": false },
+            { "id": "a", "label": "Bridges built in 1955 are no longer safe or cost-effective", "correct": true },
+            { "id": "b", "label": "All highway bridges built in the 1950s are constructed from steel", "correct": false },
+            { "id": "c", "label": "The bridge carries heavy freight trains instead of passenger cars", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "An enthymeme is a hidden premise—here, linking a bridge's age directly to needing replacement—that must hold for the conclusion to follow."
@@ -58,9 +58,9 @@
           "critical_safety": false,
           "prompt": "Alex says, 'We should spend less on stadium upgrades and more on library books.' Jordan replies, 'So you hate school sports and want to cancel every team!' Which fallacy did Jordan commit?",
           "options": [
-            { "id": "a", "label": "Strawman, because Jordan distorted Alex's moderate claim into an extreme position that is easier to attack", "correct": true },
-            { "id": "b", "label": "Circular reasoning, because Jordan repeated the premise", "correct": false },
-            { "id": "c", "label": "Appeal to authority, because Jordan cited an expert", "correct": false },
+            { "id": "a", "label": "Strawman, because Jordan distorted Alex's claim into an extreme target", "correct": true },
+            { "id": "b", "label": "Circular reasoning, because Jordan merely repeated Alex's original premise", "correct": false },
+            { "id": "c", "label": "Appeal to authority, because Jordan relied on an unqualified athletic expert", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "A strawman replaces someone's actual view with an exaggerated caricature instead of engaging with what they really said."
@@ -71,9 +71,9 @@
           "critical_safety": false,
           "prompt": "During a debate about a town's recycling budget, a speaker abruptly changes the subject to complain about potholes on Main Street. What type of error is this?",
           "options": [
-            { "id": "a", "label": "A formal syllogism error", "correct": false },
-            { "id": "b", "label": "A rhetorical distraction (red herring) that diverts attention away from the actual issue", "correct": true },
-            { "id": "c", "label": "A valid deductive inference", "correct": false },
+            { "id": "a", "label": "A formal syllogism error in deductive reasoning", "correct": false },
+            { "id": "b", "label": "A red herring that diverts attention from the issue", "correct": true },
+            { "id": "c", "label": "A valid deductive inference from shared town premises", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "A red herring introduces an unrelated topic to pull listeners away from the question actually under discussion."
@@ -128,9 +128,9 @@
           "critical_safety": false,
           "prompt": "What is the 'bias blind spot'?",
           "options": [
-            { "id": "a", "label": "The tendency to spot cognitive biases easily in other people while assuming your own judgment is objective", "correct": true },
-            { "id": "b", "label": "Forgetting the names of logical fallacies during a quiz", "correct": false },
-            { "id": "c", "label": "The idea that learning about biases automatically eliminates them", "correct": false },
+            { "id": "a", "label": "Spotting biases easily in others while assuming your own judgment is objective", "correct": true },
+            { "id": "b", "label": "Forgetting the technical names of logical fallacies during a timed debate", "correct": false },
+            { "id": "c", "label": "Believing that simply reading about cognitive biases eliminates them in practice", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Knowing the names of biases doesn't make you immune; concrete external checks (like blind comparisons or counter-cases) are needed."
@@ -204,8 +204,8 @@
           "prompt": "Asking 'What assumption would have to be true for that prediction to hold?' is an example of which Socratic question type?",
           "options": [
             { "id": "a", "label": "Probing underlying assumptions", "correct": true },
-            { "id": "b", "label": "Changing the subject", "correct": false },
-            { "id": "c", "label": "Appealing to emotion", "correct": false },
+            { "id": "b", "label": "Abruptly changing the subject", "correct": false },
+            { "id": "c", "label": "Appealing directly to emotion", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Probing assumptions surfaces the hidden beliefs that connect a person's starting point to their conclusion."
@@ -216,9 +216,9 @@
           "critical_safety": false,
           "prompt": "Why does defining key terms early in a discussion save so much frustration?",
           "options": [
-            { "id": "a", "label": "Because people often use the same word (like 'freedom' or 'success') to mean different things and end up arguing past each other", "correct": true },
-            { "id": "b", "label": "Because dictionary definitions settle every moral debate automatically", "correct": false },
-            { "id": "c", "label": "Because it prevents the other person from asking follow-up questions", "correct": false },
+            { "id": "a", "label": "People often use the same word differently and end up arguing past each other", "correct": true },
+            { "id": "b", "label": "Standard dictionary definitions automatically settle every contested moral debate", "correct": false },
+            { "id": "c", "label": "Setting strict definitions prevents the other person from asking follow-up questions", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Shared definitions ensure both speakers are actually discussing the same concept instead of debating two different meanings."
@@ -234,9 +234,9 @@
           "critical_safety": false,
           "prompt": "What does it mean to 'steelman' an opposing viewpoint?",
           "options": [
-            { "id": "a", "label": "Find the most extreme, fringe comment online from the other side and mock it", "correct": false },
-            { "id": "b", "label": "Reconstruct the strongest, fairest, most coherent version of the opposing argument before responding to it", "correct": true },
-            { "id": "c", "label": "Agree with everything the other person says to avoid conflict", "correct": false },
+            { "id": "a", "label": "Find the most extreme, fringe comment online from the opposing side and mock it", "correct": false },
+            { "id": "b", "label": "Reconstruct the strongest, fairest version of the opposing view before replying", "correct": true },
+            { "id": "c", "label": "Agree uncritically with everything the other person says to avoid any conflict", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Steelmanning applies the Principle of Charity—testing your own view against the best version of the other side, not a weak caricature."
@@ -247,9 +247,9 @@
           "critical_safety": false,
           "prompt": "Why does motive attribution ('They only say that because they are greedy or lazy') shut down productive dialogue?",
           "options": [
-            { "id": "a", "label": "It attacks guessed character flaws instead of testing evidence or shared goals, pushing both sides into defensiveness", "correct": true },
-            { "id": "b", "label": "Because people never have personal motivations", "correct": false },
-            { "id": "c", "label": "Because it makes the opposing argument stronger", "correct": false },
+            { "id": "a", "label": "It attacks guessed motives instead of evidence, pushing both sides into defense", "correct": true },
+            { "id": "b", "label": "People rarely hold personal financial or social motivations behind their opinions", "correct": false },
+            { "id": "c", "label": "Speculating about character flaws automatically makes the opposing argument stronger", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Guessing bad motives shifts focus from solving the issue to defending character, making genuine persuasion or learning nearly impossible."
@@ -260,9 +260,9 @@
           "critical_safety": false,
           "prompt": "According to Rapoport's Rules for a fair critique, what should you do BEFORE offering your rebuttal?",
           "options": [
-            { "id": "a", "label": "Restate the other person's view clearly, list points of agreement, and mention anything you learned from them", "correct": true },
-            { "id": "b", "label": "List every logical fallacy you can spot in their opening sentence", "correct": false },
-            { "id": "c", "label": "Ask the audience to vote on who is winning the debate", "correct": false },
+            { "id": "a", "label": "Restate their view fairly, note points of agreement, and name what you learned", "correct": true },
+            { "id": "b", "label": "Catalog every minor logical fallacy you noticed inside their opening statement", "correct": false },
+            { "id": "c", "label": "Ask the watching audience to vote on who is winning before you start your reply", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Rapoport's Rules prove you genuinely understood the other side and build shared ground before you critique where you disagree."
@@ -304,9 +304,9 @@
           "critical_safety": false,
           "prompt": "Why are real-world ethical dilemmas often genuinely hard rather than simple 'good vs. evil' choices?",
           "options": [
-            { "id": "a", "label": "Because two genuine goods—such as honesty vs. kindness or privacy vs. public safety—can pull in opposite directions", "correct": true },
-            { "id": "b", "label": "Because ethical frameworks never apply to everyday life", "correct": false },
-            { "id": "c", "label": "Because whatever most people do is automatically right", "correct": false },
+            { "id": "a", "label": "Two genuine goods—like honesty vs. kindness—often pull in opposite directions", "correct": true },
+            { "id": "b", "label": "Formal ethical frameworks were never designed to apply to everyday life choices", "correct": false },
+            { "id": "c", "label": "Whatever action the majority of people choose is automatically morally right", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Hard moral dilemmas usually involve competing legitimate values, requiring careful trade-off analysis across frameworks."
@@ -335,9 +335,9 @@
           "critical_safety": false,
           "prompt": "Why is it effective to pre-empt (address) the strongest counterargument inside your own persuasive speech?",
           "options": [
-            { "id": "a", "label": "It makes the speech twice as long so it sounds more serious", "correct": false },
-            { "id": "b", "label": "It shows fairness, strengthens your ethos, and answers skeptical listeners' objections before they tune out", "correct": true },
-            { "id": "c", "label": "It guarantees no one will ask questions during Q&A", "correct": false },
+            { "id": "a", "label": "It makes the speech twice as long so listeners assume the topic is more serious", "correct": false },
+            { "id": "b", "label": "It builds ethos and answers skeptical objections before listeners tune out", "correct": true },
+            { "id": "c", "label": "It guarantees no audience member will raise follow-up questions during Q&A", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Addressing the best objection honestly signals intellectual fairness and keeps skeptical audience members engaged."
@@ -348,9 +348,9 @@
           "critical_safety": false,
           "prompt": "How do strategic 1–2 second pauses help listeners during a persuasive talk?",
           "options": [
-            { "id": "a", "label": "They give listeners a moment to absorb key points and replace rushed filler words", "correct": true },
-            { "id": "b", "label": "They make the audience think you forgot your speech", "correct": false },
-            { "id": "c", "label": "They eliminate the need for evidence or signposting", "correct": false },
+            { "id": "a", "label": "They let listeners absorb key points and replace rushed filler words", "correct": true },
+            { "id": "b", "label": "They signal to the audience that you forgot the next part of your speech", "correct": false },
+            { "id": "c", "label": "They eliminate the need for clear supporting evidence or verbal signposting", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Deliberate pauses let major points land clearly and help speakers pace their delivery without rushing."
@@ -379,9 +379,9 @@
           "critical_safety": false,
           "prompt": "Why can reading an older philosophical word like Aristotle's 'eudaimonia' as simple modern 'happiness' distort his argument?",
           "options": [
-            { "id": "a", "label": "Because Aristotle meant deep flourishing and living well over a whole life—not a temporary cheerful mood", "correct": true },
-            { "id": "b", "label": "Because Aristotle believed happiness is impossible for humans", "correct": false },
-            { "id": "c", "label": "Because ancient Greek had no words for emotions", "correct": false },
+            { "id": "a", "label": "Aristotle meant deep lifelong flourishing, not a passing cheerful mood", "correct": true },
+            { "id": "b", "label": "Aristotle argued that genuine human happiness is impossible to achieve", "correct": false },
+            { "id": "c", "label": "Ancient Greek philosophers had no vocabulary for everyday human emotions", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Tracking an author's specialized definitions and historical context prevents misreading classic arguments through modern slang."
@@ -410,9 +410,9 @@
           "critical_safety": false,
           "prompt": "You choose a smart, high-probability strategy, but a rare stroke of bad luck makes it fail. Concluding 'I made a terrible decision' purely from the unlucky outcome is an example of what error?",
           "options": [
-            { "id": "a", "label": "Resulting (confusing decision quality with outcome luck)", "correct": true },
-            { "id": "b", "label": "Bayesian updating", "correct": false },
-            { "id": "c", "label": "Expected value optimization", "correct": false },
+            { "id": "a", "label": "Resulting (judging decision quality by outcome)", "correct": true },
+            { "id": "b", "label": "Bayesian updating of prior probability estimates", "correct": false },
+            { "id": "c", "label": "Expected value optimization under uncertainty", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Because uncertainty involves luck, a sound decision can occasionally produce a bad outcome, and a reckless decision can occasionally get lucky."
@@ -423,9 +423,9 @@
           "critical_safety": false,
           "prompt": "How should you approach a reversible 'two-way door' decision differently from an irreversible 'one-way door' decision?",
           "options": [
-            { "id": "a", "label": "Spend months agonizing over two-way doors and decide one-way doors on impulse", "correct": false },
-            { "id": "b", "label": "Move quickly and learn from two-way doors, while slowing down to gather evidence and stress-test one-way doors", "correct": true },
-            { "id": "c", "label": "Treat every decision as irreversible so you never make a mistake", "correct": false },
+            { "id": "a", "label": "Spend months agonizing over two-way doors while deciding one-way doors on impulse", "correct": false },
+            { "id": "b", "label": "Move fast on two-way doors; slow down and stress-test irreversible one-way doors", "correct": true },
+            { "id": "c", "label": "Treat every routine decision as irreversible so you never make a minor mistake", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Matching analysis speed to reversibility prevents analysis paralysis on easy-to-undo choices while protecting against permanent mistakes."
@@ -436,9 +436,9 @@
           "critical_safety": false,
           "prompt": "What does 'Bayesian updating' mean in everyday decision-making?",
           "options": [
-            { "id": "a", "label": "Sticking to your original guess no matter what new data appears", "correct": false },
-            { "id": "b", "label": "Adjusting your confidence level up or down proportionally as new reliable evidence arrives", "correct": true },
-            { "id": "c", "label": "Flipping a coin whenever a probability is below 50%", "correct": false },
+            { "id": "a", "label": "Sticking firmly to your original guess no matter what new evidence appears", "correct": false },
+            { "id": "b", "label": "Adjusting your confidence proportionally as new reliable evidence arrives", "correct": true },
+            { "id": "c", "label": "Flipping a coin whenever your estimated probability falls below 50 percent", "correct": false },
             { "id": "u", "label": "I'm not sure yet", "correct": false, "is_unsure": true }
           ],
           "explanation": "Bayesian updating starts with a reasonable prior probability (often a base rate) and shifts your confidence incrementally as new evidence comes in."

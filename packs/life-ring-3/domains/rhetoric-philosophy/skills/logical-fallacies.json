@@ -38,7 +38,10 @@
       "author_or_source": "Internet Encyclopedia of Philosophy (IEP)",
       "url": "https://iep.utm.edu/fallacy/",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Browse 8–10 core fallacy entries (~15–20 min)",
       "co_review_recommended": false,
       "notes": "Peer-reviewed reference clearly distinguishing formal vs. informal fallacies with concrete everyday examples."
@@ -49,7 +52,10 @@
       "author_or_source": "Stanford Encyclopedia of Philosophy (SEP)",
       "url": "https://plato.stanford.edu/entries/fallacies/",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "4.0"
+      ],
       "duration_or_scope": "Sections 1–2 (~15 min)",
       "co_review_recommended": false,
       "notes": "Explains why fallacies are subtle—and how legitimate appeals to expertise or precedent differ from fallacious ones."
@@ -58,8 +64,12 @@
       "title": "An Illustrated Book of Bad Arguments",
       "type": "book",
       "author_or_source": "Ali Almossawi",
+      "isbn": "978-1615192250",
       "age_band": "all-ages",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "Short illustrated guide (~60 pages, ~20 min read)",
       "co_review_recommended": false,
       "notes": "Memorable, visual field guide to 19 classic logical fallacies with crisp everyday dialogues."

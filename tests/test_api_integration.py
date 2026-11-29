@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import http.client
+import io
 import json
 import re
 import shutil
+import sqlite3
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.cookies import SimpleCookie
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -34,6 +37,7 @@ class _HttpSession:
         method: str,
         path: str,
         json_body: Optional[Dict[str, Any]] = None,
+        raw_bytes: bool = False,
     ) -> Tuple[int, Dict[str, str], Any]:
         conn = http.client.HTTPConnection(self.host, self.port, timeout=10)
         headers: Dict[str, str] = {}
@@ -60,6 +64,8 @@ class _HttpSession:
                         self.cookies[name] = morsel.value
 
         conn.close()
+        if raw_bytes:
+            return resp.status, resp_headers, raw
         ctype = resp_headers.get("content-type", "")
         if "application/json" in ctype and raw:
             parsed = json.loads(raw.decode("utf-8"))
@@ -127,7 +133,8 @@ class TestApiIntegration(unittest.TestCase):
         app_js = (PUBLIC_DIR / "app.js").read_text(encoding="utf-8")
         self.assertIn(f'./theme-engine.js?v={ver}', app_js)
         self.assertIn(f'./tree.js?v={ver}', app_js)
-        self.assertIn(f'./print.js?v={ver}', app_js)
+        modals_js = (PUBLIC_DIR / "js" / "modals.js").read_text(encoding="utf-8")
+        self.assertIn(f'../print.js?v={ver}', modals_js)
 
         # Verify GET /api/themes returns the unified Modern Field Atlas theme + Cache-Control: no-store
         status, hdrs, themes_data = client.request("GET", "/api/themes")
@@ -139,6 +146,12 @@ class TestApiIntegration(unittest.TestCase):
         for t in themes:
             s_status, _, _ = client.request("GET", f"{t['stylesheetUrl']}?v={ver}")
             self.assertEqual(s_status, 200, f"Missing stylesheet {t['stylesheetUrl']}")
+
+        # Verify GET /api/health returns 200 {"ok": True} with Cache-Control: no-store
+        status, hdrs, health = client.request("GET", "/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        self.assertEqual(health, {"ok": True})
 
         # Verify Cache-Control: no-store even on unauthenticated 401 /api/auth/me
         status, hdrs, err = client.request("GET", "/api/auth/me")
@@ -207,12 +220,14 @@ class TestApiIntegration(unittest.TestCase):
         self.assertEqual(login_res["default_view"], "tree")
         self.assertEqual(login_res["active_skill_count"], 0)
 
-        # 4. GET /api/state -> real 16 domains (5 Ring 1 + 4 Ring 2 + 6 Ring 3 + 1 ext), 154 skills
+        # 4. GET /api/state -> active core domains (>=15, resilient to 5·7·5 17-domain split)
         st, hdrs, state = learner_client.request("GET", "/api/state")
         self.assertEqual(st, 200)
         self.assertEqual(hdrs.get("cache-control"), "no-store")
-        self.assertEqual(len(state["domains"]), 16)
-        self.assertEqual(len(state["skills"]), 154)
+        self.assertGreaterEqual(len(state["domains"]), 15)
+        self.assertGreaterEqual(len(state["skills"]), 140)
+        active_domain_count = len(state["domains"])
+        active_skill_count = len(state["skills"])
 
         # 5. Toggle active skill -> default_view becomes "home"
         st, _, tog = learner_client.request(
@@ -363,7 +378,16 @@ class TestApiIntegration(unittest.TestCase):
         # 9. Curriculum override (save + clear with override_data: null AND {})
         st, _, cur = admin_client.request("GET", "/api/admin/curriculum")
         self.assertEqual(st, 200)
-        self.assertEqual(len(cur["skills"]), 154)
+        self.assertGreater(len(cur["domains"]), active_domain_count)
+        self.assertGreater(len(cur["skills"]), active_skill_count)
+        self.assertEqual(
+            len(cur["domains"]),
+            sum(p["domain_count"] for p in cur["packs"].values()),
+        )
+        self.assertEqual(
+            len(cur["skills"]),
+            sum(p["skill_count"] for p in cur["packs"].values()),
+        )
 
         st, _, ov = admin_client.request(
             "PUT",
@@ -734,6 +758,80 @@ class TestApiIntegration(unittest.TestCase):
         self.assertIn("retry-after", hdrs5)
         self.assertEqual(int(hdrs5["retry-after"]), 60)
         self.assertIn("wait", body5["error"].lower())
+
+
+        # 4. Non-dict resolutions on /api/admin/sync/apply rejected cleanly with 400
+        st_bad_res, _, _ = client.request(
+            "POST",
+            "/api/admin/sync/apply",
+            {"sync_token": "fake-token", "resolutions": ["not-a-dict"]},
+        )
+        self.assertEqual(st_bad_res, 400)
+
+    def test_admin_backup_download_endpoint(self) -> None:
+        anon_client = self._client()
+        admin_client = self._client()
+        learner_client = self._client()
+
+        # Unauthenticated -> 401
+        st_unauth, _, _ = anon_client.request("GET", "/api/admin/backup")
+        self.assertEqual(st_unauth, 401)
+
+        # Bootstrap Admin + create Learner
+        st, _, _ = admin_client.request("POST", "/api/auth/bootstrap", {"name": "Mom", "pin": "1234"})
+        self.assertEqual(st, 201)
+        st, _, u_sam = admin_client.request(
+            "POST", "/api/admin/users", {"name": "Sam", "role": "learner", "pin": "2222"}
+        )
+        self.assertEqual(st, 201)
+        sam_id = u_sam["user"]["id"]
+
+        # Learner -> 403 Forbidden
+        st, _, _ = learner_client.request(
+            "POST", "/api/auth/login", {"user_id": sam_id, "pin": "2222"}
+        )
+        self.assertEqual(st, 200)
+        st_forbidden, _, _ = learner_client.request("GET", "/api/admin/backup")
+        self.assertEqual(st_forbidden, 403)
+
+        # Admin -> 200 valid zip containing readable SQLite DB with users intact
+        st_ok, hdrs, raw_zip = admin_client.request("GET", "/api/admin/backup", raw_bytes=True)
+        self.assertEqual(st_ok, 200)
+        self.assertEqual(hdrs.get("content-type"), "application/zip")
+        self.assertEqual(hdrs.get("cache-control"), "no-store")
+        disp = hdrs.get("content-disposition", "")
+        self.assertRegex(disp, r'^attachment; filename="lifecurriculum-backup-\d{8}-\d{6}\.zip"$')
+
+        with zipfile.ZipFile(io.BytesIO(raw_zip), "r") as zf:
+            names = zf.namelist()
+            self.assertIn("lifecurriculum.db", names)
+            extracted_db = Path(self.tmpdir.name) / "restored_check.db"
+            extracted_db.write_bytes(zf.read("lifecurriculum.db"))
+
+        check_conn = sqlite3.connect(str(extracted_db))
+        try:
+            user_names = {
+                row[0] for row in check_conn.execute("SELECT name FROM users").fetchall()
+            }
+            self.assertEqual(user_names, {"Mom", "Sam"})
+        finally:
+            check_conn.close()
+
+        # Verify packs/local-custom/ files are also bundled when present
+        temp_packs = Path(self.tmpdir.name) / "backup_packs"
+        custom_file = temp_packs / "local-custom" / "pack.json"
+        custom_file.parent.mkdir(parents=True, exist_ok=True)
+        custom_file.write_text('{"id": "local-custom", "name": "Local Custom"}\n', encoding="utf-8")
+        orig_packs_dir = self.httpd.packs_dir
+        self.httpd.packs_dir = temp_packs
+        try:
+            st_custom, _, raw_zip2 = admin_client.request("GET", "/api/admin/backup", raw_bytes=True)
+            self.assertEqual(st_custom, 200)
+            with zipfile.ZipFile(io.BytesIO(raw_zip2), "r") as zf2:
+                self.assertIn("lifecurriculum.db", zf2.namelist())
+                self.assertIn("packs/local-custom/pack.json", zf2.namelist())
+        finally:
+            self.httpd.packs_dir = orig_packs_dir
 
 
 if __name__ == "__main__":

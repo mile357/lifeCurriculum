@@ -1,0 +1,73 @@
+{
+  "id": "first-aid-response.choking-airway-response",
+  "domain_id": "first-aid-response",
+  "name": "Choking & Airway Relief",
+  "summary": "Recognize severe airway blockages immediately and deliver safe choking relief for adults, children, infants, and yourself.",
+  "order": 3,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "all_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "first-aid-response.scene-assessment",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Distinguishes mild choking (able to cough forcefully or speak — encourage coughing) from severe choking (universal choking sign, silent or weak cough, inability to breathe or speak).",
+        "Explains exact hand placement and force direction for adult and child abdominal thrusts versus infant back blows and chest thrusts.",
+        "Explains what to do if a choking person becomes unresponsive (lower safely to the ground, call 911, begin CPR) and how to perform self-choking relief over a sturdy chair back."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Demonstrates safe positioning and hand placement for adult/child back blows and abdominal thrusts on a training vest or partner walkthrough (without applying real abdominal force to a healthy partner).",
+        "Demonstrates infant back blows and two-finger chest thrusts accurately on a training doll or manikin while supporting the head and neck below chest level.",
+        "Demonstrates self-choking rescue positioning and states the exact trigger to transition to 911 and CPR if the person loses consciousness."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Adapts choking-relief technique cleanly for special cases (pregnant or larger-bodied person using chest thrusts instead of abdominal thrusts, or seated wheelchair rescue).",
+        "Coaches a family member or peer through choking recognition and relief drills (with a Guide/adult present) using calm, criterion-based feedback."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Conscious Choking — First Aid Steps",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min illustrated step-by-step guide",
+      "co_review_recommended": true,
+      "notes": "Covers severe choking signs, back blows, abdominal thrusts, and infant airway care."
+    },
+    {
+      "title": "Choking: First Aid",
+      "type": "guide",
+      "author_or_source": "Mayo Clinic",
+      "url": "https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "8 min clinical overview",
+      "co_review_recommended": true,
+      "notes": "Includes adult, child, infant, pregnant/special-case, and self-rescue choking procedures."
+    }
+  ]
+}

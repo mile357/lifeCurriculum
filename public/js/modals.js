@@ -2,9 +2,9 @@
  * LifeCurriculum — Domain, Skill Detail & Sign-Off Modals
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=32";
-import { printProficiencyScale } from "../print.js?v=32";
-import { apiFetch } from "./api.js?v=32";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=36";
+import { printProficiencyScale } from "../print.js?v=36";
+import { apiFetch } from "./api.js?v=36";
 import {
   HALF_STEP_GUIDE_LEARNER,
   LEVELS_ALL,
@@ -14,9 +14,9 @@ import {
   formatLevel,
   formatModalityLabel,
   isSafeHttpsUrl,
-} from "./constants.js?v=32";
-import { renderHomeView, showShineToast, toggleActiveSkill } from "./home-view.js?v=32";
-import { openQuizModal } from "./quiz-modal.js?v=32";
+} from "./constants.js?v=36";
+import { renderHomeView, showShineToast, toggleActiveSkill } from "./home-view.js?v=36";
+import { openQuizModal } from "./quiz-modal.js?v=36";
 import {
   appHooks,
   appState,
@@ -24,7 +24,7 @@ import {
   getDownstreamUnlocks,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=32";
+} from "./state.js?v=36";
 import {
   buildCalmCheckTip,
   clear,
@@ -34,7 +34,7 @@ import {
   openDialogModal,
   openModal,
   showToast,
-} from "./ui-kit.js?v=32";
+} from "./ui-kit.js?v=36";
 
 export function openDomainModal(domainId) {
   const state = appState.learnerState;
@@ -204,10 +204,11 @@ export function openSkillModal(skillId) {
       ? el("button", {
           type: "button",
           class: `metro-btn${skill.is_active ? " active" : ""}`,
+          "aria-pressed": String(Boolean(skill.is_active)),
           text: skill.is_active ? "★ Working On" : "☆ Mark Working On",
           onClick: async () => {
+            // refreshAfterFocusChange refreshes this modal if it stays open (avoids clobbering modalStack on WIP swap)
             await toggleActiveSkill(skill.id);
-            openSkillModal(skill.id);
           },
         })
       : null,
@@ -563,6 +564,11 @@ export function openSignoffModal(skillId) {
   let activePinPad = null;
 
   function renderApproversForLevel() {
+    // Always deactivate any previous PIN handler before rebuilding approver UI
+    if (activePinPad) {
+      activePinPad.deactivate();
+      activePinPad = null;
+    }
     clear(approverGrid);
     clear(pinSection);
     clear(loggedInAdminAction);
@@ -578,6 +584,7 @@ export function openSignoffModal(skillId) {
       approverGrid.appendChild(
         el("p", {
           class: "form-error",
+          role: "alert",
           text: requiresAdmin
             ? "No Guide available for >3.0 sign-off."
             : "No eligible Guide or Peer Mentors available for this skill yet.",
@@ -592,6 +599,7 @@ export function openSignoffModal(skillId) {
         el("button", {
           type: "button",
           class: `metro-btn sm${isSelected ? " active" : ""}`,
+          "aria-pressed": String(isSelected),
           text: `${approver.name} (${approver.role === "admin" ? "Guide" : "Peer Mentor"})`,
           onClick: () => {
             selectedApproverId = approver.id;
@@ -627,7 +635,6 @@ export function openSignoffModal(skillId) {
       });
       loggedInAdminAction.appendChild(approveBtn);
     } else if (chosen) {
-      if (activePinPad) activePinPad.deactivate();
       activePinPad = createPinPad({
         submitLabel: `Approve Level ${formatLevel(selectedLevel)}`,
         autoSubmit: true,
@@ -646,21 +653,37 @@ export function openSignoffModal(skillId) {
     }
   }
 
+  const LEVEL_SUBTAGS = {
+    0.5: "Starting",
+    1.0: "With Help",
+    1.5: "Building",
+    2.0: "Basics",
+    2.5: "Almost 3.0",
+    3.0: "Badge Target",
+    3.5: "Beyond · Guide",
+    4.0: "Mentor · Guide",
+  };
+
   LEVELS_ALL.forEach((lvl) => {
     const b = el(
       "button",
       {
         type: "button",
-        class: `metro-btn level-btn${lvl === selectedLevel ? " active" : ""}`,
+        class: `metro-btn level-btn${lvl === selectedLevel ? " active" : ""}${lvl === 3.0 ? " level-btn-target" : ""}`,
+        "aria-pressed": String(lvl === selectedLevel),
         onClick: () => {
           selectedLevel = lvl;
-          levelBtns.forEach((btnEl, k) => btnEl.classList.toggle("active", k === selectedLevel));
+          levelBtns.forEach((btnEl, k) => {
+            const active = k === selectedLevel;
+            btnEl.classList.toggle("active", active);
+            btnEl.setAttribute("aria-pressed", String(active));
+          });
           renderApproversForLevel();
         },
       },
       [
         el("span", { class: "tabular", text: formatLevel(lvl) }),
-        lvl > 3.0 ? el("small", { text: "Guide" }) : el("small", { text: "Peer / Guide" }),
+        el("small", { text: LEVEL_SUBTAGS[lvl] || (lvl > 3.0 ? "Guide" : "Peer / Guide") }),
       ]
     );
     levelBtns.set(lvl, b);
@@ -702,9 +725,11 @@ export function openSignoffModal(skillId) {
 
     if (appState.view === "home") {
       renderHomeView();
+    } else if (appState.view === "admin" && appState.adminTab === "overview") {
+      appHooks.refreshGuideHub();
     }
     if (appState.view === "tree" && appState.treeController) {
-      appState.treeController.update(appState.learnerState);
+      appHooks.renderTreeView();
       if (
         isViewingOwnLearnerState() &&
         (newlyGold || newlySolid || newlyPreview || newlyEarnedDomain || appState.learnerState?.celebrations?.pending_map?.has_any)

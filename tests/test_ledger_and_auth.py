@@ -222,6 +222,12 @@ class TestAuthAndUsers(unittest.TestCase):
         public_ids_after = {p["id"] for p in auth.get_bootstrap_status(self.conn)["profiles"]}
         self.assertIn(learner["id"], public_ids_after)
 
+        # Archiving one of two admins must NOT allow demoting the sole remaining active admin
+        auth.update_user(self.conn, admin1["id"], role="admin")
+        auth.delete_user(self.conn, admin1["id"], acting_admin_id=admin2["id"])
+        with self.assertRaises(auth.ConflictError):
+            auth.update_user(self.conn, admin2["id"], role="learner")
+
 
 class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
     def setUp(self) -> None:
@@ -963,9 +969,132 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
             with self.assertRaises(auth.RateLimitError) as ctx_reset:
                 auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
             self.assertEqual(ctx_reset.exception.retry_after, 60)
+
+            # Admin resetting PIN clears active lockout immediately
+            auth.update_user(self.conn, self.sam["id"], pin="4321")
+            u_after_reset, _ = auth.login_user(self.conn, user_id=self.sam["id"], pin="4321")
+            self.assertEqual(u_after_reset["id"], self.sam["id"])
         finally:
             auth._PIN_CLOCK = orig_clock
-            auth.reset_pin_rate_limits()
+            auth.reset_pin_rate_limits(self.conn)
+
+    def test_pin_rate_limit_persists_across_restarts_and_clears_on_archive_or_cli_reset(self) -> None:
+        from scripts import reset_pin as reset_pin_cli
+
+        fake_now = [1_750_000_000.0]
+        orig_clock = auth._PIN_CLOCK
+        auth._PIN_CLOCK = lambda: fake_now[0]
+        try:
+            # Give Sam an active session first so we can verify CLI reset revokes it
+            _, old_token = auth.login_user(self.conn, user_id=self.sam["id"], pin="2000")
+            self.assertIsNotNone(auth.get_session_user(self.conn, old_token))
+
+            # Trigger 5 wrong PINs -> persisted lockout row in SQLite
+            for _ in range(4):
+                with self.assertRaises(auth.AuthError):
+                    auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            with self.assertRaises(auth.RateLimitError) as ctx:
+                auth.login_user(self.conn, user_id=self.sam["id"], pin="9999")
+            self.assertEqual(ctx.exception.retry_after, 60)
+
+            row = self.conn.execute(
+                "SELECT failures, locked_until FROM pin_rate_limits WHERE user_id = ?",
+                (self.sam["id"],),
+            ).fetchone()
+            self.assertIsNotNone(row)
+            self.assertEqual(row["failures"], 5)
+            self.assertGreater(row["locked_until"], fake_now[0])
+
+            # Simulate server restart: close connection and open a fresh one to the same DB file
+            self.conn.close()
+            self.conn = db.init_db(db.get_connection(self.db_path))
+
+            # Lockout MUST survive restart (even with the correct PIN!)
+            fake_now[0] += 10.0
+            with self.assertRaises(auth.RateLimitError) as ctx_after_restart:
+                auth.login_user(self.conn, user_id=self.sam["id"], pin="2000")
+            self.assertEqual(ctx_after_restart.exception.retry_after, 50)
+
+            # CLI PIN reset updates PIN, clears pin_rate_limits row, and revokes active sessions
+            rc = reset_pin_cli.main(
+                ["--user", "sam", "--pin", "7788", "--db", str(self.db_path)]
+            )
+            self.assertEqual(rc, 0)
+            self.assertIsNone(auth.get_session_user(self.conn, old_token))
+            self.assertIsNone(
+                self.conn.execute(
+                    "SELECT 1 FROM pin_rate_limits WHERE user_id = ?",
+                    (self.sam["id"],),
+                ).fetchone()
+            )
+            # Sam can immediately log in with the new PIN
+            logged_in, _ = auth.login_user(self.conn, user_id=self.sam["id"], pin="7788")
+            self.assertEqual(logged_in["id"], self.sam["id"])
+
+            # Archiving a user also clears any persisted rate-limit row
+            for _ in range(4):
+                with self.assertRaises(auth.AuthError):
+                    auth.login_user(self.conn, user_id=self.sam["id"], pin="0000")
+            self.assertIsNotNone(
+                self.conn.execute(
+                    "SELECT 1 FROM pin_rate_limits WHERE user_id = ?",
+                    (self.sam["id"],),
+                ).fetchone()
+            )
+            auth.delete_user(self.conn, self.sam["id"], acting_admin_id=self.admin["id"])
+            self.assertIsNone(
+                self.conn.execute(
+                    "SELECT 1 FROM pin_rate_limits WHERE user_id = ?",
+                    (self.sam["id"],),
+                ).fetchone()
+            )
+        finally:
+            auth._PIN_CLOCK = orig_clock
+            auth.reset_pin_rate_limits(self.conn)
+
+    def test_rollback_by_endorsement_ids_with_dates_and_archived_user_guards(self) -> None:
+        e1 = ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.prereq", 2.0, self.admin["id"], self.catalog
+        )
+        # Explicit endorsement_ids with since_ts/until_ts must normalize cleanly without NameError
+        rb = ledger.commit_rollback(
+            self.conn,
+            admin_id=self.admin["id"],
+            endorsement_ids=[e1["id"]],
+            since_ts="2026-01-01",
+            until_ts="2026-12-31T23:59:59Z",
+            reason="Explicit ID rollback",
+        )
+        self.assertEqual(rb["revoked_count"], 1)
+        self.assertEqual(rb["batch"]["since_ts"], "2026-01-01T00:00:00Z")
+        self.assertEqual(rb["batch"]["until_ts"], "2026-12-31T23:59:59Z")
+
+        # Invalid target_approver_a with endorsement_ids raises ValidationError
+        e2 = ledger.grant_endorsement(
+            self.conn, self.sam["id"], "d1.prereq", 2.0, self.admin["id"], self.catalog
+        )
+        with self.assertRaises(auth.ValidationError):
+            ledger.commit_rollback(
+                self.conn,
+                admin_id=self.admin["id"],
+                endorsement_ids=[e2["id"]],
+                target_approver_a="not-an-int",  # type: ignore[arg-type]
+            )
+
+        # Archived learner cannot be endorsed or submit placement quiz
+        auth.delete_user(self.conn, self.sam["id"], acting_admin_id=self.admin["id"])
+        with self.assertRaises(auth.ConflictError):
+            ledger.grant_endorsement(
+                self.conn, self.sam["id"], "d1.extra", 2.0, self.admin["id"], self.catalog
+            )
+        with self.assertRaises(auth.ConflictError):
+            ledger.submit_placement_quiz(
+                self.conn,
+                self.sam["id"],
+                "d1",
+                [{"skill_id": "d1.prereq", "proposed_level": 1.0}],
+                self.catalog,
+            )
 
 
 if __name__ == "__main__":

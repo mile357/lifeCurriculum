@@ -27,7 +27,7 @@
       "label": "Above & Beyond (Complete at least one)",
       "criteria": [
         "Designs a reusable decision checklist or group review ritual that systematically guards against groupthink, anchoring, and confirmation bias.",
-        "Keeps a bounded 30-day decision log tracking at least 10 predictions, key assumptions, and post-hoc calibration outcomes to counter hindsight bias."
+        "Keeps a bounded 21-day (3-week) decision log tracking at least 10 predictions, key assumptions, and post-hoc calibration outcomes to counter hindsight bias."
       ]
     }
   },
@@ -36,8 +36,13 @@
       "title": "Thinking, Fast and Slow",
       "type": "book",
       "author_or_source": "Daniel Kahneman",
+      "isbn": "978-0374533557",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Part I (System 1 & 2) & Part II (Heuristics & Biases, selected chapters ~40 pages)",
       "co_review_recommended": false,
       "notes": "Foundational, accessible exploration of anchoring, availability, base-rate neglect, and why intuition misfires."
@@ -46,8 +51,13 @@
       "title": "The Scout Mindset: Why Some People See Things Clearly and Others Don't",
       "type": "book",
       "author_or_source": "Julia Galef",
+      "isbn": "978-0735217553",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Part I ('The Case for Scout Mindset', ~35 pages)",
       "co_review_recommended": false,
       "notes": "Engaging, practical guide to noticing motivated reasoning in yourself and running thought experiments to debias."
@@ -58,7 +68,9 @@
       "author_or_source": "Purdue Online Writing Lab (OWL)",
       "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/logic_in_argumentative_writing/index.html",
       "age_band": "12-18",
-      "covers_levels": ["2.0"],
+      "covers_levels": [
+        "2.0"
+      ],
       "duration_or_scope": "Evidence & reasoning overview (~10 min)",
       "co_review_recommended": false,
       "notes": "Quick structured refresher on testing claims against evidence rather than intuition alone."

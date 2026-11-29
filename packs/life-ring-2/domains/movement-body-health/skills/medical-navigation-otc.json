@@ -1,0 +1,78 @@
+{
+  "id": "movement-body-health.medical-navigation-otc",
+  "domain_id": "movement-body-health",
+  "name": "OTC Medicine & Navigating Healthcare",
+  "summary": "Read over-the-counter Drug Facts labels safely, know your personal health history, and advocate clearly at clinic or pharmacy visits.",
+  "order": 5,
+  "skill_type": "capability",
+  "unlock_rules": {
+    "any_of": [
+      {
+        "type": "skill_min",
+        "skill_id": "movement-body-health.personal-hygiene-self-care",
+        "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "movement-body-health.sleep-recovery",
+        "min_level": 2.0
+      }
+    ]
+  },
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Identifies every section of an FDA Drug Facts label (active ingredient, uses, warnings, dosage by age/weight, and max daily dose) and explains why checking active ingredients prevents accidental double-dosing.",
+        "Distinguishes when to use self-care/OTC relief, a routine primary-care appointment, urgent care, or 911/emergency room.",
+        "Lists the personal health facts every person should know or carry (allergies, current medications, emergency contacts, and basic insurance/clinic info)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Reads two real household OTC medicine labels (with a Guide/parent present), identifies the active ingredients, checks expiration dates, and verifies safe age/weight dosing without double-dosing risks.",
+        "Prepares a concise personal health card or visit prep sheet (allergies, current meds, top 2–3 questions, and symptom timeline) before a real or simulated checkup or pharmacy visit.",
+        "Clearly describes symptoms and asks at least one clarifying question about next steps or side effects during a real appointment or structured role-play."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Independently schedules or checks in for a routine medical, dental, or pharmacy appointment (with parent consent/support as required by age), asks informed questions, and summarizes the follow-up plan accurately.",
+        "Helps organize a household medicine cabinet safely (checking expirations, separating child-safety hazards, and setting up a safe disposal plan for expired meds)."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "The Over-the-Counter Medicine Label: Take a Look",
+      "type": "guide",
+      "author_or_source": "U.S. Food and Drug Administration (FDA)",
+      "url": "https://www.fda.gov/drugs/resources-drugs/over-counter-medicine-label-take-look",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min interactive label guide",
+      "co_review_recommended": true,
+      "notes": "Walks through Drug Facts panels, active ingredients, dosing safety, and avoiding double-dosing."
+    },
+    {
+      "title": "Talking With Your Doctor",
+      "type": "guide",
+      "author_or_source": "MedlinePlus (National Library of Medicine / NIH)",
+      "url": "https://medlineplus.gov/talkingwithyourdoctor.html",
+      "age_band": "12-18",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min practical visit-prep guide",
+      "co_review_recommended": false,
+      "notes": "Practical checklists for preparing questions, tracking symptoms, and understanding care plans."
+    }
+  ]
+}

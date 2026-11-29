@@ -15,13 +15,13 @@
       {
         "type": "skill_min",
         "skill_id": "outdoors-wilderness.map-compass",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Identifies local hazardous plants and wildlife (such as poison ivy/oak/sumac, stinging nettle, ticks, venomous snakes, or bears/cougars) and safe avoidance responses.",
         "Explains key identification traits for trees and plants (leaf arrangement, bark, needle bundles) and mammal tracks (toe count, claw marks, gait).",

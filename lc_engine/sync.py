@@ -350,6 +350,8 @@ def _scan_pack_directory(pack_dir: Path) -> tuple[str, dict[str, dict[str, Any]]
         raise ValueError(f"Missing pack.json in {pack_dir}")
 
     pack_raw = _read_json(pack_manifest_path)
+    if not isinstance(pack_raw, dict):
+        raise ValueError(f"pack.json in {pack_dir} must be a JSON object.")
     pack_id = _validate_pack_id(pack_raw.get("id") or pack_dir.name)
     items: dict[str, dict[str, Any]] = {
         "pack.json": {
@@ -370,6 +372,8 @@ def _scan_pack_directory(pack_dir: Path) -> tuple[str, dict[str, dict[str, Any]]
             dfile = ddir / "domain.json"
             if dfile.is_file():
                 d_raw = _read_json(dfile)
+                if not isinstance(d_raw, dict):
+                    raise ValueError(f"{dfile.name} in {ddir.name} must be a JSON object.")
                 did = str(d_raw.get("id") or ddir.name)
                 rel = f"domains/{ddir.name}/domain.json"
                 items[rel] = {
@@ -384,6 +388,8 @@ def _scan_pack_directory(pack_dir: Path) -> tuple[str, dict[str, dict[str, Any]]
             qfile = ddir / "quiz.json"
             if qfile.is_file():
                 q_raw = _read_json(qfile)
+                if not isinstance(q_raw, dict):
+                    raise ValueError(f"{qfile.name} in {ddir.name} must be a JSON object.")
                 qid = str(q_raw.get("domain_id") or ddir.name)
                 rel = f"domains/{ddir.name}/quiz.json"
                 items[rel] = {
@@ -401,6 +407,8 @@ def _scan_pack_directory(pack_dir: Path) -> tuple[str, dict[str, dict[str, Any]]
                     if sfile.name.startswith("."):
                         continue
                     s_raw = _read_json(sfile)
+                    if not isinstance(s_raw, dict):
+                        raise ValueError(f"{sfile.name} in {ddir.name} must be a JSON object.")
                     sid = str(s_raw.get("id") or f"{ddir.name}.{sfile.stem}")
                     rel = f"domains/{ddir.name}/skills/{sfile.name}"
                     items[rel] = {
@@ -732,7 +740,9 @@ def check_github_sync(
                     _SYNC_SESSIONS.keys(),
                     key=lambda t: _SYNC_SESSIONS[t].get("created_epoch", 0),
                 )
-                _SYNC_SESSIONS.pop(oldest_tok, None)
+                evicted = _SYNC_SESSIONS.pop(oldest_tok, None)
+                if evicted and evicted.get("owns_staging_dir") and evicted.get("staging_dir"):
+                    shutil.rmtree(evicted["staging_dir"], ignore_errors=True)
             _SYNC_SESSIONS[sync_token] = {
                 "sync_token": sync_token,
                 "pack_id": effective_pack_id,
@@ -820,7 +830,7 @@ def apply_github_sync(
     with _SYNC_LOCK:
         _prune_expired_sessions()
         session = _SYNC_SESSIONS.get(sync_token)
-        if session is None:
+        if session is None or session.get("kind") == "repo_install" or "staged_items" not in session:
             raise ValueError("Invalid or expired sync_token.")
         _validate_resolutions(session["staged_items"], res_map)
         session = _SYNC_SESSIONS.pop(sync_token)
@@ -1335,22 +1345,26 @@ def install_packs_from_session(
             tmp_dst = base_dir / f".{pid}.install.{os.getpid()}.{threading.get_ident()}"
             if tmp_dst.exists():
                 shutil.rmtree(tmp_dst, ignore_errors=True)
-            shutil.copytree(src_dir, tmp_dst)
+            try:
+                shutil.copytree(src_dir, tmp_dst)
 
-            # Ensure source_repo / source_branch / source_path are recorded in pack.json
-            pjson_path = tmp_dst / "pack.json"
-            pjson_data = _read_json(pjson_path)
-            if not pjson_data.get("source_repo"):
-                pjson_data["source_repo"] = session["repo_url"]
-            if not pjson_data.get("source_branch"):
-                pjson_data["source_branch"] = session["branch"]
-            if not pjson_data.get("source_path") and sp["subpath"]:
-                pjson_data["source_path"] = sp["subpath"]
-            _atomic_write_json(pjson_path, pjson_data)
+                # Ensure source_repo / source_branch / source_path are recorded in pack.json
+                pjson_path = tmp_dst / "pack.json"
+                pjson_data = _read_json(pjson_path)
+                if not pjson_data.get("source_repo"):
+                    pjson_data["source_repo"] = session["repo_url"]
+                if not pjson_data.get("source_branch"):
+                    pjson_data["source_branch"] = session["branch"]
+                if not pjson_data.get("source_path") and sp["subpath"]:
+                    pjson_data["source_path"] = sp["subpath"]
+                _atomic_write_json(pjson_path, pjson_data)
 
-            if dst_dir.exists():
-                shutil.rmtree(dst_dir)
-            os.replace(tmp_dst, dst_dir)
+                if dst_dir.exists():
+                    shutil.rmtree(dst_dir)
+                os.replace(tmp_dst, dst_dir)
+            finally:
+                if tmp_dst.exists():
+                    shutil.rmtree(tmp_dst, ignore_errors=True)
 
             _, fresh_items = _scan_pack_directory(dst_dir)
             file_hashes = {rel: it["hash"] for rel, it in fresh_items.items()}

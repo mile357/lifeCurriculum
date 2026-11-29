@@ -16,12 +16,17 @@
         "type": "skill_min",
         "skill_id": "backcountry-aquatics.paddling-canoe-craft",
         "min_level": 2.0
+      },
+      {
+        "type": "skill_min",
+        "skill_id": "first-aid-response.cpr-aed-basics",
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains the Reach-Throw-Row-Go rescue priority order and why unequipped contact ('Go') rescues frequently turn one victim into two.",
         "Identifies lethal moving-water hazards: strainers/downed trees, low-head dams ('drowning machines'), foot-entrapment in shallow current, and undercut rocks.",
@@ -51,7 +56,11 @@
       "author_or_source": "American Whitewater",
       "url": "https://www.americanwhitewater.org/content/Wiki/safety:start",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "15 min safety reference",
       "co_review_recommended": true,
       "notes": "Authoritative guide to strainers, foot entrapment, low-head dams, defensive swimming, and shore-based throw-bag safety."
@@ -62,7 +71,10 @@
       "author_or_source": "National Center for Cold Water Safety",
       "url": "https://www.coldwatersafety.org/hypothermia",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
       "duration_or_scope": "10 min reference",
       "co_review_recommended": true,
       "notes": "Explains gentle handling, vapor-barrier hypothermia wraps, and post-rescue rewarming priorities."
@@ -73,7 +85,11 @@
       "author_or_source": "Les Bechdel & Slim Ray",
       "isbn": "978-0910146760",
       "age_band": "12-18",
-      "covers_levels": ["2.0", "3.0", "4.0"],
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
       "duration_or_scope": "Ch. 1–3: River Hazards & Throw Bags (~35 pages)",
       "co_review_recommended": true,
       "notes": "Standard reference on moving-water hazard recognition, Reach-Throw-Row-Go, and shore throw-bag mechanics; best co-reviewed with a Guide."

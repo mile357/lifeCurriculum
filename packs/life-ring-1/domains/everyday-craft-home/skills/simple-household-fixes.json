@@ -25,7 +25,7 @@
       ]
     },
     "3.0": {
-      "label": "Independent Mastery (Target)",
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
       "criteria": [
         "Switches off power, verifies a cool bulb and safe LED/wattage match, and replaces a lightbulb safely without touching live socket contacts (any electrical safety violation pauses at 2.5 for safe re-practice).",
         "Replaces batteries in a household device with matching size and +/- orientation, checks safely for corrosion, and places spent batteries into the proper recycling or disposal container.",

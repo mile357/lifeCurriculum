@@ -15,13 +15,13 @@
       {
         "type": "skill_min",
         "skill_id": "cooking-nutrition.heat-methods",
-        "min_level": 2.5
+        "min_level": 2.0
       }
     ]
   },
   "scale": {
     "2.0": {
-      "label": "Foundational Knowledge (Pre-Flight Ready)",
+      "label": "Foundational Knowledge",
       "criteria": [
         "Explains why patting proteins dry, salting ahead, and resting cooked meat improve browning and juiciness.",
         "Identifies safe target internal temperatures and carryover cooking for chicken, pork, beef, and fish, plus proper prep for crispy tofu or tender dried beans.",
@@ -40,7 +40,7 @@
       "label": "Above & Beyond (Complete at least one)",
       "criteria": [
         "Breaks down a whole chicken or portions a large cut economically, repurposing bones or trimmings into homemade stock.",
-        "Cooks multiple portions of protein consistently to exact target doneness for a multi-person dinner, or coaches a beginner through safe thermometer checks and pan-searing using descriptive feedback."
+        "Cooks multiple portions of protein to exact target doneness for a multi-person dinner with zero over- or under-cooked portions, or coaches a beginner through safe thermometer checks and pan-searing using descriptive feedback."
       ]
     }
   },

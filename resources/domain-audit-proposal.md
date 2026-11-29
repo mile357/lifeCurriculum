@@ -1,6 +1,6 @@
 # LifeCurriculum — Approved Core Curriculum Architecture & Redesign Blueprint
 
-> **Status**: **APPROVED & LOCKED** (All 6 architectural decisions confirmed by Josh; Phase 3 platform/contracts updates underway ahead of Phase 4 skill-by-skill implementation).
+> **Status**: **APPROVED & IMPLEMENTED** (All 6 architectural decisions confirmed by Josh; Phase 3 platform/contracts updates and Phase 4 `5 · 7 · 5` core domain splits, re-ringings, whole-number unlock gates, cross-domain deduplication, and v2 quizzes completed).
 > **Authoring Standards**: Synthesized across all four lenses documented in [`README.md`](README.md) and [`01`](01-domain-design-guide.md)–[`04`](04-review-rubric.md) (Marzano Proficiency Scales, Gordon Autonomy, Child & Adolescent Developmental Psychology ~8–18, and BJ Fogg Behavior Design `B = MAP`).
 
 ---

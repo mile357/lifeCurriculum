@@ -1,0 +1,65 @@
+{
+  "id": "movement-body-health.sleep-recovery",
+  "domain_id": "movement-body-health",
+  "name": "Sleep & Stress Recovery",
+  "summary": "Protect your energy, focus, and physical recovery with circadian cues and a realistic self-designed wind-down routine.",
+  "order": 2,
+  "skill_type": "habit",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains how sleep duration, morning daylight, and consistent wake cues anchor the body's circadian rhythm.",
+        "Identifies common sleep disruptors (late caffeine, bright screens right before bed, warm/noisy rooms) and practical low-friction fixes.",
+        "Distinguishes healthy active recovery (rest days, hydration, light movement) from pushing through chronic fatigue or overtraining."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target)",
+      "criteria": [
+        "Designs and runs a personal 14-day sleep and wind-down experiment using self-chosen cues (such as an evening alarm, reading light, or charging dock outside the bed), hitting at least 10 of 14 nights.",
+        "Logs simple daily energy/rest check-ins during the 14-day experiment to spot what genuinely helps you wake up steadier.",
+        "Resets cleanly after an off or late night by adjusting one friction point (such as moving the wind-down cue 15 minutes earlier) rather than abandoning the experiment."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Adapts your sleep and recovery plan smoothly across a disruptive 7-day stretch (travel, camp, sports tournament, or busy schedule) and documents what kept your energy steady.",
+        "Coaches a peer or family member in designing their own low-friction wind-down experiment using Active Listening and zero lecturing."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "About Sleep — Healthy Sleep Habits for Youth & Teens",
+      "type": "guide",
+      "author_or_source": "Centers for Disease Control and Prevention (CDC)",
+      "url": "https://www.cdc.gov/sleep/about/index.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "10 min evidence-based guide",
+      "co_review_recommended": false,
+      "notes": "Explains recommended sleep hours by age, circadian cues, and practical wind-down adjustments."
+    },
+    {
+      "title": "Healthy Sleep Habits",
+      "type": "guide",
+      "author_or_source": "American Academy of Sleep Medicine (Sleep Education)",
+      "url": "https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "8 min practical checklist",
+      "co_review_recommended": false,
+      "notes": "Actionable habits for bedroom setup, light exposure, caffeine timing, and travel recovery."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "movement-body-health.water-pool-safety",
+  "domain_id": "movement-body-health",
+  "name": "Water & Pool Safety",
+  "summary": "Stay safe around pools, lakes, and beaches using swim-readiness rules, life-jacket fit, rip-current escape, and non-swimming rescues.",
+  "order": 4,
+  "skill_type": "capability",
+  "unlock_rules": null,
+  "scale": {
+    "2.0": {
+      "label": "Foundational Knowledge",
+      "criteria": [
+        "Explains why drowning is usually silent and fast, and states the core rule of 'Reach or Throw, Don't Go' to avoid double-drowning.",
+        "Explains how to check USCG-approved life-jacket (PFD) fit (snug straps, doesn't ride over chin/ears) and why inflatable pool toys are not lifesaving devices.",
+        "Explains how to escape a rip current (stay calm, float, swim parallel to shore until out of the pull) and basic pool/open-water rules (buddy system, feet-first entry in unknown depth)."
+      ]
+    },
+    "3.0": {
+      "label": "Independent Mastery (Target — Zero Safety Violations)",
+      "criteria": [
+        "Demonstrates water competency in a supervised pool or calm marked swim area: enters safely, surfaces, floats or treads water for at least 60 seconds, and swims 25 yards (or completes an accessible adaptive-water safety equivalent with a PFD).",
+        "Properly sizes, fastens, and tug-tests a USCG-approved life jacket on yourself and checks a buddy's fit before entering open water or a boat.",
+        "Demonstrates a land-based 'Reach or Throw' rescue drill (using a pole, towel, or throwable float while keeping your own center of gravity low and braced)."
+      ]
+    },
+    "4.0": {
+      "label": "Above & Beyond (Complete at least one)",
+      "criteria": [
+        "Completes a continuous 100-yard swim plus 2 minutes of calm treading/back-floating and demonstrates HELP/HUDDLE cold-water heat-conservation positions while wearing a PFD.",
+        "Leads a pre-swim water-safety briefing and 'Reach or Throw' dry-land practice for younger family members or peers (with an adult present)."
+      ]
+    }
+  },
+  "resources": [
+    {
+      "title": "Water Safety — Water Competency & Drowning Prevention",
+      "type": "guide",
+      "author_or_source": "American Red Cross",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/water-safety.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0",
+        "4.0"
+      ],
+      "duration_or_scope": "10 min official safety guide",
+      "co_review_recommended": true,
+      "notes": "Covers water competency benchmarks, life-jacket fit, Reach/Throw rescue, and rip-current escape."
+    },
+    {
+      "title": "Drowning Prevention Facts & Water Safety Tips",
+      "type": "guide",
+      "author_or_source": "Centers for Disease Control and Prevention (CDC)",
+      "url": "https://www.cdc.gov/drowning/prevention/index.html",
+      "age_band": "all-ages",
+      "covers_levels": [
+        "2.0",
+        "3.0"
+      ],
+      "duration_or_scope": "8 min evidence-based guide",
+      "co_review_recommended": false,
+      "notes": "Key layers of water protection for pools, lakes, rivers, and boating."
+    }
+  ]
+}
