@@ -26,6 +26,7 @@ SCHEMA_STATEMENTS = [
       theme_mode TEXT DEFAULT 'dark',
       accent_color TEXT DEFAULT '#1F8A88',
       celebrations_json TEXT DEFAULT NULL,
+      archived_at TEXT DEFAULT NULL,
       created_at TEXT NOT NULL
     )
     """,
@@ -169,6 +170,8 @@ def init_db(
             }
             if "celebrations_json" not in cols:
                 target.execute("ALTER TABLE users ADD COLUMN celebrations_json TEXT DEFAULT NULL")
+            if "archived_at" not in cols:
+                target.execute("ALTER TABLE users ADD COLUMN archived_at TEXT DEFAULT NULL")
             # One-time cleanup of any legacy duplicate pending placement rows per (learner_id, domain_id).
             target.execute(
                 """

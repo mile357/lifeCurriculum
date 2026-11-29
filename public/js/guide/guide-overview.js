@@ -1,18 +1,65 @@
 /**
- * LifeCurriculum — Guide Hub: Team Overview
+ * LifeCurriculum — Guide Hub: Team Overview (Uniform Person Cards, Iconic Actions & Level Checks)
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=27";
-import { apiFetch } from "../api.js?v=27";
-import { formatLevel } from "../constants.js?v=27";
-import { openSignoffModal, openSkillModal } from "../modals.js?v=27";
-import { appHooks, appState } from "../state.js?v=27";
-import { clear, el, openDialogModal } from "../ui-kit.js?v=27";
-import { openPlacementReviewModal } from "./guide-placements.js?v=27";
+import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=31";
+import { apiFetch } from "../api.js?v=31";
+import { formatLevel } from "../constants.js?v=31";
+import { openSignoffModal, openSkillModal } from "../modals.js?v=31";
+import { appHooks, appState } from "../state.js?v=31";
+import { clear, el, openDialogModal } from "../ui-kit.js?v=31";
+import { confirmDeletePerson, openPersonDialog, restorePerson } from "./guide-people.js?v=31";
+import { openPlacementReviewModal } from "./guide-placements.js?v=31";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 let overviewLoadSeq = 0;
 
-function openQuickSkillPicker(learner, data) {
+function overviewIcon(name) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const add = (tag, attrs) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    svg.appendChild(n);
+  };
+  if (name === "pencil") {
+    add("path", { d: "M12 20h9" });
+    add("path", { d: "M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" });
+  } else if (name === "check") {
+    add("path", { d: "M20 6 9 17l-5-5" });
+  } else if (name === "globe") {
+    add("circle", { cx: "12", cy: "12", r: "9" });
+    add("path", { d: "M3 12h18" });
+    add("path", { d: "M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18" });
+  } else if (name === "trash") {
+    add("path", { d: "M3 6h18" });
+    add("path", { d: "M8 6V4h8v2" });
+    add("path", { d: "M19 6l-1 14H6L5 6" });
+    add("path", { d: "M10 11v6" });
+    add("path", { d: "M14 11v6" });
+  } else if (name === "restore") {
+    add("path", { d: "M21 12a9 9 0 1 1-3-6.7L21 8" });
+    add("path", { d: "M21 3v5h-5" });
+  }
+  return svg;
+}
+
+function iconBtn({ icon, label, danger = false, disabled = false, onClick }) {
+  const btn = el("button", {
+    type: "button",
+    class: `icon-action-btn${danger ? " danger" : ""}`,
+    title: label,
+    "aria-label": label,
+    disabled,
+    onClick,
+  });
+  btn.appendChild(overviewIcon(icon));
+  return btn;
+}
+
+function openQuickSkillPicker(person, data) {
   const domainsById = new Map((data.domains || []).map((d) => [d.id, d]));
   const unlockedSkills = (data.skills || [])
     .filter((s) => s.status !== "locked")
@@ -22,7 +69,7 @@ function openQuickSkillPicker(learner, data) {
     });
 
   openDialogModal({
-    eyebrow: `Sign Off · ${learner.name}`,
+    eyebrow: `Sign Off · ${person.name}`,
     title: "Choose a Skill",
     renderBody: (body, close) => {
       const searchInput = el("input", {
@@ -42,10 +89,7 @@ function openQuickSkillPicker(learner, data) {
           if (!q) return true;
           const dom = domainsById.get(s.domain_id);
           const domName = dom ? dom.name.toLowerCase() : "";
-          return (
-            String(s.name || "").toLowerCase().includes(q) ||
-            domName.includes(q)
-          );
+          return String(s.name || "").toLowerCase().includes(q) || domName.includes(q);
         });
 
         if (matches.length === 0) {
@@ -77,7 +121,7 @@ function openQuickSkillPicker(learner, data) {
                 },
                 onClick: () => {
                   close();
-                  appState.inspectingLearnerId = learner.id;
+                  appState.inspectingLearnerId = person.id;
                   appState.learnerState = data;
                   openSignoffModal(skill.id);
                 },
@@ -112,41 +156,104 @@ function openQuickSkillPicker(learner, data) {
   });
 }
 
-export async function renderGuideOverviewTab(container, { switchTab } = {}) {
-  const reqId = ++overviewLoadSeq;
-  const users = appState.adminUsers || [];
-  const learners = users.filter((u) => u.role === "learner");
+function openArchivedPeopleModal(archivedUsers, onRestored) {
+  openDialogModal({
+    eyebrow: "Archived Profiles",
+    title: `Archived (${archivedUsers.length})`,
+    renderBody: (body, close) => {
+      const list = el("div", { class: "slot-body", style: { padding: "0" } });
+      archivedUsers.forEach((person) => {
+        const isGuide = person.role === "admin";
+        list.appendChild(
+          el(
+            "div",
+            {
+              class: "metro-list-item",
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "12px",
+                flexWrap: "wrap",
+              },
+            },
+            [
+              el("div", {}, [
+                el("div", { class: "chip-list", style: { alignItems: "center" } }, [
+                  el("strong", { text: person.name }),
+                  el("span", {
+                    class: `badge${isGuide ? " accent" : " subtle"}`,
+                    text: isGuide ? "Guide" : "Learner",
+                  }),
+                ]),
+                el("div", {
+                  class: "muted-copy",
+                  text: `Lv. ${person.level || 1} · Archived ${String(person.archived_at || "").slice(0, 10)}`,
+                }),
+              ]),
+              iconBtn({
+                icon: "restore",
+                label: `Restore ${person.name}`,
+                onClick: async () => {
+                  await restorePerson(person, async () => {
+                    close();
+                    if (typeof onRestored === "function") await onRestored();
+                  });
+                },
+              }),
+            ]
+          )
+        );
+      });
+      body.appendChild(list);
+    },
+  });
+}
 
-  const goToTab = (tabKey) => {
-    if (typeof switchTab === "function") {
-      switchTab(tabKey);
+export async function renderGuideOverviewTab(container, { switchTab, onRefreshHub } = {}) {
+  const reqId = ++overviewLoadSeq;
+  const allUsers = appState.adminUsers || [];
+  const archivedUsers = allUsers
+    .filter((u) => Boolean(u.archived_at))
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+  const users = allUsers
+    .filter((u) => !u.archived_at)
+    .sort((a, b) => {
+      // Learners first, then Guides, alphabetical within each group
+      if (a.role !== b.role) return a.role === "learner" ? -1 : 1;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+
+  const reloadHub = async () => {
+    if (typeof onRefreshHub === "function") {
+      await onRefreshHub();
     } else {
-      appState.adminTab = tabKey;
+      await renderGuideOverviewTab(container, { switchTab, onRefreshHub });
     }
   };
 
   clear(container);
 
-  if (learners.length === 0) {
+  if (users.length === 0) {
     container.appendChild(
       el("div", { class: "metro-slot" }, [
         el("div", { class: "slot-header" }, [
           el("div", { class: "slot-title-group" }, [
             el("span", { class: "eyebrow", text: "Team Overview" }),
-            el("h3", { class: "slot-title", text: "No learners added yet" }),
+            el("h3", { class: "slot-title", text: "No people added yet" }),
           ]),
         ]),
         el("div", { class: "slot-body" }, [
           el("p", {
             class: "muted-copy",
-            text: "Add your first learner profile to see what they are working on, sign off skills in one tap, and review pending Level Checks here.",
+            text: "Add your first team member to track skills, sign off progress, and review Level Checks here.",
           }),
           el("div", { class: "card-actions-row" }, [
             el("button", {
               type: "button",
               class: "metro-btn accent",
-              text: "Add Your First Learner",
-              onClick: () => goToTab("people"),
+              text: "+ Add Person",
+              onClick: () => openPersonDialog(null, reloadHub),
             }),
           ]),
         ]),
@@ -159,12 +266,12 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
     el("p", { class: "muted-copy", text: "Loading team overview…" })
   );
 
-  const [placementsRes, ...learnerResults] = await Promise.all([
+  const [placementsRes, ...memberResults] = await Promise.all([
     apiFetch("/api/admin/placements").catch(() => ({ submissions: [], _failed: true })),
-    ...learners.map((learner) =>
-      apiFetch(`/api/state?learner_id=${encodeURIComponent(learner.id)}`)
-        .then((data) => ({ learner, data, error: null }))
-        .catch((error) => ({ learner, data: null, error }))
+    ...users.map((person) =>
+      apiFetch(`/api/state?learner_id=${encodeURIComponent(person.id)}`)
+        .then((data) => ({ person, data, error: null }))
+        .catch((error) => ({ person, data: null, error }))
     ),
   ]);
 
@@ -172,85 +279,126 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
   clear(container);
 
   const submissions = placementsRes.submissions || placementsRes.placements || [];
-  const pendingByLearnerId = new Map();
-  const learnerIdSet = new Set(learners.map((l) => Number(l.id)));
-  const otherPending = [];
+  const pendingByUserId = new Map();
   submissions.forEach((sub) => {
-    const lid = Number(sub.learner_id);
-    if (!pendingByLearnerId.has(lid)) pendingByLearnerId.set(lid, []);
-    pendingByLearnerId.get(lid).push(sub);
-    if (!learnerIdSet.has(lid)) otherPending.push(sub);
+    const uid = Number(sub.learner_id);
+    if (!pendingByUserId.has(uid)) pendingByUserId.set(uid, []);
+    pendingByUserId.get(uid).push(sub);
   });
 
-  if (otherPending.length > 0) {
-    container.appendChild(
-      el(
-        "div",
-        {
-          class: "callout-banner info",
-          style: {
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "12px",
-            flexWrap: "wrap",
-          },
+  // Top-left "+ Add Person" (+ quiet "Archived (N)" button when archived people exist)
+  container.appendChild(
+    el(
+      "div",
+      {
+        style: {
+          display: "flex",
+          justifyContent: "flex-start",
+          alignItems: "center",
+          gap: "10px",
+          flexWrap: "wrap",
         },
-        [
-          el("strong", {
-            text: `${otherPending.length} pending Level Check${otherPending.length === 1 ? "" : "s"} awaiting review.`,
-          }),
-          el("button", {
-            type: "button",
-            class: "metro-btn accent sm",
-            text: "Review Now",
-            onClick: () =>
-              openPlacementReviewModal(otherPending, {
-                onReviewed: () => renderGuideOverviewTab(container, { switchTab }),
-              }),
-          }),
-        ]
-      )
-    );
-  }
+      },
+      [
+        el("button", {
+          type: "button",
+          class: "metro-btn accent sm",
+          text: "+ Add Person",
+          onClick: () => openPersonDialog(null, reloadHub),
+        }),
+        archivedUsers.length > 0
+          ? el("button", {
+              type: "button",
+              class: "metro-btn subtle sm",
+              text: `Archived (${archivedUsers.length})`,
+              onClick: () => openArchivedPeopleModal(archivedUsers, reloadHub),
+            })
+          : null,
+      ]
+    )
+  );
 
   const grid = el("div", { class: "cards-grid" });
 
-  learnerResults.forEach(({ learner, data, error }) => {
-    const learnerSubs = pendingByLearnerId.get(Number(learner.id)) || [];
-    const pendingCount = learnerSubs.length;
+  memberResults.forEach(({ person, data, error }) => {
+    const isGuide = person.role === "admin";
+    const isSelf = appState.user && Number(person.id) === Number(appState.user.id);
+    const personSubs = pendingByUserId.get(Number(person.id)) || [];
+    const pendingCount = personSubs.length;
+
     const rpg = (data && data.rpg) || {};
-    const level = rpg.level || learner.level || 1;
-    const totalXp = rpg.total_xp ?? learner.total_xp ?? 0;
+    const level = rpg.level || person.level || 1;
     const rankTitle = rpg.rank_title || "";
+    const subtitleText = rankTitle ? `Lv. ${level} · ${rankTitle}` : `Lv. ${level}`;
 
-    const subtitleParts = [`Lv. ${level}`];
-    if (rankTitle) subtitleParts.push(rankTitle);
-    subtitleParts.push(`${totalXp} XP`);
+    // Band 1: Full-width identity header (Name + Role tag + Level/Title)
+    const identityBand = el("div", { class: "person-card-identity" }, [
+      el("div", { class: "person-card-name-row" }, [
+        el("h3", { class: "slot-title", text: person.name }),
+        el("div", { class: "chip-list", style: { alignItems: "center" } }, [
+          el("span", {
+            class: `badge${isGuide ? " accent" : " subtle"}`,
+            text: isGuide ? "Guide" : "Learner",
+          }),
+          isSelf ? el("span", { class: "badge info", text: "You" }) : null,
+        ]),
+      ]),
+      el("div", { class: "muted-copy tabular", text: subtitleText }),
+    ]);
 
-    const headerBadges = el("div", { class: "chip-list", style: { alignItems: "center" } }, [
-      el("span", { class: "muted-copy tabular", text: subtitleParts.join(" · ") }),
-      pendingCount > 0
-        ? el("button", {
-            type: "button",
-            class: "metro-btn accent sm",
-            text: `${pendingCount} Level Check${pendingCount === 1 ? "" : "s"} Pending`,
-            onClick: () =>
-              openPlacementReviewModal(learnerSubs, {
-                learnerName: learner.name,
-                onReviewed: () => renderGuideOverviewTab(container, { switchTab }),
-              }),
+    // Band 2: Uniform iconic action row (Edit, Sign Off, Skill Tree, Delete)
+    const actionRow = el("div", { class: "pack-actions-bar person-card-actions" }, [
+      iconBtn({
+        icon: "pencil",
+        label: `Edit ${person.name} / PIN`,
+        onClick: () => openPersonDialog(person, reloadHub),
+      }),
+      iconBtn({
+        icon: "check",
+        label: `Sign off a skill for ${person.name}`,
+        disabled: !data,
+        onClick: () => {
+          if (data) openQuickSkillPicker(person, data);
+        },
+      }),
+      iconBtn({
+        icon: "globe",
+        label: `Open ${person.name}'s Skill Tree`,
+        onClick: () => appHooks.openTreeView(person.id),
+      }),
+      !isSelf
+        ? iconBtn({
+            icon: "trash",
+            label: `Archive ${person.name}`,
+            danger: true,
+            onClick: () => confirmDeletePerson(person, reloadHub),
           })
         : null,
     ]);
 
+    // Band 3: Full-width pending Level Check banner (when applicable)
+    const pendingRow =
+      pendingCount > 0
+        ? el("button", {
+            type: "button",
+            class: "metro-btn accent sm person-card-pending-btn",
+            text: `${pendingCount} Level Check${pendingCount === 1 ? "" : "s"} Pending`,
+            onClick: () =>
+              openPlacementReviewModal(personSubs, {
+                learnerName: person.name,
+                onReviewed: () => renderGuideOverviewTab(container, { switchTab, onRefreshHub }),
+              }),
+          })
+        : null;
+
+    // Band 4: Body (Currently Working On + Recent Badges)
     const bodyNodes = [];
 
     if (error || !data) {
       bodyNodes.push(
         el("p", {
           class: "form-error",
-          text: (error && error.message) || `Could not load progress for ${learner.name}.`,
+          text: (error && error.message) || `Could not load progress for ${person.name}.`,
         })
       );
     } else {
@@ -274,7 +422,7 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
         focusSection.appendChild(
           el("p", {
             class: "muted-copy",
-            text: "No focus skills pinned yet — open their Skill Tree to pick a first win together.",
+            text: "No focus skills pinned yet.",
           })
         );
       } else {
@@ -308,7 +456,7 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
                     class: "metro-btn subtle sm",
                     text: "Inspect",
                     onClick: () => {
-                      appState.inspectingLearnerId = learner.id;
+                      appState.inspectingLearnerId = person.id;
                       appState.learnerState = data;
                       openSkillModal(skill.id);
                     },
@@ -319,7 +467,7 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
                     disabled: isLocked,
                     text: "Sign Off",
                     onClick: () => {
-                      appState.inspectingLearnerId = learner.id;
+                      appState.inspectingLearnerId = person.id;
                       appState.learnerState = data;
                       openSignoffModal(skill.id);
                     },
@@ -339,7 +487,7 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
         const badgeStrip = el("div", {
           class: "chip-list",
           role: "list",
-          "aria-label": `${learner.name}'s recent badges`,
+          "aria-label": `${person.name}'s recent badges`,
           style: { alignItems: "center", gap: "8px" },
         });
         recentBadges.forEach((b) => {
@@ -354,11 +502,11 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
               "aria-label": title,
               onClick: () => {
                 if (b.kind !== "domain") {
-                  appState.inspectingLearnerId = learner.id;
+                  appState.inspectingLearnerId = person.id;
                   appState.learnerState = data;
                   openSkillModal(b.id);
                 } else {
-                  appHooks.openTreeView(learner.id);
+                  appHooks.openTreeView(person.id);
                 }
               },
             },
@@ -385,27 +533,10 @@ export async function renderGuideOverviewTab(container, { switchTab } = {}) {
 
     grid.appendChild(
       el("article", { class: "metro-slot" }, [
-        el("div", { class: "slot-header" }, [
-          el("div", { class: "slot-title-group" }, [
-            el("h3", { class: "slot-title", text: learner.name }),
-            headerBadges,
-          ]),
-          el("div", { class: "card-actions-row" }, [
-            data
-              ? el("button", {
-                  type: "button",
-                  class: "metro-btn accent sm",
-                  text: "+ Sign Off",
-                  onClick: () => openQuickSkillPicker(learner, data),
-                })
-              : null,
-            el("button", {
-              type: "button",
-              class: "metro-btn subtle sm",
-              text: "Open Skill Tree",
-              onClick: () => appHooks.openTreeView(learner.id),
-            }),
-          ]),
+        el("div", { class: "slot-header person-card-header" }, [
+          identityBand,
+          actionRow,
+          pendingRow,
         ]),
         el("div", { class: "slot-body" }, bodyNodes),
       ])

@@ -6,23 +6,23 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=27";
-import { createSkillTree } from "./tree.js?v=27";
-import { printProficiencyScale } from "./print.js?v=27";
-import { renderGuideHub } from "./js/guide/guide-hub.js?v=27";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=27";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=27";
+} from "./theme-engine.js?v=31";
+import { createSkillTree } from "./tree.js?v=31";
+import { printProficiencyScale } from "./print.js?v=31";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=31";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=31";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=31";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=27";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=27";
-import { openQuizModal } from "./js/quiz-modal.js?v=27";
+} from "./js/home-view.js?v=31";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=31";
+import { openQuizModal } from "./js/quiz-modal.js?v=31";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=27";
+} from "./js/settings-flyout.js?v=31";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -30,14 +30,14 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=27";
+} from "./js/state.js?v=31";
 import {
   clear,
   closeModal,
   el,
   modalStack,
   showToast,
-} from "./js/ui-kit.js?v=27";
+} from "./js/ui-kit.js?v=31";
 
 void printProficiencyScale;
 
@@ -184,7 +184,13 @@ function renderTreeView(opts = {}) {
   const state = appState.learnerState;
   clear(banner);
 
-  if (appState.user && appState.user.role === "admin") {
+  const isInspectingOther =
+    appState.user &&
+    appState.user.role === "admin" &&
+    appState.inspectingLearnerId !== null &&
+    Number(appState.inspectingLearnerId) !== Number(appState.user.id);
+
+  if (isInspectingOther) {
     banner.hidden = false;
     const select = el("select", {
       class: "metro-select",
@@ -196,8 +202,9 @@ function renderTreeView(opts = {}) {
         renderTreeView();
       },
     });
-    const users = appState.adminUsers.length
-      ? appState.adminUsers
+    const activeAdminUsers = (appState.adminUsers || []).filter((u) => !u.archived_at);
+    const users = activeAdminUsers.length
+      ? activeAdminUsers
       : state && state.learner
         ? [state.learner]
         : [];
@@ -219,7 +226,7 @@ function renderTreeView(opts = {}) {
       el("button", {
         type: "button",
         class: "metro-btn sm",
-        text: "← Back to Guide Hub",
+        text: "← Back to Administration",
         onClick: () => navigateTo("admin"),
       })
     );
@@ -293,6 +300,47 @@ function renderTreeView(opts = {}) {
 // Navigation & Header
 // ============================================================================
 
+const HEADER_SVG_NS = "http://www.w3.org/2000/svg";
+
+function navIcon(name) {
+  const svg = document.createElementNS(HEADER_SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const add = (tag, attrs) => {
+    const n = document.createElementNS(HEADER_SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    svg.appendChild(n);
+  };
+  if (name === "home") {
+    add("path", { d: "M3 10.5 12 3l9 7.5" });
+    add("path", { d: "M5 9.5V20h14V9.5" });
+    add("path", { d: "M9.5 20v-6h5v6" });
+  } else if (name === "globe") {
+    add("circle", { cx: "12", cy: "12", r: "9" });
+    add("path", { d: "M3 12h18" });
+    add("path", { d: "M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18" });
+  } else if (name === "gear") {
+    add("circle", { cx: "12", cy: "12", r: "3" });
+    add("path", {
+      d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z",
+    });
+  }
+  return svg;
+}
+
+function headerIconBtn({ icon, label, active = false, onClick }) {
+  const btn = el("button", {
+    type: "button",
+    class: `icon-action-btn${active ? " active" : ""}`,
+    title: label,
+    "aria-label": label,
+    "aria-current": active ? "page" : null,
+    onClick,
+  });
+  btn.appendChild(navIcon(icon));
+  return btn;
+}
+
 function renderHeader() {
   const nav = document.getElementById("headerNav");
   const ctx = document.getElementById("headerContext");
@@ -308,38 +356,34 @@ function renderHeader() {
   ctx.hidden = false;
   ctx.textContent = `${appState.user.name} · ${appState.user.role === "admin" ? "Guide" : "Learner"}`;
 
+  const isOwnTree =
+    appState.view === "tree" &&
+    (appState.inspectingLearnerId === null ||
+      Number(appState.inspectingLearnerId) === Number(appState.user.id));
+
+  nav.appendChild(
+    headerIconBtn({
+      icon: "home",
+      label: "Home",
+      active: appState.view === "home",
+      onClick: () => navigateTo("home"),
+    })
+  );
+  nav.appendChild(
+    headerIconBtn({
+      icon: "globe",
+      label: "Skill Tree",
+      active: isOwnTree,
+      onClick: () => openTreeView(null),
+    })
+  );
   if (appState.user.role === "admin") {
     nav.appendChild(
-      el("button", {
-        type: "button",
-        class: `metro-btn sm${appState.view === "admin" ? " active" : " subtle"}`,
-        text: "Guide Hub",
+      headerIconBtn({
+        icon: "gear",
+        label: "Administration",
+        active: appState.view === "admin",
         onClick: () => navigateTo("admin"),
-      })
-    );
-    nav.appendChild(
-      el("button", {
-        type: "button",
-        class: `metro-btn sm${appState.view === "tree" ? " active" : " subtle"}`,
-        text: "Inspect Tree",
-        onClick: () => openTreeView(appState.inspectingLearnerId || appState.user.id),
-      })
-    );
-  } else {
-    nav.appendChild(
-      el("button", {
-        type: "button",
-        class: `metro-btn sm${appState.view === "home" ? " active" : " subtle"}`,
-        text: "Home",
-        onClick: () => navigateTo("home"),
-      })
-    );
-    nav.appendChild(
-      el("button", {
-        type: "button",
-        class: `metro-btn sm${appState.view === "tree" ? " active" : " subtle"}`,
-        text: "Skill Tree",
-        onClick: () => openTreeView(null),
       })
     );
   }
@@ -377,6 +421,7 @@ async function navigateTo(viewName) {
     showSection("login");
     renderLoginView();
   } else if (viewName === "home") {
+    appState.inspectingLearnerId = null;
     showSection("home");
     try {
       await refreshLearnerState();
@@ -422,12 +467,7 @@ async function routeAfterAuth(authRes) {
   const user = authRes.user || appState.user;
   if (!user) return navigateTo("login");
 
-  if (user.role === "admin") {
-    await navigateTo("admin");
-    return;
-  }
-
-  // Learner landing rule: active_skill_count > 0 -> Home; == 0 -> Skill Tree
+  // Uniform landing for all users (Guides and Learners): Home if active skills > 0, else Skill Tree
   const defaultView = authRes.default_view;
   const activeCount = Number(authRes.active_skill_count || 0);
   if (defaultView === "home" || activeCount > 0) {

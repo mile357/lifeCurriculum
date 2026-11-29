@@ -34,6 +34,7 @@ Before non-trivial changes:
   - **Selection IS Preview**: Prefer live filtering + checkboxes + Select All over separate "Dry-Run Preview" forms — seeing the exact checked rows *is* the preview and provides natural deliberate confirmation before a brief final confirmation dialog.
   - **Data Shape Over Mode Toggles**: Collapse artificial mode switches into natural inputs (e.g., a single "up to 2 approvers" multi-select instead of a `Single | Pair` mode toggle; infer the backend mode from the data).
   - **Quiet Until Needed**: Hide bulk checkboxes, filter trays, and empty history sections until a single contextual trigger (like `Filter` or `Edit`) is toggled, and favor compact iconic buttons (`✎`, `🗑`, `↻`, toggle switches) with accessible tooltips over verbose text-button rows.
+  - **Spatial Stability & Zero Double-Gate Tax**: Never swap one set of buttons for a different set of buttons in the same coordinates on a mode toggle (especially replacing text buttons with icons), and never require a global `Edit` click just to reveal a second `Edit` button on a card. Keep each card's compact iconic actions directly accessible in one stable row, never mix text and same-size icon buttons in the same bar, give identity / action row / conditional alerts their own clean full-width vertical bands, and render all team members (Guides and Learners) with uniform cards distinguished by subtle role tags.
 
 ---
 

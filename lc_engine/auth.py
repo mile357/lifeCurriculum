@@ -214,6 +214,7 @@ def serialize_user(row: sqlite3.Row) -> Dict[str, Any]:
         "themeId": theme_id,
         "theme": theme_mode,
         "accentColor": accent_color,
+        "archived_at": row["archived_at"] if "archived_at" in row.keys() else None,
         "created_at": row["created_at"],
     }
 
@@ -239,11 +240,11 @@ def get_bootstrap_status(
 ) -> Dict[str, Any]:
     with DB_LOCK:
         rows = conn.execute(
-            "SELECT id, name, role FROM users ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END, name COLLATE NOCASE ASC"
+            "SELECT id, name, role FROM users WHERE archived_at IS NULL ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END, name COLLATE NOCASE ASC"
         ).fetchall()
 
     recent_badges_fn = None
-    if catalog is not None and any(r["role"] == "learner" for r in rows):
+    if catalog is not None and len(rows) > 0:
         from lc_engine.ledger import get_learner_recent_badges
 
         recent_badges_fn = get_learner_recent_badges
@@ -252,7 +253,7 @@ def get_bootstrap_status(
     for r in rows:
         recent_badges: List[Dict[str, Any]] = []
         total_badge_count = 0
-        if recent_badges_fn is not None and r["role"] == "learner":
+        if recent_badges_fn is not None:
             recent_badges, total_badge_count = recent_badges_fn(
                 conn, r["id"], catalog, limit=badge_limit
             )
@@ -316,7 +317,7 @@ def login_user(
                 (" ".join(name.strip().split()),),
             ).fetchone()
 
-    if row is None:
+    if row is None or row["archived_at"] is not None:
         raise AuthError("Invalid profile or PIN.")
 
     _check_pin_rate_limit(row["id"])
@@ -342,7 +343,7 @@ def verify_user_pin(conn: sqlite3.Connection, user_id: int, pin: str) -> Dict[st
 
     with DB_LOCK:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
-    if row is None:
+    if row is None or row["archived_at"] is not None:
         raise NotFoundError("Approver account not found.")
 
     _check_pin_rate_limit(row["id"])
@@ -369,7 +370,7 @@ def get_session_user(conn: sqlite3.Connection, raw_token: Optional[str]) -> Opti
             """,
             (token_hash,),
         ).fetchone()
-        if row is None:
+        if row is None or row["archived_at"] is not None:
             return None
         if row["expires_at"] <= now:
             with conn:
@@ -552,24 +553,44 @@ def update_user(
     return serialize_user(row)
 
 
-def delete_user(conn: sqlite3.Connection, target_user_id: int, acting_admin_id: int) -> None:
+def delete_user(conn: sqlite3.Connection, target_user_id: int, acting_admin_id: int) -> Dict[str, Any]:
+    """Soft-archive a user (preserving all historical endorsements/audit records forever)."""
     if target_user_id == acting_admin_id:
-        raise ConflictError("Cannot delete your own active admin account.")
+        raise ConflictError("Cannot archive your own active admin account.")
 
     with DB_LOCK:
         existing = conn.execute("SELECT * FROM users WHERE id = ?", (target_user_id,)).fetchone()
         if existing is None:
             raise NotFoundError("User not found.")
 
-        if existing["role"] == "admin":
-            admin_count = conn.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()[0]
+        if existing["role"] == "admin" and existing["archived_at"] is None:
+            admin_count = conn.execute(
+                "SELECT COUNT(*) FROM users WHERE role = 'admin' AND archived_at IS NULL"
+            ).fetchone()[0]
             if admin_count <= 1:
-                raise ConflictError("Cannot delete the last remaining admin.")
+                raise ConflictError("Cannot archive the last remaining active Guide.")
 
-        try:
-            with conn:
-                conn.execute("DELETE FROM users WHERE id = ?", (target_user_id,))
-        except sqlite3.IntegrityError as exc:
-            raise ConflictError(
-                "Cannot delete user with existing endorsement approvals or audit records."
-            ) from exc
+        now = utc_now_iso()
+        with conn:
+            conn.execute(
+                "UPDATE users SET archived_at = ? WHERE id = ?",
+                (now, target_user_id),
+            )
+            conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_user_id,))
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (target_user_id,)).fetchone()
+    return serialize_user(row)
+
+
+def restore_user(conn: sqlite3.Connection, target_user_id: int) -> Dict[str, Any]:
+    """Restore a previously archived user back to active status."""
+    with DB_LOCK:
+        existing = conn.execute("SELECT * FROM users WHERE id = ?", (target_user_id,)).fetchone()
+        if existing is None:
+            raise NotFoundError("User not found.")
+        with conn:
+            conn.execute(
+                "UPDATE users SET archived_at = NULL WHERE id = ?",
+                (target_user_id,),
+            )
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (target_user_id,)).fetchone()
+    return serialize_user(row)

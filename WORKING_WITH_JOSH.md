@@ -32,7 +32,12 @@
   - **One Surface, Not Two**: Don't create a parallel "builder" card or modal that repeats filtering/navigation the main screen already shows. Operate directly on the live list (e.g., inline accordion editing inside *Installed Packs*; live filtering + checkboxes directly on the *Sign-Off Ledger*).
   - **Selection IS Preview**: When users filter a live table and check rows (with *Select All*), the visible checked set *is* the dry-run preview — it eliminates redundant preview chrome and naturally prevents accidental bulk actions before a concise final confirmation (`"Rollback X sign-offs affecting Y learners?"`).
   - **Data Shape Over Artificial Modes**: Replace mode toggles with natural multi-value inputs (e.g., a single dropdown selecting up to 2 approvers; infer `single` vs. `pair` from selection count).
-  - **Quiet Until Triggered + Iconic Controls**: Keep default views calm (no permanent checkboxes, filter trays, or empty-state history cards). Reveal editing/filtering/bulk controls via a single contextual trigger (`Filter`, `✎ Edit`), and use crisp iconic controls with tooltips over wide text-button bars.
+  - **Quiet Until Triggered + Iconic Controls**: Keep default views calm (no permanent checkboxes, filter trays, or empty-state history cards). Reveal bulk/filter trays via a single contextual trigger (`Filter`), and use crisp iconic controls with tooltips over wide text-button bars.
+  - **Spatial Stability, Predictable Vertical Banding & No Double-Gate Tax**:
+    - Never swap or teleport controls in place when toggling a mode (e.g., replacing text buttons with icons in the same spot) — it breaks muscle memory and adds cognitive load.
+    - Never force a double-gate (`Edit` at top → `Edit` on card). When card actions are compact equal-sized icons (`✎`, `✓`, `🌐`, `🗑`), keep them directly accessible in one stable row (never mixing text and icon buttons in the same row).
+    - Separate identity (`Name` + role tag + `Lv. X · Title`), iconic action row, and conditional full-width alerts (e.g., `1 Level Check Pending`) into distinct full-width vertical bands so nothing wraps or misaligns.
+    - Represent uniform entities (e.g., Guides and Learners) with the same card structure distinguished by subtle role tags rather than hiding one group in a separate list.
 
 ---
 

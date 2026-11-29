@@ -2371,6 +2371,43 @@ a {
   opacity: 0.58;
 }
 
+/* ==========================================================================
+   Team Overview Person Cards
+   ========================================================================== */
+
+.person-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.person-card-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.person-card-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.person-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.person-card-pending-btn {
+  width: 100%;
+  justify-content: center;
+}
+
 .skill-tree-mount {
   flex: 1 1 0%;
   position: relative;

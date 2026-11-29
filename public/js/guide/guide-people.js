@@ -1,110 +1,32 @@
 /**
- * LifeCurriculum — Guide Hub: People & PINs
+ * LifeCurriculum — Guide Hub: Person & PIN Dialog Helpers
  */
 
-import { apiFetch } from "../api.js?v=27";
-import { appHooks, appState } from "../state.js?v=27";
-import {
-  clear,
-  confirmActionDialog,
-  el,
-  openDialogModal,
-  showToast,
-} from "../ui-kit.js?v=27";
+import { apiFetch } from "../api.js?v=31";
+import { confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=31";
 
-export async function renderGuidePeopleTab(container, { onRefreshHub } = {}) {
-  const users = appState.adminUsers || [];
-  clear(container);
-
-  const refresh = async () => {
-    if (typeof onRefreshHub === "function") {
-      await onRefreshHub();
-      return;
-    }
-    try {
-      const userRes = await apiFetch("/api/admin/users");
-      appState.adminUsers = userRes.users || [];
-    } catch {
-      appState.adminUsers = [];
-    }
-    await renderGuidePeopleTab(container, { onRefreshHub });
-  };
-
-  container.appendChild(
-    el("div", { class: "admin-toolbar" }, [
-      el("span", { class: "muted-copy", text: `${users.length} profile(s) registered` }),
-      el("button", {
-        type: "button",
-        class: "metro-btn accent sm",
-        text: "+ Add Person",
-        onClick: () => openPersonDialog(null, refresh),
-      }),
-    ])
-  );
-
-  const grid = el("div", { class: "cards-grid" });
-  users.forEach((u) => {
-    const isSelf = appState.user && Number(u.id) === Number(appState.user.id);
-    grid.appendChild(
-      el("article", { class: "metro-list-item skill-card" }, [
-        el("div", { class: "skill-card-top" }, [
-          el("div", {}, [
-            el("div", { class: "chip-list" }, [
-              el("span", {
-                class: `badge${u.role === "admin" ? " accent" : ""}`,
-                text: u.role === "admin" ? "Guide" : "Learner",
-              }),
-              isSelf ? el("span", { class: "badge info", text: "You" }) : null,
-            ]),
-            el("h3", { class: "skill-card-title", text: u.name }),
-            el("p", {
-              class: "muted-copy tabular",
-              text: `Lv. ${u.level || 1} (${u.total_xp || 0} XP) · ${u.l4_count || 0} L4 Masteries · ${u.endorsements_granted || 0} Sign-Offs`,
-            }),
-          ]),
-        ]),
-        el("div", { class: "card-actions-row" }, [
-          el("button", {
-            type: "button",
-            class: "metro-btn sm",
-            text: "Inspect Tree",
-            onClick: () => appHooks.openTreeView(u.id),
-          }),
-          el("button", {
-            type: "button",
-            class: "metro-btn subtle sm",
-            text: "Edit / PIN",
-            onClick: () => openPersonDialog(u, refresh),
-          }),
-          !isSelf
-            ? el("button", {
-                type: "button",
-                class: "metro-btn danger sm",
-                text: "Delete",
-                onClick: () => {
-                  confirmActionDialog({
-                    eyebrow: "Delete Profile",
-                    title: `Delete ${u.name}?`,
-                    message: `This will permanently remove ${u.name}'s profile and progress history. This action cannot be undone.`,
-                    confirmLabel: "Delete Person",
-                    danger: true,
-                    onConfirm: async () => {
-                      await apiFetch(`/api/admin/users/${u.id}`, { method: "DELETE" });
-                      showToast(`Deleted ${u.name}.`);
-                      await refresh();
-                    },
-                  });
-                },
-              })
-            : null,
-        ]),
-      ])
-    );
+export function confirmDeletePerson(user, onDeleted) {
+  confirmActionDialog({
+    eyebrow: "Archive Profile",
+    title: `Archive ${user.name}?`,
+    message: `${user.name} will be hidden from sign-in and active rosters, while all sign-off history stays intact. You can restore them anytime from Archived.`,
+    confirmLabel: "Archive Person",
+    danger: true,
+    onConfirm: async () => {
+      await apiFetch(`/api/admin/users/${user.id}`, { method: "DELETE" });
+      showToast(`Archived ${user.name}.`);
+      if (typeof onDeleted === "function") await onDeleted();
+    },
   });
-  container.appendChild(grid);
 }
 
-function openPersonDialog(user, onSaved) {
+export async function restorePerson(user, onRestored) {
+  await apiFetch(`/api/admin/users/${user.id}/restore`, { method: "POST" });
+  showToast(`Restored ${user.name}.`);
+  if (typeof onRestored === "function") await onRestored();
+}
+
+export function openPersonDialog(user, onSaved) {
   const isEdit = Boolean(user);
   const nameInput = el("input", { type: "text", class: "metro-input", value: (user && user.name) || "" });
   const roleSelect = el("select", { class: "metro-select" }, [
@@ -159,7 +81,7 @@ function openPersonDialog(user, onSaved) {
                 showToast(`Created ${payload.name}.`);
               }
               close();
-              await onSaved();
+              if (typeof onSaved === "function") await onSaved();
             } catch (err) {
               errEl.textContent = err.message;
               errEl.hidden = false;
@@ -167,6 +89,7 @@ function openPersonDialog(user, onSaved) {
           },
         })
       );
+      requestAnimationFrame(() => nameInput.focus());
     },
   });
 }

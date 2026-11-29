@@ -2,10 +2,10 @@
  * LifeCurriculum — First-Run Setup, Profile Login & Guide Profile Lookup
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=27";
-import { apiFetch } from "./api.js?v=27";
-import { appHooks, appState, syncThemeFromUser } from "./state.js?v=27";
-import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=27";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=31";
+import { apiFetch } from "./api.js?v=31";
+import { appHooks, appState, syncThemeFromUser } from "./state.js?v=31";
+import { clear, createPinPad, el, showToast } from "./ui-kit.js?v=31";
 
 export async function getGuideProfiles() {
   const byId = new Map();
@@ -169,9 +169,11 @@ export function renderLoginView() {
     });
   }
 
-  if (learnerProfiles.length > 0) {
+  const allProfiles = [...learnerProfiles, ...guideProfiles];
+  if (allProfiles.length > 0) {
     const sashGrid = el("div", { class: "profile-sash-grid" });
-    for (const p of learnerProfiles) {
+    for (const p of allProfiles) {
+      const isGuide = p.role === "admin";
       const initial = (p.name || "?").trim().charAt(0).toUpperCase();
       const recentBadges = Array.isArray(p.recent_badges) ? p.recent_badges.slice(0, 12) : [];
       const totalBadgeCount = Number(p.total_badge_count || recentBadges.length);
@@ -207,7 +209,10 @@ export function renderLoginView() {
             el("div", { class: "profile-sash-identity" }, [
               el("div", { class: "profile-name", text: p.name }),
               el("div", { class: "profile-sash-sub" }, [
-                el("span", { class: "badge", text: "Learner" }),
+                el("span", {
+                  class: `badge${isGuide ? " accent" : ""}`,
+                  text: isGuide ? "Guide" : "Learner",
+                }),
                 extraCount > 0
                   ? el("span", {
                       class: "profile-sash-more tabular",
@@ -225,31 +230,6 @@ export function renderLoginView() {
       sashGrid.appendChild(tile);
     }
     profilePickerWrap.appendChild(sashGrid);
-  }
-
-  if (guideProfiles.length > 0) {
-    const guideGrid = el("div", { class: "profile-guide-grid" });
-    for (const p of guideProfiles) {
-      const initial = (p.name || "?").trim().charAt(0).toUpperCase();
-      const tile = el(
-        "button",
-        {
-          type: "button",
-          class: `profile-tile profile-tile--guide${p.id === selectedId ? " selected" : ""}`,
-          onClick: () => selectProfile(p),
-        },
-        [
-          el("span", { class: "profile-avatar profile-avatar--sm", text: initial }),
-          el("div", { class: "profile-guide-meta" }, [
-            el("div", { class: "profile-name", text: p.name }),
-            el("span", { class: "badge accent", text: "Guide" }),
-          ]),
-        ]
-      );
-      tileButtons.push({ id: p.id, btn: tile });
-      guideGrid.appendChild(tile);
-    }
-    profilePickerWrap.appendChild(guideGrid);
   }
 
   container.appendChild(

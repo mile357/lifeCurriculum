@@ -208,10 +208,19 @@ class TestAuthAndUsers(unittest.TestCase):
         with self.assertRaises(auth.ConflictError):
             auth.delete_user(self.conn, admin2["id"], acting_admin_id=learner["id"])
 
-        # Deleting a user with no endorsement audit records succeeds
-        auth.delete_user(self.conn, learner["id"], acting_admin_id=admin2["id"])
-        with self.assertRaises(auth.NotFoundError):
-            auth.get_user_by_id(self.conn, learner["id"])
+        # Archiving a user hides them from sign-in/profiles while preserving history, and supports restore
+        archived = auth.delete_user(self.conn, learner["id"], acting_admin_id=admin2["id"])
+        self.assertIsNotNone(archived["archived_at"])
+        self.assertIsNotNone(auth.get_user_by_id(self.conn, learner["id"])["archived_at"])
+        public_ids = {p["id"] for p in auth.get_bootstrap_status(self.conn)["profiles"]}
+        self.assertNotIn(learner["id"], public_ids)
+        with self.assertRaises(auth.AuthError):
+            auth.login_user(self.conn, user_id=learner["id"], pin="2222")
+
+        restored = auth.restore_user(self.conn, learner["id"])
+        self.assertIsNone(restored["archived_at"])
+        public_ids_after = {p["id"] for p in auth.get_bootstrap_status(self.conn)["profiles"]}
+        self.assertIn(learner["id"], public_ids_after)
 
 
 class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):

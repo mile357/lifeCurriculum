@@ -34,6 +34,7 @@ from lc_engine.auth import (
     get_session_user,
     login_user,
     logout_session,
+    restore_user,
     update_user,
     update_user_preferences,
     verify_user_pin,
@@ -735,9 +736,23 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"user": updated})
                 return
             if method == "DELETE":
-                delete_user(conn, target_id, admin["id"])
-                self._send_json(200, {"ok": True})
+                archived = delete_user(conn, target_id, admin["id"])
+                self._send_json(200, {"ok": True, "archived": True, "user": archived})
                 return
+
+        if (
+            method == "POST"
+            and len(parts) == 5
+            and parts[0] == "api"
+            and parts[1] == "admin"
+            and parts[2] == "users"
+            and parts[4] == "restore"
+        ):
+            self._require_admin()
+            target_id = _parse_int_param(parts[3], "user_id")
+            restored = restore_user(conn, target_id)
+            self._send_json(200, {"ok": True, "user": restored})
+            return
 
         # --- Admin: Audit & Rollbacks ---
         if method == "GET" and path == "/api/admin/audit":

@@ -2,13 +2,13 @@
  * LifeCurriculum — Guide Hub Orchestrator & Team Launch Card
  */
 
-import { apiFetch } from "../api.js?v=27";
-import { appHooks, appState } from "../state.js?v=27";
-import { clear, el } from "../ui-kit.js?v=27";
-import { renderGuideAuditTab } from "./guide-audit.js?v=27";
-import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=27";
-import { renderGuideOverviewTab } from "./guide-overview.js?v=27";
-import { renderGuidePeopleTab } from "./guide-people.js?v=27";
+import { apiFetch } from "../api.js?v=31";
+import { appHooks, appState } from "../state.js?v=31";
+import { clear, el } from "../ui-kit.js?v=31";
+import { renderGuideAuditTab } from "./guide-audit.js?v=31";
+import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=31";
+import { renderGuideOverviewTab } from "./guide-overview.js?v=31";
+import { openPersonDialog } from "./guide-people.js?v=31";
 
 const LAUNCH_CARD_DISMISSED_KEY = "lc_launch_card_dismissed_v1";
 
@@ -16,7 +16,6 @@ const GUIDE_TABS = [
   ["overview", "Team Overview"],
   ["audit", "Audit & Rollback"],
   ["curriculum", "Curriculum & Sync"],
-  ["people", "People & PINs"],
 ];
 
 const VALID_TAB_KEYS = new Set(GUIDE_TABS.map(([k]) => k));
@@ -39,7 +38,7 @@ function dismissLaunchCard() {
   }
 }
 
-function buildTeamLaunchCard(users, switchTab) {
+function buildTeamLaunchCard(users, switchTab, onRefreshHub) {
   if (isLaunchCardDismissed()) return null;
 
   const learners = users.filter((u) => u.role === "learner");
@@ -116,8 +115,8 @@ function buildTeamLaunchCard(users, switchTab) {
         hasLearners
           ? `${learners.length} learner profile${learners.length === 1 ? "" : "s"} ready.`
           : "Create a learner profile with a 4-digit PIN.",
-        hasLearners ? "Manage People" : "Add Learner",
-        () => switchTab("people"),
+        hasLearners ? "+ Add Person" : "Add Learner",
+        () => openPersonDialog(null, onRefreshHub),
         !hasLearners
       ),
       stepRow(
@@ -132,7 +131,7 @@ function buildTeamLaunchCard(users, switchTab) {
           if (firstLearner) {
             appHooks.openTreeView(firstLearner.id);
           } else {
-            switchTab("people");
+            openPersonDialog(null, onRefreshHub);
           }
         },
         hasLearners && !hasAnyEndorsement
@@ -197,23 +196,11 @@ export async function renderGuideHub() {
   });
 
   const toolbar = el("div", { class: "admin-toolbar" }, [
-    el("div", {}, [
-      el("span", { class: "eyebrow", text: "Guide Console" }),
-      el("h2", { class: "section-title", text: "Guide Hub" }),
-    ]),
-    el("button", {
-      type: "button",
-      class: "metro-btn accent sm",
-      text: "Inspect Learner Tree",
-      onClick: () => {
-        const firstLearner =
-          appState.adminUsers.find((u) => u.role === "learner") || appState.user;
-        appHooks.openTreeView(firstLearner ? firstLearner.id : null);
-      },
-    }),
+    el("h2", { class: "section-title", text: "Administration" }),
   ]);
 
-  const launchCard = buildTeamLaunchCard(appState.adminUsers, switchTab);
+  const activeUsers = (appState.adminUsers || []).filter((u) => !u.archived_at);
+  const launchCard = buildTeamLaunchCard(activeUsers, switchTab, renderGuideHub);
   const tabContent = el("div", { class: "slot-body" });
 
   container.appendChild(toolbar);
@@ -225,13 +212,11 @@ export async function renderGuideHub() {
 
   try {
     if (appState.adminTab === "overview") {
-      await renderGuideOverviewTab(tabContent, { switchTab });
+      await renderGuideOverviewTab(tabContent, { switchTab, onRefreshHub: renderGuideHub });
     } else if (appState.adminTab === "audit") {
       await renderGuideAuditTab(tabContent);
     } else if (appState.adminTab === "curriculum") {
       await renderGuideCurriculumTab(tabContent);
-    } else if (appState.adminTab === "people") {
-      await renderGuidePeopleTab(tabContent, { onRefreshHub: renderGuideHub });
     }
   } catch (err) {
     if (reqId !== guideRenderSeq) return;

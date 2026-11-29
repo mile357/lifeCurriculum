@@ -948,7 +948,7 @@ def get_eligible_approvers_by_skill(
     learner_id: int,
     catalog: Dict[str, Any],
 ) -> Dict[str, List[Dict[str, Any]]]:
-    users = list_users_raw(conn)
+    users = [u for u in list_users_raw(conn) if not u.get("archived_at")]
     admins = [{"id": u["id"], "name": u["name"], "role": u["role"]} for u in users if u["role"] == "admin"]
     users_by_id = {u["id"]: u for u in users}
 
