@@ -38,7 +38,7 @@ except ImportError:
 _SYNC_LOCK = threading.Lock()
 _SYNC_SESSIONS: dict[str, dict[str, Any]] = {}
 _SESSION_TTL_SECONDS = 3600
-_MAX_SYNC_SESSIONS = 16
+_MAX_SYNC_SESSIONS = 64
 
 MAX_ZIP_BYTES = 25 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 50 * 1024 * 1024
@@ -805,9 +805,27 @@ def check_github_sync(
                 "created_epoch": time.time(),
             }
 
+        local_version = str(
+            ((local_items.get("pack.json") or {}).get("data") or {}).get("version") or ""
+        ).strip()
+        upstream_version = str(
+            ((upstream_items.get("pack.json") or {}).get("data") or {}).get("version") or ""
+        ).strip()
+        has_pack_overrides = any(
+            (ov.get("pack_id") == effective_pack_id)
+            and (ov.get("override_data") is not None or bool(ov.get("disabled")))
+            for ov in overrides.values()
+        )
+        has_customizations = bool(
+            has_pack_overrides or modified_conflicts or disabled_updates
+        )
+
         return {
             "sync_token": sync_token,
             "pack_id": effective_pack_id,
+            "local_version": local_version,
+            "upstream_version": upstream_version,
+            "has_customizations": has_customizations,
             "clean_updates": clean_updates,
             "modified_conflicts": modified_conflicts,
             "disabled_updates": disabled_updates,
@@ -1083,6 +1101,135 @@ def apply_github_sync(
     finally:
         if owns_staging and staging_dir:
             shutil.rmtree(staging_dir, ignore_errors=True)
+
+
+def check_all_github_syncs(
+    conn: sqlite3.Connection,
+    packs_dir: Optional[Union[str, Path]] = None,
+    fetcher: Optional[Callable[[str, str, str], Union[str, Path]]] = None,
+) -> dict[str, Any]:
+    """Check all installed packs with a GitHub source for upstream updates in one pass.
+
+    Groups packs sharing the same `(repo_url, branch)` so each GitHub zipball is
+    downloaded at most once, returning per-pack update reports, version info, and
+    customization metadata for bulk selection and conflict resolution.
+    """
+    base_dir = get_packs_dir(packs_dir)
+    catalog = load_catalog(conn, packs_dir=base_dir, include_disabled=True)
+    saved_sources = {s["pack_id"]: s for s in list_pack_sources(conn)}
+
+    # Group checkable packs by (canonical_repo_or_raw, branch)
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for pid, pack in sorted(catalog.get("packs", {}).items()):
+        if pid == "local-custom":
+            continue
+        src = saved_sources.get(pid) or {}
+        repo_url = str(src.get("repo_url") or pack.get("source_repo") or "").strip()
+        if not repo_url:
+            continue
+        branch = str(src.get("branch") or pack.get("source_branch") or "main").strip() or "main"
+        subpath = str(src.get("subpath") if src.get("subpath") is not None else (pack.get("source_path") or "")).strip("/")
+        try:
+            owner, repo, norm_branch, _ = _parse_github_repo(repo_url, branch, subpath)
+            group_key = (f"https://github.com/{owner}/{repo}", norm_branch)
+        except ValueError:
+            group_key = (repo_url, branch)
+        groups.setdefault(group_key, []).append(
+            {
+                "pack_id": pid,
+                "pack_name": str(pack.get("name") or pid),
+                "repo_url": repo_url,
+                "branch": branch,
+                "subpath": subpath,
+            }
+        )
+
+    updates: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+    up_to_date_count = 0
+    checked_count = 0
+
+    for (group_repo, group_branch), group_packs in groups.items():
+        staging_root: Optional[Path] = None
+        repo_root: Optional[Path] = None
+        try:
+            if fetcher is None:
+                staging_root, repo_root, _, _, _, _ = _download_github_repo(
+                    group_repo, group_branch, ""
+                )
+        except Exception as exc:
+            for gp in group_packs:
+                checked_count += 1
+                errors.append(
+                    {
+                        "pack_id": gp["pack_id"],
+                        "pack_name": gp["pack_name"],
+                        "error": str(exc),
+                    }
+                )
+            continue
+
+        try:
+            pack_fetcher = (
+                fetcher
+                if fetcher is not None
+                else (lambda _r, _b, _s, _root=repo_root: _root)  # type: ignore[misc]
+            )
+            for gp in group_packs:
+                checked_count += 1
+                try:
+                    rep = check_github_sync(
+                        conn,
+                        pack_id=gp["pack_id"],
+                        repo_url=gp["repo_url"],
+                        branch=gp["branch"],
+                        subpath=gp["subpath"],
+                        packs_dir=base_dir,
+                        fetcher=pack_fetcher,
+                    )
+                except Exception as exc:
+                    errors.append(
+                        {
+                            "pack_id": gp["pack_id"],
+                            "pack_name": gp["pack_name"],
+                            "error": str(exc),
+                        }
+                    )
+                    continue
+
+                total_changes = (
+                    len(rep.get("clean_updates") or [])
+                    + len(rep.get("modified_conflicts") or [])
+                    + len(rep.get("disabled_updates") or [])
+                    + len(rep.get("new_items") or [])
+                    + len(rep.get("removed_upstream") or [])
+                )
+                if total_changes == 0:
+                    up_to_date_count += 1
+                    continue
+
+                conflicts = list(rep.get("modified_conflicts") or []) + list(
+                    rep.get("disabled_updates") or []
+                )
+                conflict_skills = sum(1 for c in conflicts if c.get("entity_type") == "skill")
+                conflict_domains = sum(1 for c in conflicts if c.get("entity_type") == "domain")
+
+                rep_out = dict(rep)
+                rep_out["pack_name"] = gp["pack_name"]
+                rep_out["total_changes"] = total_changes
+                rep_out["conflict_skills_count"] = conflict_skills
+                rep_out["conflict_domains_count"] = conflict_domains
+                updates.append(rep_out)
+        finally:
+            if staging_root is not None:
+                shutil.rmtree(staging_root, ignore_errors=True)
+
+    return {
+        "checked_count": checked_count,
+        "up_to_date_count": up_to_date_count,
+        "updates": updates,
+        "errors": errors,
+    }
 
 
 def _discover_packs_in_repo(repo_root: Path, subpath: str = "") -> list[tuple[str, Path]]:

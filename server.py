@@ -65,6 +65,7 @@ from lc_engine.ledger import (
 from lc_engine.packs import create_custom_skill, get_packs_dir, load_catalog, save_override, set_pack_disabled
 from lc_engine.sync import (
     apply_github_sync,
+    check_all_github_syncs,
     check_github_sync,
     inspect_github_repo,
     install_packs_from_session,
@@ -968,6 +969,12 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 subpath=body.get("subpath", ""),
             )
             self._send_json(200, {"source": saved})
+            return
+
+        if method == "POST" and path == "/api/admin/sync/check-all":
+            self._require_admin()
+            report = check_all_github_syncs(conn, packs_dir=packs_dir)
+            self._send_json(200, report)
             return
 
         if method == "POST" and path == "/api/admin/sync/check":

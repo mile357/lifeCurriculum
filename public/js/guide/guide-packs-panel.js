@@ -2,8 +2,8 @@
  * LifeCurriculum — Guide Hub: Unified Installed Packs, Inline Domain/Skill Editor & GitHub Sync
  */
 
-import { apiFetch } from "../api.js?v=39";
-import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=39";
+import { apiFetch } from "../api.js?v=40";
+import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=40";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -396,7 +396,7 @@ function openPackUpdateModal(pack, report, onApplied) {
           body.appendChild(
             makeChoiceRow(key, `Hidden Item Updated: ${c.name || key}`, [
               ["keep_disabled", "Keep Hidden"],
-              ["enable_upstream", "Restore & Update"],
+              ["enable_update", "Restore & Update"],
             ])
           );
         });
@@ -457,6 +457,434 @@ function openPackUpdateModal(pack, report, onApplied) {
         );
       };
       renderContent();
+    },
+  });
+}
+
+function openBulkUpdatesDialog(batchReport, onApplied) {
+  const updates = Array.isArray(batchReport?.updates) ? batchReport.updates : [];
+  const errors = Array.isArray(batchReport?.errors) ? batchReport.errors : [];
+  const upToDateCount = Number(batchReport?.up_to_date_count) || 0;
+
+  const selectedIds = new Set(updates.map((u) => u.pack_id));
+  const resolutionsByPack = new Map();
+  for (const u of updates) {
+    const res = {};
+    (u.modified_conflicts || []).forEach((c) => {
+      res[`${c.entity_type}:${c.entity_id}`] = "keep_mine";
+    });
+    (u.disabled_updates || []).forEach((c) => {
+      res[`${c.entity_type}:${c.entity_id}`] = "keep_disabled";
+    });
+    (u.new_items || []).forEach((c) => {
+      res[`${c.entity_type}:${c.entity_id}`] = "add";
+    });
+    (u.removed_upstream || []).forEach((c) => {
+      res[`${c.entity_type}:${c.entity_id}`] = "keep_mine";
+    });
+    resolutionsByPack.set(u.pack_id, res);
+  }
+
+  let step = "select"; // "select" | "resolve"
+  let isApplying = false;
+
+  const getPackConflicts = (u) => {
+    const list = [];
+    (u.modified_conflicts || []).forEach((c) => {
+      list.push({
+        kind: "modified",
+        key: `${c.entity_type}:${c.entity_id}`,
+        entity_type: c.entity_type,
+        name: c.name || c.entity_id,
+      });
+    });
+    (u.disabled_updates || []).forEach((c) => {
+      list.push({
+        kind: "disabled",
+        key: `${c.entity_type}:${c.entity_id}`,
+        entity_type: c.entity_type,
+        name: c.name || c.entity_id,
+      });
+    });
+    (u.removed_upstream || []).forEach((c) => {
+      list.push({
+        kind: "removed",
+        key: `${c.entity_type}:${c.entity_id}`,
+        entity_type: c.entity_type,
+        name: c.name || c.entity_id,
+      });
+    });
+    return list;
+  };
+
+  const formatChangeSummary = (u) => {
+    const parts = [];
+    const clean = (u.clean_updates || []).length;
+    const added = (u.new_items || []).length;
+    const conflicts =
+      (u.modified_conflicts || []).length +
+      (u.disabled_updates || []).length +
+      (u.removed_upstream || []).length;
+    if (clean) parts.push(`${clean} update${clean === 1 ? "" : "s"}`);
+    if (added) parts.push(`${added} new`);
+    if (conflicts) parts.push(`${conflicts} customized`);
+    return parts.join(" · ") || "Updated";
+  };
+
+  openDialogModal({
+    eyebrow: "GitHub Curriculum Updates",
+    title: updates.length > 0 ? "Updates Available" : "Update Check",
+    renderBody: (body, close) => {
+      const applySelectedPacks = async (triggerBtn) => {
+        const chosen = updates.filter((u) => selectedIds.has(u.pack_id));
+        if (chosen.length === 0) return;
+        isApplying = true;
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+        }
+        let succeeded = 0;
+        const failed = [];
+        for (let i = 0; i < chosen.length; i++) {
+          const u = chosen[i];
+          if (triggerBtn) {
+            triggerBtn.textContent = `Updating ${i + 1}/${chosen.length}…`;
+          }
+          try {
+            await apiFetch("/api/admin/sync/apply", {
+              method: "POST",
+              body: {
+                sync_token: u.sync_token,
+                resolutions: resolutionsByPack.get(u.pack_id) || {},
+              },
+            });
+            succeeded += 1;
+          } catch (err) {
+            failed.push(`${u.pack_name || u.pack_id}: ${err.message || "failed"}`);
+          }
+        }
+        isApplying = false;
+        if (failed.length > 0) {
+          showToast(
+            `Updated ${succeeded} pack${succeeded === 1 ? "" : "s"}; ${failed.length} failed (${failed[0]}).`,
+            "error"
+          );
+        } else {
+          showToast(
+            `Updated ${succeeded} pack${succeeded === 1 ? "" : "s"} successfully.`
+          );
+        }
+        close();
+        if (typeof onApplied === "function") await onApplied();
+      };
+
+      const render = () => {
+        clear(body);
+
+        if (step === "select") {
+          const summaryBits = [];
+          if (updates.length > 0) {
+            summaryBits.push(
+              `${updates.length} pack${updates.length === 1 ? "" : "s"} ha${updates.length === 1 ? "s" : "ve"} updates available`
+            );
+          } else {
+            summaryBits.push("No pack updates available");
+          }
+          if (upToDateCount > 0) {
+            summaryBits.push(`${upToDateCount} already up to date`);
+          }
+          body.appendChild(
+            el("p", {
+              class: "muted-copy",
+              text: `${summaryBits.join(" · ")}.`,
+            })
+          );
+
+          if (updates.length > 0) {
+            const allChecked = selectedIds.size === updates.length;
+            const selectAllCb = el("input", {
+              type: "checkbox",
+              "aria-label": "Select all packs",
+            });
+            selectAllCb.checked = allChecked;
+            selectAllCb.indeterminate = selectedIds.size > 0 && !allChecked;
+            selectAllCb.addEventListener("change", () => {
+              if (selectAllCb.checked) {
+                updates.forEach((u) => selectedIds.add(u.pack_id));
+              } else {
+                selectedIds.clear();
+              }
+              render();
+            });
+
+            const tbody = el("tbody");
+            for (const u of updates) {
+              const rowCb = el("input", {
+                type: "checkbox",
+                "aria-label": `Select ${u.pack_name || u.pack_id}`,
+              });
+              rowCb.checked = selectedIds.has(u.pack_id);
+              rowCb.addEventListener("change", () => {
+                if (rowCb.checked) selectedIds.add(u.pack_id);
+                else selectedIds.delete(u.pack_id);
+                render();
+              });
+
+              const curVer = u.local_version || "—";
+              const newVer =
+                u.upstream_version && u.upstream_version !== u.local_version
+                  ? u.upstream_version
+                  : u.upstream_version
+                    ? `${u.upstream_version} (updated)`
+                    : "Updated";
+
+              const conflicts = getPackConflicts(u);
+              const customCell = u.has_customizations
+                ? el("span", {
+                    class: "badge warning",
+                    text: conflicts.length > 0 ? `Yes (${conflicts.length})` : "Yes",
+                    title:
+                      conflicts.length > 0
+                        ? `${conflicts.length} customized item(s) overlap with upstream updates`
+                        : "Pack has local customizations (none conflict with this update)",
+                  })
+                : el("span", { class: "badge subtle", text: "No" });
+
+              const tr = el("tr", {}, [
+                el("td", { style: { width: "36px" } }, [rowCb]),
+                el("td", {}, [
+                  el("div", { style: { fontWeight: "600" }, text: u.pack_name || u.pack_id }),
+                  el("div", { class: "muted-copy", style: { fontSize: "12px" }, text: formatChangeSummary(u) }),
+                ]),
+                el("td", { text: curVer }),
+                el("td", { text: newVer }),
+                el("td", {}, [customCell]),
+              ]);
+              tbody.appendChild(tr);
+            }
+
+            body.appendChild(
+              el("div", { class: "table-scroll-wrap" }, [
+                el("table", { class: "data-table" }, [
+                  el("thead", {}, [
+                    el("tr", {}, [
+                      el("th", { style: { width: "36px" } }, [selectAllCb]),
+                      el("th", { text: "Pack" }),
+                      el("th", { text: "Current" }),
+                      el("th", { text: "New" }),
+                      el("th", { text: "Customized" }),
+                    ]),
+                  ]),
+                  tbody,
+                ]),
+              ])
+            );
+          }
+
+          if (errors.length > 0) {
+            body.appendChild(
+              el("div", { class: "callout-banner warning", style: { marginTop: "10px" } }, [
+                el("strong", {
+                  text: `Could not check ${errors.length} pack${errors.length === 1 ? "" : "s"}:`,
+                }),
+                ...errors.map((e) =>
+                  el("div", {
+                    class: "muted-copy",
+                    style: { fontSize: "13px", marginTop: "4px" },
+                    text: `${e.pack_name || e.pack_id}: ${e.error}`,
+                  })
+                ),
+              ])
+            );
+          }
+
+          const updateBtn = el("button", {
+            type: "button",
+            class: "metro-btn accent",
+            text: selectedIds.size > 0 ? `Update (${selectedIds.size})` : "Update",
+            onClick: async (evt) => {
+              const chosen = updates.filter((u) => selectedIds.has(u.pack_id));
+              if (chosen.length === 0) return;
+              const hasConflicts = chosen.some((u) => getPackConflicts(u).length > 0);
+              if (hasConflicts) {
+                step = "resolve";
+                render();
+                return;
+              }
+              await applySelectedPacks(evt.currentTarget);
+            },
+          });
+          updateBtn.disabled = selectedIds.size === 0 || isApplying;
+
+          body.appendChild(
+            el("div", { class: "card-actions-row", style: { marginTop: "12px" } }, [
+              updates.length > 0 ? updateBtn : null,
+              el("button", {
+                type: "button",
+                class: "metro-btn subtle",
+                text: updates.length > 0 ? "Cancel" : "Close",
+                onClick: close,
+              }),
+            ])
+          );
+          return;
+        }
+
+        // Step 2: Resolve customizations across selected packs
+        const chosen = updates.filter((u) => selectedIds.has(u.pack_id));
+        const packsWithConflicts = chosen
+          .map((u) => ({ pack: u, conflicts: getPackConflicts(u) }))
+          .filter((entry) => entry.conflicts.length > 0);
+
+        let skillCount = 0;
+        let domainCount = 0;
+        let otherCount = 0;
+        for (const { conflicts } of packsWithConflicts) {
+          for (const c of conflicts) {
+            if (c.entity_type === "skill") skillCount += 1;
+            else if (c.entity_type === "domain") domainCount += 1;
+            else otherCount += 1;
+          }
+        }
+        const countBits = [];
+        if (skillCount) countBits.push(`${skillCount} skill${skillCount === 1 ? "" : "s"}`);
+        if (domainCount) countBits.push(`${domainCount} domain${domainCount === 1 ? "" : "s"}`);
+        if (otherCount) countBits.push(`${otherCount} other item${otherCount === 1 ? "" : "s"}`);
+
+        body.appendChild(
+          el("div", { class: "callout-banner info" }, [
+            el("strong", {
+              text: `You have customized ${countBits.join(" and ")} in the selected updates.`,
+            }),
+            el("div", {
+              class: "muted-copy",
+              style: { fontSize: "13px", marginTop: "4px" },
+              text: "Choose whether to keep your version or switch to the updated version for each item, or apply a choice to all at once.",
+            }),
+          ])
+        );
+
+        const setAllChoices = (mode) => {
+          for (const { pack, conflicts } of packsWithConflicts) {
+            const res = resolutionsByPack.get(pack.pack_id) || {};
+            for (const c of conflicts) {
+              if (c.kind === "modified") {
+                res[c.key] = mode === "mine" ? "keep_mine" : "take_upstream";
+              } else if (c.kind === "disabled") {
+                res[c.key] = mode === "mine" ? "keep_disabled" : "enable_update";
+              } else if (c.kind === "removed") {
+                res[c.key] = mode === "mine" ? "keep_mine" : "take_upstream";
+              }
+            }
+            resolutionsByPack.set(pack.pack_id, res);
+          }
+          render();
+        };
+
+        body.appendChild(
+          el("div", { class: "card-actions-row", style: { marginTop: "8px", marginBottom: "8px" } }, [
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle sm",
+              text: "Keep All Mine",
+              onClick: () => setAllChoices("mine"),
+            }),
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle sm",
+              text: "Use All Updated",
+              onClick: () => setAllChoices("upstream"),
+            }),
+          ])
+        );
+
+        for (const { pack, conflicts } of packsWithConflicts) {
+          const res = resolutionsByPack.get(pack.pack_id) || {};
+          body.appendChild(
+            el("h4", {
+              style: { margin: "12px 0 6px", fontSize: "14px" },
+              text: pack.pack_name || pack.pack_id,
+            })
+          );
+          for (const c of conflicts) {
+            const typeLabel =
+              c.entity_type === "skill"
+                ? "Skill"
+                : c.entity_type === "domain"
+                  ? "Domain"
+                  : c.entity_type;
+            const choices =
+              c.kind === "disabled"
+                ? [
+                    ["keep_disabled", "Keep Hidden"],
+                    ["enable_update", "Use Updated"],
+                  ]
+                : c.kind === "removed"
+                  ? [
+                      ["keep_mine", "Keep Mine"],
+                      ["take_upstream", "Remove"],
+                    ]
+                  : [
+                      ["keep_mine", "Keep Mine"],
+                      ["take_upstream", "Use Updated"],
+                    ];
+
+            const btnRow = el("div", { class: "card-actions-row" });
+            choices.forEach(([val, label]) => {
+              btnRow.appendChild(
+                el("button", {
+                  type: "button",
+                  class: `metro-btn sm${res[c.key] === val ? " active" : " subtle"}`,
+                  text: label,
+                  onClick: () => {
+                    res[c.key] = val;
+                    render();
+                  },
+                })
+              );
+            });
+
+            body.appendChild(
+              el("div", { class: "metro-list-item" }, [
+                el("div", { class: "card-actions-row" }, [
+                  el("span", { class: "badge subtle", text: typeLabel }),
+                  el("strong", { text: c.name }),
+                ]),
+                btnRow,
+              ])
+            );
+          }
+        }
+
+        body.appendChild(
+          el("div", { class: "card-actions-row", style: { marginTop: "12px" } }, [
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "← Back",
+              onClick: () => {
+                step = "select";
+                render();
+              },
+            }),
+            el("button", {
+              type: "button",
+              class: "metro-btn accent",
+              text: `Update (${chosen.length})`,
+              onClick: async (evt) => {
+                await applySelectedPacks(evt.currentTarget);
+              },
+            }),
+            el("button", {
+              type: "button",
+              class: "metro-btn subtle",
+              text: "Cancel",
+              onClick: close,
+            }),
+          ])
+        );
+      };
+
+      render();
     },
   });
 }
@@ -1384,18 +1812,54 @@ export function renderInstalledPacksSection({
     }
   }
 
+  const checkUpdatesBtn = el("button", {
+    type: "button",
+    class: "metro-btn subtle sm",
+    text: "Check for Updates",
+    onClick: async () => {
+      checkUpdatesBtn.disabled = true;
+      checkUpdatesBtn.textContent = "Checking…";
+      try {
+        const report = await apiFetch("/api/admin/sync/check-all", {
+          method: "POST",
+          body: {},
+        });
+        const checked = Number(report?.checked_count) || 0;
+        const found = (report?.updates || []).length;
+        const errs = (report?.errors || []).length;
+        if (checked === 0) {
+          showToast("No installed packs have a GitHub source configured.");
+        } else if (found === 0 && errs === 0) {
+          showToast(
+            `All ${checked} synced pack${checked === 1 ? "" : "s"} are up to date.`
+          );
+        } else {
+          openBulkUpdatesDialog(report, onRefresh);
+        }
+      } catch (err) {
+        showToast(err.message || "Could not check for updates.", "error");
+      } finally {
+        checkUpdatesBtn.disabled = false;
+        checkUpdatesBtn.textContent = "Check for Updates";
+      }
+    },
+  });
+
   return el("div", { class: "metro-slot" }, [
     el("div", { class: "slot-header" }, [
       el("div", { class: "slot-title-group" }, [
         el("span", { class: "eyebrow", text: "Modular Curriculum" }),
         el("h3", { class: "slot-title", text: "Installed Packs" }),
       ]),
-      el("button", {
-        type: "button",
-        class: "metro-btn accent sm",
-        text: "+ Install from GitHub",
-        onClick: () => openInstallFromGitHubDialog(onRefresh),
-      }),
+      el("div", { class: "card-actions-row" }, [
+        checkUpdatesBtn,
+        el("button", {
+          type: "button",
+          class: "metro-btn accent sm",
+          text: "+ Install from GitHub",
+          onClick: () => openInstallFromGitHubDialog(onRefresh),
+        }),
+      ]),
     ]),
     listBody,
   ]);

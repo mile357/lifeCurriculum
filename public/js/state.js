@@ -6,7 +6,7 @@ import {
   CANONICAL_THEME_ID,
   DEFAULT_ACCENT_HEX,
   applyThemeAndAccent,
-} from "../theme-engine.js?v=39";
+} from "../theme-engine.js?v=40";
 
 export const appState = {
   user: null,

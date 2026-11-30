@@ -1466,6 +1466,60 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
         cat_synced = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
         self.assertIn("paddle", cat_synced["icons"])
 
+    def test_check_all_github_syncs_reports_versions_and_customizations(self) -> None:
+        # Install a second pack from the same repo to verify multi-pack batch checking
+        _build_pack_tree(self.local_packs / "pack-b", pack_id="pack-b")
+        up_repo = self.root / "multi_upstream"
+        _build_pack_tree(up_repo / "packs" / "demo", pack_id="demo")
+        _build_pack_tree(up_repo / "packs" / "pack-b", pack_id="pack-b")
+
+        # Configure sources for both packs pointing at the same repo
+        sync.save_pack_source(self.conn, "demo", "https://github.com/example/suite", "main", "packs/demo")
+        sync.save_pack_source(self.conn, "pack-b", "https://github.com/example/suite", "main", "packs/pack-b")
+
+        # Baseline sync check/apply so stored hashes match v1.0.0
+        init_batch = sync.check_all_github_syncs(
+            self.conn,
+            packs_dir=self.local_packs,
+            fetcher=lambda _r, _b, _s: up_repo,
+        )
+        self.assertEqual(init_batch["checked_count"], 2)
+        self.assertEqual(init_batch["up_to_date_count"], 2)
+        self.assertEqual(init_batch["updates"], [])
+        self.assertEqual(init_batch["errors"], [])
+
+        # Customize one skill in demo locally AND bump upstream demo to 1.1.0 touching that same skill
+        packs.save_override(
+            self.conn,
+            entity_type="skill",
+            entity_id="d-alpha.one",
+            pack_id="demo",
+            override_data={"summary": "Local custom summary"},
+            packs_dir=self.local_packs,
+        )
+        demo_manifest = json.loads((up_repo / "packs/demo/pack.json").read_text())
+        demo_manifest["version"] = "1.1.0"
+        _write_json(up_repo / "packs/demo/pack.json", demo_manifest)
+        demo_skill = json.loads((up_repo / "packs/demo/domains/d-alpha/skills/one.json").read_text())
+        demo_skill["summary"] = "Upstream v1.1.0 summary"
+        _write_json(up_repo / "packs/demo/domains/d-alpha/skills/one.json", demo_skill)
+
+        # Leave pack-b untouched upstream -> should report up to date while demo reports 1.0.0 -> 1.1.0 + customized
+        batch = sync.check_all_github_syncs(
+            self.conn,
+            packs_dir=self.local_packs,
+            fetcher=lambda _r, _b, _s: up_repo,
+        )
+        self.assertEqual(batch["checked_count"], 2)
+        self.assertEqual(batch["up_to_date_count"], 1)
+        self.assertEqual(len(batch["updates"]), 1)
+        upd = batch["updates"][0]
+        self.assertEqual(upd["pack_id"], "demo")
+        self.assertEqual(upd["local_version"], "1.0.0")
+        self.assertEqual(upd["upstream_version"], "1.1.0")
+        self.assertTrue(upd["has_customizations"])
+        self.assertEqual(upd["conflict_skills_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
