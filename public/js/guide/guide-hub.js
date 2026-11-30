@@ -2,13 +2,13 @@
  * LifeCurriculum — Guide Hub Orchestrator & Team Launch Card
  */
 
-import { apiFetch } from "../api.js?v=37";
-import { appHooks, appState } from "../state.js?v=37";
-import { clear, el, showToast } from "../ui-kit.js?v=37";
-import { renderGuideAuditTab } from "./guide-audit.js?v=37";
-import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=37";
-import { renderGuideOverviewTab } from "./guide-overview.js?v=37";
-import { openPersonDialog } from "./guide-people.js?v=37";
+import { apiFetch } from "../api.js?v=38";
+import { appHooks, appState } from "../state.js?v=38";
+import { clear, el, showToast } from "../ui-kit.js?v=38";
+import { renderGuideAuditTab } from "./guide-audit.js?v=38";
+import { renderGuideCurriculumTab } from "./guide-curriculum.js?v=38";
+import { renderGuideOverviewTab } from "./guide-overview.js?v=38";
+import { openPersonDialog } from "./guide-people.js?v=38";
 
 async function downloadAdminBackup(btn) {
   if (!btn || btn.disabled) return;

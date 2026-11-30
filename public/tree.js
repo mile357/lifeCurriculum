@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=37";
+} from "./badges.js?v=38";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -2512,23 +2512,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
         });
         g.appendChild(crestG);
       } else {
-        const iconG = svgEl("g", {
-          class: "lc-domain-icon",
-          transform: `translate(${-halfW + 10} -12) scale(0.92)`,
+        appendBadgeGlyphToGroup(g, domainPaths, {
+          cx: -halfW + 10 + 12 * 0.92,
+          cy: -12 + 12 * 0.92,
+          scale: 0.92,
+          strokeWidth: 1.9,
+          className: "lc-domain-icon",
         });
-        for (const p of domainPaths) {
-          iconG.appendChild(
-            svgEl("path", {
-              d: p,
-              fill: "none",
-              stroke: "currentColor",
-              "stroke-width": 1.9,
-              "stroke-linecap": "round",
-              "stroke-linejoin": "round",
-            })
-          );
-        }
-        g.appendChild(iconG);
       }
 
       // Title & Stats
@@ -2698,23 +2688,13 @@ export function createSkillTree(containerEl, callbacks = {}) {
         })
       );
 
-      const iconG = svgEl("g", {
-        class: "lc-portal-icon",
-        transform: `translate(${crestCx - 9.5} -9.5) scale(0.79)`,
+      appendBadgeGlyphToGroup(g, getDomainIconPaths(d.icon, d.id, d.badge_icon), {
+        cx: crestCx,
+        cy: 0,
+        scale: 0.79,
+        strokeWidth: 2,
+        className: "lc-portal-icon",
       });
-      for (const p of getDomainIconPaths(d.icon, d.id, d.badge_icon)) {
-        iconG.appendChild(
-          svgEl("path", {
-            d: p,
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": 2,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-          })
-        );
-      }
-      g.appendChild(iconG);
 
       // Short name + 1-line unlock teaser
       const textX = -halfW + 54;

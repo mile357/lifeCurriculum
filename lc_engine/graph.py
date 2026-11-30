@@ -1047,6 +1047,8 @@ def validate_catalog(catalog: dict[str, Any], strict_v2: bool = False) -> list[s
                 errors.append(f"pack '{pid}': missing or empty required field '{field}'.")
         if pack.get("id") and pack.get("id") != pid:
             errors.append(f"pack '{pid}': id '{pack.get('id')}' does not match catalog key '{pid}'.")
+        for ierr in pack.get("icon_errors") or []:
+            errors.append(str(ierr))
 
     domain_skill_counts: dict[str, int] = {did: 0 for did in domains}
     for sk in skills.values():

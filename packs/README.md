@@ -10,6 +10,9 @@ Curriculum packs are self-contained, drop-in folders discovered automatically by
 packs/
 └── <pack-id>/
     ├── pack.json
+    ├── icons/                         # Optional: custom SVG badge emblems (*.svg)
+    │   ├── <icon-name>.svg
+    │   └── <domain-id>.svg
     └── domains/
         └── <domain-id>/
             ├── domain.json
@@ -150,7 +153,32 @@ Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all hal
 
 ---
 
-## 3. Composable `unlock_rules`
+## 3. Custom Pack Badges (`icons/*.svg`)
+
+Packs can ship their own custom badge emblems by placing `.svg` files inside `packs/<pack-id>/icons/`. LifeCurriculum automatically parses and sanitizes each SVG into safe vector geometry and renders it inside the standard Field Atlas / Star Chart circular medal—so custom badges automatically inherit Light/Dark themes, `preview` (2.0) / `solid` (3.0) / `gold` (4.0) styling, and Domain compass rings.
+
+### Naming & Auto-Matching
+Filenames must use lowercase letters, digits, `.`, `_`, or `-` (e.g., `kayak.svg`, `cold-water-safety.svg`, `backcountry-aquatics.svg`).
+
+Icons are resolved in this order:
+- **For a skill**:
+  1. Explicit `"badge_icon": "kayak"` in `<skill-slug>.json` → matches `icons/kayak.svg`
+  2. Auto-match `icons/<domain-id>.<skill-slug>.svg` or `icons/<skill-slug>.svg`
+  3. Built-in emblem or domain icon fallback
+- **For a domain**:
+  1. Explicit `"badge_icon": "kayak"` or `"icon": "kayak"` in `domain.json` → matches `icons/kayak.svg`
+  2. Auto-match `icons/<domain-id>.svg`
+  3. Built-in domain emblem or icon-name fallback
+
+### Authoring Guidelines & Security Limits
+- **Design**: Standard `24×24` single-color line-art SVGs (such as Lucide, Tabler, Heroicons, Figma, or Inkscape exports) look sharpest. Any positive `viewBox` is scaled and centered automatically, and filled monochrome icons (`stroke="none"` with a non-none `fill`) are also supported.
+- **Allowed vector elements**: `<path>`, `<circle>`, `<ellipse>`, `<rect>`, `<line>`, `<polyline>`, `<polygon>`, and `<g>` containers (up to `64` shapes and `64 KB` per file).
+- **Disallowed**: `<script>`, `<foreignObject>`, `<style>`, `<image>`, `<use>`, `<a>`, `on*` event attributes, `href`/`xlink:href`, and `<!DOCTYPE>`/`<!ENTITY>` declarations. Invalid or unsafe SVGs are flagged by `scripts/validate_packs.py`.
+- **GitHub Sync**: When a pack is installed or synced from GitHub (`Guide Hub -> Curriculum & Packs`), `icons/*.svg` files are automatically downloaded, validated, and kept in sync alongside your JSON files. See [`packs/example-extension/icons/kayak.svg`](example-extension/icons/kayak.svg) for a minimal working example.
+
+---
+
+## 4. Composable `unlock_rules`
 
 `unlock_rules` may be `null` (unlocked immediately when parent domain is unlocked) or any recursive combination of:
 - `{"all_of": [ ...rules ]}` — every child rule must pass
@@ -165,7 +193,7 @@ Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all hal
 
 ---
 
-## 4. Local Validation & GitHub Sync
+## 5. Local Validation & GitHub Sync
 
 Validate all packs before sharing or opening a PR:
 

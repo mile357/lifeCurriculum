@@ -1170,6 +1170,7 @@ def build_learner_state(
         "rank_ladder": build_rank_ladder(rpg_summary["level"]),
         "xp_history": xp_history,
         "badges": badge_data["badges"],
+        "custom_icons": catalog.get("icons", {}),
         "celebrations": celebrations_payload,
         "ring_breadth": eval_res.get("ring_breadth", {}),
         "trees": catalog.get("trees", []),

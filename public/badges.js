@@ -975,10 +975,40 @@ export const SKILL_ICON_PATHS = {
 };
 
 /**
- * Resolves a domain.icon string (or keyword) to 24x24 SVG path strings.
+ * Registry of sanitized custom SVG icons loaded from installed packs (`packs/<id>/icons/*.svg`).
+ * Populated via `setCustomIcons(data.custom_icons)` from `/api/state` and `/api/auth/bootstrap-status`.
+ */
+let CUSTOM_ICONS = {};
+
+export function setCustomIcons(iconMap) {
+  if (!iconMap || typeof iconMap !== "object") {
+    CUSTOM_ICONS = {};
+    return;
+  }
+  const next = {};
+  for (const [rawKey, val] of Object.entries(iconMap)) {
+    const k = String(rawKey || "").toLowerCase().trim();
+    if (k && val && typeof val === "object" && Array.isArray(val.shapes) && val.shapes.length > 0) {
+      next[k] = val;
+    }
+  }
+  CUSTOM_ICONS = next;
+}
+
+function lookupCustomIcon(name) {
+  if (!name) return null;
+  const k = String(name).toLowerCase().trim();
+  if (!k) return null;
+  return CUSTOM_ICONS[k] || null;
+}
+
+/**
+ * Resolves a domain.icon string (or keyword) to 24x24 SVG path strings or a custom pack icon.
  */
 export function resolveIconNamePaths(iconName) {
   const key = String(iconName || "").toLowerCase().trim();
+  const custom = lookupCustomIcon(key);
+  if (custom) return custom;
   if (ICON_NAME_PATHS[key]) return ICON_NAME_PATHS[key];
   if (key.includes("cook") || key.includes("fire") || key.includes("food")) return ICON_NAME_PATHS.flame;
   if (key.includes("out") || key.includes("camp") || key.includes("tree") || key.includes("nav")) return ICON_NAME_PATHS.compass;
@@ -1005,28 +1035,52 @@ export function resolveIconNamePaths(iconName) {
 }
 
 /**
- * Resolves a skill's unique 24x24 SVG path strings.
- * Order: explicit skill.badge_icon -> unique SKILL_ICON_PATHS[skillId] -> domain icon fallback.
+ * Resolves a skill's unique emblem (custom pack SVG icon or 24x24 built-in path strings).
+ * Order: explicit skill.badge_icon (custom -> built-in) -> auto-matched custom icon (skillId / slug)
+ *        -> unique SKILL_ICON_PATHS[skillId] -> domain icon fallback.
  */
 export function getSkillBadgePaths(skillId, badgeIcon = null, domainIcon = null) {
   if (badgeIcon) {
+    const customExplicit = lookupCustomIcon(badgeIcon);
+    if (customExplicit) return customExplicit;
     const k = String(badgeIcon).toLowerCase().trim();
     if (SKILL_ICON_PATHS[badgeIcon]) return SKILL_ICON_PATHS[badgeIcon];
     if (ICON_NAME_PATHS[k]) return ICON_NAME_PATHS[k];
   }
-  if (skillId && SKILL_ICON_PATHS[skillId]) {
-    return SKILL_ICON_PATHS[skillId];
+  if (skillId) {
+    const customById = lookupCustomIcon(skillId);
+    if (customById) return customById;
+    const dotIdx = String(skillId).indexOf(".");
+    if (dotIdx > 0) {
+      const customBySlug = lookupCustomIcon(String(skillId).slice(dotIdx + 1));
+      if (customBySlug) return customBySlug;
+    }
+    if (SKILL_ICON_PATHS[skillId]) {
+      return SKILL_ICON_PATHS[skillId];
+    }
   }
   return resolveIconNamePaths(domainIcon);
 }
 
 /**
- * Resolves a domain's 24x24 SVG path strings.
+ * Resolves a domain's emblem (custom pack SVG icon or 24x24 built-in path strings).
+ * Order: explicit badge_icon -> auto-matched custom icon (domainId) -> custom domain.icon
+ *        -> built-in DOMAIN_ICON_PATHS[domainId] -> icon-name fallback.
  */
 export function getDomainBadgePaths(domainId, badgeIcon = null, domainIcon = null) {
   if (badgeIcon) {
+    const customExplicit = lookupCustomIcon(badgeIcon);
+    if (customExplicit) return customExplicit;
     const k = String(badgeIcon).toLowerCase().trim();
     if (ICON_NAME_PATHS[k]) return ICON_NAME_PATHS[k];
+  }
+  if (domainId) {
+    const customById = lookupCustomIcon(domainId);
+    if (customById) return customById;
+  }
+  if (domainIcon) {
+    const customByName = lookupCustomIcon(domainIcon);
+    if (customByName) return customByName;
   }
   if (domainId && DOMAIN_ICON_PATHS[domainId]) {
     return DOMAIN_ICON_PATHS[domainId];
@@ -1035,9 +1089,10 @@ export function getDomainBadgePaths(domainId, badgeIcon = null, domainIcon = nul
 }
 
 /**
- * Appends a centered 24x24 emblem inside an existing SVG <g> container (e.g., Tree Map node).
+ * Appends a centered emblem (built-in 24x24 path array OR sanitized custom pack icon)
+ * inside an existing SVG <g> or <svg> container.
  */
-export function appendBadgeGlyphToGroup(parentG, paths, opts = {}) {
+export function appendBadgeGlyphToGroup(parentG, pathsOrIcon, opts = {}) {
   const {
     cx = 0,
     cy = 0,
@@ -1045,6 +1100,49 @@ export function appendBadgeGlyphToGroup(parentG, paths, opts = {}) {
     strokeWidth = 1.9,
     className = "lc-badge-glyph",
   } = opts;
+
+  if (pathsOrIcon && !Array.isArray(pathsOrIcon) && Array.isArray(pathsOrIcon.shapes)) {
+    const vb = Array.isArray(pathsOrIcon.viewBox) && pathsOrIcon.viewBox.length === 4
+      ? pathsOrIcon.viewBox.map((n) => Number(n) || 0)
+      : [0, 0, 24, 24];
+    const [minX, minY, vw, vh] = vb;
+    const safeW = vw > 0 ? vw : 24;
+    const safeH = vh > 0 ? vh : 24;
+    const maxDim = Math.max(safeW, safeH);
+    const targetSize = 24 * scale;
+    const fitScale = targetSize / maxDim;
+    const tx = cx - (minX + safeW / 2) * fitScale;
+    const ty = cy - (minY + safeH / 2) * fitScale;
+    const isFilled = Boolean(pathsOrIcon.filled);
+    const scaledStroke = (strokeWidth * maxDim) / 24;
+
+    const g = svgEl("g", {
+      class: className,
+      transform: `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${fitScale.toFixed(4)})`,
+    });
+    for (const shape of pathsOrIcon.shapes) {
+      if (!shape || !shape.tag) continue;
+      const attrs = {
+        fill: isFilled ? "currentColor" : "none",
+        stroke: isFilled ? "none" : "currentColor",
+      };
+      if (!isFilled) {
+        attrs["stroke-width"] = scaledStroke.toFixed(2);
+        attrs["stroke-linecap"] = "round";
+        attrs["stroke-linejoin"] = "round";
+      }
+      for (const [ak, av] of Object.entries(shape)) {
+        if (ak !== "tag" && av !== undefined && av !== null) {
+          attrs[ak] = String(av);
+        }
+      }
+      g.appendChild(svgEl(shape.tag, attrs));
+    }
+    parentG.appendChild(g);
+    return g;
+  }
+
+  const paths = Array.isArray(pathsOrIcon) ? pathsOrIcon : [];
   const g = svgEl("g", {
     class: className,
     transform: `translate(${(cx - 12 * scale).toFixed(2)} ${(cy - 12 * scale).toFixed(2)}) scale(${scale})`,

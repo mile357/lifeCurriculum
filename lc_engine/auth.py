@@ -285,7 +285,11 @@ def get_bootstrap_status(
                 "total_badge_count": total_badge_count,
             }
         )
-    return {"needs_setup": len(profiles) == 0, "profiles": profiles}
+    return {
+        "needs_setup": len(profiles) == 0,
+        "profiles": profiles,
+        "custom_icons": catalog.get("icons", {}) if isinstance(catalog, dict) else {},
+    }
 
 
 def bootstrap_admin(conn: sqlite3.Connection, name: str, pin: str) -> Tuple[Dict[str, Any], str]:

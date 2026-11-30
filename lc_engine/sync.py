@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import re
@@ -21,6 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional, Union
 
 from lc_engine.graph import validate_catalog
+from lc_engine.icons import is_valid_icon_name, normalize_icon_name, parse_svg_icon_text
 from lc_engine.packs import (
     compute_content_hash,
     get_packs_dir,
@@ -104,6 +106,28 @@ def _atomic_write_json(path: Path, data: Any) -> None:
                 tmp_path.unlink()
             except OSError:
                 pass
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.tmp.{os.getpid()}.{threading.get_ident()}")
+    try:
+        with tmp_path.open("w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp_path, path)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+def _atomic_write_sync_item(path: Path, entity_type: str, data: Any) -> None:
+    if entity_type == "icon":
+        _atomic_write_text(path, str(data))
+    else:
+        _atomic_write_json(path, data)
 
 
 def _read_json(path: Path) -> Any:
@@ -419,6 +443,28 @@ def _scan_pack_directory(pack_dir: Path) -> tuple[str, dict[str, dict[str, Any]]
                         "hash": compute_content_hash(s_raw),
                         "name": s_raw.get("name") or sid,
                     }
+
+    icons_dir = pack_dir / "icons"
+    if icons_dir.is_dir():
+        for ifile in sorted(icons_dir.glob("*.svg")):
+            if ifile.name.startswith(".") or not ifile.is_file():
+                continue
+            icon_key = normalize_icon_name(ifile.stem)
+            if not is_valid_icon_name(icon_key):
+                raise ValueError(
+                    f"Invalid icon filename '{ifile.name}' in {pack_dir.name}/icons/."
+                )
+            svg_text = ifile.read_text(encoding="utf-8")
+            parse_svg_icon_text(svg_text, label=ifile.name)
+            rel = f"icons/{ifile.name}"
+            items[rel] = {
+                "rel_path": rel,
+                "entity_type": "icon",
+                "entity_id": icon_key,
+                "data": svg_text,
+                "hash": hashlib.sha256(svg_text.encode("utf-8")).hexdigest(),
+                "name": f"Icon: {icon_key}",
+            }
 
     return pack_id, items
 
@@ -867,7 +913,7 @@ def apply_github_sync(
             target_file = _resolve_contained(pack_dir, rel_path)
 
             if cat == "clean_updates":
-                _atomic_write_json(target_file, item["upstream_data"])
+                _atomic_write_sync_item(target_file, etype, item["upstream_data"])
                 next_hashes[rel_path] = item["upstream_hash"]
                 applied_clean += 1
                 updated += 1
@@ -879,7 +925,7 @@ def apply_github_sync(
                 action = choice or "keep_mine"
                 applied_resolutions += 1
                 if action == "take_upstream":
-                    _atomic_write_json(target_file, item["upstream_data"])
+                    _atomic_write_sync_item(target_file, etype, item["upstream_data"])
                     next_hashes[rel_path] = item["upstream_hash"]
                     if etype in ("domain", "skill"):
                         if item["disabled"]:
@@ -956,11 +1002,11 @@ def apply_github_sync(
                     )
 
             elif cat == "new_items":
-                default_new = "add" if etype == "pack" else "skip"
+                default_new = "add" if etype in ("pack", "icon") else "skip"
                 action = choice or default_new
                 applied_resolutions += 1
                 if action == "add":
-                    _atomic_write_json(target_file, item["upstream_data"])
+                    _atomic_write_sync_item(target_file, etype, item["upstream_data"])
                     next_hashes[rel_path] = item["upstream_hash"]
                     added += 1
                 elif action == "skip":

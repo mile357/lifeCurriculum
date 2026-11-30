@@ -2,10 +2,10 @@
  * LifeCurriculum — Guide Hub: Curriculum & Sync (Unified Installed Packs View)
  */
 
-import { apiFetch } from "../api.js?v=37";
-import { appState } from "../state.js?v=37";
-import { clear, el } from "../ui-kit.js?v=37";
-import { renderInstalledPacksSection } from "./guide-packs-panel.js?v=37";
+import { apiFetch } from "../api.js?v=38";
+import { appState } from "../state.js?v=38";
+import { clear, el } from "../ui-kit.js?v=38";
+import { renderInstalledPacksSection } from "./guide-packs-panel.js?v=38";
 
 export async function renderGuideCurriculumTab(container) {
   const [curr, srcData] = await Promise.all([

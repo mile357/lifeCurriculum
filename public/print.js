@@ -6,7 +6,7 @@ import {
   HALF_STEP_GUIDE,
   RESOURCE_MODALITY_LABELS,
   isSafeHttpsUrl,
-} from "./js/constants.js?v=37";
+} from "./js/constants.js?v=38";
 
 function escHtml(value) {
   return String(value == null ? "" : value)

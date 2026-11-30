@@ -2,15 +2,15 @@
  * LifeCurriculum — Guide Hub: Contextual Level Check Review Modal
  */
 
-import { apiFetch } from "../api.js?v=37";
+import { apiFetch } from "../api.js?v=38";
 import {
   LEVELS_ALL,
   QUIZ_LEVELS,
   clampQuizLevel,
   formatDate,
   formatLevel,
-} from "../constants.js?v=37";
-import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=37";
+} from "../constants.js?v=38";
+import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=38";
 
 export function openPlacementReviewModal(submissions, { learnerName = "", onReviewed } = {}) {
   const queue = Array.isArray(submissions) ? [...submissions] : [];

@@ -18,6 +18,11 @@ from lc_engine.graph import (
     validate_skill_resources,
     validate_skill_type,
 )
+from lc_engine.icons import (
+    is_valid_icon_name,
+    normalize_icon_name,
+    parse_svg_icon_file,
+)
 
 try:
     from lc_engine.db import DB_LOCK
@@ -410,6 +415,11 @@ def _compute_packs_fingerprint(base_dir: Path) -> tuple[tuple[str, int, int], ..
                     for sfile in sorted(sdir.glob("*.json")):
                         if not sfile.name.startswith("."):
                             candidates.append(sfile)
+        icons_root = pdir / "icons"
+        if icons_root.is_dir():
+            for ifile in sorted(icons_root.glob("*.svg")):
+                if not ifile.name.startswith("."):
+                    candidates.append(ifile)
         for fpath in candidates:
             try:
                 st = fpath.stat()
@@ -439,6 +449,8 @@ def _scan_raw_packs_from_disk(base_dir: Path) -> dict[str, Any]:
             staged_domains: list[tuple[str, dict[str, Any], str]] = []
             staged_quizzes: list[tuple[str, dict[str, Any], str]] = []
             staged_skills: list[tuple[str, str, dict[str, Any], str]] = []
+            staged_icons: dict[str, dict[str, Any]] = {}
+            staged_icon_errors: list[str] = []
             staged_domain_ids: set[str] = set()
             staged_quiz_ids: set[str] = set()
             staged_skill_ids: set[str] = set()
@@ -515,6 +527,41 @@ def _scan_raw_packs_from_disk(base_dir: Path) -> dict[str, Any]:
                             skill_domain_id = str(s_raw.get("domain_id") or ddir.name)
                             staged_skill_ids.add(skill_id)
                             staged_skills.append((skill_id, skill_domain_id, s_raw, disk_hash))
+
+            icons_root = pdir / "icons"
+            if icons_root.is_dir():
+                for ifile in sorted(icons_root.glob("*.svg")):
+                    if ifile.name.startswith(".") or not ifile.is_file():
+                        continue
+                    icon_key = normalize_icon_name(ifile.stem)
+                    if not is_valid_icon_name(icon_key):
+                        err_msg = (
+                            f"Pack '{pack_id}' icon '{ifile.name}': filename must use "
+                            "lowercase letters, digits, '.', '_', or '-'."
+                        )
+                        staged_icon_errors.append(err_msg)
+                        pack_warnings.append(
+                            {
+                                "code": "invalid_pack_icon",
+                                "pack_id": pack_id,
+                                "entity_id": ifile.name,
+                                "message": err_msg,
+                            }
+                        )
+                        continue
+                    try:
+                        staged_icons[icon_key] = parse_svg_icon_file(ifile)
+                    except (OSError, ValueError) as exc:
+                        err_msg = f"Pack '{pack_id}' icon '{ifile.name}': {exc}"
+                        staged_icon_errors.append(err_msg)
+                        pack_warnings.append(
+                            {
+                                "code": "invalid_pack_icon",
+                                "pack_id": pack_id,
+                                "entity_id": ifile.name,
+                                "message": err_msg,
+                            }
+                        )
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             warnings.append(
                 {
@@ -542,6 +589,8 @@ def _scan_raw_packs_from_disk(base_dir: Path) -> dict[str, Any]:
                 "domains": staged_domains,
                 "quizzes": staged_quizzes,
                 "skills": staged_skills,
+                "icons": staged_icons,
+                "icon_errors": staged_icon_errors,
             }
         )
 
@@ -655,6 +704,8 @@ def load_catalog(
         pack_entry["ring_horizon_label"] = str(pack_raw.get("ring_horizon_label") or "").strip()
         pack_entry["domain_count"] = len(pinfo["domains"])
         pack_entry["skill_count"] = len(pinfo["skills"])
+        pack_entry["icon_count"] = len(pinfo.get("icons") or {})
+        pack_entry["icon_errors"] = list(pinfo.get("icon_errors") or [])
         pack_entry["base_hash"] = pinfo["pack_hash"]
         packs_all[pack_id] = pack_entry
 
@@ -755,11 +806,20 @@ def load_catalog(
     }
     trees = compute_trees(packs_all, enabled_domains_for_trees)
 
+    icons_out: dict[str, dict[str, Any]] = {}
+    for pinfo in raw_data["packs"]:
+        pid = pinfo["pack_id"]
+        if not include_disabled and pid not in packs:
+            continue
+        for ikey, idata in (pinfo.get("icons") or {}).items():
+            icons_out[ikey] = copy.deepcopy(idata)
+
     return {
         "packs": packs,
         "domains": domains,
         "skills": skills,
         "quizzes": quizzes,
+        "icons": icons_out,
         "trees": trees,
         "disabled_pack_ids": disabled_pack_ids,
         "disabled_domain_ids": disabled_domain_ids,

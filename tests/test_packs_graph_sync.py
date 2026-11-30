@@ -1376,6 +1376,96 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
                 f"Expected ring validation error for {bad_ring!r}, got {errs}",
             )
 
+    def test_custom_pack_svg_icons_sanitize_load_validate_and_sync(self) -> None:
+        from lc_engine import icons as lc_icons
+
+        # 1. Valid stroke & filled SVGs parse cleanly into safe primitives
+        valid_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" '
+            'fill="none" stroke="currentColor">'
+            '<title>Custom Kayak</title>'
+            '<g><path d="M4 20c5-4 19-4 24 0Z"/><circle cx="16" cy="10" r="3"/></g>'
+            '</svg>'
+        )
+        parsed = lc_icons.parse_svg_icon_text(valid_svg, label="kayak.svg")
+        self.assertEqual(parsed["viewBox"], ["0", "0", "32", "32"])
+        self.assertFalse(parsed["filled"])
+        self.assertEqual(len(parsed["shapes"]), 2)
+        self.assertEqual(parsed["shapes"][0]["tag"], "path")
+        self.assertEqual(parsed["shapes"][1]["tag"], "circle")
+
+        filled_svg = (
+            '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none">'
+            '<polygon points="12,2 22,20 2,20"/>'
+            '</svg>'
+        )
+        parsed_filled = lc_icons.parse_svg_icon_text(filled_svg, label="tri.svg")
+        self.assertTrue(parsed_filled["filled"])
+        self.assertEqual(parsed_filled["shapes"][0]["tag"], "polygon")
+
+        # 2. Malicious / malformed SVGs are rejected
+        bad_svgs = [
+            '<svg viewBox="0 0 24 24"><script>alert(1)</script><path d="M0 0h24"/></svg>',
+            '<svg viewBox="0 0 24 24"><path d="M0 0h24" onload="alert(1)"/></svg>',
+            '<!DOCTYPE svg [<!ENTITY xxe "boom">]><svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>',
+            '<svg viewBox="0 0 24 24"><foreignObject><div>hi</div></foreignObject></svg>',
+            '<svg viewBox="0 0 24 24"></svg>',
+        ]
+        for bad in bad_svgs:
+            with self.assertRaises(ValueError):
+                lc_icons.parse_svg_icon_text(bad, label="bad.svg")
+
+        # 3. Pack loader discovers icons/*.svg, invalidates cache, and surfaces errors in validate_catalog
+        icons_dir = self.local_packs / "demo" / "icons"
+        icons_dir.mkdir(parents=True, exist_ok=True)
+        (icons_dir / "kayak.svg").write_text(valid_svg, encoding="utf-8")
+
+        cat = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
+        self.assertIn("kayak", cat["icons"])
+        self.assertEqual(cat["packs"]["demo"]["icon_count"], 1)
+        self.assertEqual(graph.validate_catalog(cat), [])
+
+        # Unsafe SVG in pack icons/ surfaces as validation error without crashing catalog load
+        (icons_dir / "evil.svg").write_text(bad_svgs[0], encoding="utf-8")
+        cat_bad = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
+        self.assertNotIn("evil", cat_bad["icons"])
+        errs = graph.validate_catalog(cat_bad)
+        self.assertTrue(any("evil.svg" in e for e in errs))
+        (icons_dir / "evil.svg").unlink()
+
+        # 4. 3-way GitHub sync tracks and applies new/updated icons/*.svg
+        up_icons = self.upstream_root / "icons"
+        up_icons.mkdir(parents=True, exist_ok=True)
+        (up_icons / "kayak.svg").write_text(valid_svg, encoding="utf-8")
+        (up_icons / "paddle.svg").write_text(filled_svg, encoding="utf-8")
+
+        sync.save_pack_source(
+            self.conn,
+            "demo",
+            "https://github.com/example/demo",
+            "main",
+            "",
+        )
+        preview = sync.check_github_sync(
+            self.conn,
+            pack_id="demo",
+            packs_dir=self.local_packs,
+            fetcher=lambda _r, _b, _s: self.upstream_root,
+        )
+        new_paths = [it["rel_path"] for it in preview["new_items"]]
+        self.assertIn("icons/paddle.svg", new_paths)
+
+        applied = sync.apply_github_sync(
+            self.conn,
+            preview["sync_token"],
+            resolutions={},
+            packs_dir=self.local_packs,
+        )
+        self.assertGreaterEqual(applied["added"], 1)
+        self.assertTrue((icons_dir / "paddle.svg").is_file())
+        cat_synced = packs.load_catalog(self.conn, packs_dir=self.local_packs, include_disabled=False)
+        self.assertIn("paddle", cat_synced["icons"])
+
 
 if __name__ == "__main__":
     unittest.main()
