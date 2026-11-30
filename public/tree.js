@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=38";
+} from "./badges.js?v=39";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -439,11 +439,14 @@ function computeConstellationLayout(state) {
   // Compute compact, zero-overlap dynamic radii per ring (scales to arbitrary N rings)
   const ringMetrics = {};
   let prevOuterR = 72;
+  const maxCardHalfW = Math.max(MEDALLION_W, PORTAL_W) / 2;
+  const skillStartClearance = maxCardHalfW + NODE_R + 30;
 
   for (const r of activeRings) {
     const rDomains = domainsByRing[r] || [];
     const count = rDomains.length;
-    const baseGap = r === 1 ? 78 : r === 2 ? 98 : 110;
+    // Account for horizontal medallion/portal half-width + previous ring's outer skill labels
+    const baseGap = r === 1 ? MEDALLION_W / 2 + 24 : maxCardHalfW + 56;
     const bandMinWidth = r === 1 ? 185 : r === 2 ? 215 : 245;
     const slotW = Math.max(MEDALLION_W, PORTAL_W) + 32;
     const minMedallionCircum = count > 1 ? count * slotW : 0;
@@ -465,7 +468,10 @@ function computeConstellationLayout(state) {
       maxTierNodes += Math.max(1, domainMaxTier);
     }
 
-    const skillStartR = Math.max(medallionR + 72, (maxTierNodes * 82) / (2 * Math.PI));
+    const skillStartR = Math.max(
+      medallionR + skillStartClearance,
+      (maxTierNodes * 82) / (2 * Math.PI)
+    );
     const bandWidth = Math.max(bandMinWidth, maxDepthInRing * 84);
     const skillEndR = skillStartR + bandWidth;
 
@@ -1006,7 +1012,7 @@ function computeVisibilityProjection(layout, state, viewMode) {
       if ((unlockedCountByRing[outermostVisibleRing] || 0) > 0) {
         atmosphericHorizonR = om.skillEndR + 110;
       } else {
-        atmosphericHorizonR = om.medallionR + 96;
+        atmosphericHorizonR = om.medallionR + PORTAL_W / 2 + 36;
       }
     } else {
       atmosphericHorizonR = layout.ringMetrics[firstHiddenOuterRing]?.medallionR || 430;

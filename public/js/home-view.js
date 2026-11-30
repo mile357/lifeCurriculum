@@ -2,11 +2,11 @@
  * LifeCurriculum — Learner Home Dashboard, Focus Slots & Celebrations
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=38";
-import { apiFetch } from "./api.js?v=38";
-import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=38";
-import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=38";
-import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=38";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=39";
+import { apiFetch } from "./api.js?v=39";
+import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=39";
+import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=39";
+import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=39";
 import {
   appHooks,
   appState,
@@ -16,8 +16,8 @@ import {
   isViewingOwnLearnerState,
   prefersReducedMotion,
   registerSessionResetHook,
-} from "./state.js?v=38";
-import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=38";
+} from "./state.js?v=39";
+import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=39";
 
 export async function acknowledgeCelebrations(scope, sourceSkillIds = null) {
   if (!isViewingOwnLearnerState()) return;
