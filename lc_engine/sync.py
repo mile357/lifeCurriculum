@@ -1154,7 +1154,7 @@ def check_all_github_syncs(
         repo_root: Optional[Path] = None
         try:
             if fetcher is None:
-                staging_root, repo_root, _, _, _, _ = _download_github_repo(
+                staging_root, repo_root, _, _, _, _ = _download_github_repo_root(
                     group_repo, group_branch, ""
                 )
         except Exception as exc:

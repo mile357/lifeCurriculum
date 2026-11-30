@@ -1520,6 +1520,21 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
         self.assertTrue(upd["has_customizations"])
         self.assertEqual(upd["conflict_skills_count"], 1)
 
+        # Also exercise the fetcher=None path (grouping by repo/branch via _download_github_repo_root)
+        from unittest import mock
+
+        with mock.patch.object(
+            sync,
+            "_download_github_repo_root",
+            return_value=(None, up_repo, "https://github.com/example/suite", "main", "", "abc1234"),
+        ) as dl_spy:
+            batch_dl = sync.check_all_github_syncs(self.conn, packs_dir=self.local_packs)
+            # Both packs share the same repo+branch -> downloaded exactly ONCE
+            self.assertEqual(dl_spy.call_count, 1)
+            self.assertEqual(batch_dl["errors"], [])
+            self.assertEqual(batch_dl["checked_count"], 2)
+            self.assertEqual(len(batch_dl["updates"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
