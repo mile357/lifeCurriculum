@@ -123,7 +123,7 @@ docker compose exec -it lifecurriculum python3 scripts/reset_pin.py --user "Mom"
 
 LifeCurriculum was co-architected with AI assistance and intentionally held to two strict standards: **zero-dependency software craft** and **evidence-based learning design**.
 
-- **Pedagogy & UX Review Panels**: Every major curriculum, interaction, and architectural decision was stress-tested against structured review lenses inspired by **Robert Marzano** (0.0–4.0 mastery scales & prerequisite DAGs), **Dr. Thomas Gordon** (P.E.T./T.E.T. mutual respect and non-authoritarian framing), **BJ Fogg** (low-friction behavior design & honest celebration of progress), and **Steve Krug** (*"Content, Not Chrome"* usability). You can read the full design playbook in [`WORKING_WITH_JOSH.md`](WORKING_WITH_JOSH.md).
+- **Pedagogy & UX Review Panels**: Every major curriculum, interaction, and architectural decision was stress-tested against structured review lenses inspired by **Robert Marzano** (0.0–4.0 mastery scales & prerequisite DAGs), **Dr. Thomas Gordon** (P.E.T./T.E.T. mutual respect and non-authoritarian framing), **BJ Fogg** (low-friction behavior design & honest celebration of progress), and **Steve Krug** (*"Content, Not Chrome"* usability). You can read the full design playbook in [SoftwarePrinter](https://github.com/mile357/SoftwarePrinter).
 - **Zero-Dependency, Modular Architecture**: The backend is a focused Python 3 standard-library server backed by SQLite in WAL mode (`server.py` + `lc_engine/`). The frontend is native ES modules + vanilla CSS/SVG (`public/js/` + `public/tree.js`) with no bundler, no framework churn, and clean module boundaries.
 
 ---
