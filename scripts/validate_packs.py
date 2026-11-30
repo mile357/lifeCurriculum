@@ -60,11 +60,11 @@ def main(argv: list[str] | None = None) -> int:
     if not packs:
         errors.append(f"No curriculum packs found in {packs_dir}.")
 
-    ring_counts = {1: 0, 2: 0, 3: 0}
+    ring_counts: dict[int, int] = {}
     for dom in domains.values():
         r = dom.get("ring")
-        if r in ring_counts:
-            ring_counts[r] += 1
+        if isinstance(r, int) and not isinstance(r, bool) and r >= 1:
+            ring_counts[r] = ring_counts.get(r, 0) + 1
 
     ring1_domains = {did for did, dom in domains.items() if dom.get("ring") == 1}
     ring1_root_skills = sorted(
@@ -94,10 +94,10 @@ def main(argv: list[str] | None = None) -> int:
         f"Packs ({len(packs)})      : "
         + (", ".join(f"{p['id']}@{p.get('version', '?')}" for p in packs.values()) or "none")
     )
-    print(
-        f"Domains ({len(domains)})    : "
-        f"Ring 1={ring_counts[1]}, Ring 2={ring_counts[2]}, Ring 3={ring_counts[3]}"
-    )
+    ring_summary = ", ".join(
+        f"Ring {r}={ring_counts[r]}" for r in sorted(ring_counts)
+    ) or "none"
+    print(f"Domains ({len(domains)})    : {ring_summary}")
     print(f"Skills ({len(skills)})")
     print(
         f"Ring 1 roots    : {len(ring1_root_skills)} Day-1 unlocked root skills"

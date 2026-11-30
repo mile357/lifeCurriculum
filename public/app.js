@@ -6,22 +6,22 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=36";
-import { createSkillTree } from "./tree.js?v=36";
-import { renderGuideHub } from "./js/guide/guide-hub.js?v=36";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=36";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=36";
+} from "./theme-engine.js?v=37";
+import { createSkillTree } from "./tree.js?v=37";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=37";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=37";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=37";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=36";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=36";
-import { openQuizModal } from "./js/quiz-modal.js?v=36";
+} from "./js/home-view.js?v=37";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=37";
+import { openQuizModal } from "./js/quiz-modal.js?v=37";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=36";
+} from "./js/settings-flyout.js?v=37";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -29,15 +29,15 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=36";
-import { maybeLaunchFirstTimeTour } from "./js/tour-and-help.js?v=36";
+} from "./js/state.js?v=37";
+import { maybeLaunchFirstTimeTour } from "./js/tour-and-help.js?v=37";
 import {
   clear,
   closeModal,
   el,
   modalStack,
   showToast,
-} from "./js/ui-kit.js?v=36";
+} from "./js/ui-kit.js?v=37";
 
 // ============================================================================
 // Learner State & Tree Lifecycle

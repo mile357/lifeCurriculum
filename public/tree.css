@@ -922,6 +922,20 @@
   pointer-events: none;
 }
 
+@media (max-width: 720px) {
+  .lc-tree-ring-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: calc(100% - 56px);
+    pointer-events: auto;
+  }
+
+  .lc-tree-ring-pills::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Progressive Ring Pills (Roots with dots; Practical & Adulthood appear as unlocked) */
 .lc-tree-ring-pill {
   display: inline-flex;

@@ -6,8 +6,8 @@
  * - Exposes manual launchers for both Quick Tour and Comprehensive Help from Settings (•••).
  */
 
-import { appState } from "./state.js?v=36";
-import { clear, el, modalStack, openDialogModal } from "./ui-kit.js?v=36";
+import { appState } from "./state.js?v=37";
+import { clear, el, modalStack, openDialogModal } from "./ui-kit.js?v=37";
 
 const TOUR_STORAGE_PREFIX = "lc_tour_seen_v1_";
 

@@ -2,8 +2,8 @@
  * LifeCurriculum — Guide Hub: Person & PIN Dialog Helpers
  */
 
-import { apiFetch } from "../api.js?v=36";
-import { confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=36";
+import { apiFetch } from "../api.js?v=37";
+import { confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=37";
 
 export function confirmDeletePerson(user, onDeleted) {
   confirmActionDialog({

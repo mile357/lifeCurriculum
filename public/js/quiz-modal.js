@@ -2,8 +2,8 @@
  * LifeCurriculum — Domain Placement Check & Instant Shine Modal
  */
 
-import { apiFetch } from "./api.js?v=36";
-import { getGuideProfiles } from "./auth-views.js?v=36";
+import { apiFetch } from "./api.js?v=37";
+import { getGuideProfiles } from "./auth-views.js?v=37";
 import {
   QUIZ_LEVELS,
   clampQuizLevel,
@@ -12,16 +12,16 @@ import {
   scoreSkillCheck,
   shuffleQuestionOptions,
   xpForLevel,
-} from "./constants.js?v=36";
-import { renderHomeView } from "./home-view.js?v=36";
-import { openSkillModal } from "./modals.js?v=36";
+} from "./constants.js?v=37";
+import { renderHomeView } from "./home-view.js?v=37";
+import { openSkillModal } from "./modals.js?v=37";
 import {
   appHooks,
   appState,
   getDomainById,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=36";
+} from "./state.js?v=37";
 import {
   clear,
   closeModal,
@@ -29,7 +29,7 @@ import {
   el,
   openModal,
   showToast,
-} from "./ui-kit.js?v=36";
+} from "./ui-kit.js?v=37";
 
 export function getShineTierLabel(level) {
   const lvl = clampQuizLevel(level);

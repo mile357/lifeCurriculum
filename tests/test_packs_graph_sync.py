@@ -591,7 +591,7 @@ class TestPacksAndGraph(unittest.TestCase):
         bad_cat = copy.deepcopy(cat)
         bad_cat["domains"]["r3-adult"]["unlock_rules"] = {
             "all_of": [
-                {"type": "ring_breadth", "ring": 4, "min_level": 2.3, "count_per_domain": 0, "core_only": "yes"}
+                {"type": "ring_breadth", "ring": 0, "min_level": 2.3, "count_per_domain": 0, "core_only": "yes"}
             ]
         }
         errs = graph.validate_catalog(bad_cat)
@@ -1260,6 +1260,121 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
             cat4 = packs.load_catalog(self.conn, packs_dir=self.local_packs)
             self.assertEqual(spy.call_count, 2)
             self.assertEqual(cat4["skills"][target_sid]["name"], "Skill One Updated")
+
+    def test_arbitrary_n_rings_validation_and_breadth_rules(self) -> None:
+        base_scale = {
+            "2.0": {"label": "Foundational", "criteria": ["Knows basics"]},
+            "3.0": {"label": "Mastery", "criteria": ["Does it independently"]},
+            "4.0": {"label": "Transfer", "criteria": ["Teaches others"]},
+        }
+        catalog = {
+            "packs": {"p1": {"id": "p1", "name": "Five Ring Pack", "version": "1.0.0", "enabled": True}},
+            "domains": {
+                "d1": {
+                    "id": "d1",
+                    "pack_id": "p1",
+                    "name": "Ring 1 Domain",
+                    "short_name": "R1",
+                    "description": "Foundations",
+                    "ring": 1,
+                    "order": 1,
+                    "enabled": True,
+                    "unlock_rules": None,
+                },
+                "d4": {
+                    "id": "d4",
+                    "pack_id": "p1",
+                    "name": "Ring 4 Domain",
+                    "short_name": "R4",
+                    "description": "Fourth ring specialization",
+                    "ring": 4,
+                    "order": 1,
+                    "enabled": True,
+                    "unlock_rules": {"type": "skill_min", "skill_id": "d1.s1", "min_level": 2.0},
+                },
+                "d5": {
+                    "id": "d5",
+                    "pack_id": "p1",
+                    "name": "Ring 5 Capstone",
+                    "short_name": "R5",
+                    "description": "Fifth ring capstone",
+                    "ring": 5,
+                    "order": 1,
+                    "enabled": True,
+                    "unlock_rules": {
+                        "type": "ring_breadth",
+                        "ring": 4,
+                        "min_level": 2.0,
+                        "count_per_domain": 1,
+                        "core_only": False,
+                    },
+                },
+            },
+            "skills": {
+                "d1.s1": {
+                    "id": "d1.s1",
+                    "domain_id": "d1",
+                    "pack_id": "p1",
+                    "name": "Root Skill",
+                    "summary": "Start here",
+                    "order": 1,
+                    "enabled": True,
+                    "unlock_rules": None,
+                    "scale": base_scale,
+                },
+                "d4.s1": {
+                    "id": "d4.s1",
+                    "domain_id": "d4",
+                    "pack_id": "p1",
+                    "name": "Ring 4 Skill",
+                    "summary": "Tier 4 skill",
+                    "order": 1,
+                    "enabled": True,
+                    "unlock_rules": None,
+                    "scale": base_scale,
+                },
+                "d5.s1": {
+                    "id": "d5.s1",
+                    "domain_id": "d5",
+                    "pack_id": "p1",
+                    "name": "Ring 5 Skill",
+                    "summary": "Tier 5 skill",
+                    "order": 1,
+                    "enabled": True,
+                    "unlock_rules": None,
+                    "scale": base_scale,
+                },
+            },
+            "quizzes": {},
+        }
+
+        # Valid 5-ring catalog passes validation cleanly
+        self.assertEqual(graph.validate_catalog(catalog), [])
+
+        # Day 1: d4 and d5 locked
+        ev0 = graph.evaluate_learner_graph(catalog, {})
+        self.assertIn("d1", ev0["unlocked_domains"])
+        self.assertNotIn("d4", ev0["unlocked_domains"])
+        self.assertNotIn("d5", ev0["unlocked_domains"])
+
+        # After d1.s1 reaches 2.0: d4 unlocks, d5 still gated by Ring 4 breadth
+        ev1 = graph.evaluate_learner_graph(catalog, {"d1.s1": 2.0})
+        self.assertIn("d4", ev1["unlocked_domains"])
+        self.assertNotIn("d5", ev1["unlocked_domains"])
+
+        # After d4.s1 reaches 2.0: Ring 4 breadth satisfied -> d5 unlocks
+        ev2 = graph.evaluate_learner_graph(catalog, {"d1.s1": 2.0, "d4.s1": 2.0})
+        self.assertIn("d5", ev2["unlocked_domains"])
+
+        # Boundary checks: ring 0, negative, > MAX_RING, and bool rejected
+        for bad_ring in (0, -1, graph.MAX_RING + 1, True):
+            bad_cat = json.loads(json.dumps(catalog))
+            bad_cat["domains"]["d4"]["ring"] = bad_ring
+            errs = graph.validate_catalog(bad_cat)
+            self.assertTrue(
+                any("domain 'd4': 'ring'" in e for e in errs),
+                f"Expected ring validation error for {bad_ring!r}, got {errs}",
+            )
 
 
 if __name__ == "__main__":

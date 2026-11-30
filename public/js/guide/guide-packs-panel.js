@@ -2,8 +2,8 @@
  * LifeCurriculum — Guide Hub: Unified Installed Packs, Inline Domain/Skill Editor & GitHub Sync
  */
 
-import { apiFetch } from "../api.js?v=36";
-import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=36";
+import { apiFetch } from "../api.js?v=37";
+import { clear, confirmActionDialog, el, openDialogModal, showToast } from "../ui-kit.js?v=37";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

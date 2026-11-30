@@ -13,10 +13,16 @@ _VALID_SKILL_TYPES = {"capability", "habit"}
 _VALID_RESOURCE_TYPES = {"book", "video", "guide", "interactive"}
 _VALID_AGE_BANDS = {"8-12", "12-18", "all-ages"}
 _VALID_RESOURCE_LEVELS = {"2.0", "3.0", "4.0"}
+MIN_RING = 1
+MAX_RING = 20
 
 
 def _is_number(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _is_valid_ring(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool) and MIN_RING <= val <= MAX_RING
 
 
 def is_empty_unlock_rule(rule: Any) -> bool:
@@ -321,7 +327,7 @@ def _eval_rule_node(
 
     if rtype == "ring_breadth":
         ring_val = rule.get("ring")
-        if isinstance(ring_val, bool) or not isinstance(ring_val, int) or ring_val not in (1, 2, 3):
+        if not _is_valid_ring(ring_val):
             return False, [f"Invalid ring_breadth ring: {ring_val!r}"]
         try:
             min_lvl = float(rule.get("min_level") or 0.0)
@@ -606,7 +612,7 @@ def _collect_rule_deps(
         deps.append(("domain", str(rule["domain_id"])))
     elif rtype == "ring_breadth" and domains is not None:
         ring_val = rule.get("ring")
-        if not isinstance(ring_val, bool) and isinstance(ring_val, int) and ring_val in (1, 2, 3):
+        if _is_valid_ring(ring_val):
             core_only = rule.get("core_only", True)
             if core_only is None:
                 core_only = True
@@ -788,9 +794,9 @@ def _validate_rule_schema(
         count_per = rule.get("count_per_domain")
         core_only = rule.get("core_only", True)
         pack_id_val = rule.get("pack_id")
-        if isinstance(ring_val, bool) or not isinstance(ring_val, int) or ring_val not in (1, 2, 3):
+        if not _is_valid_ring(ring_val):
             errors.append(
-                f"{context_label}: ring_breadth 'ring' must be integer 1, 2, or 3 (got {ring_val!r})."
+                f"{context_label}: ring_breadth 'ring' must be an integer between {MIN_RING} and {MAX_RING} (got {ring_val!r})."
             )
         if not _is_number(min_lvl) or float(min_lvl) not in _VALID_HALF_STEPS:
             errors.append(
@@ -1058,8 +1064,10 @@ def validate_catalog(catalog: dict[str, Any], strict_v2: bool = False) -> list[s
         if dom.get("id") and dom.get("id") != did:
             errors.append(f"domain '{did}': id '{dom.get('id')}' does not match key '{did}'.")
         ring = dom.get("ring")
-        if isinstance(ring, bool) or not isinstance(ring, int) or ring not in (1, 2, 3):
-            errors.append(f"domain '{did}': 'ring' must be integer 1, 2, or 3 (got {ring!r}).")
+        if not _is_valid_ring(ring):
+            errors.append(
+                f"domain '{did}': 'ring' must be an integer between {MIN_RING} and {MAX_RING} (got {ring!r})."
+            )
         order = dom.get("order")
         if not _is_number(order):
             errors.append(f"domain '{did}': 'order' must be a number (got {order!r}).")

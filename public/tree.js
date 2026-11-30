@@ -13,7 +13,7 @@ import {
   getDomainBadgePaths,
   getSkillBadgePaths,
   resolveIconNamePaths,
-} from "./badges.js?v=36";
+} from "./badges.js?v=37";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const VIEW_MODE_STORAGE_KEY = "lc_tree_view_mode";
@@ -344,7 +344,8 @@ function computeConstellationLayout(state) {
 
   for (const d of rawDomains) {
     if (!d || !d.id) continue;
-    const ring = clamp(Number(d.ring) || 1, 1, 3);
+    const rawRing = Math.floor(Number(d.ring));
+    const ring = Number.isFinite(rawRing) && rawRing >= 1 ? rawRing : 1;
     const domainObj = { ...d, ring };
     domainsById.set(d.id, domainObj);
     skillsByDomain.set(d.id, []);
@@ -362,12 +363,16 @@ function computeConstellationLayout(state) {
     skillsByDomain.get(s.domain_id).push(skillObj);
   }
 
-  // Group domains per ring
-  const domainsByRing = { 1: [], 2: [], 3: [] };
+  // Group domains dynamically per ring (supports arbitrary N rings)
+  const domainsByRing = {};
   for (const d of domainsById.values()) {
+    if (!domainsByRing[d.ring]) domainsByRing[d.ring] = [];
     domainsByRing[d.ring].push(d);
   }
-  for (const r of [1, 2, 3]) {
+  const activeRings = Object.keys(domainsByRing)
+    .map(Number)
+    .sort((a, b) => a - b);
+  for (const r of activeRings) {
     domainsByRing[r].sort((a, b) => {
       const oa = a.order ?? 9999;
       const ob = b.order ?? 9999;
@@ -431,19 +436,19 @@ function computeConstellationLayout(state) {
     }
   }
 
-  // Compute compact, zero-overlap dynamic radii per ring (cleanly scales to 17+ domains: 5 · 7 · 5)
+  // Compute compact, zero-overlap dynamic radii per ring (scales to arbitrary N rings)
   const ringMetrics = {};
   let prevOuterR = 72;
-  const ringBaseGaps = { 1: 78, 2: 98, 3: 110 };
-  const ringBandMinWidths = { 1: 185, 2: 215, 3: 245 };
 
-  for (const r of [1, 2, 3]) {
-    const rDomains = domainsByRing[r];
+  for (const r of activeRings) {
+    const rDomains = domainsByRing[r] || [];
     const count = rDomains.length;
+    const baseGap = r === 1 ? 78 : r === 2 ? 98 : 110;
+    const bandMinWidth = r === 1 ? 185 : r === 2 ? 215 : 245;
     const slotW = Math.max(MEDALLION_W, PORTAL_W) + 32;
     const minMedallionCircum = count > 1 ? count * slotW : 0;
     const minMedallionR = minMedallionCircum / (2 * Math.PI);
-    const medallionR = Math.max(prevOuterR + ringBaseGaps[r], minMedallionR);
+    const medallionR = Math.max(prevOuterR + baseGap, minMedallionR);
 
     let maxTierNodes = 0;
     let maxDepthInRing = 1;
@@ -461,7 +466,7 @@ function computeConstellationLayout(state) {
     }
 
     const skillStartR = Math.max(medallionR + 72, (maxTierNodes * 82) / (2 * Math.PI));
-    const bandWidth = Math.max(ringBandMinWidths[r], maxDepthInRing * 84);
+    const bandWidth = Math.max(bandMinWidth, maxDepthInRing * 84);
     const skillEndR = skillStartR + bandWidth;
 
     ringMetrics[r] = {
@@ -479,8 +484,8 @@ function computeConstellationLayout(state) {
   const skillLayouts = new Map();
   const totalDomainCount = domainsById.size;
 
-  for (const r of [1, 2, 3]) {
-    const rDomains = domainsByRing[r];
+  for (const r of activeRings) {
+    const rDomains = domainsByRing[r] || [];
     if (rDomains.length === 0) continue;
 
     const metrics = ringMetrics[r];
@@ -730,7 +735,7 @@ function computeConstellationLayout(state) {
 
   // Compute bounding boxes (world & per-ring)
   const worldBounds = { minX: -220, maxX: 220, minY: -220, maxY: 220 };
-  const ringBounds = { 1: null, 2: null, 3: null };
+  const ringBounds = {};
 
   for (const dLayout of domainLayouts.values()) {
     worldBounds.minX = Math.min(worldBounds.minX, dLayout.minX);
@@ -759,6 +764,7 @@ function computeConstellationLayout(state) {
     skillsById,
     skillsByDomain,
     domainsByRing,
+    activeRings,
     ringMetrics,
     domainLayouts,
     skillLayouts,
@@ -791,9 +797,19 @@ function computeVisibilityProjection(layout, state, viewMode) {
     }
   }
 
+  const activeRings = layout.activeRings || [];
+  const unlockedCountByRing = {};
+  for (const r of activeRings) {
+    unlockedCountByRing[r] = (layout.domainsByRing[r] || []).filter((d) => d.unlocked).length;
+  }
+
   if (viewMode === "full") {
     for (const dId of layout.domainsById.keys()) unlockedDomains.add(dId);
     for (const sId of layout.skillsById.keys()) visibleSkills.add(sId);
+    const hasVisibleRing = {};
+    for (const r of activeRings) {
+      hasVisibleRing[r] = (layout.domainsByRing[r] || []).length > 0;
+    }
     return {
       mode: "full",
       medallionDomains: unlockedDomains,
@@ -804,30 +820,28 @@ function computeVisibilityProjection(layout, state, viewMode) {
       visibleEdges: layout.edges,
       upstreamMap: layout.upstreamMap,
       downstreamMap: layout.downstreamMap,
-      showAtmosphericRing3: false,
-      atmosphericRing3R: null,
-      hasVisibleRing: {
-        1: layout.domainsByRing[1].length > 0,
-        2: layout.domainsByRing[2].length > 0,
-        3: layout.domainsByRing[3].length > 0,
-      },
-      unlockedRing2Count: layout.domainsByRing[2].filter((d) => d.unlocked).length,
-      unlockedRing3Count: layout.domainsByRing[3].filter((d) => d.unlocked).length,
+      showAtmosphericHorizon: false,
+      atmosphericHorizonR: null,
+      atmosphericHorizonRing: null,
+      hasVisibleRing,
+      unlockedCountByRing,
     };
   }
 
-  // "frontier" mode
-  const unlockedRing2Count = layout.domainsByRing[2].filter((d) => d.unlocked).length;
-  const unlockedRing3Count = layout.domainsByRing[3].filter((d) => d.unlocked).length;
-  const showLockedRing3Portals = unlockedRing2Count > 0;
-
+  // "frontier" mode: Rings 1 & 2 are always visible as portals; any outer ring r >= 3
+  // reveals its locked portals once at least one domain in the previous active ring is unlocked
+  // (or if the learner has suspended history in that domain).
+  const ringIndexByNum = new Map(activeRings.map((r, idx) => [r, idx]));
   for (const d of layout.domainsById.values()) {
     if (d.unlocked) {
       unlockedDomains.add(d.id);
-    } else if (d.ring === 1 || d.ring === 2) {
+    } else if (d.ring <= 2) {
       portalDomains.add(d.id);
-    } else if (d.ring === 3) {
-      if (showLockedRing3Portals || (suspendedCountByDomain.get(d.id) || 0) > 0) {
+    } else {
+      const idx = ringIndexByNum.get(d.ring);
+      const prevRing = idx != null && idx > 0 ? activeRings[idx - 1] : d.ring - 1;
+      const showLockedOuterPortals = (unlockedCountByRing[prevRing] || 0) > 0;
+      if (showLockedOuterPortals || (suspendedCountByDomain.get(d.id) || 0) > 0) {
         portalDomains.add(d.id);
       }
     }
@@ -967,24 +981,37 @@ function computeVisibilityProjection(layout, state, viewMode) {
     }
   }
 
-  const showAtmosphericRing3 =
-    !showLockedRing3Portals && layout.domainsByRing[3].length > 0;
-  let atmosphericRing3R = null;
-  if (showAtmosphericRing3) {
-    if (unlockedRing3Count > 0) {
-      atmosphericRing3R = layout.ringMetrics[3].medallionR;
-    } else if (layout.ringMetrics[2]?.hasDomains) {
-      atmosphericRing3R = layout.ringMetrics[2].medallionR + 96;
-    } else {
-      atmosphericRing3R = (layout.ringMetrics[1]?.skillEndR || 320) + 110;
-    }
+  const hasVisibleRing = {};
+  for (const r of activeRings) {
+    hasVisibleRing[r] = (layout.domainsByRing[r] || []).some(
+      (d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)
+    );
   }
 
-  const hasVisibleRing = {
-    1: layout.domainsByRing[1].some((d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)),
-    2: layout.domainsByRing[2].some((d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)),
-    3: layout.domainsByRing[3].some((d) => unlockedDomains.has(d.id) || portalDomains.has(d.id)),
-  };
+  // If one or more outer rings (r >= 3) are still hidden, render one soft atmospheric horizon
+  // ring just beyond the outermost visible ring so learners sense depth without clutter.
+  const firstHiddenOuterRing =
+    activeRings.find((r) => r >= 3 && !hasVisibleRing[r]) ?? null;
+  const showAtmosphericHorizon = firstHiddenOuterRing != null;
+  let atmosphericHorizonR = null;
+  if (showAtmosphericHorizon) {
+    let outermostVisibleRing = null;
+    for (const r of activeRings) {
+      if (r < firstHiddenOuterRing && hasVisibleRing[r]) {
+        outermostVisibleRing = r;
+      }
+    }
+    if (outermostVisibleRing != null && layout.ringMetrics[outermostVisibleRing]) {
+      const om = layout.ringMetrics[outermostVisibleRing];
+      if ((unlockedCountByRing[outermostVisibleRing] || 0) > 0) {
+        atmosphericHorizonR = om.skillEndR + 110;
+      } else {
+        atmosphericHorizonR = om.medallionR + 96;
+      }
+    } else {
+      atmosphericHorizonR = layout.ringMetrics[firstHiddenOuterRing]?.medallionR || 430;
+    }
+  }
 
   return {
     mode: "frontier",
@@ -996,11 +1023,11 @@ function computeVisibilityProjection(layout, state, viewMode) {
     visibleEdges,
     upstreamMap,
     downstreamMap,
-    showAtmosphericRing3,
-    atmosphericRing3R,
+    showAtmosphericHorizon,
+    atmosphericHorizonR,
+    atmosphericHorizonRing: firstHiddenOuterRing,
     hasVisibleRing,
-    unlockedRing2Count,
-    unlockedRing3Count,
+    unlockedCountByRing,
   };
 }
 
@@ -1154,7 +1181,9 @@ export function createSkillTree(containerEl, callbacks = {}) {
 
   const ringPillButtons = new Map();
   let lastRingPillPointerType = "mouse";
-  for (const r of [1, 2, 3]) {
+
+  function ensureRingPillButton(r) {
+    if (ringPillButtons.has(r)) return ringPillButtons.get(r);
     const btn = el("button", {
       type: "button",
       class: "lc-tree-ring-pill",
@@ -1203,7 +1232,15 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
     });
     ringPillButtons.set(r, btn);
-    ringPillsWrap.appendChild(btn);
+    // Keep ring pill DOM order sorted ascending by ring number
+    const sortedKeys = Array.from(ringPillButtons.keys()).sort((a, b) => a - b);
+    const nextKey = sortedKeys.find((k) => k > r);
+    if (nextKey != null && ringPillButtons.get(nextKey)?.parentNode === ringPillsWrap) {
+      ringPillsWrap.insertBefore(btn, ringPillButtons.get(nextKey));
+    } else {
+      ringPillsWrap.appendChild(btn);
+    }
+    return btn;
   }
 
   // Top-Right Expanding Search (shows unlocked domains immediately; matches domains & skills on type)
@@ -1496,9 +1533,9 @@ export function createSkillTree(containerEl, callbacks = {}) {
       return ringOnly && layout.ringBounds[ringOnly] ? layout.ringBounds[ringOnly] : layout.worldBounds;
     }
 
-    // Keep slight symmetric clearance for the atmospheric Ring 3 arc label when shown on Day 1
-    if (!ringOnly && visibility.showAtmosphericRing3 && visibility.atmosphericRing3R) {
-      minY = Math.min(minY, -visibility.atmosphericRing3R - 18);
+    // Keep slight symmetric clearance for the atmospheric outer horizon arc label when shown
+    if (!ringOnly && visibility.showAtmosphericHorizon && visibility.atmosphericHorizonR) {
+      minY = Math.min(minY, -visibility.atmosphericHorizonR - 18);
     }
 
     return { minX, maxX, minY, maxY };
@@ -1866,9 +1903,17 @@ export function createSkillTree(containerEl, callbacks = {}) {
   }
 
   function renderRingPills() {
-    for (const r of [1, 2, 3]) {
-      const btn = ringPillButtons.get(r);
-      if (!btn) continue;
+    const activeRings = layout?.activeRings || [];
+    const activeSet = new Set(activeRings);
+    for (const [r, btn] of ringPillButtons.entries()) {
+      if (!activeSet.has(r)) {
+        btn.hidden = true;
+        btn.innerHTML = "";
+      }
+    }
+    const firstActiveRing = activeRings.length > 0 ? activeRings[0] : 1;
+    for (const r of activeRings) {
+      const btn = ensureRingPillButton(r);
       if (!layout || (layout.domainsByRing[r] || []).length === 0) {
         btn.hidden = true;
         btn.innerHTML = "";
@@ -1876,8 +1921,8 @@ export function createSkillTree(containerEl, callbacks = {}) {
       }
 
       const info = getRingMetricsSummary(r);
-      // Ring 1 always shows; outer rings appear once unlocked or when Full Map (Globe) is active
-      const shouldShow = r === 1 || info.hasUnlocked || viewMode === "full";
+      // Lowest active ring (normally Ring 1) always shows; outer rings appear once unlocked or when Full Map (Globe) is active
+      const shouldShow = r === firstActiveRing || info.hasUnlocked || viewMode === "full";
       btn.hidden = !shouldShow;
       if (!shouldShow) continue;
 
@@ -2206,13 +2251,17 @@ export function createSkillTree(containerEl, callbacks = {}) {
     const isDayOne = (Number(currentState?.rpg?.total_xp) || 0) === 0;
 
     // 1. Guides & Ring Labels
-    for (const r of [1, 2, 3]) {
+    for (const r of layout.activeRings || []) {
       const m = layout.ringMetrics[r];
-      if (!m.hasDomains) continue;
+      if (!m || !m.hasDomains) continue;
 
-      if (isFrontier && r === 3 && visibility.showAtmosphericRing3) {
-        // Render soft atmospheric Ring 3 horizon instead of full Ring 3 skeleton
-        const horizonR = visibility.atmosphericRing3R || m.medallionR;
+      if (
+        isFrontier &&
+        visibility.showAtmosphericHorizon &&
+        r === visibility.atmosphericHorizonRing
+      ) {
+        // Render soft atmospheric outer horizon instead of full hidden ring skeleton
+        const horizonR = visibility.atmosphericHorizonR || m.medallionR;
         guidesLayer.appendChild(
           svgEl("circle", {
             class: "lc-tree-horizon-ring",
@@ -3155,7 +3204,11 @@ export function createSkillTree(containerEl, callbacks = {}) {
         ringNum === 1 ? "Ring 1 Breadth Milestone" : `Ring ${ringNum} Progress`
       )
     );
-    const ring3Name = getRingPillName(currentState, 3);
+    const activeRings = layout?.activeRings || [];
+    const outerRingName =
+      activeRings.length <= 3 && activeRings.includes(3)
+        ? getRingPillName(currentState, 3)
+        : "Outer Ring";
     tooltipEl.appendChild(
       el(
         "div",
@@ -3175,7 +3228,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
           ? info.isProven
             ? `Proven ${info.name} · ${info.at3}/${info.total} at 3.0+`
             : info.isReady
-              ? `${ring3Name} & Capstone Gates Ready`
+              ? `${outerRingName} & Capstone Gates Ready`
               : "2+ skills at 2.0 in each Ring 1 domain"
           : `${info.totalProficient || 0}/${info.totalSkills || 0} badges · ${info.at2} of ${info.total} domains 2+ Ready`
       )
@@ -3185,7 +3238,7 @@ export function createSkillTree(containerEl, callbacks = {}) {
         el(
           "p",
           { class: "lc-tree-tooltip-summary" },
-          `Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and ${ring3Name} domains.`
+          `Reach Level 2.0 in at least 2 skills in each Ring 1 domain to unlock Ring 2 capstones and ${outerRingName} domains.`
         )
       );
     }

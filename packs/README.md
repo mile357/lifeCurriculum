@@ -58,7 +58,7 @@ packs/
   }
 }
 ```
-- `ring`: `1` (Roots, Day 1), `2` (Practical Independence), or `3` (Adulthood & Mastery).
+- `ring`: Positive integer (`1`–`20`; e.g., `1` for Foundations, `2` for Applied/Craft, `3` for Independence, `4+` for additional custom tiers). Custom ring titles can be defined via `ring_titles` in `pack.json`.
 
 ### `skills/<skill-slug>.json`
 Author **only** levels `"2.0"`, `"3.0"`, and `"4.0"`. The engine derives all half-step levels (`0.0`–`4.0`) uniformly. See [`resources/02-proficiency-scale-guide.md`](../resources/02-proficiency-scale-guide.md) and [`resources/03-quiz-and-resources-guide.md`](../resources/03-quiz-and-resources-guide.md) for full editorial and source-vetting rules.
