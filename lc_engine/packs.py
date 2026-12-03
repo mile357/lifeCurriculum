@@ -259,10 +259,10 @@ def compute_trees(
         for other in group[1:]:
             union(group[0], other)
 
-    # 2. Union packs linked by requires or recommends
+    # 2. Union packs linked by hard requires (never fuse distinct trees on soft recommends)
     for pid in enabled_pack_ids:
         pmeta = packs[pid]
-        for dep in normalize_pack_deps(pmeta.get("requires")) + normalize_pack_deps(pmeta.get("recommends")):
+        for dep in normalize_pack_deps(pmeta.get("requires")):
             if dep["id"] in parent:
                 union(pid, dep["id"])
 
@@ -275,6 +275,8 @@ def compute_trees(
         member_pids.sort()
         explicit_tid = ""
         explicit_tname = ""
+        explicit_tdesc = ""
+        fallback_desc = ""
         ring_titles: dict[str, str] = {}
         ring_horizon_label = ""
         for pid in member_pids:
@@ -283,6 +285,10 @@ def compute_trees(
                 explicit_tid = str(pm["tree_id"]).strip()
             if not explicit_tname and str(pm.get("tree_name") or "").strip():
                 explicit_tname = str(pm["tree_name"]).strip()
+            if not explicit_tdesc and str(pm.get("tree_description") or "").strip():
+                explicit_tdesc = str(pm["tree_description"]).strip()
+            if not fallback_desc and str(pm.get("description") or "").strip():
+                fallback_desc = str(pm["description"]).strip()
             if isinstance(pm.get("ring_titles"), dict):
                 for rk, rv in pm["ring_titles"].items():
                     ks = str(rk).strip()
@@ -294,6 +300,7 @@ def compute_trees(
 
         tree_id = explicit_tid or member_pids[0]
         tree_name = explicit_tname or str(packs[member_pids[0]].get("name") or tree_id)
+        tree_description = explicit_tdesc or fallback_desc
         member_set = set(member_pids)
         tree_domain_ids = [
             did for did, dom in domains.items() if str(dom.get("pack_id") or "") in member_set
@@ -304,8 +311,10 @@ def compute_trees(
             {
                 "id": tree_id,
                 "name": tree_name,
+                "description": tree_description,
                 "pack_ids": member_pids,
                 "domain_ids": tree_domain_ids,
+                "domain_count": len(tree_domain_ids),
                 "ring_titles": ring_titles,
                 "ring_horizon_label": ring_horizon_label,
             }

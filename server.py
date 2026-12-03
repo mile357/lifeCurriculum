@@ -58,6 +58,7 @@ from lc_engine.ledger import (
     list_pending_placements,
     preview_rollback,
     review_placement_submission,
+    set_user_tree_visibility,
     submit_placement_quiz,
     toggle_active_skill,
     undo_rollback,
@@ -614,6 +615,27 @@ class LifeCurriculumHandler(BaseHTTPRequestHandler):
                 conn, user["id"], body.get("skill_id", ""), catalog=catalog
             )
             self._send_json(200, {"active_skill_ids": active_ids, "is_active": is_active})
+            return
+
+        if method == "PUT" and path == "/api/me/trees":
+            user = self._require_auth()
+            body = self._read_json_body()
+            req_learner = _parse_optional_int(body.get("learner_id"), "learner_id")
+            if req_learner is not None and req_learner != user["id"]:
+                if user["role"] != "admin":
+                    raise ForbiddenError("Only admins can update another learner's skill trees.")
+                target_id = req_learner
+            else:
+                target_id = user["id"]
+            catalog = load_catalog(conn, packs_dir=packs_dir, include_disabled=False)
+            result = set_user_tree_visibility(
+                conn,
+                target_id,
+                body.get("tree_id", ""),
+                body.get("visible"),
+                catalog=catalog,
+            )
+            self._send_json(200, result)
             return
 
         if method == "POST" and path == "/api/endorsements":

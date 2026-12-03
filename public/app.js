@@ -6,23 +6,23 @@ import {
   THEME_CACHE_KEY,
   applyThemeAndAccent,
   discoverAndLoadThemes,
-} from "./theme-engine.js?v=40";
-import { createSkillTree } from "./tree.js?v=40";
-import { setCustomIcons } from "./badges.js?v=40";
-import { renderGuideHub } from "./js/guide/guide-hub.js?v=40";
-import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=40";
-import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=40";
+} from "./theme-engine.js?v=41";
+import { createSkillTree } from "./tree.js?v=41";
+import { setCustomIcons } from "./badges.js?v=41";
+import { renderGuideHub } from "./js/guide/guide-hub.js?v=41";
+import { apiFetch, setSessionExpiredHandler } from "./js/api.js?v=41";
+import { renderLoginView, renderSetupView } from "./js/auth-views.js?v=41";
 import {
   acknowledgeCelebrations,
   renderHomeView,
   toggleActiveSkill,
-} from "./js/home-view.js?v=40";
-import { openDomainModal, openSkillModal } from "./js/modals.js?v=40";
-import { openQuizModal } from "./js/quiz-modal.js?v=40";
+} from "./js/home-view.js?v=41";
+import { openDomainModal, openSkillModal } from "./js/modals.js?v=41";
+import { openQuizModal } from "./js/quiz-modal.js?v=41";
 import {
   closeSettingsFlyout,
   openSettingsFlyout,
-} from "./js/settings-flyout.js?v=40";
+} from "./js/settings-flyout.js?v=41";
 import {
   appState,
   isViewingOwnLearnerState,
@@ -30,15 +30,16 @@ import {
   registerSessionResetHook,
   resetSessionState,
   syncThemeFromUser,
-} from "./js/state.js?v=40";
-import { maybeLaunchFirstTimeTour } from "./js/tour-and-help.js?v=40";
+} from "./js/state.js?v=41";
+import { maybeLaunchFirstTimeTour } from "./js/tour-and-help.js?v=41";
 import {
   clear,
   closeModal,
   el,
   modalStack,
+  openDialogModal,
   showToast,
-} from "./js/ui-kit.js?v=40";
+} from "./js/ui-kit.js?v=41";
 
 // ============================================================================
 // Learner State & Tree Lifecycle
@@ -98,19 +99,33 @@ function maybePlayMapCelebration(sourceSkillIds = null, replayMap = null) {
 }
 
 function resolveTreesAndScope(state) {
-  const rawTrees = Array.isArray(state && state.trees) ? state.trees : [];
-  if (rawTrees.length === 0) {
-    return { trees: [], activeTree: null, scopedState: state };
+  const allTrees = Array.isArray(state && state.trees) ? state.trees : [];
+  if (allTrees.length === 0) {
+    return { allTrees: [], visibleTrees: [], activeTree: null, scopedState: state };
   }
-  let activeTree = rawTrees.find((t) => t.id === appState.activeTreeId) || rawTrees[0];
+  let visibleTrees = allTrees.filter((t) => t.visible !== false);
+  if (visibleTrees.length === 0) {
+    visibleTrees = [allTrees[0]];
+  }
+  let activeTree = visibleTrees.find((t) => t.id === appState.activeTreeId) || visibleTrees[0];
   appState.activeTreeId = activeTree.id;
 
-  if (rawTrees.length === 1) {
+  const rbByTree = state && state.ring_breadth_by_tree;
+  const scopedRingBreadth =
+    rbByTree && Object.prototype.hasOwnProperty.call(rbByTree, activeTree.id)
+      ? rbByTree[activeTree.id]
+      : allTrees.length <= 1
+        ? state.ring_breadth || null
+        : null;
+
+  if (allTrees.length === 1) {
     return {
-      trees: rawTrees,
+      allTrees,
+      visibleTrees,
       activeTree,
       scopedState: {
         ...state,
+        ring_breadth: scopedRingBreadth,
         ring_titles: activeTree.ring_titles || {},
         ring_horizon_label: activeTree.ring_horizon_label || "",
       },
@@ -124,60 +139,244 @@ function resolveTreesAndScope(state) {
     scopedSkills.some((s) => s.id === sid)
   );
   return {
-    trees: rawTrees,
+    allTrees,
+    visibleTrees,
     activeTree,
     scopedState: {
       ...state,
       domains: scopedDomains,
       skills: scopedSkills,
       active_skill_ids: scopedActiveIds,
+      ring_breadth: scopedRingBreadth,
       ring_titles: activeTree.ring_titles || {},
       ring_horizon_label: activeTree.ring_horizon_label || "",
     },
   };
 }
 
-function renderTreeSwitcher(trees, activeTree) {
+function openManageTreesDialog() {
+  const state = appState.learnerState;
+  const allTreesInit = Array.isArray(state && state.trees) ? state.trees : [];
+  if (allTreesInit.length < 2) return;
+
+  const isInspectingOther =
+    appState.user &&
+    appState.user.role === "admin" &&
+    appState.inspectingLearnerId !== null &&
+    Number(appState.inspectingLearnerId) !== Number(appState.user.id);
+  const learnerName = (state && state.learner && state.learner.name) || "Learner";
+  const visibleInit = allTreesInit.filter((t) => t.visible !== false);
+
+  openDialogModal({
+    eyebrow: isInspectingOther
+      ? `Managing ${learnerName}'s Skill Trees`
+      : visibleInit.length <= 1
+        ? "Explore Skill Trees"
+        : "Manage Skill Trees",
+    title: "Skill Trees",
+    renderBody: (body) => {
+      let busyTreeId = null;
+
+      const renderList = () => {
+        clear(body);
+        const curState = appState.learnerState;
+        const curAll = Array.isArray(curState && curState.trees) ? curState.trees : [];
+        let curVisible = curAll.filter((t) => t.visible !== false);
+        if (curVisible.length === 0 && curAll.length > 0) curVisible = [curAll[0]];
+        const visibleSet = new Set(curVisible.map((t) => t.id));
+
+        body.appendChild(
+          el("p", {
+            class: "muted-copy tree-library-lead",
+            text: isInspectingOther
+              ? `Choose which skill trees appear for ${learnerName}. Removing a tree only hides its tab — all earned progress, XP, and badges stay saved.`
+              : "Choose which skill trees appear on your Skill Tree bar and Home progress. Removing a tree only hides its tab — all earned progress, XP, and badges stay saved.",
+          })
+        );
+
+        const listEl = el("div", { class: "tree-library-list", role: "list" });
+
+        for (const tree of curAll) {
+          const isVisible = visibleSet.has(tree.id);
+          const isLastVisible = isVisible && curVisible.length <= 1;
+          const isBusy = busyTreeId === tree.id;
+          const domCount = Number(tree.domain_count ?? (tree.domain_ids || []).length);
+          const skCount = Number(tree.skill_count ?? 0);
+          const earnedBadges = Number(tree.earned_badge_count || 0);
+          const earnedSkills = Number(tree.earned_skill_count || 0);
+
+          let savedProgressBadge = null;
+          if (!isVisible && (earnedBadges > 0 || earnedSkills > 0)) {
+            const label =
+              earnedBadges > 0
+                ? `Saved progress · ${earnedBadges} ${earnedBadges === 1 ? "badge" : "badges"}`
+                : `Saved progress · ${earnedSkills} ${earnedSkills === 1 ? "skill" : "skills"}`;
+            savedProgressBadge = el("span", { class: "badge subtle", text: label });
+          }
+
+          const actionBtn = el("button", {
+            type: "button",
+            class: `metro-btn ${isVisible ? "subtle" : "accent"} tree-library-action`,
+            text: isBusy
+              ? isVisible
+                ? "Removing…"
+                : "Adding…"
+              : isVisible
+                ? "Remove"
+                : "+ Add",
+            disabled: Boolean(busyTreeId) || isLastVisible,
+            title: isLastVisible
+              ? "Keep at least 1 skill tree visible"
+              : isVisible
+                ? `Remove ${tree.name} from view (progress stays saved)`
+                : `Add ${tree.name} to your Skill Tree`,
+            onClick: async () => {
+              if (busyTreeId || isLastVisible) return;
+              busyTreeId = tree.id;
+              renderList();
+              try {
+                const payload = { tree_id: tree.id, visible: !isVisible };
+                if (isInspectingOther) {
+                  payload.learner_id = Number(appState.inspectingLearnerId);
+                }
+                const res = await apiFetch("/api/me/trees", {
+                  method: "PUT",
+                  body: payload,
+                });
+                await refreshLearnerState();
+                if (!isVisible) {
+                  appState.activeTreeId = tree.id;
+                  showToast(`Added ${tree.name}.`);
+                } else {
+                  if (appState.activeTreeId === tree.id) {
+                    const nextVis =
+                      (res && Array.isArray(res.visible_tree_ids) && res.visible_tree_ids[0]) || null;
+                    appState.activeTreeId = nextVis;
+                  }
+                  showToast(`Removed ${tree.name} — all progress is saved.`);
+                }
+                if (appState.view === "tree") {
+                  renderTreeView({ resetView: true });
+                } else if (appState.view === "home") {
+                  renderHomeView();
+                }
+              } catch (err) {
+                showToast((err && err.message) || "Could not update skill trees.", "error");
+              } finally {
+                busyTreeId = null;
+                renderList();
+              }
+            },
+          });
+
+          const card = el(
+            "div",
+            {
+              class: `tree-library-card${isVisible ? " is-visible" : ""}`,
+              role: "listitem",
+            },
+            [
+              el("div", { class: "tree-library-info" }, [
+                el("div", { class: "tree-library-title-row" }, [
+                  el("strong", { class: "tree-library-name", text: tree.name || tree.id }),
+                  isVisible
+                    ? el("span", { class: "badge accent", text: "Visible" })
+                    : savedProgressBadge,
+                ]),
+                tree.description
+                  ? el("p", { class: "tree-library-desc muted-copy", text: tree.description })
+                  : null,
+                el("div", {
+                  class: "tree-library-meta muted-copy tabular",
+                  text: `${domCount} ${domCount === 1 ? "domain" : "domains"} · ${skCount} ${skCount === 1 ? "skill" : "skills"}${isLastVisible ? " · Keep at least 1 tree visible" : ""}`,
+                }),
+              ]),
+              el("div", { class: "tree-library-actions" }, [actionBtn]),
+            ]
+          );
+          listEl.appendChild(card);
+        }
+
+        body.appendChild(listEl);
+      };
+
+      renderList();
+    },
+  });
+}
+
+function renderTreeSwitcher(allTrees, visibleTrees, activeTree) {
   const bar = document.getElementById("treeSwitcherBar");
   if (!bar) return;
   clear(bar);
 
-  if (!trees || trees.length === 0) {
+  if (!allTrees || allTrees.length === 0) {
     bar.hidden = true;
+    bar.classList.remove("has-manage-btn");
     return;
   }
 
   bar.hidden = false;
-  if (trees.length === 1) {
+  if (allTrees.length === 1) {
+    bar.classList.remove("has-manage-btn");
     bar.appendChild(
-      el("h2", { class: "tree-switcher-title", text: activeTree.name || "Skill Tree" })
+      el("h2", { class: "tree-switcher-title", text: (activeTree && activeTree.name) || "Skill Tree" })
     );
     return;
   }
 
-  const pivot = el("nav", {
-    class: "tree-switcher-pivot",
-    role: "tablist",
-    "aria-label": "Skill trees",
-  });
-  for (const tree of trees) {
-    const isActive = activeTree && tree.id === activeTree.id;
-    pivot.appendChild(
-      el("button", {
-        type: "button",
-        role: "tab",
-        "aria-selected": isActive ? "true" : "false",
-        class: `tree-switcher-tab${isActive ? " active" : ""}`,
-        text: tree.name || tree.id,
-        onClick: () => {
-          if (appState.activeTreeId === tree.id) return;
-          appState.activeTreeId = tree.id;
-          renderTreeView({ resetView: true });
-        },
-      })
+  bar.classList.add("has-manage-btn");
+  const scrollWrap = el("div", { class: "tree-switcher-scroll" });
+
+  if (!visibleTrees || visibleTrees.length <= 1) {
+    scrollWrap.appendChild(
+      el("h2", { class: "tree-switcher-title", text: (activeTree && activeTree.name) || "Skill Tree" })
     );
+  } else {
+    const pivot = el("nav", {
+      class: "tree-switcher-pivot",
+      role: "tablist",
+      "aria-label": "Skill trees",
+    });
+    for (const tree of visibleTrees) {
+      const isActive = activeTree && tree.id === activeTree.id;
+      pivot.appendChild(
+        el("button", {
+          type: "button",
+          role: "tab",
+          "aria-selected": isActive ? "true" : "false",
+          class: `tree-switcher-tab${isActive ? " active" : ""}`,
+          text: tree.name || tree.id,
+          onClick: () => {
+            if (appState.activeTreeId === tree.id) return;
+            appState.activeTreeId = tree.id;
+            renderTreeView({ resetView: true });
+          },
+        })
+      );
+    }
+    scrollWrap.appendChild(pivot);
   }
-  bar.appendChild(pivot);
+
+  const hasMultipleVisible = visibleTrees && visibleTrees.length >= 2;
+  const manageBtn = el("button", {
+    type: "button",
+    class: "metro-btn subtle tree-manage-btn",
+    text: hasMultipleVisible ? "Manage Trees" : "+ Tree",
+    "aria-label": hasMultipleVisible
+      ? "Manage visible skill trees"
+      : "Add another installed skill tree",
+    title: hasMultipleVisible
+      ? "Add or remove visible skill trees"
+      : "Explore and add additional installed skill trees",
+    onClick: () => openManageTreesDialog(),
+  });
+
+  bar.append(
+    el("div", { class: "tree-switcher-spacer", "aria-hidden": "true" }),
+    scrollWrap,
+    el("div", { class: "tree-switcher-end" }, [manageBtn])
+  );
 }
 
 function renderTreeView(opts = {}) {
@@ -236,8 +435,8 @@ function renderTreeView(opts = {}) {
     banner.hidden = true;
   }
 
-  const { trees, activeTree, scopedState } = resolveTreesAndScope(state);
-  renderTreeSwitcher(trees, activeTree);
+  const { allTrees, visibleTrees, activeTree, scopedState } = resolveTreesAndScope(state);
+  renderTreeSwitcher(allTrees, visibleTrees, activeTree);
 
   const hasDomains = scopedState && Array.isArray(scopedState.domains) && scopedState.domains.length > 0;
   if (state && !hasDomains) {
@@ -281,7 +480,7 @@ function renderTreeView(opts = {}) {
     rawCtrl.focusDomain = (domainId) => {
       const fullTrees = (appState.learnerState && appState.learnerState.trees) || [];
       const ownerTree = fullTrees.find((t) => (t.domain_ids || []).includes(domainId));
-      if (ownerTree && ownerTree.id !== appState.activeTreeId) {
+      if (ownerTree && ownerTree.visible !== false && ownerTree.id !== appState.activeTreeId) {
         appState.activeTreeId = ownerTree.id;
         renderTreeView({ resetView: false });
       }

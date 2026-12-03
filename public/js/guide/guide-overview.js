@@ -2,14 +2,14 @@
  * LifeCurriculum — Guide Hub: Team Overview (Uniform Person Cards, Iconic Actions & Level Checks)
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=40";
-import { apiFetch } from "../api.js?v=40";
-import { formatLevel } from "../constants.js?v=40";
-import { openSignoffModal, openSkillModal } from "../modals.js?v=40";
-import { appHooks, appState } from "../state.js?v=40";
-import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=40";
-import { confirmDeletePerson, openPersonDialog, restorePerson } from "./guide-people.js?v=40";
-import { openPlacementReviewModal } from "./guide-placements.js?v=40";
+import { createBadgeSvg, formatBadgeTitle } from "../../badges.js?v=41";
+import { apiFetch } from "../api.js?v=41";
+import { formatLevel } from "../constants.js?v=41";
+import { openSignoffModal, openSkillModal } from "../modals.js?v=41";
+import { appHooks, appState } from "../state.js?v=41";
+import { clear, el, openDialogModal, showToast } from "../ui-kit.js?v=41";
+import { confirmDeletePerson, openPersonDialog, restorePerson } from "./guide-people.js?v=41";
+import { openPlacementReviewModal } from "./guide-placements.js?v=41";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

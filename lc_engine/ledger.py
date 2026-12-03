@@ -824,6 +824,154 @@ def get_learner_achieved_levels(conn: sqlite3.Connection, learner_id: int) -> Di
     }
 
 
+def get_user_tree_preferences(conn: sqlite3.Connection, user_id: int) -> Dict[str, bool]:
+    """Return explicit per-tree visibility overrides {tree_id: bool} for a user."""
+    try:
+        with DB_LOCK:
+            rows = conn.execute(
+                "SELECT tree_id, visible FROM user_tree_preferences WHERE user_id = ?",
+                (user_id,),
+            ).fetchall()
+    except sqlite3.OperationalError:
+        return {}
+    return {str(r["tree_id"]): bool(r["visible"]) for r in rows}
+
+
+def _find_owner_tree_id(catalog: Mapping[str, Any], domain_id: str) -> Optional[str]:
+    for tree in catalog.get("trees") or []:
+        if domain_id in (tree.get("domain_ids") or []):
+            return str(tree.get("id") or "") or None
+    return None
+
+
+def resolve_user_visible_tree_ids(
+    catalog: Mapping[str, Any],
+    user_prefs: Mapping[str, bool],
+    achieved_levels: Mapping[str, float],
+    active_skill_ids: Iterable[str],
+) -> List[str]:
+    """Resolve ordered visible tree_ids for a learner without hiding existing progress."""
+    raw_trees = list(catalog.get("trees") or [])
+    if not raw_trees:
+        return []
+
+    tree_ids = [str(t.get("id") or "") for t in raw_trees if t.get("id")]
+    if not tree_ids:
+        return []
+
+    primary_tid = "life-curriculum" if "life-curriculum" in tree_ids else tree_ids[0]
+    domain_to_tree: Dict[str, str] = {}
+    for t in raw_trees:
+        tid = str(t.get("id") or "")
+        for did in t.get("domain_ids") or []:
+            domain_to_tree[str(did)] = tid
+
+    active_set = set(active_skill_ids or ())
+    trees_with_activity: Set[str] = set()
+    skills_map = catalog.get("skills") or {}
+    for sid, s_def in skills_map.items():
+        if sid in active_set or float(achieved_levels.get(sid, 0.0) or 0.0) > 0.0:
+            owner_tid = domain_to_tree.get(str(s_def.get("domain_id") or ""))
+            if owner_tid:
+                trees_with_activity.add(owner_tid)
+
+    visible_ids: List[str] = []
+    for tid in tree_ids:
+        if tid in user_prefs:
+            if user_prefs[tid]:
+                visible_ids.append(tid)
+        elif tid == primary_tid or tid in trees_with_activity:
+            visible_ids.append(tid)
+
+    if not visible_ids:
+        visible_ids = [primary_tid]
+    return visible_ids
+
+
+def set_user_tree_visibility(
+    conn: sqlite3.Connection,
+    user_id: int,
+    tree_id: str,
+    visible: bool,
+    catalog: Mapping[str, Any],
+) -> Dict[str, Any]:
+    """Show or hide an installed skill tree for a learner (non-destructive; preserves all XP/badges)."""
+    if not isinstance(tree_id, str) or not tree_id.strip():
+        raise ValidationError("tree_id is required.")
+    if not isinstance(visible, bool):
+        raise ValidationError("visible must be a boolean.")
+    clean_tid = tree_id.strip()
+
+    target_tree: Optional[Dict[str, Any]] = None
+    for t in catalog.get("trees") or []:
+        if str(t.get("id") or "") == clean_tid:
+            target_tree = t
+            break
+    if target_tree is None:
+        raise NotFoundError(f"Skill tree '{clean_tid}' not found.")
+
+    get_user_by_id(conn, user_id)
+    standings = get_learner_standings(conn, user_id)
+    achieved_levels = {
+        sid: data["achieved_level"]
+        for sid, data in standings.items()
+        if data["achieved_level"] > 0.0
+    }
+    now = utc_now_iso()
+    unpinned_count = 0
+
+    with DB_LOCK:
+        prefs = get_user_tree_preferences(conn, user_id)
+        active_ids = get_active_skill_ids(conn, user_id)
+        current_visible = resolve_user_visible_tree_ids(
+            catalog, prefs, achieved_levels, active_ids
+        )
+        if not visible:
+            remaining = [tid for tid in current_visible if tid != clean_tid]
+            if not remaining:
+                raise ValidationError("Keep at least one skill tree visible.")
+
+        tree_domain_set = set(str(d) for d in (target_tree.get("domain_ids") or []))
+        tree_skill_ids = [
+            sid
+            for sid, sk in (catalog.get("skills") or {}).items()
+            if str(sk.get("domain_id") or "") in tree_domain_set
+        ]
+
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO user_tree_preferences (user_id, tree_id, visible, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(user_id, tree_id) DO UPDATE SET
+                  visible = excluded.visible,
+                  updated_at = excluded.updated_at
+                """,
+                (user_id, clean_tid, 1 if visible else 0, now),
+            )
+            if not visible and tree_skill_ids:
+                placeholders = ",".join("?" for _ in tree_skill_ids)
+                cur = conn.execute(
+                    f"DELETE FROM active_skills WHERE user_id = ? AND skill_id IN ({placeholders})",
+                    (user_id, *tree_skill_ids),
+                )
+                unpinned_count = int(cur.rowcount or 0)
+
+        updated_prefs = get_user_tree_preferences(conn, user_id)
+        updated_active = get_active_skill_ids(conn, user_id)
+        updated_visible = resolve_user_visible_tree_ids(
+            catalog, updated_prefs, achieved_levels, updated_active
+        )
+
+    return {
+        "tree_id": clean_tid,
+        "visible": visible,
+        "visible_tree_ids": updated_visible,
+        "active_skill_ids": updated_active,
+        "unpinned_count": unpinned_count,
+    }
+
+
 def get_active_skill_ids(conn: sqlite3.Connection, user_id: int) -> List[str]:
     with DB_LOCK:
         rows = conn.execute(
@@ -864,6 +1012,20 @@ def toggle_active_skill(
                     (user_id, sid, now),
                 )
                 is_active = True
+                if catalog is not None:
+                    s_def = catalog.get("skills", {}).get(sid) or {}
+                    owner_tid = _find_owner_tree_id(catalog, str(s_def.get("domain_id") or ""))
+                    if owner_tid:
+                        conn.execute(
+                            """
+                            INSERT INTO user_tree_preferences (user_id, tree_id, visible, updated_at)
+                            VALUES (?, ?, 1, ?)
+                            ON CONFLICT(user_id, tree_id) DO UPDATE SET
+                              visible = 1,
+                              updated_at = excluded.updated_at
+                            """,
+                            (user_id, owner_tid, now),
+                        )
         updated = get_active_skill_ids(conn, user_id)
     return updated, is_active
 
@@ -1164,6 +1326,34 @@ def build_learner_state(
         skills_out,
         viewer_is_self=viewer_is_self,
     )
+
+    tree_prefs = get_user_tree_preferences(conn, learner_id)
+    visible_tree_ids = resolve_user_visible_tree_ids(
+        catalog, tree_prefs, achieved_levels, active_ids
+    )
+    visible_tree_set = set(visible_tree_ids)
+    trees_out: List[Dict[str, Any]] = []
+    for t in catalog.get("trees", []):
+        tid = str(t.get("id") or "")
+        dom_ids = list(t.get("domain_ids") or [])
+        dom_set = set(dom_ids)
+        t_skills = [s for s in skills_out if s["domain_id"] in dom_set]
+        earned_skill_count = sum(1 for s in t_skills if s["achieved_level"] > 0.0)
+        earned_badge_count = sum(1 for s in t_skills if s["effective_level"] >= 3.0) + sum(
+            1 for d in domains_out if d["id"] in dom_set and d.get("badge_earned")
+        )
+        trees_out.append(
+            {
+                **t,
+                "description": str(t.get("description") or ""),
+                "domain_count": len(dom_ids),
+                "skill_count": len(t_skills),
+                "visible": tid in visible_tree_set,
+                "earned_skill_count": earned_skill_count,
+                "earned_badge_count": earned_badge_count,
+            }
+        )
+
     return {
         "learner": {"id": learner["id"], "name": learner["name"], "role": learner["role"]},
         "rpg": rpg_summary,
@@ -1173,7 +1363,9 @@ def build_learner_state(
         "custom_icons": catalog.get("icons", {}),
         "celebrations": celebrations_payload,
         "ring_breadth": eval_res.get("ring_breadth", {}),
-        "trees": catalog.get("trees", []),
+        "ring_breadth_by_tree": eval_res.get("ring_breadth_by_tree", {}),
+        "trees": trees_out,
+        "visible_tree_ids": visible_tree_ids,
         "active_skill_ids": [sid for sid in active_ids if sid in valid_skill_ids],
         "domains": domains_out,
         "skills": skills_out,

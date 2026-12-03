@@ -9,17 +9,17 @@ import {
   getEffectiveThemeAccent,
   getEffectiveThemeMode,
   getThemeAccents,
-} from "../theme-engine.js?v=40";
-import { apiFetch } from "./api.js?v=40";
-import { renderHomeView } from "./home-view.js?v=40";
+} from "../theme-engine.js?v=41";
+import { apiFetch } from "./api.js?v=41";
+import { renderHomeView } from "./home-view.js?v=41";
 import {
   appHooks,
   appState,
   isViewingOwnLearnerState,
   registerSessionResetHook,
-} from "./state.js?v=40";
-import { openHelpModal, openTourModal } from "./tour-and-help.js?v=40";
-import { clear, el } from "./ui-kit.js?v=40";
+} from "./state.js?v=41";
+import { openHelpModal, openTourModal } from "./tour-and-help.js?v=41";
+import { clear, el } from "./ui-kit.js?v=41";
 
 async function persistThemeSettings(nextSettings) {
   const normalized = {

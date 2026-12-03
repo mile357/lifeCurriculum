@@ -1096,6 +1096,150 @@ class TestLedgerScaleQuorumRollbacksXP(unittest.TestCase):
                 self.catalog,
             )
 
+    def test_user_tree_visibility_non_destructive_and_edge_cases(self):
+        # Build a 2-tree catalog (life-curriculum + cyber-curriculum)
+        two_tree_catalog = {
+            "packs": {
+                "life-ring-1": {"id": "life-ring-1", "name": "Life Ring 1"},
+                "cyber": {"id": "cyber", "name": "CyberCurriculum"},
+            },
+            "trees": [
+                {
+                    "id": "life-curriculum",
+                    "name": "Life Curriculum",
+                    "description": "Core life skills.",
+                    "pack_ids": ["life-ring-1"],
+                    "domain_ids": ["d1"],
+                    "domain_count": 1,
+                    "ring_titles": {},
+                    "ring_horizon_label": "",
+                },
+                {
+                    "id": "cyber-curriculum",
+                    "name": "CyberCurriculum",
+                    "description": "Hands-on cybersecurity.",
+                    "pack_ids": ["cyber"],
+                    "domain_ids": ["net"],
+                    "domain_count": 1,
+                    "ring_titles": {},
+                    "ring_horizon_label": "",
+                },
+            ],
+            "domains": {
+                "d1": {
+                    "id": "d1",
+                    "name": "Roots",
+                    "short_name": "Roots",
+                    "ring": 1,
+                    "order": 1,
+                    "pack_id": "life-ring-1",
+                    "unlock_rules": None,
+                },
+                "net": {
+                    "id": "net",
+                    "name": "Networking",
+                    "short_name": "Networking",
+                    "ring": 1,
+                    "order": 1,
+                    "pack_id": "cyber",
+                    "unlock_rules": None,
+                },
+            },
+            "skills": {
+                "d1.knots": {
+                    "id": "d1.knots",
+                    "domain_id": "d1",
+                    "pack_id": "life-ring-1",
+                    "name": "Knots",
+                    "summary": "Tie knots",
+                    "order": 1,
+                    "unlock_rules": None,
+                    "scale": {"2.0": {"criteria": ["a"]}, "3.0": {"criteria": ["b"]}, "4.0": {"criteria": ["c"]}},
+                },
+                "net.packets": {
+                    "id": "net.packets",
+                    "domain_id": "net",
+                    "pack_id": "cyber",
+                    "name": "Packet Basics",
+                    "summary": "Inspect packets",
+                    "order": 1,
+                    "unlock_rules": None,
+                    "scale": {"2.0": {"criteria": ["a"]}, "3.0": {"criteria": ["b"]}, "4.0": {"criteria": ["c"]}},
+                },
+            },
+            "quizzes": {},
+            "icons": {},
+        }
+
+        # 1. Secondary tree starts behind '+ Tree' (visible=False) for BOTH Learner and Admin
+        st_sam0 = ledger.build_learner_state(self.conn, self.sam["id"], two_tree_catalog)
+        self.assertEqual(st_sam0["visible_tree_ids"], ["life-curriculum"])
+        st_admin0 = ledger.build_learner_state(self.conn, self.admin["id"], two_tree_catalog)
+        self.assertEqual(st_admin0["visible_tree_ids"], ["life-curriculum"])
+
+        # Cannot remove the final visible tree
+        with self.assertRaises(auth.ValidationError):
+            ledger.set_user_tree_visibility(
+                self.conn, self.sam["id"], "life-curriculum", False, two_tree_catalog
+            )
+
+        # 2. Sam adds CyberCurriculum, earns 4.0 (becoming Peer Mentor), and pins net.packets
+        add_res = ledger.set_user_tree_visibility(
+            self.conn, self.sam["id"], "cyber-curriculum", True, two_tree_catalog
+        )
+        self.assertEqual(add_res["visible_tree_ids"], ["life-curriculum", "cyber-curriculum"])
+        ledger.grant_endorsement(
+            self.conn, self.sam["id"], "net.packets", 4.0, self.admin["id"], two_tree_catalog
+        )
+        ledger.toggle_active_skill(self.conn, self.sam["id"], "net.packets", catalog=two_tree_catalog)
+        st_with_cyber = ledger.build_learner_state(self.conn, self.sam["id"], two_tree_catalog)
+        xp_before = st_with_cyber["rpg"]["total_xp"]
+        badges_before = [(b["kind"], b["id"]) for b in st_with_cyber["badges"]]
+        self.assertEqual(xp_before, 275)
+        self.assertIn("net.packets", st_with_cyber["active_skill_ids"])
+
+        # 3. Sam removes CyberCurriculum -> non-destructive! XP, badges & L4 mentoring stay intact; pin cleared
+        rem_res = ledger.set_user_tree_visibility(
+            self.conn, self.sam["id"], "cyber-curriculum", False, two_tree_catalog
+        )
+        self.assertEqual(rem_res["visible_tree_ids"], ["life-curriculum"])
+        self.assertEqual(rem_res["unpinned_count"], 1)
+        self.assertEqual(rem_res["active_skill_ids"], [])
+
+        st_after_hide = ledger.build_learner_state(self.conn, self.sam["id"], two_tree_catalog)
+        self.assertEqual(st_after_hide["rpg"]["total_xp"], xp_before)
+        self.assertEqual([(b["kind"], b["id"]) for b in st_after_hide["badges"]], badges_before)
+        cyber_meta = next(t for t in st_after_hide["trees"] if t["id"] == "cyber-curriculum")
+        self.assertFalse(cyber_meta["visible"])
+        self.assertEqual(cyber_meta["earned_skill_count"], 1)
+        self.assertGreaterEqual(cyber_meta["earned_badge_count"], 1)
+
+        # Sam's Level-4 mentoring authority on net.packets remains active for PeerA even while hidden!
+        st_peer = ledger.build_learner_state(self.conn, self.peer_a["id"], two_tree_catalog)
+        approver_ids = [a["id"] for a in st_peer["eligible_approvers_by_skill"].get("net.packets", [])]
+        self.assertIn(self.sam["id"], approver_ids)
+
+        # 4. Existing learner with progress in secondary tree (no explicit pref row) sees it automatically
+        ledger.grant_endorsement(
+            self.conn, self.peer_a["id"], "net.packets", 2.0, self.admin["id"], two_tree_catalog
+        )
+        st_peer2 = ledger.build_learner_state(self.conn, self.peer_a["id"], two_tree_catalog)
+        self.assertEqual(st_peer2["visible_tree_ids"], ["life-curriculum", "cyber-curriculum"])
+
+        # 5. Pinning a skill in an explicitly hidden tree restores that tree to visible=True
+        ledger.toggle_active_skill(self.conn, self.sam["id"], "net.packets", catalog=two_tree_catalog)
+        st_sam_repin = ledger.build_learner_state(self.conn, self.sam["id"], two_tree_catalog)
+        self.assertIn("cyber-curriculum", st_sam_repin["visible_tree_ids"])
+
+        # 6. Fallback safety net: if learner's sole visible tree is removed by Admin, remaining tree shows
+        ledger.set_user_tree_visibility(
+            self.conn, self.sam["id"], "life-curriculum", False, two_tree_catalog
+        )
+        one_tree_cat = dict(two_tree_catalog)
+        one_tree_cat["trees"] = [two_tree_catalog["trees"][0]]
+        st_fallback = ledger.build_learner_state(self.conn, self.sam["id"], one_tree_cat)
+        self.assertEqual(st_fallback["visible_tree_ids"], ["life-curriculum"])
+
 
 if __name__ == "__main__":
     unittest.main()

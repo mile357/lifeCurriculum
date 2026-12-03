@@ -1535,6 +1535,112 @@ class TestGitHubSyncAndZipSlip(unittest.TestCase):
             self.assertEqual(batch_dl["checked_count"], 2)
             self.assertEqual(len(batch_dl["updates"]), 1)
 
+    def test_multi_tree_recommends_isolation_tree_description_and_ring_breadth_by_tree(self) -> None:
+        multi_root = Path(self.tmpdir.name) / "multi_tree_packs"
+        # Tree 1: life-ring-1 with explicit tree_description + 2 Ring 1 domains
+        _write_json(
+            multi_root / "life-ring-1/pack.json",
+            {
+                "id": "life-ring-1",
+                "name": "Life Ring 1",
+                "version": "1.0.0",
+                "description": "Ring 1 pack description",
+                "tree_id": "life-curriculum",
+                "tree_name": "Life Curriculum",
+                "tree_description": "Core everyday life skills tree summary.",
+            },
+        )
+        for did, dname in (("life-a", "Life A"), ("life-b", "Life B")):
+            _write_json(
+                multi_root / f"life-ring-1/domains/{did}/domain.json",
+                {
+                    "id": did,
+                    "name": dname,
+                    "short_name": dname,
+                    "ring": 1,
+                    "order": 1,
+                    "description": dname,
+                    "unlock_rules": None,
+                },
+            )
+            for idx in (1, 2):
+                _write_json(
+                    multi_root / f"life-ring-1/domains/{did}/skills/s{idx}.json",
+                    {
+                        "id": f"{did}.s{idx}",
+                        "domain_id": did,
+                        "name": f"{dname} Skill {idx}",
+                        "summary": "Skill",
+                        "order": idx,
+                        "unlock_rules": None,
+                        "scale": {
+                            "2.0": {"label": "F", "criteria": ["c"]},
+                            "3.0": {"label": "M", "criteria": ["c"]},
+                            "4.0": {"label": "A", "criteria": ["c"]},
+                        },
+                    },
+                )
+
+        # Tree 2: cyber-1 softly recommends life-ring-1 -> MUST stay its own independent tree!
+        _write_json(
+            multi_root / "cyber-1/pack.json",
+            {
+                "id": "cyber-1",
+                "name": "Cybersecurity Fundamentals",
+                "version": "1.0.0",
+                "description": "Hands-on networking and defensive security track.",
+                "recommends": ["life-ring-1"],
+            },
+        )
+        _write_json(
+            multi_root / "cyber-1/domains/net-basics/domain.json",
+            {
+                "id": "net-basics",
+                "name": "Networking Basics",
+                "short_name": "Networking",
+                "ring": 1,
+                "order": 1,
+                "description": "Packets and protocols.",
+                "unlock_rules": None,
+            },
+        )
+        _write_json(
+            multi_root / "cyber-1/domains/net-basics/skills/tcp-ip.json",
+            {
+                "id": "net-basics.tcp-ip",
+                "domain_id": "net-basics",
+                "name": "TCP/IP Basics",
+                "summary": "Understand IP addressing and ports.",
+                "order": 1,
+                "unlock_rules": None,
+                "scale": {
+                    "2.0": {"label": "F", "criteria": ["c"]},
+                    "3.0": {"label": "M", "criteria": ["c"]},
+                    "4.0": {"label": "A", "criteria": ["c"]},
+                },
+            },
+        )
+
+        cat = packs.load_catalog(self.conn, packs_dir=multi_root, include_disabled=False)
+        trees_by_id = {t["id"]: t for t in cat["trees"]}
+        self.assertEqual(set(trees_by_id.keys()), {"life-curriculum", "cyber-1"})
+        self.assertEqual(
+            trees_by_id["life-curriculum"]["description"],
+            "Core everyday life skills tree summary.",
+        )
+        self.assertEqual(
+            trees_by_id["cyber-1"]["description"],
+            "Hands-on networking and defensive security track.",
+        )
+
+        ev = graph.evaluate_learner_graph(cat, {"life-a.s1": 2.0, "life-a.s2": 2.0})
+        # Top-level ring_breadth and life-curriculum ring_breadth count ONLY life-curriculum's 2 Ring 1 domains
+        self.assertEqual(ev["ring_breadth"]["1"]["core_domains_total"], 2)
+        self.assertEqual(ev["ring_breadth"]["1"]["domains_at_2"], 1)
+        self.assertEqual(ev["ring_breadth_by_tree"]["life-curriculum"]["1"]["core_domains_total"], 2)
+        self.assertEqual(ev["ring_breadth_by_tree"]["cyber-1"]["1"]["core_domains_total"], 1)
+        self.assertEqual(ev["ring_breadth_by_tree"]["cyber-1"]["1"]["domains_at_2"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -123,6 +123,15 @@ SCHEMA_STATEMENTS = [
       updated_at TEXT NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS user_tree_preferences (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      tree_id TEXT NOT NULL,
+      visible INTEGER NOT NULL CHECK(visible IN (0, 1)),
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, tree_id)
+    )
+    """,
     "CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)",
     "CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)",
     "CREATE INDEX IF NOT EXISTS idx_endorsements_learner_skill ON endorsements(learner_id, skill_id)",
@@ -131,6 +140,7 @@ SCHEMA_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_endorsements_skill ON endorsements(skill_id)",
     "CREATE INDEX IF NOT EXISTS idx_placements_status ON placement_submissions(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_placements_learner ON placement_submissions(learner_id)",
+    "CREATE INDEX IF NOT EXISTS idx_user_tree_prefs_user ON user_tree_preferences(user_id)",
 ]
 
 

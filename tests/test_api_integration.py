@@ -833,6 +833,135 @@ class TestApiIntegration(unittest.TestCase):
         finally:
             self.httpd.packs_dir = orig_packs_dir
 
+    def test_user_tree_preferences_api_endpoint_and_permissions(self) -> None:
+        temp_packs = Path(self.tmpdir.name) / "two_tree_api_packs"
+        for pack_id, tree_id, tree_name, tree_desc, dom_id, skill_slug in (
+            (
+                "life-ring-1",
+                "life-curriculum",
+                "Life Curriculum",
+                "Everyday life skills.",
+                "roots",
+                "knots",
+            ),
+            (
+                "cyber-core",
+                "cyber-curriculum",
+                "CyberCurriculum",
+                "Defensive security track.",
+                "net",
+                "packets",
+            ),
+        ):
+            sdir = temp_packs / pack_id / "domains" / dom_id / "skills"
+            sdir.mkdir(parents=True, exist_ok=True)
+            (temp_packs / pack_id / "pack.json").write_text(
+                json.dumps(
+                    {
+                        "id": pack_id,
+                        "name": tree_name,
+                        "version": "1.0.0",
+                        "description": tree_desc,
+                        "tree_id": tree_id,
+                        "tree_name": tree_name,
+                        "tree_description": tree_desc,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (temp_packs / pack_id / "domains" / dom_id / "domain.json").write_text(
+                json.dumps(
+                    {
+                        "id": dom_id,
+                        "name": dom_id.title(),
+                        "short_name": dom_id.title(),
+                        "ring": 1,
+                        "order": 1,
+                        "description": dom_id,
+                        "unlock_rules": None,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (sdir / f"{skill_slug}.json").write_text(
+                json.dumps(
+                    {
+                        "id": f"{dom_id}.{skill_slug}",
+                        "domain_id": dom_id,
+                        "name": skill_slug.title(),
+                        "summary": "Skill",
+                        "order": 1,
+                        "unlock_rules": None,
+                        "scale": {
+                            "2.0": {"label": "F", "criteria": ["c"]},
+                            "3.0": {"label": "M", "criteria": ["c"]},
+                            "4.0": {"label": "A", "criteria": ["c"]},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+        orig_packs_dir = self.httpd.packs_dir
+        self.httpd.packs_dir = temp_packs
+        try:
+            admin_client = self._client()
+            learner_client = self._client()
+            st, _, _ = admin_client.request("POST", "/api/auth/bootstrap", {"name": "Guide", "pin": "1234"})
+            self.assertEqual(st, 201)
+            st, _, u_sam = admin_client.request(
+                "POST", "/api/admin/users", {"name": "Sam", "role": "learner", "pin": "2222"}
+            )
+            self.assertEqual(st, 201)
+            sam_id = u_sam["user"]["id"]
+            st, _, _ = learner_client.request("POST", "/api/auth/login", {"user_id": sam_id, "pin": "2222"})
+            self.assertEqual(st, 200)
+
+            # Default state: only life-curriculum visible; cyber-curriculum behind '+ Tree'
+            st, _, state0 = learner_client.request("GET", "/api/state")
+            self.assertEqual(st, 200)
+            self.assertEqual(state0["visible_tree_ids"], ["life-curriculum"])
+            self.assertEqual(len(state0["trees"]), 2)
+            self.assertEqual(
+                state0["ring_breadth_by_tree"]["life-curriculum"]["1"]["core_domains_total"], 1
+            )
+            self.assertEqual(
+                state0["ring_breadth_by_tree"]["cyber-curriculum"]["1"]["core_domains_total"], 1
+            )
+
+            # Cannot hide final visible tree -> 400
+            st_err, _, _ = learner_client.request(
+                "PUT", "/api/me/trees", {"tree_id": "life-curriculum", "visible": False}
+            )
+            self.assertEqual(st_err, 400)
+
+            # Learner adds cyber-curriculum -> 200
+            st_add, hdrs_add, res_add = learner_client.request(
+                "PUT", "/api/me/trees", {"tree_id": "cyber-curriculum", "visible": True}
+            )
+            self.assertEqual(st_add, 200)
+            self.assertEqual(hdrs_add.get("cache-control"), "no-store")
+            self.assertEqual(res_add["visible_tree_ids"], ["life-curriculum", "cyber-curriculum"])
+
+            # Non-admin trying to modify Guide's trees -> 403
+            st_forb, _, _ = learner_client.request(
+                "PUT",
+                "/api/me/trees",
+                {"tree_id": "cyber-curriculum", "visible": True, "learner_id": 1},
+            )
+            self.assertEqual(st_forb, 403)
+
+            # Admin inspecting Sam can remove cyber-curriculum -> 200
+            st_adm, _, res_adm = admin_client.request(
+                "PUT",
+                "/api/me/trees",
+                {"tree_id": "cyber-curriculum", "visible": False, "learner_id": sam_id},
+            )
+            self.assertEqual(st_adm, 200)
+            self.assertEqual(res_adm["visible_tree_ids"], ["life-curriculum"])
+        finally:
+            self.httpd.packs_dir = orig_packs_dir
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,7 @@
   - Mutating API requests (`POST`, `PUT`, `DELETE`) enforce same-origin `Origin` checks (when `Origin` header is present) and `Content-Type: application/json` for non-empty bodies (`415 Unsupported Media Type` otherwise).
   - PIN verification (`/api/auth/login`, inline sign-off, inline Guide quiz confirm) enforces an escalating per-user cooldown persisted in SQLite (`pin_rate_limits`, surviving restarts): 5 consecutive wrong PINs trigger a 1-minute cooldown (`429 Too Many Requests` + `Retry-After`), adding +1 minute for each additional 5-error streak up to a 10-minute cap, resetting immediately on a valid PIN, Admin PIN reset, CLI PIN reset, or user archive.
   - All `/api/*` responses MUST include `Cache-Control: no-store`.
-  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `js/guide/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=36` matching `ASSET_VERSION = "36"` in `public/theme-engine.js`.
+  - All static asset references (`styles.css`, `tree.css`, `app.js`, `js/*.js`, `js/guide/*.js`, `tree.js`, `print.js`, `badges.js`, `theme-boot.js`, `theme-engine.js`) use `?v=41` matching `ASSET_VERSION = "41"` in `public/theme-engine.js`.
 - **Target Form Factors**: Desktop browsers, tablets, and shared wall touchscreens (minimum `44px` touch targets for PIN keys, skill actions, and nav buttons). No offline queue; every skill provides a **Print Proficiency Scale** button (`public/print.js`) that renders a clean printable Marzano 0–4 sheet with paper sign-off lines.
 
 ---
@@ -174,6 +174,7 @@ packs/
   "author": "LifeCurriculum",
   "tree_id": "life-curriculum",
   "tree_name": "Life Curriculum",
+  "tree_description": "Core real-world life skills — from everyday foundations and outdoor craft to personal finance, civics, and adulthood mastery.",
   "ring_titles": {
     "1": "RING 1 · ROOTS",
     "2": "RING 2 · PRACTICAL INDEPENDENCE",
@@ -185,7 +186,7 @@ packs/
   "source_path": "packs/life-ring-1"
 }
 ```
-- Optional **`ring_titles`** (`{"1": "...", "2": "...", "3": "..."}`) and **`ring_horizon_label`** (string) customize ring banners and the Day-1 Frontier outer horizon label per skill tree. When multiple enabled packs share a `tree_id`, `compute_trees()` merges `ring_titles` across member packs (first non-empty value per ring key in sorted `pack_id` order wins) and takes the first non-empty `ring_horizon_label` (default `""`).
+- Optional **`tree_description`** (string, falling back to the first member pack's `description`), **`ring_titles`** (`{"1": "...", "2": "...", "3": "..."}`), and **`ring_horizon_label`** (string) customize the `+ Tree` / `Manage Trees` summary card, ring banners, and Day-1 Frontier outer horizon label per skill tree. When multiple enabled packs share a `tree_id` (or hard `requires` link; soft `recommends` never fuses distinct trees), `compute_trees()` merges `ring_titles` across member packs (first non-empty value per ring key in sorted `pack_id` order wins) and takes the first non-empty `tree_description` and `ring_horizon_label` (default `""`).
 
 ### 5.3 `domain.json`
 ```json
@@ -435,6 +436,14 @@ pack_settings (
   disabled INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL
 )
+
+user_tree_preferences (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tree_id TEXT NOT NULL,
+  visible INTEGER NOT NULL CHECK(visible IN (0, 1)),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, tree_id)
+)
 ```
 
 ---
@@ -469,14 +478,19 @@ All endpoints return JSON with `Cache-Control: no-store`. Errors return `{"error
         "per_domain": { "safety-readiness": { "count_at_2": 2, "count_at_3": 1 } }
       }
     },
+    "ring_breadth_by_tree": {
+      "life-curriculum": { "1": { "core_domains_total": 5, ... } }
+    },
     "active_skill_ids": ["safety-readiness.kitchen-safety"],
-    "trees": [ { "id": "life-curriculum", "name": "Life Curriculum", "pack_ids": ["life-ring-1", "life-ring-2", "life-ring-3"], "domain_ids": [...], "ring_titles": {"1": "...", "2": "...", "3": "..."}, "ring_horizon_label": "Adulthood Domains Ahead" } ],
+    "visible_tree_ids": ["life-curriculum"],
+    "trees": [ { "id": "life-curriculum", "name": "Life Curriculum", "description": "...", "pack_ids": ["life-ring-1", "life-ring-2", "life-ring-3"], "domain_ids": [...], "domain_count": 15, "skill_count": 151, "visible": true, "earned_skill_count": 0, "earned_badge_count": 0, "ring_titles": {"1": "...", "2": "...", "3": "..."}, "ring_horizon_label": "Adulthood Domains Ahead" } ],
     "domains": [ { "id", "name", "short_name", "ring", "order", "icon", "accent_hint", "description", "pack_id", "unlocked", "unmet_requirements", "stats": {"total", "unlocked", "proficient", "mastered"}, "has_quiz", "quiz_schema_version", "pending_quiz_submission_id" } ],
     "skills": [ { "id", "domain_id", "pack_id", "name", "summary", "order", "skill_type", "scale", "resources", "has_quiz_check", "unlock_rules", "status": "unlocked"|"locked"|"locked_suspended", "achieved_level", "effective_level", "xp_earned", "unmet_requirements", "pending_peer_endorsement", "endorsements": [{"id","level","approver_id","approver_name","approver_was_admin","created_at"}], "is_active": bool, "is_overridden": bool } ],
     "eligible_approvers_by_skill": { "<skill_id>": [{"id", "name", "role"}] }
   }
   ```
-- `POST /api/active-skills/toggle` `{skill_id}` → toggles pinned/working-on status for current learner → `{"active_skill_ids": [...]}`
+- `POST /api/active-skills/toggle` `{skill_id}` → toggles pinned/working-on status for current learner (auto-restoring owner tree visibility if pinned from an earned badge on a hidden tree) → `{"active_skill_ids": [...], "is_active": bool}`
+- `PUT /api/me/trees` `{tree_id, visible, learner_id?}` → non-destructively adds (`visible: true`) or removes (`visible: false`) an installed skill tree from the learner's workspace (`learner_id` Admin-only when inspecting another learner). Refuses hiding the final visible tree (`400`), unpins `active_skills` in a hidden tree so focus slots stay clean, and preserves 100% of endorsements, XP, badges, and Level-4 mentoring authority → `{"tree_id", "visible", "visible_tree_ids": [...], "active_skill_ids": [...], "unpinned_count": int}`
 - `POST /api/me/celebrations/ack` `{scope: "home"|"map"|"both", source_skill_ids?}` → advances celebration watermark for the current learner → `{"celebrations": {...}}`
 - `POST /api/endorsements` `{learner_id, skill_id, level, approver_id, approver_pin}`:
   - Supports **both** inline shared-screen PIN sign-off (verifies `approver_id + approver_pin` directly without switching sessions!) **and** logged-in Admin sign-off (if current session is Admin and `approver_id` omitted).

@@ -382,10 +382,22 @@ def _compute_ring_breadth_summary(
     enabled_skills: dict[str, dict[str, Any]],
     effective_level: dict[str, float],
     has_core_pack: bool,
+    pack_id: Optional[str] = None,
 ) -> dict[str, dict[str, Any]]:
     """Compute top-level Ring 1 breadth milestone summary for UI HUD & /api/state."""
+    target_pack = pack_id
+    if target_pack is None and not has_core_pack:
+        if any(
+            isinstance(d, dict) and d.get("ring") == 1 and d.get("pack_id") == "life-ring-1"
+            for d in enabled_domains.values()
+        ):
+            target_pack = "life-ring-1"
     ring1_domains = _select_ring_domains(
-        enabled_domains, ring=1, core_only=True, has_core_pack=has_core_pack
+        enabled_domains,
+        ring=1,
+        core_only=True,
+        has_core_pack=has_core_pack,
+        pack_id=target_pack,
     )
     per_domain: dict[str, dict[str, int]] = {}
     domains_at_2 = 0
@@ -420,6 +432,33 @@ def _compute_ring_breadth_summary(
             "per_domain": per_domain,
         }
     }
+
+
+def _compute_ring_breadth_by_tree(
+    catalog_trees: Any,
+    enabled_domains: dict[str, dict[str, Any]],
+    enabled_skills: dict[str, dict[str, Any]],
+    effective_level: dict[str, float],
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Compute Ring 1 breadth summaries scoped strictly to each independent skill tree."""
+    if not isinstance(catalog_trees, list) or not catalog_trees:
+        return {}
+    by_tree: dict[str, dict[str, dict[str, Any]]] = {}
+    for tree in catalog_trees:
+        if not isinstance(tree, dict):
+            continue
+        tid = str(tree.get("id") or "").strip()
+        if not tid:
+            continue
+        dom_ids = set(str(d) for d in (tree.get("domain_ids") or []))
+        tree_domains = {
+            did: dom for did, dom in enabled_domains.items() if did in dom_ids
+        }
+        tree_has_core = _catalog_has_core_domains(tree_domains)
+        by_tree[tid] = _compute_ring_breadth_summary(
+            tree_domains, enabled_skills, effective_level, tree_has_core
+        )
+    return by_tree
 
 
 def evaluate_learner_graph(
@@ -572,9 +611,20 @@ def evaluate_learner_graph(
             "unmet_requirements": unmet_sk,
         }
 
-    ring_breadth = _compute_ring_breadth_summary(
-        enabled_domains, enabled_skills, effective_level, has_core_pack
+    ring_breadth_by_tree = _compute_ring_breadth_by_tree(
+        catalog.get("trees"), enabled_domains, enabled_skills, effective_level
     )
+    if ring_breadth_by_tree:
+        primary_tid = (
+            "life-curriculum"
+            if "life-curriculum" in ring_breadth_by_tree
+            else next(iter(ring_breadth_by_tree))
+        )
+        ring_breadth = ring_breadth_by_tree[primary_tid]
+    else:
+        ring_breadth = _compute_ring_breadth_summary(
+            enabled_domains, enabled_skills, effective_level, has_core_pack
+        )
 
     return {
         "domains": domain_results,
@@ -582,6 +632,7 @@ def evaluate_learner_graph(
         "unlocked_domains": sorted(unlocked_domains),
         "unlocked_skills": sorted(unlocked_skills),
         "ring_breadth": ring_breadth,
+        "ring_breadth_by_tree": ring_breadth_by_tree,
     }
 
 

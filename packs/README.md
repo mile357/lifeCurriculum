@@ -35,12 +35,16 @@ packs/
   "name": "Backcountry & Homesteading",
   "version": "1.0.0",
   "description": "Extension pack adding water safety and homesteading skills.",
+  "tree_id": "life-curriculum",
+  "tree_name": "Life Curriculum",
+  "tree_description": "Optional summary displayed in the Learner '+ Tree' / 'Manage Trees' picker (falls back to 'description').",
   "author": "Community Name",
   "source_repo": "https://github.com/org/my-community-pack",
   "source_branch": "main",
   "source_path": ""
 }
 ```
+- Packs sharing a `tree_id` (or hard `requires` link) belong to the same skill tree; soft `recommends` links never fuse distinct trees together. Learners control which installed independent trees appear on their workspace via `+ Tree` / `Manage Trees`.
 
 ### `domain.json`
 ```json

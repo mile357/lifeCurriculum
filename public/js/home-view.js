@@ -2,11 +2,11 @@
  * LifeCurriculum — Learner Home Dashboard, Focus Slots & Celebrations
  */
 
-import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=40";
-import { apiFetch } from "./api.js?v=40";
-import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=40";
-import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=40";
-import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=40";
+import { createBadgeSvg, formatBadgeTitle } from "../badges.js?v=41";
+import { apiFetch } from "./api.js?v=41";
+import { formatLevel, formatModalityLabel, isSafeHttpsUrl } from "./constants.js?v=41";
+import { openDomainModal, openSignoffModal, openSkillModal } from "./modals.js?v=41";
+import { extractSkillMinRefs, openQuizModal } from "./quiz-modal.js?v=41";
 import {
   appHooks,
   appState,
@@ -16,8 +16,8 @@ import {
   isViewingOwnLearnerState,
   prefersReducedMotion,
   registerSessionResetHook,
-} from "./state.js?v=40";
-import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=40";
+} from "./state.js?v=41";
+import { clear, el, openDialogModal, showToast } from "./ui-kit.js?v=41";
 
 export async function acknowledgeCelebrations(scope, sourceSkillIds = null) {
   if (!isViewingOwnLearnerState()) return;
@@ -666,9 +666,22 @@ export function openRankLadderModal(rpg, rankLadder = []) {
   });
 }
 
+function getVisibleDomainIdSet(state) {
+  const trees = Array.isArray(state && state.trees) ? state.trees : [];
+  if (trees.length === 0) return null;
+  let visibleTrees = trees.filter((t) => t.visible !== false);
+  if (visibleTrees.length === 0) visibleTrees = [trees[0]];
+  const set = new Set();
+  for (const t of visibleTrees) {
+    for (const did of t.domain_ids || []) set.add(did);
+  }
+  return set;
+}
+
 export function selectHomeFocusGroups(state) {
   const skills = state.skills || [];
   const activeIds = state.active_skill_ids || [];
+  const visibleDomainIds = getVisibleDomainIdSet(state);
   const skillById = new Map(skills.map((s) => [s.id, s]));
 
   // 1. Pinned skills always take precedence (preserving pin order, capped at 2 domains x 2 skills)
@@ -678,6 +691,7 @@ export function selectHomeFocusGroups(state) {
   for (const sid of activeIds) {
     const sk = skillById.get(sid);
     if (!sk) continue;
+    if (visibleDomainIds && !visibleDomainIds.has(sk.domain_id)) continue;
     const domId = sk.domain_id;
     if (!groupsMap.has(domId)) {
       if (domainOrder.length >= MAX_FOCUS_DOMAINS) continue;
@@ -699,6 +713,7 @@ export function selectHomeFocusGroups(state) {
   const recentCandidates = skills
     .filter((s) => {
       if (usedIds.has(s.id)) return false;
+      if (visibleDomainIds && !visibleDomainIds.has(s.domain_id)) return false;
       if (s.status !== "unlocked" && s.status !== "mastered") return false;
       const eff = Number(s.effective_level || 0);
       const prop = Number(s.pending_proposed_level || 0);
@@ -803,9 +818,13 @@ export function renderHomeView(opts = {}) {
   };
   const skills = state.skills || [];
   const domains = state.domains || [];
+  const visibleDomainIds = getVisibleDomainIdSet(state);
+  const visibleDomains = visibleDomainIds
+    ? domains.filter((d) => visibleDomainIds.has(d.id))
+    : domains;
   const proficientCount = skills.filter((s) => s.effective_level >= 3.0).length;
   const masteredCount = skills.filter((s) => s.effective_level >= 4.0).length;
-  const unlockedDomains = domains.filter((d) => d.unlocked).length;
+  const unlockedDomains = visibleDomains.filter((d) => d.unlocked).length;
 
   // 1. Character Progress Hero (clickable Rank Ladder + unlabeled decorative XP sparkline)
   const levelBadgeEl = el("span", { class: "rpg-level-badge", text: `Lv. ${rpg.level}` });
@@ -895,7 +914,7 @@ export function renderHomeView(opts = {}) {
             text: `${rpg.xp_into_level} / ${rpg.xp_for_next_level} XP to Level ${rpg.level + 1}`,
           }),
           el("span", {
-            text: `${unlockedDomains}/${domains.length} Domains · ${proficientCount} Badges · ${masteredCount} Mentor`,
+            text: `${unlockedDomains}/${visibleDomains.length} Domains · ${proficientCount} Badges · ${masteredCount} Mentor`,
           }),
         ]),
       ]),

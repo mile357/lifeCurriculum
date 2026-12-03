@@ -2,8 +2,8 @@
  * LifeCurriculum — Domain Placement Check & Instant Shine Modal
  */
 
-import { apiFetch } from "./api.js?v=40";
-import { getGuideProfiles } from "./auth-views.js?v=40";
+import { apiFetch } from "./api.js?v=41";
+import { getGuideProfiles } from "./auth-views.js?v=41";
 import {
   QUIZ_LEVELS,
   clampQuizLevel,
@@ -12,16 +12,16 @@ import {
   scoreSkillCheck,
   shuffleQuestionOptions,
   xpForLevel,
-} from "./constants.js?v=40";
-import { renderHomeView } from "./home-view.js?v=40";
-import { openSkillModal } from "./modals.js?v=40";
+} from "./constants.js?v=41";
+import { renderHomeView } from "./home-view.js?v=41";
+import { openSkillModal } from "./modals.js?v=41";
 import {
   appHooks,
   appState,
   getDomainById,
   getSkillById,
   isViewingOwnLearnerState,
-} from "./state.js?v=40";
+} from "./state.js?v=41";
 import {
   clear,
   closeModal,
@@ -29,7 +29,7 @@ import {
   el,
   openModal,
   showToast,
-} from "./ui-kit.js?v=40";
+} from "./ui-kit.js?v=41";
 
 export function getShineTierLabel(level) {
   const lvl = clampQuizLevel(level);
@@ -40,14 +40,14 @@ export function getShineTierLabel(level) {
   return "Fresh Start at Level 0.0";
 }
 
-export function evaluateSkillUnlockRule(rule, getProjectedLevel) {
+export function evaluateSkillUnlockRule(rule, getProjectedLevel, opts = {}) {
   if (!rule || typeof rule !== "object") return true;
   if (Array.isArray(rule.all_of)) {
-    return rule.all_of.every((child) => evaluateSkillUnlockRule(child, getProjectedLevel));
+    return rule.all_of.every((child) => evaluateSkillUnlockRule(child, getProjectedLevel, opts));
   }
   if (Array.isArray(rule.any_of)) {
     if (rule.any_of.length === 0) return true;
-    return rule.any_of.some((child) => evaluateSkillUnlockRule(child, getProjectedLevel));
+    return rule.any_of.some((child) => evaluateSkillUnlockRule(child, getProjectedLevel, opts));
   }
   if (rule.type === "skill_min" && rule.skill_id) {
     const reqLvl = Number(rule.min_level) || 0;
@@ -67,7 +67,16 @@ export function evaluateSkillUnlockRule(rule, getProjectedLevel) {
     return met >= reqCount;
   }
   if (rule.type === "ring_breadth") {
-    const rb = appState.learnerState && appState.learnerState.ring_breadth;
+    const st = appState.learnerState;
+    const rbByTree = st && st.ring_breadth_by_tree;
+    let rb = null;
+    if (opts && opts.treeId && rbByTree && rbByTree[opts.treeId]) {
+      rb = rbByTree[opts.treeId];
+    } else if (rule.pack_id && st && Array.isArray(st.trees) && rbByTree) {
+      const owner = st.trees.find((t) => Array.isArray(t.pack_ids) && t.pack_ids.includes(rule.pack_id));
+      if (owner && rbByTree[owner.id]) rb = rbByTree[owner.id];
+    }
+    if (!rb) rb = st && st.ring_breadth;
     const ringKey = String(rule.ring || 1);
     const info = rb && (rb[ringKey] || rb[Number(ringKey)]);
     if (!info) return true;
@@ -137,6 +146,10 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
   const titleEl = document.getElementById("quizModalTitle");
   const body = document.getElementById("quizModalBody");
   const domain = getDomainById(domainId);
+  const ownerTreeObj = ((appState.learnerState && appState.learnerState.trees) || []).find(
+    (t) => Array.isArray(t.domain_ids) && t.domain_ids.includes(domainId)
+  );
+  const ownerTreeOpts = ownerTreeObj ? { treeId: ownerTreeObj.id } : {};
   const focusSkill = focusSkillId ? getSkillById(focusSkillId) : null;
 
   if (eyebrowEl) {
@@ -441,7 +454,7 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     function isReachableInPrescreen(sid, selSet = selectedSkillIds) {
       const sk = getSkillById(sid);
       if (!sk || !sk.unlock_rules) return true;
-      return evaluateSkillUnlockRule(sk.unlock_rules, makePrescreenProjector(selSet, sid));
+      return evaluateSkillUnlockRule(sk.unlock_rules, makePrescreenProjector(selSet, sid), ownerTreeOpts);
     }
 
     function pruneUnreachableSelections() {
@@ -504,7 +517,11 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
           isSingleSkillMode ||
           !sk ||
           !sk.unlock_rules ||
-          evaluateSkillUnlockRule(sk.unlock_rules, (other) => (other === sid ? getConfirmedLevel(sid) : liveLevel(other)));
+          evaluateSkillUnlockRule(
+            sk.unlock_rules,
+            (other) => (other === sid ? getConfirmedLevel(sid) : liveLevel(other)),
+            ownerTreeOpts
+          );
 
         if (isEligible) {
           eligibleChecks.push(sc);
@@ -1204,8 +1221,10 @@ export async function openQuizModal(domainId, { focusSkillId = null } = {}) {
     if (focusSkillId) return true;
     const sk = getSkillById(q.skill_id);
     if (!sk || !sk.unlock_rules) return true;
-    return evaluateSkillUnlockRule(sk.unlock_rules, (other) =>
-      getV1ProjectedLevel(other, q.skill_id)
+    return evaluateSkillUnlockRule(
+      sk.unlock_rules,
+      (other) => getV1ProjectedLevel(other, q.skill_id),
+      ownerTreeOpts
     );
   }
 
