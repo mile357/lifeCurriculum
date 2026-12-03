@@ -129,6 +129,22 @@ class TestApiIntegration(unittest.TestCase):
         self.assertIn(f'/styles.css?v={ver}', html)
         self.assertIn(f'/tree.css?v={ver}', html)
         self.assertIn(f'/app.js?v={ver}', html)
+        self.assertIn(f'/favicon.svg?v={ver}', html)
+        self.assertIn(f'/manifest.webmanifest?v={ver}', html)
+
+        # Verify browser favicon + PWA manifest & raster PNG icons serve with valid MIME types
+        for asset_path, expected_ct in (
+            ("/favicon.svg", "image/svg+xml"),
+            ("/favicon.ico", "image/x-icon"),
+            ("/manifest.webmanifest", "application/manifest+json"),
+            ("/icons/icon-192.png", "image/png"),
+            ("/icons/icon-512.png", "image/png"),
+            ("/icons/apple-touch-icon.png", "image/png"),
+        ):
+            st_ic, hdrs_ic, raw_ic = client.request("GET", f"{asset_path}?v={ver}", raw_bytes=True)
+            self.assertEqual(st_ic, 200, f"Expected 200 for {asset_path}")
+            self.assertIn(expected_ct, hdrs_ic.get("content-type", ""))
+            self.assertGreater(len(raw_ic), 100)
         self.assertIn(f'?v={ver}', (PUBLIC_DIR / "theme-boot.js").read_text(encoding="utf-8"))
         app_js = (PUBLIC_DIR / "app.js").read_text(encoding="utf-8")
         self.assertIn(f'./theme-engine.js?v={ver}', app_js)

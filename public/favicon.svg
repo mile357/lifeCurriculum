@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LifeCurriculum">
+  <defs>
+    <radialGradient id="lc-bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#17283D"/>
+      <stop offset="65%" stop-color="#0E1724"/>
+      <stop offset="100%" stop-color="#090E16"/>
+    </radialGradient>
+    <linearGradient id="lc-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38C6C2"/>
+      <stop offset="100%" stop-color="#1B8280"/>
+    </linearGradient>
+    <linearGradient id="lc-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7D57E"/>
+      <stop offset="100%" stop-color="#D99B2E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Star Chart rounded tile backdrop -->
+  <rect width="512" height="512" rx="108" fill="url(#lc-bg)"/>
+  <rect x="10" y="10" width="492" height="492" rx="98" fill="none" stroke="#263B54" stroke-width="4" opacity="0.75"/>
+
+  <!-- Three concentric skill-tree rings (Roots, Independence, Mastery) -->
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#2EB5B0" stroke-width="5" stroke-dasharray="14 12" opacity="0.38"/>
+  <circle cx="256" cy="256" r="134" fill="none" stroke="#2EB5B0" stroke-width="6" opacity="0.62"/>
+  <circle cx="256" cy="256" r="80" fill="none" stroke="#38C6C2" stroke-width="6" opacity="0.82"/>
+
+  <!-- Subtle diagonal secondary compass points -->
+  <g fill="#2EB5B0" opacity="0.72">
+    <polygon points="256,256 322,190 278,256"/>
+    <polygon points="256,256 322,322 256,278"/>
+    <polygon points="256,256 190,322 234,256"/>
+    <polygon points="256,256 190,190 256,234"/>
+  </g>
+  <g fill="#196D6B" opacity="0.85">
+    <polygon points="256,256 322,190 256,234"/>
+    <polygon points="256,256 322,322 278,256"/>
+    <polygon points="256,256 190,322 256,278"/>
+    <polygon points="256,256 190,190 234,256"/>
+  </g>
+
+  <!-- Primary 4-point Field Atlas Compass Rose -->
+  <!-- North needle (Gold + Warm Parchment) -->
+  <polygon points="256,64 294,218 256,256" fill="url(#lc-gold)"/>
+  <polygon points="256,64 218,218 256,256" fill="#F4F0E6"/>
+  <!-- South needle -->
+  <polygon points="256,448 218,294 256,256" fill="#F4F0E6" opacity="0.92"/>
+  <polygon points="256,448 294,294 256,256" fill="url(#lc-teal)"/>
+  <!-- East needle -->
+  <polygon points="448,256 294,218 256,256" fill="#F4F0E6" opacity="0.92"/>
+  <polygon points="448,256 294,294 256,256" fill="url(#lc-teal)"/>
+  <!-- West needle -->
+  <polygon points="64,256 218,294 256,256" fill="#F4F0E6" opacity="0.92"/>
+  <polygon points="64,256 218,218 256,256" fill="url(#lc-teal)"/>
+
+  <!-- Constellation skill nodes on the outer rings -->
+  <circle cx="388" cy="124" r="13" fill="#E6B84C"/>
+  <circle cx="124" cy="124" r="10" fill="#38C6C2"/>
+  <circle cx="124" cy="388" r="11" fill="#F4F0E6" opacity="0.9"/>
+  <circle cx="388" cy="388" r="10" fill="#38C6C2"/>
+
+  <!-- Center medallion -->
+  <circle cx="256" cy="256" r="28" fill="#0B111A" stroke="#F4F0E6" stroke-width="6"/>
+  <circle cx="256" cy="256" r="12" fill="url(#lc-gold)"/>
+</svg>
